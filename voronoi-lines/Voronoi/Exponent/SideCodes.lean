@@ -10,8 +10,9 @@ namespace Voronoi.Exponent.NearFoot
 open Set Finset Count Height Nearest Local
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {N X Y T O : E} {i j o : Finset S.label} {x y : S.label}
+variable {S : Sample E χ} {N X Y T O : E} {i j o : Finset S.label} {x y : S.label}
 variable {α θ η κ ζ δ ρ ξ d t ω τ ε K : ℝ} {q n m l D : ℕ}
 variable {u : Node S N} {G : TestGraph S q} {A : Annuli n κ}
 variable {s : Scale E} {f g : Frame E}
@@ -23,7 +24,7 @@ variable {code : E → Fin m}
 theorem rays (a : Batch G u A d ρ ζ) (unit : ‖N‖ = 1) (seed : Frame E) (pn : 0 < n)
     (dir : ∀ X Y, ‖X‖ ≤ 1 → ‖Y‖ ≤ 1 → code X = code Y → ‖X-Y‖ < ω/16)
     (c : Fin m) (tags : ∀ k e, code (u.ray (a.pick k e)) = c) :
-    ∃ g, a.Rays g ω := by
+    ∃ g : Frame E, g.N = N ∧ ∀ k e, ‖u.ray (a.pick k e)-g.T‖ ≤ ω/16 := by
   have norm (k e) : ‖u.ray (a.pick k e)‖ = 1 :=
     Node.ray_unit ((A.lo_pos _).trans_le (a.dist k e).1)
   let t : Fin n := ⟨0,pn⟩

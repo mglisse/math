@@ -11,8 +11,9 @@ namespace Voronoi.Exponent
 
 open Set Finset Local Height Nearest
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {s : Scale E} {C K P D : ℝ} {i : Finset S.label} {X : E} {a : Site E}
+variable {S : Sample E χ} {s : Scale E} {C K P D : ℝ} {i : Finset S.label} {X : E} {a : Site E}
 
 namespace Scale
 
@@ -64,7 +65,7 @@ end Scale
 
 namespace Local
 
-structure Thin (S : Sample E) (s : Scale E) (C P : ℝ) (i : Finset S.label) : Prop where
+structure Thin (S : Sample E χ) (s : Scale E) (C P : ℝ) (i : Finset S.label) : Prop where
   mem : i ∈ S.M
   big : 1 ≤ C
   diam : s.D ≤ C*S.d i

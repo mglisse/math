@@ -52,7 +52,9 @@ theorem convert_with {P : ℕ} (pn : 1 ≤ n) (pos : 0 < ε) (big : 1 ≤ ε*j)
     _ ≤ (C:ℝ)*(2*(levels n:ℝ)^ε)*(levels n:ℝ)^a*(P:ℝ) := by gcongr
     _ = 2*C*(P:ℝ)*((levels n:ℝ)^a*(levels n:ℝ)^ε) := by ring
     _ ≤ _ := (mul_le_mul_of_nonneg_left u (by positivity : 0 ≤ 2*C*(P:ℝ))).trans_eq
-      (by unfold pricePower; ring)theorem convert (pn : 1 ≤ n) (pos : 0 < ε) (big : 1 ≤ ε*j)
+      (by unfold pricePower; ring)
+
+theorem convert (pn : 1 ≤ n) (pos : 0 < ε) (big : 1 ≤ ε*j)
     (bound : ∀ s : ℕ, 1 ≤ s → levels n ≤ s^j → v ≤ C*s*(levels n)^a*n^2) :
     (v:ℝ) ≤ pricePower C a ε * (n:ℝ)^2 * (1+Real.log (n:ℝ))^((a:ℝ)+ε) := by
   simpa only [Nat.cast_pow] using convert_with pn pos big bound

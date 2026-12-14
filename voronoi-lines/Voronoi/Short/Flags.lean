@@ -10,14 +10,15 @@ open Finset Exponent Exponent.Count Nearest Budget Orders
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
 variable {α β γ ι κ : Type} {s t r d n m k b h q j a L : ℕ}
-variable {f g l : ℕ → ℕ} {S : Sample R3} {G : TestGraph S q} {N : R3}
+variable {f g l : ℕ → ℕ} {S : Sample R3 χ} {G : TestGraph S q} {N : R3}
 variable {K H p ξ C c η δ M R : ℝ} {D : ℕ}
 
 /-- Retain alternate blocks. One intervening record amplifies the
 diameter gap, so that either kind of comparison can be used without
 a further logarithmic partition. -/
-theorem flags (V : Motion) (P : Angles) {f : Finset S.label → ℝ} {s : ℝ}
+theorem flags (V : Motion χ) (P : Angles χ) {f : Finset S.label → ℝ} {s : ℝ}
     {dir : Bool} {F : S.label → S.label → Prop}
     (A : Series S f (2*Flags.count n m) K)
     (d : Flags.Data S f (P.atQ q) K R s N dir F)

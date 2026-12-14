@@ -67,18 +67,23 @@ theorem basis (g : Frame R3) (nz : inner ℝ g.e W ≠ 0)
   conv_rhs => rw [g.split Q]
   rw [a,d,eq]
 
-theorem choose [Fintype α] (sk : Skew A) (unit : ‖U‖ = 1) (H : Fin b → ℝ) :
+theorem separated [Fintype α] (unit : ‖U‖ = 1) (H : Fin b → ℝ)
+    (apart : ∀ t i j, i ≠ j → place (A i) U (H t) ≠ place (A j) U (H t)) :
     ∃ f : View, f.U = U ∧ ∀ t, Function.Injective (fun i => (f.loc (A i) (H t)).re) := by
   obtain ⟨g,rfl⟩ := Frame.euclidean.vertical unit
   let P (t : Fin b) i := place (A i) g.N (H t)
   obtain ⟨W,a,c⟩ := Log.Wall.separate Frame.euclidean Finset.univ P
-    (fun _ _ _ n => sk.disjoint _ _ n _ _) {g.e} (by
+    apart {g.e} (by
       intro x m
       rw [Finset.mem_singleton.mp m]
       exact norm_ne_zero_iff.mp (g.norme.trans_ne one_ne_zero))
   refine ⟨⟨g.N,W,g.T,fun _ _ => basis g (a g.e (Finset.mem_singleton_self _))⟩,rfl,?_⟩
   intro t i j e
   exact by_contra fun n => c (Finset.mem_univ _) (Finset.mem_univ _) n t e
+
+theorem choose [Fintype α] (sk : Skew A) (unit : ‖U‖ = 1) (H : Fin b → ℝ) :
+    ∃ f : View, f.U = U ∧ ∀ t, Function.Injective (fun i => (f.loc (A i) (H t)).re) :=
+  separated unit H (fun _ _ _ n => sk.disjoint _ _ n _ _)
 
 end View
 

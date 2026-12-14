@@ -26,7 +26,7 @@ def gap (K η B : ℝ) := 4*(1+B*speed K B)/η
 theorem span_pos (t : Ratios K η ε B) : 0 < span₀ K B := by
   have e := t.pk
   have a : 0 < B := one_pos.trans_le t.big
-  unfold span₀ span coef
+  unfold span₀ span
   positivity
 
 theorem radius_gap (h : Pose S i) :
@@ -88,7 +88,7 @@ theorem away (step : gap K η B*S.d i ≤ S.d j) :
   have r : 0 ≤ a := by
     have e := t.plan.pk
     have b := t.bp
-    unfold a speed span coef
+    unfold a speed span
     positivity
   have v : S.d j * aim S j y ≤ (1+a) * mass S i := by
     apply le_of_sq_le_sq _ (mul_pos (by positivity) t.first.pose.ma).le

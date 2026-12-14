@@ -9,7 +9,7 @@ import Voronoi.Short.Diagrams
 
 namespace Voronoi
 
-theorem Short.budget : Short.Feasible 2 (fun _ _ => True) := by
+theorem Short.budget : Short.Feasible (χ:=none) 2 (fun _ _ => True) := by
   obtain ⟨V⟩ := LinearSlice.motion
   obtain ⟨P⟩ := AngularScale.angles
   exact Short.all_samples V P

@@ -80,9 +80,10 @@ theorem charged_at (q : Listed L x)
   exact u.trans (by nlinarith only [Nat.mul_le_mul_right (weight L x) e])
 
 include c lines in
-theorem charged (g : ∀ a ∈ A, a.snd ∈ a.fst.labels ∧ 3 ≤ a.fst.labels.card ∧ ∃ x, a.fst.Charged x) :
-    A.card ≤ d^9 * transferCost (Fintype.card α) G := by
-  obtain ⟨W,e,p⟩ := listed c lines
+theorem charged {Y : ℕ} (pay : Payment L d G Y)
+    (g : ∀ a ∈ A, a.snd ∈ a.fst.labels ∧ 3 ≤ a.fst.labels.card ∧ ∃ x, a.fst.Charged x) :
+    A.card ≤ d^9 * Y := by
+  obtain ⟨W,e,p⟩ := pay.points
   have z : A.card ≤ ∑ x ∈ W, d^7*weight L x := by
     refine pay_by (P:=fun a x => a.fst.Charged x) ?_ ?_
     · intro a m

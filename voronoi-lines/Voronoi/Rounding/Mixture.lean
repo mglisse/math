@@ -13,21 +13,22 @@ noncomputable section
 
 variable {α ι : Type} [Fintype α] [Fintype ι] [LinearOrder ι]
 variable {A B : α × α → Finset ι} {P : α → Finset ι}
+variable {φ : α → ι → ι}
 variable {p : ι → ℝ} {w : α → ι → ℝ} {a b k n C D K : ℕ}
 
 /-- The extra row pays for the total number of directed intervals. -/
-def entry (n K : ℕ) (J : Plan B) : Option (α × ι) → ℝ
+def entry (n K : ℕ) (J : Plan φ B) : Option (α × ι) → ℝ
   | none => (J.total : ℝ) / (4*n)
   | some (x,t) => J.degree x t / (scale K : ℝ)
 
-theorem mixture (h : Budget B n K) (l : Small B) (pn : 0 < n) :
-    ∃ q ∈ stdSimplex ℝ (Plan B),
+theorem mixture (h : LocalBudget φ B n K) (l : SmallAt φ B) (pn : 0 < n) :
+    ∃ q ∈ stdSimplex ℝ (Plan φ B),
       (∑ J, q J * J.total) ≤ 4 * (n:ℝ) ∧
       ∀ x t, (∑ J, q J * J.degree x t) ≤ scale K := by
   have ps : 0 < (scale K : ℝ) := by unfold scale; positivity
   have p4 : 0 < 4 * (n:ℝ) := by positivity
   have test (u : Option (α × ι) → ℝ) (p : ∀ i, 0 ≤ u i) :
-      ∃ J : Plan B, ∑ i, u i * entry n K J i ≤ 1 * ∑ i, u i := by
+      ∃ J : Plan φ B, ∑ i, u i * entry n K J i ≤ 1 * ∑ i, u i := by
     let r : ℝ := u none / (4*n)
     let w := fun x t => u (some (x,t)) / (scale K : ℝ)
     obtain ⟨J,g⟩ := price_test (w:=w) (r:=r) h l
@@ -40,7 +41,7 @@ theorem mixture (h : Budget B n K) (l : Small B) (pn : 0 < n) :
     simp only [entry,← mul_div_assoc, mul_div_right_comm (u none) (J.total:ℝ),
       mul_div_right_comm (u (some _))]
     exact g
-  obtain ⟨q,m,w⟩ := Balance.minimax (entry (B:=B) n K) 1 test
+  obtain ⟨q,m,w⟩ := Balance.minimax (entry (φ:=φ) (B:=B) n K) 1 test
   refine ⟨q,m,?_,?_⟩
   · have z := w none
     simp only [entry,← mul_div_assoc,← sum_div] at z

@@ -11,11 +11,12 @@ namespace Voronoi.Exponent
 
 open Set Finset Local Height Nearest
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {s : Scale E} {K H P : ℝ} {i j : Finset S.label} {N : E}
+variable {S : Sample E χ} {s : Scale E} {K H P : ℝ} {i j : Finset S.label} {N : E}
 variable {x y : S.label} {q m : ℕ}
 
-theorem Nearest.Sample.scaled_alt (S : Sample E) (p : 0 < H) (N i x) :
+theorem Nearest.Sample.scaled_alt (S : Sample E χ) (p : 0 < H) (N i x) :
     z N ((S.scaled p).Q i x) = z N (S.Q i x)/H := by
   change z N (((S.L x).inUnits 0 H).foot (Site.moved 0 H (S.X i))) = _
   rw [Site.inUnits_foot,Site.moved,sub_zero,map_smul,smul_eq_mul,div_eq_inv_mul,Q]

@@ -10,14 +10,15 @@ open Finset Exponent Exponent.Count Nearest Budget Orders
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
 variable {α β γ ι κ : Type} {s t r d n m k b h q j a L : ℕ}
-variable {f g l : ℕ → ℕ} {S : Sample R3} {G : TestGraph S q} {N : R3}
+variable {f g l : ℕ → ℕ} {S : Sample R3 χ} {G : TestGraph S q} {N : R3}
 variable {K H p ξ C c η δ M R : ℝ} {D : ℕ}
-variable {P Q W : ℕ → Sample R3 → Prop} {u v : ℕ}
+variable {P Q W : ℕ → Sample R3 χ → Prop} {u v : ℕ}
 
 namespace Feasible
 
-def BandTest (Q : Sample R3 → Prop) (q b l : ℕ) (K : ℝ) (S : Sample R3) :=
+def BandTest (Q : Sample R3 χ → Prop) (q b l : ℕ) (K : ℝ) (S : Sample R3 χ) :=
   ∃ f : Finset S.label → ℝ, (∀ i ∈ S.M, 0 < f i) ∧
     (∀ i ∈ S.M, ∀ j ∈ S.M, Dyadic.idx (f i) < Dyadic.idx (f j) → K*f i < f j) ∧
     (∀ B : Series S f b K, Sparse univ B.record q l) ∧
@@ -92,10 +93,9 @@ theorem mesh (next : Feasible a Q) (K : ℝ) (p : 0 < δ)
   exact t _ _ (bd j (sub hj)) (bd k (sub hk))
     ((mem_fiber.mp hj).2.trans (mem_fiber.mp hk).2.symm)
 
-theorem classify (η : ℝ) (next : Feasible a (fun q S => P q S ∧ Classified η S))
-    (sub : ∀ q S, P q S → ∀ U, ∀ h : U ⊆ S.M, P q (S.within U h)) : Feasible a P := by
-  refine next.fixed_partition 16 ?_
-  intro q S s
+theorem classes (S : Sample R3 χ) (η : ℝ) :
+    ∃ (β : Type) (z : Finset S.label → β), (S.M.image z).card ≤ 16 ∧
+      ∀ i ∈ S.M, Classified η (S.piece z i) := by
   let f := fun (i : Finset S.label) (r : Fin (S.k+2)) =>
     decide (∃ x ∈ i, S.color x = r ∧ ‖S.Q i x‖ ≤ η*S.d i)
   refine ⟨_,f,(card_le_univ _).trans ?_,?_⟩
@@ -104,7 +104,6 @@ theorem classify (η : ℝ) (next : Feasible a (fun q S => P q S ∧ Classified 
       (by decide)
   intro i _
   have mem : (S.piece f i).M ⊆ S.M := fun _ z => (mem_fiber.mp z).1
-  refine represents ⟨sub q _ s _ mem,?_⟩
   intro x
   have eq (j) (hj : j ∈ (S.piece f i).M) : f j (S.color x) = f i (S.color x) :=
     congrFun (mem_fiber.mp hj).2 _
@@ -118,6 +117,14 @@ theorem classify (η : ℝ) (next : Feasible a (fun q S => P q S ∧ Classified 
   · right
     intro j hj hx
     exact (lt_of_not_ge (fun e => z ((eq j hj).symm.trans (decide_eq_true ⟨x,hx,rfl,e⟩)))).le
+
+theorem classify (η : ℝ) (next : Feasible a (fun q S => P q S ∧ Classified η S))
+    (sub : ∀ q S, P q S → ∀ U, ∀ h : U ⊆ S.M, P q (S.within U h)) : Feasible a P := by
+  refine next.fixed_partition 16 ?_
+  intro q S s
+  obtain ⟨β,z,sz,g⟩ := classes S η
+  exact ⟨β,z,sz,fun i hi =>
+    represents ⟨sub q _ s _ (fun _ h => (mem_fiber.mp h).1),g i hi⟩⟩
 
 end Feasible
 

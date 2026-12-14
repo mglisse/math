@@ -79,15 +79,15 @@ structure Chart (L : α → Site R3) (o : Order3 U) (x : R3) where
 
 attribute [local fun_prop] ContDiffAt.inner
 
-theorem chart [Fintype α] (h : Triple L U x) : Nonempty (Chart L o x) := by
-  obtain ⟨v,e⟩ := o.direction h
+theorem chart_with [Fintype α] (h : Triple L U x) (e : o.Independent L x v) :
+    ∃ c : Chart L o x, c.v = v := by
   have rank : Full (o.rawBox v x (raw L)) x := by rw [rawBox_eq]; exact o.box_full e
   have smooth : ContDiffAt ℝ 1 (fun z : Data α × R3 => o.rawBox v x z.1 z.2) (raw L,x) := by
     unfold rawBox poly
     fun_prop
   obtain ⟨G,eq,r,l⟩ := box_inverse rank smooth
   rw [o.rawBox_eq,o.box_zero h.equal] at eq r
-  refine ⟨v,fun B z => G (raw B) z,eq,?_,?_⟩
+  refine ⟨⟨v,fun B z => G (raw B) z,eq,?_,?_⟩,rfl⟩
   · have c : Continuous (fun q : (α → Site R3) × Z => (raw q.1,q.2)) :=
       (raw_cont.comp continuous_fst).prodMk continuous_snd
     filter_upwards [c.continuousAt.eventually r] with p g
@@ -97,6 +97,11 @@ theorem chart [Fintype α] (h : Triple L U x) : Nonempty (Chart L o x) := by
     filter_upwards [c.continuousAt.eventually l] with p g
     rw [← o.rawBox_eq]
     exact g
+
+theorem chart [Fintype α] (h : Triple L U x) : Nonempty (Chart L o x) := by
+  obtain ⟨_,e⟩ := o.direction h
+  obtain ⟨c,_⟩ := o.chart_with h e
+  exact ⟨c⟩
 
 end Order3
 

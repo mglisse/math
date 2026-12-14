@@ -9,20 +9,21 @@ namespace Voronoi.Exponent.NearFoot
 open Set Finset Count Height Nearest
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {N M X Y : E} {i j : Finset S.label} {x y : S.label}
+variable {S : Sample E χ} {N M X Y : E} {i j : Finset S.label} {x y : S.label}
 variable {α β K H C t d r δ η ε θ γ μ : ℝ} {q n b : ℕ}
 
-structure Initial (S : Sample E) (N : E) (β θ : ℝ) : Prop where
+structure Initial (S : Sample E χ) (N : E) (β θ : ℝ) : Prop where
   unit : ‖N‖ = 1
   diam : ∀ i ∈ S.M, S.d i ≤ θ
   hor : CloseAxis S N β
   near : SomeSmall S β
   height : ∀ i ∈ S.M, S.Z N i ∈ Icc (1:ℝ) 2
 
-def Start (β θ : ℝ) (S : Sample E) := ∃ N, Initial S N β θ
+def Start (β θ : ℝ) (S : Sample E χ) := ∃ N, Initial S N β θ
 
-structure Anchored (S : Sample E) (N : E) (β θ : ℝ) (j : Finset S.label) : Prop where
+structure Anchored (S : Sample E χ) (N : E) (β θ : ℝ) (j : Finset S.label) : Prop where
   unit : ‖N‖ = 1
   diam : ∀ i ∈ S.M, S.d i ≤ θ
   hor : CloseAxis S N (2*β)
@@ -32,12 +33,13 @@ structure Anchored (S : Sample E) (N : E) (β θ : ℝ) (j : Finset S.label) : P
   least : ∀ i ∈ S.M, S.d j ≤ S.d i
   zero : ∃ x ∈ j, S.Q j x = 0
 
-def Root (β θ : ℝ) (S : Sample E) := S.M = ∅ ∨ ∃ N j, Anchored S N β θ j
+def Root (β θ : ℝ) (S : Sample E χ) := S.M = ∅ ∨ ∃ N j, Anchored S N β θ j
 
-theorem normalize (big : 201 ≤ C) (ht : 2*C ≤ H) (tiny : 4 ≤ θ*H)
-    (s : HeightBand C H β β S) : Represents (Start β θ) S := by
-  obtain ⟨sm,near,N,axis,hor,D,pd,w⟩ := s
-  refine S.represents_inUnits 0 pd ⟨N,axis.unit,?_,?_,?_,fun _ hi => by rw [Sample.scaled_Z]; exact normal_band pd (w _ hi)⟩
+theorem initial_at (big : 201 ≤ C) (ht : 2*C ≤ H) (tiny : 4 ≤ θ*H)
+    (sm : SmallDiameter H S) (near : SomeSmall S β) (axis : Axis S N C)
+    (hor : CloseAxis S N β) {D : ℝ} (pd : 0 < D) (w : ∀ i ∈ S.M, S.Z N i ∈ Icc D (2*D)) :
+    Initial (S.scaled pd) N β θ := by
+  refine ⟨axis.unit,?_,?_,?_,fun _ hi => by rw [Sample.scaled_Z]; exact normal_band pd (w _ hi)⟩
   · intro i hi
     rw [Sample.scaled_d,div_le_iff₀ pd]
     apply (mul_le_mul_iff_right₀ (show 0 < H by linarith only [big,ht])).mp
@@ -51,11 +53,14 @@ theorem normalize (big : 201 ≤ C) (ht : 2*C ≤ H) (tiny : 4 ≤ θ*H)
     rw [Sample.scaled_Q,Sample.scaled_d,← mul_div_assoc]
     exact div_le_div_of_nonneg_right t pd.le
 
-theorem anchor (pb : 0 < β) (small : β ≤ 1/1000) (cap : θ ≤ 1)
-    (s : Start β θ S) : Represents (Root β θ) S := by
-  rcases S.M.eq_empty_or_nonempty with h|m
-  · exact represents (.inl h)
-  obtain ⟨N,a⟩ := s
+theorem normalize (big : 201 ≤ C) (ht : 2*C ≤ H) (tiny : 4 ≤ θ*H)
+    (s : HeightBand C H β β S) : Represents (Start β θ) S := by
+  obtain ⟨sm,near,N,axis,hor,D,pd,w⟩ := s
+  exact S.represents_inUnits 0 pd ⟨N,initial_at big ht tiny sm near axis hor pd w⟩
+
+theorem Initial.anchor_at (pb : 0 < β) (small : β ≤ 1/1000) (cap : θ ≤ 1)
+    (a : Initial S N β θ) (m : S.M.Nonempty) :
+    ∃ O j, Anchored (S.inUnits O one_pos) N β θ j := by
   obtain ⟨j,hj,low⟩ := exists_min_image S.M S.d m
   obtain ⟨x,hx,near⟩ := a.near j hj
   let O := S.Q j x
@@ -68,7 +73,7 @@ theorem anchor (pb : 0 < β) (small : β ≤ 1/1000) (cap : θ ≤ 1)
   have change (i) : A.X i = S.X i-O := by
     change Site.moved O 1 (S.X i) = _
     rw [Site.moved,inv_one,one_smul]
-  refine S.represents_inUnits O one_pos (.inr ⟨N,j,a.unit,?_,?_,?_,?_,hj,?_,?_⟩)
+  refine ⟨O,j,a.unit,?_,?_,?_,?_,hj,?_,?_⟩
   · intro i hi
     rw [same]
     exact a.diam i hi
@@ -93,5 +98,13 @@ theorem anchor (pb : 0 < β) (small : β ≤ 1/1000) (cap : θ ≤ 1)
   · refine ⟨x,hx,norm_eq_zero.mp ?_⟩
     rw [Sample.shift]
     exact dist_self _
+
+theorem anchor (pb : 0 < β) (small : β ≤ 1/1000) (cap : θ ≤ 1)
+    (s : Start β θ S) : Represents (Root β θ) S := by
+  rcases S.M.eq_empty_or_nonempty with h|m
+  · exact represents (.inl h)
+  obtain ⟨N,a⟩ := s
+  obtain ⟨O,j,w⟩ := a.anchor_at pb small cap m
+  exact S.represents_inUnits O one_pos (.inr ⟨N,j,w⟩)
 
 end Voronoi.Exponent.NearFoot

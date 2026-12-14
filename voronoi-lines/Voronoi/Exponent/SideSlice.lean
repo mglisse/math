@@ -63,9 +63,9 @@ theorem unchart {e : G.edge} (v : Both s G.A G.B (G.l e) (G.m e) (s.chart X)) :
     have q := v.right j ne
     rwa [eq,eq,div_lt_div_iff_of_pos_right p] at q
 
-namespace Batch
+namespace Visit
 
-variable (a : Batch G u A d ρ ζ)
+variable (a : Visit G u A d ρ ζ)
 include a
 
 noncomputable def centerPoint := u.O+a.z0 • N
@@ -94,5 +94,5 @@ theorem slice_to_window (b : Accuracy ξ ω τ ρ ζ) (ne : s.N = g.N) (ng : g.N
     linarith only [mul_le_mul_of_nonneg_right b.omega pt.le,small,
       mul_le_mul_of_nonneg_right b.window a.pd.le,mul_pos a.pz a.pd]
 
-end Batch
+end Visit
 end Voronoi.Exponent.NearFoot

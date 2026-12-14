@@ -37,7 +37,7 @@ namespace Feasible
 theorem at_rep (w : ∀ T, P q T → Funds T q b (f (levels T.n))) (h : Represents (P q) S) :
     Funds S q b (f (levels S.n)) := by
   obtain ⟨L,sk,s,v⟩ := h
-  exact w { S with L := L, skew := sk, s := s } v
+  exact w { S with L := L, sites := sk, s := s } v
 
 theorem normalize (s : Feasible Q) (sub : ∀ q S, P q S → Represents (Q q) S) :
     Feasible P := by

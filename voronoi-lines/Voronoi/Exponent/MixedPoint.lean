@@ -12,15 +12,16 @@ namespace Voronoi.Exponent
 
 open Height Finset Nearest
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {N : E} {q : ℕ} {G : TestGraph S q}
+variable {S : Sample E χ} {N : E} {q : ℕ} {G : TestGraph S q}
 variable {C c η ξ t H : ℝ} {a b : Site E} {r : Mixed.Ratios C c η}
 
 namespace Nearest.Sample
 
-noncomputable def rad (S : Sample E) (N : E) (i : Finset S.label) := ‖S.W N i‖
+noncomputable def rad (S : Sample E χ) (N : E) (i : Finset S.label) := ‖S.W N i‖
 
-theorem flat (S : Sample E) (u : ‖N‖ = 1) (i) : z N (S.T N i) = 0 := by
+theorem flat (S : Sample E χ) (u : ‖N‖ = 1) (i) : z N (S.T N i) = 0 := by
   rw [T,Frame.direction,W,map_smul,Height.right u,smul_zero]
 
 end Nearest.Sample

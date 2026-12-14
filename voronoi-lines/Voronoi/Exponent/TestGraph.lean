@@ -16,10 +16,11 @@ namespace Voronoi.Exponent.Nearest
 open Finset Count
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {q : ℕ} {S : Sample E} {F : S.label → S.label → Prop}
+variable {q : ℕ} {S : Sample E χ} {F : S.label → S.label → Prop}
 
-structure TestGraph (S : Sample E) (q : ℕ) where
+structure TestGraph (S : Sample E χ) (q : ℕ) where
   I : Type
   J : Type
   edge : Type
@@ -72,13 +73,13 @@ theorem exists_edge : G.edges.Nonempty := univ_nonempty
 theorem distinct (i : G.I) (j : G.J) : G.i i ≠ G.j j :=
   fun e => G.roles i j (congrArg S.color e)
 
-theorem left_feet (a b : G.I) (h : a ≠ b) (X : E) : (G.A a).foot X ≠ (G.A b).foot X :=
+theorem left_feet {S : Sample E} (G : TestGraph S q) (a b : G.I) (h : a ≠ b) (X : E) : (G.A a).foot X ≠ (G.A b).foot X :=
   S.skew.feet (G.i.injective.ne h) X
 
-theorem right_feet (a b : G.J) (h : a ≠ b) (X : E) : (G.B a).foot X ≠ (G.B b).foot X :=
+theorem right_feet {S : Sample E} (G : TestGraph S q) (a b : G.J) (h : a ≠ b) (X : E) : (G.B a).foot X ≠ (G.B b).foot X :=
   S.skew.feet (G.j.injective.ne h) X
 
-theorem wins {e : G.edge} {r : Finset S.label} (h : S.Hit r (G.x e) (G.y e)) :
+theorem wins {S : Sample E} (G : TestGraph S q) {e : G.edge} {r : Finset S.label} (h : S.Hit r (G.x e) (G.y e)) :
     Mixed.Win G.A G.B (G.l e) (G.m e) (S.X r) :=
   ⟨h.tie,fun _ n => h.strict (.inl (G.left _ _)) (G.i.injective.ne n.symm) (G.distinct _ _),
     fun _ n => h.symm.strict (.inl (G.right _ _)) (G.j.injective.ne n.symm) (G.distinct _ _).symm⟩

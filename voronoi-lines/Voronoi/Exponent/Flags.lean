@@ -15,10 +15,11 @@ namespace Voronoi.Exponent.Nearest.Flags
 open Finset Count
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {m n q D k : ℕ} {S : Sample E} {f : Finset S.label → ℝ}
+variable {m n q D k : ℕ} {S : Sample E χ} {f : Finset S.label → ℝ}
 variable {s K R : ℝ} {dir : Bool} {N : E} {F : S.label → S.label → Prop}
-variable {p : Polar.Test E q}
+variable {p : Polar.Test E q χ}
 
 def count (n m : ℕ) := n*(m+1)+1
 
@@ -51,10 +52,10 @@ theorem separated {t v : Fin n} (lt : t < v) (u w : Fin m) :
   rw [Nat.add_mul,one_mul] at g
   omega
 
-def Low (S : Sample E) (s : ℝ) (i j : Finset S.label) (x y : S.label) :=
+def Low (S : Sample E χ) (s : ℝ) (i j : Finset S.label) (x y : S.label) :=
   ‖S.Q j x‖ < s*S.d i ∨ ‖S.Q j y‖ < s*S.d i
 
-structure Data (S : Sample E) (f : Finset S.label → ℝ) (p : Polar.Test E q)
+structure Data (S : Sample E χ) (f : Finset S.label → ℝ) (p : Polar.Test E q χ)
     (K R s : ℝ) (N : E) (dir : Bool) (F : S.label → S.label → Prop) : Prop where
   unit : ‖N‖ = 1
   base : Positioned S
@@ -86,7 +87,7 @@ theorem gap_one (d : Data S f p K R s N dir F) : Gap A s 1 := by
   rw [one_mul]
   exact d.advance _ (A.sub _ hi) _ (A.sub _ hj) (A.gaps l i hi j hj)
 
-theorem lifted_with {rate : ℝ} (d : Data S f p K R s N dir F) (test : LiftedSlice.MovingTest E q rate) (gap : Gap A s rate)
+theorem lifted_with {rate : ℝ} (d : Data S f p K R s N dir F) (test : LiftedSlice.MovingTest E q rate χ) (gap : Gap A s rate)
     (many : test.need ≤ n)
     (r : Fin n → Fin m) :
     Sparse univ (Each A s r) q (test.price n (Budget.levels S.n)) := by
@@ -117,11 +118,17 @@ theorem lifted_with {rate : ℝ} (d : Data S f p K R s N dir F) (test : LiftedSl
     exact gap (separated lt (r t) (r v)) _ (up _) _ (lo _)
   · exact fun _ _ g t => hit (g t)
 
+section
+variable {S : Sample E} {f : Finset S.label → ℝ} {F : S.label → S.label → Prop}
+variable {p : Polar.Test E q} (A : Series S f (count n m) K)
+
 theorem lifted (d : Data S f p K R s N dir F) (seed : Frame E)
     (comp : LiftedSlice.Uniform E q D) (many : LiftedSlice.length q D ≤ n)
     (r : Fin n → Fin m) :
     Sparse univ (Each A s r) q (LiftedSlice.cost n) :=
   lifted_with A d (LiftedSlice.moving seed comp) (gap_one A d) many r
+
+end
 
 theorem turning {l : ℕ} (bound : p.Controls S l) (d : Data S f p K R s N dir F)
     (pk : 0 < k) (size : p.b*k ≤ m) (large : p.K ≤ R^k) (t : Fin n) :
@@ -148,10 +155,10 @@ theorem turning {l : ℕ} (bound : p.Controls S l) (d : Data S f p K R s N dir F
 
 def cost (n m l : ℕ) := m^n*LiftedSlice.cost n+n*l
 
-def price {rate : ℝ} (test : LiftedSlice.MovingTest E q rate) (n m l h : ℕ) :=
+def price {rate : ℝ} (test : LiftedSlice.MovingTest E q rate χ) (n m l h : ℕ) :=
   m^n*test.price n h+n*l
 
-theorem cover_at {l : ℕ} {rate : ℝ} (bound : p.Controls S l) (d : Data S f p K R s N dir F) (test : LiftedSlice.MovingTest E q rate)
+theorem cover_at {l : ℕ} {rate : ℝ} (bound : p.Controls S l) (d : Data S f p K R s N dir F) (test : LiftedSlice.MovingTest E q rate χ)
     (gap : Gap A s rate)
     (many : test.need ≤ n)
     (pk : 0 < k) (size : p.b*k ≤ m) (large : p.K ≤ R^k) :
@@ -176,6 +183,10 @@ theorem cover_at {l : ℕ} {rate : ℝ} (bound : p.Controls S l) (d : Data S f p
     obtain ⟨t,h⟩ := every
     exact .inr ⟨t,e.1,e.2,h⟩
 
+section
+variable {S : Sample E} {f : Finset S.label → ℝ} {F : S.label → S.label → Prop}
+variable {p : Polar.Test E q} (A : Series S f (count n m) K)
+
 theorem cover_with (d : Data S f p K R s N dir F) (test : LiftedSlice.MovingTest E q)
     (many : test.need ≤ n)
     (pk : 0 < k) (size : p.b*k ≤ m) (large : p.K ≤ R^k) :
@@ -190,7 +201,9 @@ theorem cover (d : Data S f p K R s N dir F) (seed : Frame E)
     Sparse univ (fun x y => F x y ∧ A.record x y) q (cost n m p.l*Budget.levels S.n) :=
   cover_with A d (LiftedSlice.moving seed comp) many pk size large
 
-theorem length_exists (p : Polar.Test E q) (large : 1 < R) :
+end
+
+theorem length_exists (p : Polar.Test E q χ) (large : 1 < R) :
     ∃ k : ℕ, 0 < k ∧ p.K ≤ R^k := by
   obtain ⟨k,s⟩ := pow_unbounded_of_one_lt p.K large
   refine ⟨k,?_,s.le⟩
@@ -198,11 +211,17 @@ theorem length_exists (p : Polar.Test E q) (large : 1 < R) :
   rw [Nat.eq_zero_of_le_zero h,pow_zero] at s
   linarith only [s,p.large]
 
+section
+variable {S : Sample E} {f : Finset S.label → ℝ} {F : S.label → S.label → Prop}
+variable {p : Polar.Test E q} (A : Series S f (count n m) K)
+
 /-- Useful when all pairs of the current marks are tested. -/
 theorem whole (d : Data S f p K R s N dir (fun _ _ => True)) (seed : Frame E)
     (comp : LiftedSlice.Uniform E q D) (many : LiftedSlice.length q D ≤ n)
     (pk : 0 < k) (size : p.b*k ≤ m) (large : p.K ≤ R^k) :
     Sparse univ A.record q (cost n m p.l*Budget.levels S.n) :=
   (cover A d seed comp many pk size large).mono fun _ _ h => ⟨trivial,h⟩
+
+end
 
 end Voronoi.Exponent.Nearest.Flags

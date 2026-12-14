@@ -12,8 +12,9 @@ namespace Voronoi.Exponent.Mixed
 
 open Height Finset Nearest
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {N : E} {q : ℕ} {G : TestGraph S q}
+variable {S : Sample E χ} {N : E} {q : ℕ} {G : TestGraph S q}
 variable {C c η ξ t H P : ℝ} {a b : Site E} {r : Ratios C c η}
 variable {i : Finset S.label} {e : G.edge}
 
@@ -134,14 +135,13 @@ theorem compare (m : Marked G N ξ e i) {u : E}
     constructor <;> linarith only [(bounds f).1,(bounds f).2,u,show difference N G f ≤ H from peak f,
       show 0 < H from ph]
 
-theorem hit (p : Comparable G N r H P) (m : Marked G N ξ e i) {v : E} {ε : ℝ}
-    (ang : ‖S.T N i-v‖ ≤ ε) :
-    Hit G.A G.B (G.l e) (G.m e) N v (S.rad N i) H r.lower r.upper ε := by
+theorem heights (p : Comparable G N r H P) (m : Marked G N ξ e i) :
+    2*r.lower ≤ H*S.Z N i / S.rad N i^2 ∧ H*S.Z N i / S.rad N i^2 ≤ r.upper/2 := by
   have hi := m.1.mem
   have z := d.axis.alt hi
   have t := d.pos hi
   obtain ⟨le,ge⟩ := d.gap_bound m
-  refine ⟨_,_,_,d.polar hi p.pos,ang,?_,?_,G.wins m.1⟩
+  constructor
   · rw [le_div_iff₀ (pow_pos t 2)]
     linarith only [mul_le_mul_of_nonneg_right r.lower_bd (sq_nonneg (S.rad N i)),le,
       mul_le_mul_of_nonneg_left (p.upper e) z.le]
@@ -151,4 +151,12 @@ theorem hit (p : Comparable G N r H P) (m : Marked G N ξ e i) {v : E} {ε : ℝ
     linarith only [ge,step]
 
 end Context
+
+theorem Context.hit {S : Sample E} {G : TestGraph S q} {e : G.edge} {i : Finset S.label}
+    (d : Context G N r ξ) (p : Comparable G N r H P) (m : Marked G N ξ e i) {v : E} {ε : ℝ}
+    (ang : ‖S.T N i-v‖ ≤ ε) :
+    Hit G.A G.B (G.l e) (G.m e) N v (S.rad N i) H r.lower r.upper ε := by
+  obtain ⟨lo,hi⟩ := d.heights p m
+  exact ⟨_,_,_,d.polar m.1.mem p.pos,ang,lo,hi,G.wins m.1⟩
+
 end Voronoi.Exponent.Mixed

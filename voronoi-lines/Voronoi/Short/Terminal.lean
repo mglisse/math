@@ -1,7 +1,5 @@
 import Voronoi.Short.Parts
-import Voronoi.Log.ChartRule
-import Voronoi.Log.VerticalBand
-import Voronoi.Exponent.TallDecomposition
+import Voronoi.Short.Geometry
 
 /-!
 # The one-chart and terminal diameter estimates
@@ -13,19 +11,19 @@ open Finset Exponent Exponent.Count Nearest Budget Orders
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ} [Geometry χ]
 variable {α β γ ι κ : Type} {s t r d n m k b h q j a L : ℕ}
-variable {f g l : ℕ → ℕ} {S : Sample R3} {G : TestGraph S q} {N : R3}
+variable {f g l : ℕ → ℕ} {S : Sample R3 χ} {G : TestGraph S q} {N : R3}
 variable {K H p ξ C c η δ M R : ℝ} {D : ℕ}
 
 open Log
 
 open Local
 
-theorem one_chart (big : 1 ≤ K) : Voronoi.Short.Feasible 0 (fun _ => OneChart K) := by
-  obtain ⟨_,cuts⟩ := RealAlgebra.Context.annular 0
-  obtain ⟨n,l,κ,g⟩ := Chart.chart_rule cuts Frame.euclidean big
-  let Single (S : Sample R3) := ∀ i ∈ S.M, ∀ j ∈ S.M, j = i
-  have simple : Voronoi.Short.Feasible 0 (fun _ => Single) := Voronoi.Short.Feasible.single fun _ _ t => t
+theorem one_chart (big : 1 ≤ K) : Voronoi.Short.Feasible (χ:=χ) 0 (fun _ => OneChart K) := by
+  obtain ⟨n,l,κ,g⟩ := Geometry.chart (χ:=χ) big
+  let Single (S : Sample R3 χ) := ∀ i ∈ S.M, ∀ j ∈ S.M, S.X j = S.X i
+  have simple : Voronoi.Short.Feasible (χ:=χ) 0 (fun _ => Single) := Voronoi.Short.Feasible.one_center fun _ _ t => t
   refine simple.spatial (g 0).pos n (Slow.const l) ?_
   rintro q S ⟨s,B,h⟩
   refine ⟨S.Y s,?_,?_⟩
@@ -39,13 +37,12 @@ theorem one_chart (big : 1 ≤ K) : Voronoi.Short.Feasible 0 (fun _ => OneChart 
   · intro i hi
     apply represents
     intro j hj a ha
-    obtain ⟨ja,je⟩ := mem_fiber.mp hj
-    obtain ⟨aa,ae⟩ := mem_fiber.mp ha
-    apply S.center_inj aa ja
+    obtain ⟨_,je⟩ := mem_fiber.mp hj
+    obtain ⟨_,ae⟩ := mem_fiber.mp ha
     have eq := congrArg s.physical (ae.trans je.symm)
     simpa only [Sample.Y,s.physical_chart] using eq
 
-theorem bounded_terminal (big : 1 ≤ C) : Voronoi.Short.Feasible 0 (fun _ => BoundedBand C) := by
+theorem bounded_terminal (big : 1 ≤ C) : Voronoi.Short.Feasible (χ:=χ) 0 (fun _ => BoundedBand C) := by
   refine (one_chart (show 1 ≤ 405+2*C by linarith only [big])).normalize ?_
   rintro _ S ⟨a,D,p,w⟩
   refine S.represents_inUnits 0 p (LargeDiameter.standard Frame.euclidean big ⟨a.1.scaled p,?_⟩
@@ -54,10 +51,9 @@ theorem bounded_terminal (big : 1 ≤ C) : Voronoi.Short.Feasible 0 (fun _ => Bo
   rw [Sample.scaled_r,Sample.scaled_d,← mul_div_assoc]
   exact div_le_div_of_nonneg_right (a.2 _ hi) p.le
 
-theorem tall_heights (big : 1 ≤ K) : Voronoi.Short.Feasible 0 (fun _ => Tall.AllHeights K) := by
-  obtain ⟨_,_,cuts⟩ := RealAlgebra.Context.high 0
-  obtain ⟨B,n,l,g⟩ := Vertical.stages Frame.euclidean cuts K
-  have terminal : Voronoi.Short.Feasible 0 (fun _ => Tall.Terminal K) := by
+theorem tall_heights (big : 1 ≤ K) : Voronoi.Short.Feasible (χ:=χ) 0 (fun _ => Tall.AllHeights K) := by
+  obtain ⟨B,n,l,g⟩ := Geometry.tall (χ:=χ) K
+  have terminal : Voronoi.Short.Feasible (χ:=χ) 0 (fun _ => Tall.Terminal K) := by
     refine (one_chart (show 1 ≤ 4*(4*K^2) by nlinarith only [big])).normalize ?_
     rintro _ S ⟨N,b,H,p,w⟩
     exact b.chart p w
@@ -68,7 +64,7 @@ theorem tall_heights (big : 1 ≤ K) : Voronoi.Short.Feasible 0 (fun _ => Tall.A
   exact g d A q
 
 theorem diameter_stage (big : 201 ≤ C) (ht : 8*C ≤ H) :
-    Voronoi.Short.Feasible 0 (fun _ => DiameterBand C H) := by
+    Voronoi.Short.Feasible (χ:=χ) 0 (fun _ => DiameterBand C H) := by
   refine (tall_heights (K:=2*C) (by linarith only [big])).normalize ?_
   exact fun _ _ s => Tall.normalize big ht s
 

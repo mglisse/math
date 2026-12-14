@@ -49,10 +49,10 @@
 \vspace{1.2em}
 \textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
 \vspace{0.6em}
-\textbf{Idea.} In \href{LOG.md}{Section F.4} the angular test first sorts the lines by distance from the origin. Splitting at ranks costs a logarithm. Here we give each line an interval of times when it is present, and charge each edge to the birth or death of a line. Each event receives at most one charge. The timings come from the equation for an equal-distance pair. They are independent of the choices of witnesses in the bounded tests.
+\textbf{Idea.} In \href{LOG.pdf\#vl-s-F.4}{Section F.4} the angular test first sorts the lines by distance from the origin. Splitting at ranks costs a logarithm. Here we give each line an interval of times when it is present, and charge each edge to the birth or death of a line. Each event receives at most one charge. The timings come from the equation for an equal-distance pair. They are independent of the choices of witnesses in the bounded tests.
 \vspace{0.9em}
 
-{\small \textbf{Proposition.} Under the hypotheses of (9) in \href{EXPONENT.md}{Section 4}, choose the fixed tolerances small enough, the separation large enough and the number of steps large enough. The graph then has at most a constant times as many edges as vertices. This holds on every vertex restriction. The \href{Voronoi/AngularScale/Angles.lean}{Lean proof} is used in \href{INTERVALS.md}{the interval count}.\par}
+{\small \textbf{Proposition.} Under the hypotheses of (9) in \href{EXPONENT.pdf\#vl-s-4}{Section 4}, choose the fixed tolerances small enough, the separation large enough and the number of steps large enough. The graph then has at most a constant times as many edges as vertices. This holds on every vertex restriction. The \href{Voronoi/AngularScale/Angles.lean}{Lean proof} is used in \href{INTERVALS.pdf}{the interval count}.\par}
 \vspace{0.5em}
 \enlargethispage{1.2\baselineskip}
 {\renewcommand{\baselinestretch}{0.89}\small
@@ -62,7 +62,7 @@
 
 Split by roles. Exchange them as needed so that on an edge \(cb\), with \(c\in A\) and \(b\in B\), the offsets satisfy \(p_c^*\le p_b^*\), where \(p_i^*=|p_i|\) is the distance of line \(i\) from the origin. Split once more according as \(p_b^*\le2p_c^*\) or \(p_b^*>2p_c^*\). These comparisons concern only the two ends of an edge.
 
-Use the initial direction codes of \href{EXPONENT.md}{Section 4 of the main paper}, including the orientation \(c\le b\) on each retained step, and reserve the first observation there. Write \(t\) for the central slope of a remaining step, \(V_0=N+tT\), and order the labels by \(u_i\cdot V_0\). Use one fixed rule for breaking ties. We may choose the number of steps in the resulting list to be any sufficiently large constant. As in F.4, for \textbf{any fixed set of at most five edges}, all but a bounded number of steps are good for those edges. On good steps all comparisons on their labels are strict. Sections~\href{EXPONENT.pdf\#vl-s-4.1}{4.1}--\href{EXPONENT.pdf\#vl-s-4.4}{4.4} give simultaneous choices of strict pair witnesses \[
+Use the initial direction codes of \href{EXPONENT.pdf\#vl-s-4}{Section 4 of the main paper}, including the orientation \(c\le b\) on each retained step, and reserve the first observation there. Write \(t\) for the central slope of a remaining step, \(V_0=N+tT\), and order the labels by \(u_i\cdot V_0\). Use one fixed rule for breaking ties. We may choose the number of steps in the resulting list to be any sufficiently large constant. As in F.4, for \textbf{any fixed set of at most five edges}, all but a bounded number of steps are good for those edges. On good steps all comparisons on their labels are strict. Sections~\href{EXPONENT.pdf\#vl-s-4.1}{4.1}--\href{EXPONENT.pdf\#vl-s-4.4}{4.4} give simultaneous choices of strict pair witnesses \[
            X_{cb}=H_{cb}(N+tT+x_{cb}e),\qquad |x_{cb}|\le\delta t
 \] on the tested labels, with \href{EXPONENT.pdf\#vl-e-10}{(10)}, \href{EXPONENT.pdf\#vl-e-12}{(12)} and \href{EXPONENT.pdf\#vl-e-14}{(14)}. Thus \(p_c^*,p_b^*\le\delta H_{cb}t\). We use two consequences, with \(K=4C_q\) for this fixed test size.
 

@@ -14,8 +14,9 @@ namespace Voronoi.Exponent.Nearest.Series
 open Finset Count
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E γ : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {f : Finset S.label → ℝ} {K : ℝ} {b n q : ℕ}
+variable {S : Sample E χ} {f : Finset S.label → ℝ} {K : ℝ} {b n q : ℕ}
 
 structure Choices (A : Series S f n K) (G : TestGraph S q)
     (attr : Finset S.label → S.label → S.label → γ) where

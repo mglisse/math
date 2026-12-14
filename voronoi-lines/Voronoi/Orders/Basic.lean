@@ -43,6 +43,18 @@ theorem Good.sub (h : Good M X) (p : N ⊆ M) : Good N X := by
   intro ι _ _ φ E A P U s o a c
   exact f U (s.trans p) o a c
 
+/-- A terminal class may have many marks at a single center.
+If each pair occurs at most once, any order suffices. -/
+theorem one_per_pair (q : ∀ e, (occurrences M e).card ≤ 1) : Good M 1 := by
+  let f := Fintype.equivFin (Finset α)
+  refine ⟨fun i => (f i).val,fun _ _ _ _ h => f.injective (Fin.ext h),?_⟩
+  intro ι _ _ φ E A P N s _ a _
+  calc
+    _ ≤ ∑ _e ∈ E, 1 := by
+      refine sum_le_sum fun e he => (card_le_card (a e he)).trans ?_
+      exact card_image_le.trans ((card_le_card (filter_subset_filter _ s)).trans (q e))
+    _ ≤ _ := by simp
+
 theorem few (q : M.card ≤ 1) : Good M 1 := by
   refine ⟨fun _ => 0,fun _ a _ b _ => card_le_one.mp q _ a _ b,?_⟩
   intro ι _ _ φ E A P N s _ a _

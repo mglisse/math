@@ -63,12 +63,12 @@ theorem wide_rows (seed : Frame E) (test : CloseTest E q n 4 1 ε)
   exact (A.gaps (e.strictMono (Fin.castSucc_lt_last k))).trans
     ((z (Fin.last (n+1)) a).1.trans (r _ a).radius)
 
-theorem Comparable.grow (r : Comparable E q n l η α θ ζ K) (le : K ≤ J) :
-    Comparable E q n l η α θ ζ J :=
+theorem Comparable.grow {χ : Option ℕ} (r : Comparable E q n l η α θ ζ K χ) (le : K ≤ J) :
+    Comparable E q n l η α θ ζ J χ :=
   ⟨fun a g p w => r.apply a (le.trans g) p w⟩
 
-theorem Disparate.grow (r : Disparate E q n l η θ ζ K) (le : K ≤ J) :
-    Disparate E q n l η θ ζ J :=
+theorem Disparate.grow {χ : Option ℕ} (r : Disparate E q n l η θ ζ K χ) (le : K ≤ J) :
+    Disparate E q n l η θ ζ J χ :=
   ⟨fun a g p w t => r.apply a (le.trans g) p w t⟩
 
 theorem comparable [ProperSpace E] (seed : Frame E) (cuts : AnnularCuts E q D) (pe : 0 < η) :

@@ -24,14 +24,51 @@ variable {u' : ℕ}
 
 namespace Foot
 
-theorem wide_rows (seed : Frame E) (test : Tight.CloseTest E q D 4 1 ε)
-    (big : Middle.layers (defects q D) ≤ n)
+/-- The measured inner and outer rows, before asking for strict
+winners. The wide case uses the ordinary normal as its first axis. -/
+structure Data {χ : Option ℕ} {S : Sample E χ} (s : Scale E) (O T N : E)
+    (ε : ℝ) (A : Annuli n κ) (G : TestGraph S q) : Prop where
+  start : ∀ e, ∃ i, S.Hit i (G.x e) (G.y e) ∧ ‖S.Y s i-O‖ ≤ A.core
+  outer : ∀ k, ∀ e, ∃ i, S.Hit i (G.x e) (G.y e) ∧
+    ∃ r ∈ Icc (A.lo k) (A.hi k), Local.Along O T (S.Y s i) r ε
+  entry : ∀ i, ‖s.v (S.L (G.label i))‖ ≤ 4 ∧ Aligned N (s.A (S.L (G.label i)) O) 4 ε
+
+structure Test (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (q k : ℕ) (ε : ℝ) (χ : Option ℕ) : Prop where
+  pos : 0 < ε
+  small : ε ≤ 1
+  apply : ∀ {S : Sample E χ} {s : Scale E} {O T : E} {κ : ℝ} {n : ℕ} {A : Annuli n κ}
+    {g : Frame E}, Fine A ε → Transverse g T 1 0 → ‖T‖ = 1 → 1 ≤ ‖s.P g.e‖ →
+    Panel (S:=S) (q:=q) (Data s O T g.N ε A) (Fin n) k
+
+theorem plain (test : Tight.CloseTest E q D 4 1 ε) : Test E q (defects q D) ε none := by
+  refine ⟨test.pos,test.small,?_⟩
+  intro S s O T κ n A g fine dir unit axis
+  let order := fun k => slope s g O T (A.lo k) ∘ S.L
+  refine ⟨order,order,?_⟩
+  intro G z
+  have w : Annular s G O T ε A := by
+    constructor
+    · intro e
+      obtain ⟨i,h,r⟩ := z.start e
+      exact ⟨_,r,Sample.chart_win s G h⟩
+    · intro k e
+      obtain ⟨i,h,t,r,v⟩ := z.outer k e
+      exact ⟨_,r,_,v,Sample.chart_win s G h⟩
+  have eq (i) : G.sites i = S.L (G.label i) := by cases i <;> rfl
+  exact test.order w fine dir unit (by norm_num) axis
+    (fun i => by rw [eq]; exact (z.entry i).1) (fun i => by rw [eq]; exact (z.entry i).2)
+
+variable {χ : Option ℕ}
+
+theorem wide_rows (seed : Frame E) (test : Test E q k ε χ)
+    (big : Middle.layers k ≤ n)
     (f : Wide ε B R) (pe : 0 < η) (tiny : 240*θ ≤ η) (small : 10*B*θ ≤ η)
     (gap : 64 ≤ ε^2*K)
     (code : E → Fin m)
     (close : ∀ X Y, ‖X‖ ≤ 1 → ‖Y‖ ≤ 1 → code X = code Y → ‖X-Y‖ < ε/4)
     (many : Fintype.card (Fin m)*(n+1) < b) :
-    RangeRule E u' b (16*(Fintype.card (Fin m)^b*Display.cost n)) η α θ K (fun d r => R*d ≤ r) := by
+    RangeRule E u' b (16*(Fintype.card (Fin m)^b*Display.cost n)) η α θ K (fun d r => R*d ≤ r) χ := by
   refine ⟨?_⟩
   intro S N o u κ A F d t le pd w
   refine Sample.by_roles (S:=S) ?_ ?_
@@ -79,8 +116,11 @@ theorem wide_rows (seed : Frame E) (test : Tight.CloseTest E q D 4 1 ε)
     (A.gaps (e.strictMono (Fin.castSucc_lt_last k))).trans
       ((dist (Fin.last (n+1)) x y pin).1.trans (row _ _ _ pin).radius)
   have fine := f.fine gk size endpt p l
-  let order := fun k => slope s g (S.Y s i) T (V.lo k) ∘ S.L
-  refine Panel.anchored (q:=q) roles big pin ⟨order,order,?_⟩
+  have axis : 1 ≤ ‖s.P g.e‖ := by
+    have ne : s.N = N := rfl
+    rw [Scale.P,Scale.axis_apply,ne,← gn,g.Ne,mul_zero,zero_smul,add_zero,g.norme]
+  refine Panel.anchored (q:=q) roles big pin
+    ((test.apply (O:=S.Y s i) fine dir unit axis).mono ?_)
   rintro G ⟨h,a,rfl,rfl⟩
   let z : WideRows u U G η d R ε :=
     ⟨fun k e => pick k.castSucc (G.x e) (G.y e),
@@ -89,18 +129,20 @@ theorem wide_rows (seed : Frame E) (test : Tight.CloseTest E q D 4 1 ε)
      fun k a j g => (close _ _ (allunit _ _ _ (h a)).le (allunit _ _ _ (h g)).le
        ((tag k.castSucc _ _ (h a)).trans (tag j.castSucc _ _ (h g)).symm)).le⟩
   have tiny' := (row 0 _ _ pin).small t pe tiny
-  have wins := z.annular a f t (s:=s) rfl rfl pd gk p l
-  refine test.order wins fine dir unit (by norm_num) ?_
-    (fun k => (z.site a f t rfl rfl pd tiny' k).1) ?_
-  · have ne : s.N = N := rfl
-    rw [Scale.P,Scale.axis_apply,ne,← gn,g.Ne,mul_zero,zero_smul,add_zero,g.norme]
+  constructor
+  · intro j
+    exact ⟨_,(z.row 0 j).hit,f.inner t (s:=s) rfl rfl pd
+      (z.row 0 a) (z.large 0 a) (z.dist 0 a).2 (z.row 0 j) (z.large 0 j) (z.dist 0 j).2⟩
+  · intro k j
+    exact ⟨_,(z.row k.succ j).hit,z.measured a f t (s:=s) rfl rfl pd gk p l k j⟩
   · rw [gn]
-    exact fun k => (z.site a f t rfl rfl pd tiny' k).2
+    exact z.entry a f t (s:=s) rfl rfl pd tiny'
 
-theorem comparable [ProperSpace E] (seed : Frame E) (cuts : AnnularCuts E q D) (pe : 0 < η) :
+theorem comparable_with [ProperSpace E] (seed : Frame E) (c : Test E q k ε χ)
+    (charts : ∀ {K : ℝ}, 1 ≤ K → ∃ n l κ, ∀ u, ChartRule E u n l K κ χ)
+    (pe : 0 < η) :
     ∃ α₀ θ₀ : ℝ, 0 < α₀ ∧ 0 < θ₀ ∧ ∀ {α θ ζ}, α ≤ α₀ → θ ≤ θ₀ → ζ ≤ 1/2 →
-      ∃ n l K, ∀ u, Comparable E u n l η α θ ζ K := by
-  obtain ⟨ε,c⟩ := Tight.uniform cuts (by norm_num : (1:ℝ) ≤ 4) (by norm_num : (0:ℝ) < 1)
+      ∃ n l K, ∀ u, Comparable E u n l η α θ ζ K χ := by
   obtain ⟨B,R,f⟩ := wide c.pos c.small
   have p := f.pb
   have pr : 0 < R := by linarith only [f.far]
@@ -109,7 +151,7 @@ theorem comparable [ProperSpace E] (seed : Frame E) (cuts : AnnularCuts E q D) (
   have big : 10 ≤ C := le_max_left _ _
   have g : max (10/η) (max (8*R) (5*R^2)) ≤ C := le_max_right _ _
   have z := (le_max_right _ _).trans g
-  obtain ⟨n,l,J,rule⟩ := Chart.chart_rule cuts seed (show 1 ≤ 4*C by linarith only [big])
+  obtain ⟨n,l,J,rule⟩ := charts (show 1 ≤ 4*C by linarith only [big])
   obtain ⟨m,code,close⟩ := mesh E 1 (by positivity : 0 < ε/4)
   let K := max 2 (max (2*(6+3000/η)*J) (64/ε^2))
   have large : 2 ≤ K := le_max_left _ _
@@ -128,6 +170,12 @@ theorem comparable [ProperSpace E] (seed : Frame E) (cuts : AnnularCuts E q D) (
   have w (u : ℕ) := wide_rows (u':=u) (α:=α) seed c le_rfl f pe e
     (by linarith only [(le_div_iff₀ (by positivity)).mp lo]) h code close (Nat.lt_succ_self _)
   exact ⟨_,_,K,fun u => range_split small (v u) (w u) (by linarith only [large])⟩
+
+theorem comparable [ProperSpace E] (seed : Frame E) (cuts : AnnularCuts E q D) (pe : 0 < η) :
+    ∃ α₀ θ₀ : ℝ, 0 < α₀ ∧ 0 < θ₀ ∧ ∀ {α θ ζ}, α ≤ α₀ → θ ≤ θ₀ → ζ ≤ 1/2 →
+      ∃ n l K, ∀ u, Comparable E u n l η α θ ζ K := by
+  obtain ⟨_,c⟩ := Tight.uniform cuts (by norm_num : (1:ℝ) ≤ 4) (by norm_num : (0:ℝ) < 1)
+  exact comparable_with seed (plain c) (fun h => Chart.chart_rule cuts seed h) pe
 
 end Foot
 

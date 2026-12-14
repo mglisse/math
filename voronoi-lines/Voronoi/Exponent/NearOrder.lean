@@ -13,21 +13,22 @@ namespace Voronoi.Exponent.Nearest
 open Finset Count Polar
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {q D : ℕ} {S : Sample E} {C H γ K c : ℝ} {N : E}
-variable {p : Test E q}
+variable {q D : ℕ} {S : Sample E χ} {C H γ K c : ℝ} {N : E}
+variable {p : Test E q χ}
 
-def DiameterBand (C H : ℝ) (S : Sample E) := Along C H S ∧ OneBand S.M S.d
-def ByAxis (C H c : ℝ) (S : Sample E) :=
+def DiameterBand (C H : ℝ) (S : Sample E χ) := Along C H S ∧ OneBand S.M S.d
+def ByAxis (C H c : ℝ) (S : Sample E χ) :=
   SmallDiameter H S ∧ ∃ N, Axis S N C ∧ CloseAxis S N c
-def HeightBand (C H c γ : ℝ) (S : Sample E) :=
+def HeightBand (C H c γ : ℝ) (S : Sample E χ) :=
   SmallDiameter H S ∧ SomeSmall S γ ∧
   ∃ N, Axis S N C ∧ CloseAxis S N c ∧ OneBand S.M (S.Z N)
-def AllLarge (γ : ℝ) (S : Sample E) := ∀ i ∈ S.M, ∀ x ∈ i, γ*S.d i ≤ ‖S.Q i x‖
+def AllLarge (γ : ℝ) (S : Sample E χ) := ∀ i ∈ S.M, ∀ x ∈ i, γ*S.d i ≤ ‖S.Q i x‖
 
 namespace ByAxis
 
-theorem data (p : Test E q) (a : Axis S N C) (big : 201 ≤ C)
+theorem data (p : Test E q χ) (a : Axis S N C) (big : 201 ≤ C)
     (sm : SmallDiameter H S) (large : 2*C ≤ H) (hcap : 2*C ≤ p.δ*H)
     (near : CloseAxis S N c) (tiny : c ≤ 1/100)
     (foot : SomeSmall S γ) (cut : 100*20100*γ ≤ 1)

@@ -10,9 +10,11 @@ open Finset Exponent Exponent.Count Nearest
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
+
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {q k n m b l : ℕ} {S : Sample E} {N : E}
-variable {p : Polar.Test E q} {H K D : ℝ} {i j : Finset S.label}
+variable {q k n m b l : ℕ} {S : Sample E χ} {N : E}
+variable {p : Polar.Test E q χ} {H K D : ℝ} {i j : Finset S.label}
 variable {X : Finset S.label → E} {g : Finset S.label → Finset S.label}
 
 namespace Scene
@@ -21,7 +23,7 @@ include s
 
 theorem close_count (hj : j ∈ S.M) {w : Annuli b K} {R : ℝ} (enough : 32*cut p*R < K)
     (pk : 0 < K) (f : Fin n → Fin b) (mono : StrictMono f)
-    (check : ∀ {T : Sample E} {N : E}, Tall.Band T N (2*radius p) →
+    (check : ∀ {T : Sample E χ} {N : E}, Tall.Band T N (2*radius p) →
       ∀ B : Series T (T.Z N) n R, Sparse univ B.record q l) :
     Sparse univ (fun x y => ∀ t, observation S X g j p w true (f t) x y) q l := by
   let G := fun x y => ∀ t, observation S X g j p w true (f t) x y

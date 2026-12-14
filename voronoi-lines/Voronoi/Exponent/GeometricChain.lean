@@ -13,6 +13,7 @@ namespace Voronoi.Exponent.Nearest
 open Finset Count
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {ι E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable {m b q : ℕ} {R K x y : ℝ} {dir : Bool}
 
@@ -80,9 +81,9 @@ end Chain
 
 namespace Polar
 
-variable {S : Sample E} {F : S.label → S.label → Prop} {N : E} {k : ℕ}
+variable {S : Sample E χ} {F : S.label → S.label → Prop} {N : E} {k : ℕ}
 
-theorem Test.chain {l : ℕ} (p : Test E q) (bound : p.Controls S l) (unit : ‖N‖ = 1) (pos : 1 < R)
+theorem Test.chain {l : ℕ} (p : Test E q χ) (bound : p.Controls S l) (unit : ‖N‖ = 1) (pos : 1 < R)
     (pk : 0 < k) (size : p.b*k ≤ m) (large : p.K ≤ R^k)
     (A : Fin m → Finset (Finset S.label))
     (ok : Chain A (β S N) dir R) (positive : ∀ t, ∀ i ∈ A t, 0 < β S N i)

@@ -58,7 +58,7 @@ theorem other (g : F x y) (a : f₀ = true)
     (sep : Separated τ S) (le : η+δ ≤ τ) : Huge S η x := by
   intro i hi hx
   obtain ⟨z,h,_,v⟩ := w.choice g hi hx
-  have s := (sep i hi x hx z h.right h.ne).2
+  have s : τ*S.d i ≤ dist (S.Q i x) (S.Q i z) := (sep i hi).2 x hx z h.right h.ne
   rw [dist_eq_norm] at s
   have u : ‖S.Q i z‖ ≤ δ*S.d i := of_decide_eq_true (v.trans a)
   linarith only [s,u,norm_sub_le (S.Q i x) (S.Q i z),

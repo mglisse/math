@@ -13,6 +13,7 @@ namespace Voronoi.Exponent
 open Finset
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable {q b : ℕ} {K δ : ℝ}
 
@@ -60,7 +61,7 @@ theorem Solved.mesh [ProperSpace E] {P Q : Sample E → Prop} (next : Solved Q q
 
 namespace Series
 
-variable {S : Sample E} {f : Finset S.label → ℝ} (A : Series S f b K)
+variable {S : Sample E χ} {f : Finset S.label → ℝ} (A : Series S f b K)
 
 theorem extrema (g : Finset S.label → ℝ) :
     ∃ (m M : Fin b → Finset S.label), (∀ t, m t ∈ A.part t) ∧ (∀ t, M t ∈ A.part t) ∧

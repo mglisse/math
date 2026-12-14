@@ -32,7 +32,7 @@ theorem many (G : TestGraph S q) (D : ℕ) :
   Nat.lt_succ_of_le (Nat.add_le_add_left
     (Nat.add_le_add (Nat.pow_le_pow_left G.capL 2) (Nat.pow_le_pow_left G.capR 2)) _)
 
-noncomputable def tag (S : Sample E) (N : E) (code : E → Fin b)
+noncomputable def tag {χ : Option ℕ} (S : Sample E χ) (N : E) (code : E → Fin b)
     (i : Finset S.label) (x y : S.label) :=
   (code (S.L x).u,code (S.L y).u,code (S.T N i))
 

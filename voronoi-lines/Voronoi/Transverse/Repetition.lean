@@ -52,12 +52,12 @@ theorem offsets (next : 0 < t) (h : i ∈ A.part t)
 include a p d small in
 theorem read (next : 0 < t) (h : i ∈ A.part t)
     (e : mixed A δ η x y) (m : S.Hit i x y) : Reading S i x y K η ε := by
-  have g := a.sep i m.mem x m.left y m.right m.ne
+  obtain ⟨u,hu,v,hv,g⟩ := (a.sep i m.mem).1
   refine ⟨m,a.pose _ m.mem,?_,(e.1.1 i m.mem m.left).trans
     (mul_le_mul_of_nonneg_right small (S.positive_d i m.mem).le),e.1.2 i m.mem m.right,
     a.offsets d next h e⟩
-  rw [p.bound]
-  exact across p.positive (S.L x).unit (S.L y).unit g.1
+  exact ⟨4/τ,div_pos (by norm_num) p.positive,p.bound,u,hu,v,hv,
+    across p.positive (S.L u).unit (S.L v).unit g⟩
 
 def Last (A : Series S S.d (b+2) R) (δ η : ℝ) (j : Finset S.label) : Prop :=
   j ∈ A.part (Fin.last (b+1)) ∧ ∃ x y, mixed A δ η x y ∧ S.Hit j x y

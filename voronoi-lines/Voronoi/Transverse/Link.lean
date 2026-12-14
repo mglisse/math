@@ -27,7 +27,7 @@ theorem sum_square (h : Pose S i) (k : Pose S j)
   have a := h.power hx mz
   have b := k.power hz (mx.trans p)
   rw [← neg_sub,inner_neg_left] at a
-  linarith only [a,b,error _ _ (view S i) (view S j) mx mz]
+  linarith only [a,b,drift _ _ (view S i) (view S j) mx mz]
 
 structure Link (S : Sample R3) (i j : Finset S.label) (x y w z : S.label)
     (K η ε B : ℝ) : Prop where
@@ -58,24 +58,6 @@ theorem joint {l a} (hl : l = x ∨ l = y) (ha : a = w ∨ a = z) :
   refine (sum_square h.first.pose h.last.pose (h.first.hit.mem_of hl)
     (h.last.hit.mem_of ha) h.order u (h.common _ ha)).trans ?_
   linarith only [h.bound,le_mul_of_one_le_left h.first.pose.ma.le h.plan.big]
-
-theorem tilt {a} (ha : a = w ∨ a = z) :
-    (aim S i a)^2 ≤ 100000*B*aperture S i^2 +
-      4*aperture S i*‖view S i-view S j‖ := by
-  apply le_of_mul_le_mul_left _ h.first.pose.length
-  have b : ‖S.X i‖*aperture S i^2 = mass S i := by
-    rw [sq,← mul_assoc,h.first.pose.spread,mass]
-  rw [mul_add,mul_left_comm,b,← mul_assoc ‖S.X i‖ (4*_),mul_left_comm ‖S.X i‖,
-    h.first.pose.spread]
-  linarith only [h.joint (.inl rfl) ha,mul_nonneg h.last.pose.length.le (sq_nonneg (aim S j x))]
-
-theorem via (q : ℝ) (left : aim S i w ≤ q) (right : aim S i z ≤ q) :
-    ‖view S i-view S j‖ ≤ K*(2*q+402*B*aperture S i) := by
-  apply (h.last.transverse _ _ h.first.pose.unit h.last.pose.unit h.cap).trans
-  apply mul_le_mul_of_nonneg_left _ h.plan.pk.le
-  change aim S i w+aim S i z+aim S j w+aim S j z ≤ _
-  linarith only [left,right,h.last.pose.projection h.last.hit.left,
-    h.last.pose.projection h.last.hit.right,h.short]
 
 end Link
 

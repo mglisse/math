@@ -14,11 +14,12 @@ namespace Voronoi.Exponent.Nearest
 open Finset Count Layers
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {F : S.label → S.label → Prop} {x y : S.label}
+variable {S : Sample E χ} {F : S.label → S.label → Prop} {x y : S.label}
 variable {q b : ℕ}
 
-structure RoleGraph (S : Sample E) (F : S.label → S.label → Prop)
+structure RoleGraph (S : Sample E χ) (F : S.label → S.label → Prop)
     (r s : Fin (S.k+2)) : Prop where
   diff : r ≠ s
   color : ∀ ⦃x y⦄, F x y → S.color x = r ∧ S.color y = s
@@ -63,10 +64,11 @@ open Angular
 variable {p : Parameters E q} {a c : Fin b → ℝ}
 variable {f : Frame E} {L : S.label → Site E} {r s : Fin (S.k+2)}
 
-def Ranked (S : Sample E) (F : S.label → S.label → Prop) :=
+def Ranked (S : Sample E χ) (F : S.label → S.label → Prop) :=
   ∀ ⦃i j k l⦄, F i j → F k l → ‖(S.L i).p‖ ≤ ‖(S.L l).p‖
 
-theorem graph (p : Parameters E q) (I : Intervals p a c) (roles : RoleGraph S F r s)
+theorem graph {S : Sample E} {F : S.label → S.label → Prop} {L : S.label → Site E}
+    {r s : Fin (S.k+2)} (p : Parameters E q) (I : Intervals p a c) (roles : RoleGraph S F r s)
     (rank : Ranked S F) (same : ∀ i, (S.L i).Same (L i))
     (front : ∀ i, 0 ≤ inner ℝ (L i).u f.e)
     (t : Fin b) (T : Fin p.d.count ↪o Fin b) (earlier : ∀ k, t < T k)

@@ -9,8 +9,9 @@ namespace Voronoi.Exponent.NearFoot
 open Set Finset Count Height Nearest
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {N M X Y : E} {i j : Finset S.label} {x y : S.label}
+variable {S : Sample E χ} {N M X Y : E} {i j : Finset S.label} {x y : S.label}
 variable {α β K H C t d r δ η ε θ γ μ : ℝ} {q n b : ℕ}
 
 variable {o : Finset S.label} {u : Node S N} {κ ζ : ℝ} {A : Annuli n κ}
@@ -81,17 +82,17 @@ theorem Rows.select (w : Rows u η d A V x y) (e : Fin b ↪o Fin n) :
     Rows u η d (A.select e) V x y := fun k => w (e k)
 
 structure RangeRule (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (q n l : ℕ) (η α θ K : ℝ) (P : ℝ → ℝ → Prop) : Prop where
-  apply : ∀ {S : Sample E} {N : E} {o : Finset S.label} {u : Node S N}
+    (q n l : ℕ) (η α θ K : ℝ) (P : ℝ → ℝ → Prop) (χ : Option ℕ := none) : Prop where
+  apply : ∀ {S : Sample E χ} {N : E} {o : Finset S.label} {u : Node S N}
     {κ : ℝ} {A : Annuli n κ} {F : S.label → S.label → Prop} {d : ℝ},
     Prepared S N α θ o → K ≤ κ → 0 < d →
     (∀ ⦃x y⦄, F x y → Rows u η d A (fun i => P d (S.d i)) x y) → Sparse univ F q l
 
 theorem range_split (tiny : ζ ≤ 1/2)
-    (lo : RangeRule E q m l η α θ K (fun d r => r ≤ R*d))
-    (hi : RangeRule E q D L η α θ K (fun d r => R*d ≤ r))
+    (lo : RangeRule E q m l η α θ K (fun d r => r ≤ R*d) χ)
+    (hi : RangeRule E q D L η α θ K (fun d r => R*d ≤ r) χ)
     (one : 1 ≤ K) :
-    Comparable E q (2*(m+D)+1) (2^(2*(m+D)+1)*(l+L)) η α θ ζ K := by
+    Comparable E q (2*(m+D)+1) (2^(2*(m+D)+1)*(l+L)) η α θ ζ K χ := by
   refine ⟨?_⟩
   intro S N o u κ A F d s gap pd w
   let V (t : Bool) (i : Finset S.label) := if t then R*d ≤ S.d i else S.d i ≤ R*d

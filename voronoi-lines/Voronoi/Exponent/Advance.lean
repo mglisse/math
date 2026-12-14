@@ -15,22 +15,23 @@ namespace Voronoi.Exponent.Nearest
 open Finset Count LiftedSlice
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {q b N : ℕ} {K C c : ℝ} {S : Sample E}
+variable {q b N : ℕ} {K C c : ℝ} {S : Sample E χ}
 variable {i j : Finset S.label} {x y : S.label}
 
 namespace Sample
 
-theorem positive_d (s : Sample E) : ∀ i ∈ s.M, 0 < s.d i :=
+theorem positive_d (s : Sample E χ) : ∀ i ∈ s.M, 0 < s.d i :=
   fun i hi => (s.s.mark i hi).pos
 
-theorem positive_r (s : Sample E) : ∀ i ∈ s.M, 0 < s.r i :=
+theorem positive_r (s : Sample E χ) : ∀ i ∈ s.M, 0 < s.r i :=
   fun i hi => (s.s.mark i hi).positive
 
 theorem ball (hi : i ∈ S.M) (hx : x ∈ i) (j : Finset S.label) (y : S.label) :
     ‖S.X i-S.Q i x‖^2 ≤ ‖S.X i-S.Q j y‖^2 :=
   pow_le_pow_left₀ (norm_nonneg _)
-    (((exact_iff.mp (S.s.mark _ hi).wins) x).mp hx y ((S.L y).station (S.X j))) 2
+    ((S.s.mark _ hi).wins.nearest hx y ((S.L y).station (S.X j))) 2
 
 theorem far (hi : i ∈ S.M) : ∃ x ∈ i, S.d i/2 ≤ ‖S.Q i x‖ := by
   obtain ⟨x,hx,p⟩ := (S.s.mark i hi).far 0
@@ -39,7 +40,7 @@ theorem far (hi : i ∈ S.M) : ∃ x ∈ i, S.d i/2 ≤ ‖S.Q i x‖ := by
 
 end Sample
 
-theorem Series.advancing_with (a : Series S S.d (2*b) K) {rate : ℝ} (test : MovingTest E q rate)
+theorem Series.advancing_with (a : Series S S.d (2*b) K) {rate : ℝ} (test : MovingTest E q rate χ)
     (many : test.need ≤ b)
     (pc : 0 < c) (pC : 0 < C) (separation : rate*C ≤ c*K)
     (upper : ∀ i ∈ S.M, ∀ x ∈ i, ‖S.Q i x‖ ≤ C*S.d i)
@@ -78,7 +79,7 @@ theorem Series.advancing_with (a : Series S S.d (2*b) K) {rate : ℝ} (test : Mo
     obtain ⟨j,hj,m⟩ := g (sel t)
     exact ⟨j,m,fun _ e => bd t j hj _ (m.mem_of e)⟩
 
-theorem Series.advancing (a : Series S S.d (2*b) K) (f : Frame E)
+theorem Series.advancing {S : Sample E} (a : Series S S.d (2*b) K) (f : Frame E)
     (components : Uniform E q N) (many : length q N ≤ b)
     (pc : 0 < c) (pC : 0 < C) (separation : C ≤ c*K)
     (upper : ∀ i ∈ S.M, ∀ x ∈ i, ‖S.Q i x‖ ≤ C*S.d i)
@@ -89,7 +90,7 @@ theorem Series.advancing (a : Series S S.d (2*b) K) (f : Frame E)
 
 /-- Here the same lower and upper tests work at every one of the
 listed blocks. The bounds only need to hold for the two endpoints. -/
-theorem Series.progress_with (a : Series S S.d b K) {rate : ℝ} (test : MovingTest E q rate)
+theorem Series.progress_with (a : Series S S.d b K) {rate : ℝ} (test : MovingTest E q rate χ)
     (many : test.need ≤ b)
     (pc : 0 < c) (pC : 0 < C) (small : c ≤ C) (separation : rate*C ≤ c*K)
     {G : S.label → S.label → Prop}
@@ -111,7 +112,7 @@ theorem Series.progress_with (a : Series S S.d b K) {rate : ℝ} (test : MovingT
       ⟨(mul_le_mul_of_nonneg_left p pc.le).trans (w k h).1,
       (w k h).2.trans (mul_le_mul_of_nonneg_left r pC.le)⟩⟩
 
-theorem Series.progress (a : Series S S.d b K) (f : Frame E)
+theorem Series.progress {S : Sample E} (a : Series S S.d b K) (f : Frame E)
     (components : Uniform E q N) (many : length q N ≤ b)
     (pc : 0 < c) (pC : 0 < C) (small : c ≤ C) (separation : C ≤ c*K)
     {G : S.label → S.label → Prop}

@@ -12,8 +12,9 @@ namespace Voronoi.Exponent.Nearest
 
 open Finset Height
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {q : ℕ} {S : Sample E} {C H D : ℝ} {N : E}
+variable {q : ℕ} {S : Sample E χ} {C H D : ℝ} {N : E}
 variable {i : Finset S.label} {x : S.label}
 
 theorem Solved.normalize {P Q : Sample E → Prop} (next : Solved Q q)

@@ -13,20 +13,21 @@ namespace Voronoi.Exponent.Nearest
 open Finset Count Budget
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable {q N : ℕ}
 
-def Positioned (S : Sample E) : Prop :=
+def Positioned (S : Sample E χ) : Prop :=
   ∀ i ∈ S.M, ∀ x ∈ i, ‖S.Q i x‖ ≤ 201*S.d i
 
 namespace Positions
 
-def Ready (S : Sample E) : Prop :=
+def Ready (S : Sample E χ) : Prop :=
   ∃ (x : Finset S.label → E) (g : Finset S.label → Finset S.label),
     (∀ i ∈ S.M, ∀ y ∈ i, dist (S.Q i y) (x i) ≤ S.d i) ∧
     Grouping.Class S.M x (fun i => 100*S.d i) g
 
-variable {S : Sample E} {x : Finset S.label → E} {g : Finset S.label → Finset S.label}
+variable {S : Sample E χ} {x : Finset S.label → E} {g : Finset S.label → Finset S.label}
 
 theorem at_origin (spread : ∀ i ∈ S.M, ∀ y ∈ i, dist (S.Q i y) (x i) ≤ S.d i)
     (G : Grouping.Class S.M x (fun i => 100*S.d i) g) (i : Finset S.label) :
@@ -38,13 +39,15 @@ theorem at_origin (spread : ∀ i ∈ S.M, ∀ y ∈ i, dist (S.Q i y) (x i) ≤
   rw [div_one,← e]
   change ‖((S.L y).inUnits (x (g j)) 1).foot (Site.moved (x (g j)) 1 (S.X j))‖ ≤ _
   rw [Site.moved,inv_one,one_smul]
-  exact G.foot_inner m rfl (spread j m y hy)theorem terminal (spread : ∀ i ∈ S.M, ∀ y ∈ i, dist (S.Q i y) (x i) ≤ S.d i)
+  exact G.foot_inner m rfl (spread j m y hy)
+
+theorem terminal (spread : ∀ i ∈ S.M, ∀ y ∈ i, dist (S.Q i y) (x i) ≤ S.d i)
     (G : Grouping.Class S.M x (fun i => 100*S.d i) g) (i : Finset S.label) :
     Represents Positioned (S.piece (x ∘ g) i) := by
   apply Sample.represents_inUnits _ (x (g i)) one_pos
   exact at_origin spread G i
 
-theorem early_with {rate K : ℝ} (test : LiftedSlice.MovingTest E q rate) (gap : 4*rate < K)
+theorem early_with {rate K : ℝ} (test : LiftedSlice.MovingTest E q rate χ) (gap : 4*rate < K)
     (spread : ∀ i ∈ S.M, ∀ y ∈ i, dist (S.Q i y) (x i) ≤ S.d i)
     (G : Grouping.Class S.M x (fun i => 100*S.d i) g) {i : Finset S.label} (hi : i ∈ S.M)
     (a : Annuli test.need K) :
@@ -77,7 +80,8 @@ theorem early_with {rate K : ℝ} (test : LiftedSlice.MovingTest E q rate) (gap 
     exact ⟨(div_le_div_of_nonneg_right h (by norm_num : (0:ℝ) ≤ 2)).trans b,
       c.trans (mul_le_mul_of_nonneg_left k (by norm_num))⟩
 
-theorem early (f : Frame E) (components : LiftedSlice.Uniform E q N)
+theorem early {S : Sample E} {x : Finset S.label → E} {g : Finset S.label → Finset S.label}
+    (f : Frame E) (components : LiftedSlice.Uniform E q N)
     (spread : ∀ i ∈ S.M, ∀ y ∈ i, dist (S.Q i y) (x i) ≤ S.d i)
     (G : Grouping.Class S.M x (fun i => 100*S.d i) g) {i : Finset S.label} (hi : i ∈ S.M)
     (a : Annuli (LiftedSlice.length q N) 10) :

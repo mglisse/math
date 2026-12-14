@@ -9,8 +9,9 @@ namespace Voronoi.Exponent.NearFoot
 open Set Finset Count Height Nearest
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {N M X Y : E} {i j : Finset S.label} {x y : S.label}
+variable {S : Sample E χ} {N M X Y : E} {i j : Finset S.label} {x y : S.label}
 variable {α β K H C t d r δ η ε θ γ μ : ℝ} {q n b : ℕ}
 
 variable {o : Finset S.label} {u : Node S N} {κ ζ : ℝ} {A : Annuli n κ}
@@ -20,8 +21,8 @@ def Chain (u : Node S N) (A : Annuli n κ) (ζ : ℝ) (x y : S.label) :=
   u.Packed A x y ∧ ∀ k, A.hi k ≤ ζ*u.cost y
 
 structure Comparable (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (q n l : ℕ) (η α θ ζ K : ℝ) : Prop where
-  apply : ∀ {S : Sample E} {N : E} {o : Finset S.label} {u : Node S N}
+    (q n l : ℕ) (η α θ ζ K : ℝ) (χ : Option ℕ := none) : Prop where
+  apply : ∀ {S : Sample E χ} {N : E} {o : Finset S.label} {u : Node S N}
     {κ : ℝ} {A : Annuli n κ} {F : S.label → S.label → Prop} {d : ℝ},
     Prepared S N α θ o → K ≤ κ → 0 < d →
     (∀ ⦃x y⦄, F x y → Chain u A ζ x y ∧ u.cost x ≤ u.cost y ∧
@@ -35,8 +36,8 @@ def Banded (u : Node S N) (F : S.label → S.label → Prop) (q l : ℕ) (η : �
 /-- After the direction choices, each label needs two ordinary bands.
 The remaining edges have bounded degree on their larger side. -/
 structure Disparate (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (q n l : ℕ) (η θ ζ K : ℝ) : Prop where
-  apply : ∀ {S : Sample E} {N : E} {o : Finset S.label} {u : Node S N}
+    (q n l : ℕ) (η θ ζ K : ℝ) (χ : Option ℕ := none) : Prop where
+  apply : ∀ {S : Sample E χ} {N : E} {o : Finset S.label} {u : Node S N}
     {κ α : ℝ} {A : Annuli n κ} {F : S.label → S.label → Prop} {a c : Fin (S.k+2)} {t : ℕ},
     Prepared S N α θ o → K ≤ κ → RoleGraph S F a c →
     (∀ ⦃x y⦄, F x y → Chain u A ζ x y ∧ u.cost x ≤ u.cost y) →
@@ -50,7 +51,7 @@ theorem Chain.take (r : Chain u A ζ x y) (le : m ≤ n) :
   ⟨r.1.select _,fun k => r.2 (firstN le k)⟩
 
 theorem large_costs
-    (low : Comparable E q m l η α θ ζ K) (high : Disparate E q D L η θ ζ K)
+    (low : Comparable E q m l η α θ ζ K χ) (high : Disparate E q D L η θ ζ K χ)
     (s : Prepared S N α θ o) (gap : K ≤ κ) (lm : m ≤ n) (ld : D ≤ n)
     (cover : ∀ ⦃x y⦄, F x y → u.Packed A x y ∧
       ∀ k, A.hi k ≤ ζ*max (u.cost x) (u.cost y)) :

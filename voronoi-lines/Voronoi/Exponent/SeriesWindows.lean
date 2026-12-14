@@ -13,8 +13,9 @@ namespace Voronoi.Exponent.Nearest.Series
 open Finset Set
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {f : Finset S.label → ℝ} {M R K : ℝ} {b n : ℕ}
+variable {S : Sample E χ} {f : Finset S.label → ℝ} {M R K : ℝ} {b n : ℕ}
 
 def middle (j : Fin n) : Fin (n+2) := ⟨j.val+1,by omega⟩
 

@@ -1,4 +1,5 @@
 import Voronoi.Transverse.Scene
+import Voronoi.Short.Repeated
 
 /-!
 # Common pairs surviving a restriction of the marks
@@ -17,27 +18,13 @@ variable {τ ε B D₀ : ℝ} {u v X Y U V : R3} {i j : Finset S.label} {x y : S
 
 variable {F : S.label → S.label → Prop} {U : Finset (Finset S.label)}
 
-/-- With a common edge one can keep just the witnesses. The ambient
-set of competitors is unchanged, so the exact-winner equations persist. -/
 theorem retain (sub : U ⊆ S.M) (part : Fin b → Finset (Finset S.label))
     (ne : ∃ x y, F x y)
     (pick : ∀ ⦃x y⦄, F x y → ∀ t, ∃ i ∈ part t, i ∈ U ∧ S.Hit i x y)
     (gaps : ∀ ⦃t u⦄, t < u → ∀ i ∈ part t, i ∈ U → ∀ j ∈ part u, j ∈ U →
        K*S.d i < S.d j) :
-    ∃ A : Series (S.within U sub) S.d b K, ∀ ⦃x y⦄, F x y → A.record x y := by
-  let T := S.within U sub
-  let f := fun t => (part t).filter fun i => i ∈ U
-  have full (t) : (f t).Nonempty := by
-    obtain ⟨x,y,h⟩ := ne
-    obtain ⟨i,a,c,_⟩ := pick h t
-    exact ⟨i,mem_filter.mpr ⟨a,c⟩⟩
-  have k (t) : f t ⊆ T.M := fun _ h => (mem_filter.mp h).2
-  let A : Series T S.d b K := ⟨f,k,full,fun _ _ lt i hi j hj =>
-    gaps lt _ (mem_filter.mp hi).1 (k _ hi) _ (mem_filter.mp hj).1 (k _ hj)⟩
-  refine ⟨A,?_⟩
-  intro x y g t
-  obtain ⟨i,a,c,h⟩ := pick g t
-  exact ⟨i,mem_filter.mpr ⟨a,c⟩,c,h.left,h.right,h.ne⟩
+    ∃ A : Series (S.within U sub) S.d b K, ∀ ⦃x y⦄, F x y → A.record x y :=
+  keep_series (z:=S.d) sub part ne pick gaps
 
 theorem narrow (A : Series S S.d b K) (sub : U ⊆ S.M)
     (ne : ∃ x y, F x y)
@@ -49,10 +36,14 @@ theorem narrow (A : Series S S.d b K) (sub : U ⊆ S.M)
       exact ⟨i,h,e,m⟩)
     (fun _ _ lt i hi _ j hj _ => A.gaps lt i hi j hj)
 
-/-- The geometric assumptions are local to the support of an observation. -/
+/-- The projections must be separated relative to their diameter. One
+pair of separated directions at the mark suffices. -/
+def quality (L : α → Site R3) (τ : ℝ) (i : Finset α) (X : R3) (d : ℝ) : Prop :=
+  (∃ x ∈ i, ∃ y ∈ i, |inner ℝ (L x).u (L y).u| ≤ 1-τ) ∧
+  ∀ x ∈ i, ∀ y ∈ i, x ≠ y → τ*d ≤ dist ((L x).foot X) ((L y).foot X)
+
 def Separated (τ : ℝ) (S : Sample R3) : Prop :=
-  ∀ i ∈ S.M, ∀ x ∈ i, ∀ y ∈ i, x ≠ y →
-    |inner ℝ (S.L x).u (S.L y).u| ≤ 1-τ ∧ τ*S.d i ≤ dist (S.Q i x) (S.Q i y)
+  ∀ i ∈ S.M, quality S.L τ i (S.X i) (S.d i)
 
 theorem Separated.sub (h : Separated τ S) (u : U ⊆ S.M) : Separated τ (S.within U u) :=
   fun i hi => h i (u hi)
@@ -60,15 +51,15 @@ theorem Separated.sub (h : Separated τ S) (u : U ⊆ S.M) : Separated τ (S.wit
 /-- Constants fixed before the orders or the sample size are chosen. -/
 structure Parameters (τ K η ε B : ℝ) extends Ratios K η ε B where
   positive : 0 < τ
-  bound : K = 4/τ
+  bound : K = cone (4/τ)
   small_angle : η ≤ 1/4
   short_chord : 4*η ≤ τ
   small_offset : 0 < ε
 
 theorem parameters (p : 0 < τ) : ∃ K η ε B, Parameters τ K η ε B := by
-  let K := 4/τ
+  let K := cone (4/τ)
   let η := min (τ/4) (1/4)
-  have pk : 0 < K := by unfold K; positivity
+  have pk : 0 < K := cone_pos (by positivity)
   have pe : 0 < η := by unfold η; positivity
   have sm : η ≤ 1/4 := min_le_right _ _
   let ε := min (η/4) (η^2/(10000*K))

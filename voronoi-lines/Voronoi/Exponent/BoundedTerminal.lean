@@ -8,8 +8,9 @@ namespace Voronoi.Exponent
 
 open Set Finset Local Nearest
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {s : Scale E} {C K D : ℝ} {i : Finset S.label} {q m : ℕ}
+variable {S : Sample E χ} {s : Scale E} {C K D : ℝ} {i : Finset S.label} {q m : ℕ}
 
 namespace Scale
 

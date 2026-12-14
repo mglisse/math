@@ -4,12 +4,12 @@
 
 **A refinement at all scales.** The [interval proof](INTERVALS.md) gives the estimate below in one diameter band. Here it holds over all bands together, under two local separation assumptions. The [upper bound for arbitrary lines](EXPONENT.md) uses neither assumption.
 
-**Theorem.** Take pairwise skew lines, and one mark for each member of a family of different exact triples or of different exact quartets, as in [Section 1 of the main proof](EXPONENT.md). Write $P$ for the number of different pairs in the sets. Fix $`\tau>0`$. Suppose every pair $i,j$ at each mark $X$ satisfies
-```math
-           |u_i\cdot u_j|\le 1-\tau,\qquad
-           |q_i(X)-q_j(X)|\ge \tau d_X,
-```
-where $`u_i`$ is a unit direction of the line, $`q_i`$ the orthogonal projection of $X$ onto it and $`d_X`$ the diameter of all the marked contacts. Then for every $`\epsilon>0`$ the number of marks is
+**Theorem.** Take pairwise skew lines, and one mark for each member of a family of different exact triples or of different exact quartets, as in [Section 1 of the main proof](EXPONENT.md). Write $P$ for the number of different pairs in the sets. Fix $`\tau>0`$. For each mark $X$ let $`q_i(X)`$ be its orthogonal projection onto winning line $i$, let $`u_i`$ be a unit direction of that line, and let $`d_X`$ be the diameter of all its winning feet. Suppose that at each mark
+
+* every pair of different winners satisfies $`|q_i(X)-q_j(X)|\ge \tau d_X`$, and
+* **at least one pair** of winners satisfies $`|u_i\cdot u_j|\le 1-\tau`$.
+
+Then for every $`\epsilon>0`$ the number of marks is
 ```math
                               O_{\tau,\epsilon}\big(P(1+\log n)^\epsilon\big).
 ```
@@ -39,12 +39,30 @@ for a fixed $`0<\eta\le1`$. We need only the direction hypothesis of the theorem
 ```
 The constants are independent of any further increase in the bound required on $r/d$.
 
-**Transversality.** For any tested pair $i,j$ and unit vectors $U,V$ in the cap,
+**Comparing views.** We first prove a fact about any two of the remaining witnesses $`X=L_X U`$ and $`Y=L_Y V`$, even in the same step. They may have different tested pairs. The claim is
 ```math
-              |U-V|\lesssim
-              |u_i\cdot U|+|u_j\cdot U|+|u_i\cdot V|+|u_j\cdot V|.    \qquad\text{(T1)}
+                        \Delta:=|U-V|\lesssim a_X+a_Y .              \qquad\text{(T1)}
 ```
-Indeed $U+V,U-V$ are perpendicular and $`|U+V|\ge1`$. If the right side were smaller than $`\tau |U-V|/4`$, the two line directions would have very small components along both normalized vectors. To see the constant, let $e$ complete this frame and let $`b_k`$ be the sum of the two absolute components for $`u_k`$. Then $`|u_k\cdot e|\ge 1-b_k`$. Expanding the scalar product gives $`|u_i\cdot u_j|\ge1-b_i-2b_j`$, and $`b_k|U-V|\le 2(|u_k\cdot U|+|u_k\cdot V|)`$. This proves (T1).
+To see why one transverse pair helps, suppose $`L_X\le L_Y`$. At $X$ choose a pair with the direction gap. Both directions are almost perpendicular to $U$, since for every winner $i$ at $X$ we have $`|u_i\cdot U|\le201a_X`$. If the two directions are also almost perpendicular to $V$, this locates $V$ in the cap.
+
+**The cost of looking in the other direction.** Take either of these two winners $i$, and one tested label $k$ at $Y$. Compare the scores in both directions. At $X$, twice the score of $k$ is at most twice that of $i$. Divide by $`L_X`$ to obtain
+```math
+        2(p_k-p_i)\cdot U + L_X |u_k\cdot U|^2
+                 \le 201^2 m_X+|p_k|^2/L_X .
+```
+Reverse the roles at $Y$ and add. With $`A=a_X+a_Y`$ this gives
+```math
+       L_X |u_k\cdot U|^2+L_Y |u_i\cdot V|^2
+                   \lesssim m_X+m_Y+d_X\Delta .                        \qquad\text{(T2)}
+```
+Indeed $`|p_k|\le E\le d_X`$, and $`|p_i|^2/L_Y\le 201^2m_X`$ since $X$ is nearer the origin. This lets $i$ be an arbitrary winner at $X$, even one appearing only once. The two linear terms together cost at most $`2|p_k-p_i|\Delta`$.
+
+Divide (T2) by $`L_Y`$. We obtain $`|u_i\cdot V|\lesssim A+\sqrt{A\Delta}`$ for each of the two directions. Now for a transverse pair $i,j$,
+```math
+           |U-V|\lesssim
+              |u_i\cdot U|+|u_j\cdot U|+|u_i\cdot V|+|u_j\cdot V|.
+```
+Indeed $U+V,U-V$ are perpendicular and $`|U+V|\ge1`$. If $`\Delta>0`$, complete their unit directions to an orthonormal frame. Let $`b_k`$ be the sum of the first two absolute components of $`u_k`$. Then $`b_k\Delta\le2(|u_k\cdot U|+|u_k\cdot V|)`$, and $`|u_i\cdot u_j|\ge1-b_i-2b_j`$ by expanding in this frame. Thus $`\Delta\lesssim A+\sqrt{A\Delta}`$, proving (T1). The argument is symmetric in which center is nearer.
 
 **One edge.** On $ij$ the tie of scores from (2) of the main proof gives
 ```math
@@ -57,30 +75,16 @@ It lies between $`\eta^2 m_X/2`$ and $`50000m_X`$. At another occurrence $`Y=L_Y
 ```math
                           m_Y\lesssim m_X,\qquad a_Y\lesssim a_X .
 ```
-Here and below the reserved first step is omitted. Put $`\Delta=|U-V|`$. Let $i$ be either tested winner at $X$ and $k$ either tested winner at $Y$. Comparing $i$ to $k$ at $X$ gives
-```math
-            2(p_k-p_i)\cdot U + L_X |u_k\cdot U|^2\le 50000m_X .
-```
-Add the reverse comparison at $Y$ to get
-```math
-            L_X |u_k\cdot U|^2+L_Y |u_i\cdot V|^2
-                 \le 50000(m_X+m_Y)+4E\Delta .                         \qquad\text{(T2)}
-```
-Use (T1) for the pair at $Y$. Its two projections on $V$ are $`O(a_Y)`$. The first term of (T2) now gives
-```math
-              \Delta\lesssim a_X+\sqrt{E\Delta/L_X}
-                       \lesssim a_X+\sqrt{a_X\Delta}.
-```
-Solving the quadratic gives $`\Delta\lesssim a_X`$, hence $`|X-r_X V|\lesssim d_X`$.
+Again omit the first step. Formula (T1) gives $`\Delta\lesssim a_X`$, so $`|X-r_X V|\lesssim d_X`$. We still have to keep $X$ away from the vertical axis.
 
-Now use the **other term** in (T2). The bound just proved makes its right side $`O(m_X)`$. Therefore
+For this, use (T2) again with $i$ the larger tested foot at $X$, and $k$ a tested label at $Y$. This time both offsets are at most $E$, so the inequality holds in either order of $`L_X,L_Y`$. Its right side is $`O(m_X)`$. Therefore
 ```math
        |u_i\cdot V|\lesssim\sqrt{m_X/L_Y}
                =\sqrt{m_X m_Y}/d_Y\lesssim m_X/d_Y.
 ```
 Thus $`L_X|u_i\cdot V|\lesssim d_X^2/d_Y`$. Take the larger tested foot at $X$. Its norm is at most $`E+|w|+L_X|u_i\cdot V|`$, with $w$ the component of $X$ perpendicular to $V$. The gap before the last step gives the claimed lower bound on $`|w|`$. This proves the lemma with $N=V$.
 
-[Common normal](Voronoi/Transverse/Angles.lean) · [Scores](Voronoi/Transverse/Power.lean) · [One edge](Voronoi/Transverse/Compare.lean) · [Two edges](Voronoi/Transverse/Link.lean) · [View and tilt](Voronoi/Transverse/Inclination.lean) · [Localization](Voronoi/Transverse/Scene.lean)
+[Common normal](Voronoi/Transverse/Angles.lean) · [Scores](Voronoi/Transverse/Power.lean) · [Comparing views](Voronoi/Transverse/Bearing.lean) · [One edge](Voronoi/Transverse/Compare.lean) · [Two edges](Voronoi/Transverse/Link.lean) · [View and tilt](Voronoi/Transverse/Inclination.lean) · [Localization](Voronoi/Transverse/Scene.lean)
 
 ## 2. Using the lemma
 
@@ -100,7 +104,7 @@ Apply Section 1 to the remaining graph. Its lemma supplies (26) with uniform con
 ```math
                         Z_i=(x_i,d_i)
 ```
-in the product of space with a line, with the maximum metric. Apply (23) with width $`d_i/10`$. This width is 1-Lipschitz in the position, so only constantly many classes are needed, as in Section 6.1 of the interval count. Use the spatial order of its Section 4 on the representatives of the groups. The packing argument works in the maximum metric as well, or one can use equivalent Euclidean distances with larger gaps.
+in the product of space with a line, with the maximum metric. Apply (23) with width $`d_i/10`$. This width is 1-Lipschitz in the position, so only constantly many classes are needed, as in Section 6.1 of the interval count. Order the group representatives by [Section 4 of the interval count](INTERVALS.md). The packing argument works in the maximum metric as well, or one can use equivalent Euclidean distances with larger gaps.
 
 At separated annuli about a representative $`Z_j`$, write $t$ for the distance of the representative of $i$ from $`Z_j`$. For $`t>0`$, (23) gives $`d_i,d_j\le40t`$, and the distance of $`Z_i`$ from its own representative is at most $t/100$. After reserving the first annulus we may assume $`d_j\le t/10`$.
 
@@ -111,7 +115,7 @@ As before, choose the alternative on a long common sublist. Finally, within one 
 
 [Grouping](Voronoi/Transverse/Places.lean) · [Distance bounds](Voronoi/Transverse/Distance.lean) · [Annuli](Voronoi/Transverse/Annuli.lean) · [Assembly](Voronoi/Transverse/Plan.lean)
 
-The two hypotheses have distinct uses. A short chord could leave both feet small in the diameter test. Almost parallel directions could leave a whole family of possible axes in (T1). Neither issue arises merely from having a large range of scales.
+The two hypotheses have distinct uses. A short chord could leave both feet small in the diameter test. If all directions were nearly parallel, a whole family of possible axes could remain in (T1). The [argument for arbitrarily close contacts](NEARBY.md) keeps the direction condition and saves one logarithm by choosing between two orders.
 
 ## Acknowledgments
 

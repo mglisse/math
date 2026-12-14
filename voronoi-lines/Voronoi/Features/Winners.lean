@@ -19,9 +19,6 @@ def Outside (L : α → Site E) (T : Finset α) (x : E) :=
 def ties (L : α → Site E) (T : Finset α) : Set E :=
   {x | ∀ i ∈ T, ∀ j ∈ T, (L i).score x = (L j).score x}
 
-def Weak (L : α → Site E) (S : Finset α) (x : E) :=
-  ∀ i ∈ S, ∀ j, (L j).score x ≤ (L i).score x
-
 def region (L : α → Site E) (S : Finset α) : Set E := {x | Exact L S x}
 
 def component (L : α → Site E) (S : Finset α) (x : E) := connectedComponentIn (region L S) x

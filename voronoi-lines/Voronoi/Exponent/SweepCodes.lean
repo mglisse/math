@@ -25,26 +25,28 @@ steps per ordered pair, plus the single common last step. -/
 def length (q N : ℕ) := 4*((9*q+6)*(9*q+6)*(N-1)+1)+1
 def cost (b : ℕ) := 16*4^b
 
-def Band (S : Sample E) (i : Finset S.label) (x y : S.label) (a z : ℝ) :=
+variable {χ : Option ℕ}
+
+def Band (S : Sample E χ) (i : Finset S.label) (x y : S.label) (a z : ℝ) :=
   ∀ k, k = x ∨ k = y → ‖S.Q i k‖ ∈ Set.Icc a z
 
-def Moves (S : Sample E) (a z : Fin b → ℝ) (x y : S.label) :=
+def Moves (S : Sample E χ) (a z : Fin b → ℝ) (x y : S.label) :=
   ∀ t, ∃ i, S.Hit i x y ∧ Band S i x y (a t) (z t)
 
-def Signed (S : Sample E) (a z : Fin b → ℝ) (c d : Fin (S.k+2))
+def Signed (S : Sample E χ) (a z : Fin b → ℝ) (c d : Fin (S.k+2))
     (r : Fin b → Bool × Bool) (x y : S.label) :=
   S.color x = c ∧ S.color y = d ∧
   ∀ t, ∃ i, S.Hit i x y ∧ Band S i x y (a t) (z t) ∧
     side (r t).1 ((S.L x).station (S.X i)) ∧ side (r t).2 ((S.L y).station (S.X i))
 
-theorem move_signs (s : Moves S a z x y) :
+theorem move_signs {S : Sample E χ} {x y : S.label} (s : Moves S a z x y) :
     ∃ r, Signed S a z (S.color x) (S.color y) r x y := by
   choose i m h using s
   choose ε e using fun t => side_exists ((S.L x).station (S.X (i t)))
   choose δ g using fun t => side_exists ((S.L y).station (S.X (i t)))
   exact ⟨fun t => (ε t,δ t),rfl,rfl,fun t => ⟨i t,m t,h t,e t,g t⟩⟩
 
-def signs (S : Sample E) (c : Fin (S.k+2)) (v : Bool × Bool) (x : S.label) :=
+def signs (S : Sample E χ) (c : Fin (S.k+2)) (v : Bool × Bool) (x : S.label) :=
   if S.color x = c then v.1 else v.2
 
 theorem Signed.win {V : Finset S.label} (g : Signed S a z c d r x y)
@@ -134,10 +136,11 @@ theorem covers_moves (f : Frame E) (components : Uniform E q N)
 /-- Interface used by the geometric reductions. The two arguments
 of cost are the number of ordered bands and the binary depth of the sample.
 The test can be applied to arbitrary subsets of the indicated pairs. -/
-structure MovingTest (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] (q : ℕ) (rate : ℝ := 1) where
+structure MovingTest (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] (q : ℕ) (rate : ℝ := 1)
+    (χ : Option ℕ := none) where
   need : ℕ
   price : ℕ → ℕ → ℕ
-  cover : ∀ {S : Sample E} {F : S.label → S.label → Prop} {b : ℕ} {a z : Fin b → ℝ},
+  cover : ∀ {S : Sample E χ} {F : S.label → S.label → Prop} {b : ℕ} {a z : Fin b → ℝ},
     need ≤ b → (∀ t, 0 ≤ a t) → (∀ t, a t ≤ z t) →
     (∀ ⦃t u⦄, t < u → rate*z t < a u) → (∀ ⦃x y⦄, F x y → Moves S a z x y) →
     Sparse univ F q (price b (Budget.levels S.n))

@@ -12,11 +12,12 @@ namespace Voronoi.Exponent.NearFoot
 open Set Finset Count Height Nearest
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {N M X Y : E} {i j : Finset S.label} {x y : S.label}
+variable {S : Sample E χ} {N M X Y : E} {i j : Finset S.label} {x y : S.label}
 variable {α β K H C t d r δ η ε θ γ μ : ℝ} {q n b : ℕ}
 
-structure Prepared (S : Sample E) (N : E) (α θ : ℝ) (j : Finset S.label) : Prop where
+structure Prepared (S : Sample E χ) (N : E) (α θ : ℝ) (j : Finset S.label) : Prop where
   unit : ‖N‖ = 1
   pos : 0 < α
   small : α ≤ 1/100
@@ -29,9 +30,9 @@ structure Prepared (S : Sample E) (N : E) (α θ : ℝ) (j : Finset S.label) : P
   least : ∀ i ∈ S.M, S.d j ≤ S.d i
   zero : ∃ x ∈ j, S.Q j x = 0
   ref : ∀ x, 0 < ‖(S.L x).p‖ → ‖S.W N j‖ ≤ ‖(S.L x).p‖
-  inj : Set.InjOn (S.W N) (S.M : Set (Finset S.label))
+  same : ∀ ⦃i⦄, i ∈ S.M → ∀ ⦃k⦄, k ∈ S.M → S.W N i = S.W N k → S.X i = S.X k
 
-def Ready (α θ : ℝ) (S : Sample E) := ∃ N j, Prepared S N α θ j
+def Ready (α θ : ℝ) (S : Sample E χ) := ∃ N j, Prepared S N α θ j
 
 theorem projection (unit : ‖M‖ = 1) (X : E) (t : ℝ) :
     ‖h M X‖ ≤ ‖X-t • M‖ := by
@@ -59,8 +60,8 @@ theorem upper (hi : i ∈ S.M) : ‖S.X i‖ ≤ 3 := by
     abs_of_pos (by linarith only [g.1])] at d
   linarith only [bound,d,g.2,small]
 
-theorem prepare (seed : Frame E) (pa : 0 < α) (tiny : α ≤ 1/100) (cost : 64*β ≤ α) :
-    Ready α θ S := by
+theorem tilt (seed : Frame E) (pa : 0 < α) (tiny : α ≤ 1/100) (cost : 64*β ≤ α) :
+    ∃ M, (∀ i ∈ S.M, ‖M-N‖ ≤ 7*(β*S.d i)) ∧ Prepared S M α θ j := by
   have pl := a.lower a.mem
   have pj : 0 < ‖S.X j‖ := by linarith only [pl]
   have px := mul_pos pb (S.positive_d j a.mem)
@@ -76,7 +77,7 @@ theorem prepare (seed : Frame E) (pa : 0 < α) (tiny : α ≤ 1/100) (cost : 64*
   have close (i) (hi : i ∈ S.M) : ‖M-N‖ ≤ 7*(β*S.d i) := by
     linarith only [norm_sub_le_norm_sub_add_norm_sub M (Frame.direction (S.X j)) N,
       dir,near,lt,mul_le_mul_of_nonneg_left (a.least i hi) pb.le]
-  refine ⟨M,j,u,pa,tiny,cap,a.diam,?_,?_,?_,a.mem,a.least,a.zero,?_,inj⟩
+  refine ⟨M,close,u,pa,tiny,cap,a.diam,?_,?_,?_,a.mem,a.least,a.zero,?_,inj⟩
   · intro i hi
     have zcap : |z N (S.X i)| ≤ 3 := (z_bound a.unit _).trans (a.upper pb small cap hi)
     have r := projection u (S.X i) (z N (S.X i))
@@ -111,6 +112,11 @@ theorem prepare (seed : Frame E) (pa : 0 < α) (tiny : α ≤ 1/100) (cost : 64*
     exact (hold.trans (mul_le_mul (a.upper pb small cap a.mem) near
       (norm_nonneg _) (by norm_num))).trans (by
         linarith only [off x (mem_univ _) (by positivity)])
+
+theorem prepare (seed : Frame E) (pa : 0 < α) (tiny : α ≤ 1/100) (cost : 64*β ≤ α) :
+    Ready α θ S := by
+  obtain ⟨M,_,p⟩ := a.tilt pb small cap seed pa tiny cost
+  exact ⟨M,j,p⟩
 
 end Anchored
 theorem uniform (seed : Frame E) (pa : 0 < α) (small : α ≤ 1/100)

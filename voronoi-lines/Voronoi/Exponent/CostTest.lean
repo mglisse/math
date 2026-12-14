@@ -13,8 +13,9 @@ namespace Voronoi.Exponent.NearFoot
 open Set Finset Count Height Nearest
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {N M X Y : E} {i j : Finset S.label} {x y : S.label}
+variable {S : Sample E χ} {N M X Y : E} {i j : Finset S.label} {x y : S.label}
 variable {α β K H C t d r δ η ε θ γ μ : ℝ} {q n b : ℕ}
 
 variable {o : Finset S.label} {u : Node S N} {κ ζ : ℝ} {A : Annuli n κ}
@@ -48,9 +49,9 @@ theorem cheap_of_gap {A : Annuli (n+b) κ} (p : 0 < ζ)
   rw [mul_max_of_nonneg _ _ (by norm_num : (0:ℝ) ≤ 10000),max_le_iff] at z
   exact ⟨i,⟨g,w.left,w.right,z.1,z.2⟩,r⟩
 
-theorem split_at {v : ℕ} {rate : ℝ} (test : LiftedSlice.MovingTest E q rate) (pr : 1 ≤ rate)
-    (p : Polar.Test E q) (bound : p.Controls S v) (_pe : 0 < η) (pos : 0 < ζ)
-    (low : Comparable E q m l η α θ ζ K) (high : Disparate E q D L η θ ζ K)
+theorem split_at {v : ℕ} {rate : ℝ} (test : LiftedSlice.MovingTest E q rate χ) (pr : 1 ≤ rate)
+    (p : Polar.Test E q χ) (bound : p.Controls S v) (_pe : 0 < η) (pos : 0 < ζ)
+    (low : Comparable E q m l η α θ ζ K χ) (high : Disparate E q D L η θ ζ K χ)
     (s : Prepared S N α θ o) (cost : 2*α ≤ p.δ) (gap : K ≤ κ)
     (angular : 24*p.K ≤ κ) (large : 25*rate ≤ p.δ*κ) (wide : 10000 ≤ p.δ^2*κ*ζ)
     (many : 2*Cheap.span p test < b) (A : Annuli (m+D+b) κ)
@@ -70,6 +71,9 @@ theorem split_at {v : ℕ} {rate : ℝ} (test : LiftedSlice.MovingTest E q rate)
     have d := mt (fun t => (show G x y from ⟨w.1,t⟩)) w.2
     exact cheap_of_gap pos wide (cover w.1) (by push Not at d; exact d)
   exact (g.union h).mono fun x y f => (em (G x y)).imp_right fun r => ⟨f,r⟩
+
+section
+variable {S : Sample E} {o : Finset S.label} {u : Node S N} {F : S.label → S.label → Prop}
 
 theorem split_with (test : LiftedSlice.MovingTest E q)
     (p : Polar.Test E q) (_pe : 0 < η) (pos : 0 < ζ)
@@ -94,6 +98,8 @@ theorem split (seed : Frame E) {R : ℕ} (components : LiftedSlice.Uniform E q R
     (cover : ∀ ⦃x y⦄, F x y → u.Packed A x y) :
     Sparse univ F q ((16*(L*(3*l+2))+Cheap.price p R b)*Budget.levels S.n) :=
   split_with (LiftedSlice.moving seed components) p pe pos low high s cost gap angular large wide many A cover
+
+end
 
 theorem solve [ProperSpace E] (seed : Frame E) {R : ℕ}
     (components : LiftedSlice.Uniform E q R) (p : Polar.Test E q)
@@ -134,6 +140,6 @@ theorem solve [ProperSpace E] (seed : Frame E) {R : ℕ}
     intro j hj k hk
     obtain ⟨ja,je⟩ := mem_fiber.mp hj
     obtain ⟨ka,ke⟩ := mem_fiber.mp hk
-    exact s.inj ka ja (ke.trans je.symm)
+    exact S.center_inj ka ja (s.same ka ja (ke.trans je.symm))
 
 end Voronoi.Exponent.NearFoot

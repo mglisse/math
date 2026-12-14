@@ -11,8 +11,9 @@ namespace Voronoi.Exponent.Local
 
 open Set Finset Count Nearest
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {q n D : ℕ} {G : TestGraph S q} {K ξ r κ : ℝ}
+variable {S : Sample E χ} {q n D : ℕ} {G : TestGraph S q} {K ξ r κ : ℝ}
 variable {s : Scale E} {O T P U Q R B : E} {f : Frame E} {δ γ σ η ε u b d μ : ℝ}
 variable {A : Annuli n κ} {i j : Finset S.label} {x y : S.label}
 
@@ -92,7 +93,7 @@ theorem transverse (c : ContactBounds S s B K i) (hx : x ∈ i) (unit : ‖P‖ 
 
 end ContactBounds
 
-theorem res_change (S : Sample E) (s : Scale E) (i : Finset S.label) (x y : S.label) :
+theorem res_change (S : Sample E χ) (s : Scale E) (i : Finset S.label) (x y : S.label) :
     ‖S.res s i x-S.res s i y‖ ≤ ‖s.P (S.grad s i x-S.grad s i y)‖ := by
   rw [Sample.res,Sample.res,Sample.grad,Sample.grad,s.residual,s.residual,
     sub_sub_sub_cancel_left,← map_sub,← map_sub,← neg_sub,map_neg,map_neg,norm_neg]

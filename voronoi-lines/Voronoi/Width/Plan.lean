@@ -11,12 +11,14 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
+
 variable {α β γ ι κ : Type} {s t r d n m k b h q j a L : ℕ}
-variable {f g l : ℕ → ℕ} {S : Sample R3} {G : TestGraph S q} {N : R3}
+variable {f g l : ℕ → ℕ} {S : Sample R3 χ} {G : TestGraph S q} {N : R3}
 variable {K H p ξ C c η δ M R : ℝ} {D : ℕ}
 
 theorem spaced_in (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E]
-    {P Q : ℕ → Sample R3 → Prop} (next : Feasible a Q)
+    {P Q : ℕ → Sample R3 χ → Prop} (next : Feasible a Q)
     (plan : ∀ q S, P q S → ∃ (x : Finset S.label → E) (a s : Finset S.label → ℝ),
       Grouping.Spacing S.M x a s ∧
       ∀ (c : Finset S.label → ℕ) i, i ∈ S.M →
@@ -35,19 +37,18 @@ theorem spaced_in (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperS
   congr 2
   exact Subsingleton.elim _ _
 
-theorem spaced {P Q : ℕ → Sample R3 → Prop} (next : Feasible a Q)
+theorem spaced {P Q : ℕ → Sample R3 χ → Prop} (next : Feasible a Q)
     (plan : ∀ q S, P q S → ∃ (x : Finset S.label → R3) (a s : Finset S.label → ℝ),
       Grouping.Spacing S.M x a s ∧
       ∀ (c : Finset S.label → ℕ) i, i ∈ S.M →
       ∀ g, Grouping.Class (S.piece c i).M x a g → Q q (S.piece c i)) : Feasible a P :=
   spaced_in R3 next plan
 
-theorem bearing_stage (P : Angles) :
-    Feasible 0 (fun q S => ∃ X g, Scene (P.atQ q) H S X g) := by
+theorem bearing_stage [Geometry χ] (P : Angles χ) :
+    Feasible (χ:=χ) 0 (fun q S => ∃ X g, Scene (P.atQ q) H S X g) := by
   let p := P.atQ 0
   have bound : 1 ≤ 2*radius p := by linarith only [big p]
-  obtain ⟨_,_,cuts⟩ := RealAlgebra.Context.high 0
-  obtain ⟨R,n,l,w⟩ := Log.Vertical.stages Frame.euclidean cuts (2*radius p)
+  obtain ⟨R,n,l,w⟩ := Geometry.tall (χ:=χ) (2*radius p)
   let K := max 400 (max (32*p.K) (32*cut p*R+1))
   have small : 400 ≤ K := le_max_left _ _
   have large : 32*p.K ≤ K := (le_max_left _ _).trans (le_max_right _ _)
@@ -62,8 +63,8 @@ theorem bearing_stage (P : Angles) :
   exact s.tally hi A (n:=n) (R:=R) enough large small (P.bound q S)
     (fun d B => w d B q) (Nat.lt_succ_self _)
 
-theorem slim_stage (P : Angles) (cap : 8*radius (P.atQ 0) ≤ H) :
-    Feasible 0 (fun q S => normalized S ∧ ∃ X, Normals.Chart (P.atQ q) H S X ∧
+theorem slim_stage [Geometry χ] (P : Angles χ) (cap : 8*radius (P.atQ 0) ≤ H) :
+    Feasible (χ:=χ) 0 (fun q S => normalized S ∧ ∃ X, Normals.Chart (P.atQ q) H S X ∧
       ∀ i ∈ S.M, ∀ j ∈ S.M, ‖X i-X j‖ < (P.atQ q).δ/8) := by
   refine spaced (bearing_stage P (H:=H)) ?_
   rintro q S ⟨b,X,t,m⟩

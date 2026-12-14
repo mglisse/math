@@ -34,15 +34,14 @@ theorem one_change (f : View) (M N : Site R3) {Z : Fin b → ℝ}
   · exact l
   · exact (a.2.2 (View.between (hi l).le (lo t).le c.2.1 a.2.1)).elim
 
-structure Pass (f : View) (A : α → Site R3) (S : Finset α) (s : α → Bool) (i j : α)
+structure Flight (f : View) (A : α → Site R3) (i j : α)
     (Y : Fin b → R3) (B : Fin b → ℝ) : Prop where
-  win : ∀ t, Win A S s i j (Y t)
   first : f.up (A i)
   last : f.up (A j)
   lo : ∀ t, f.Z ((A i).foot (Y t)) < B t ∧ f.Z ((A j).foot (Y t)) < B t
   hi : ∀ ⦃t u⦄, t < u → B t < f.Z ((A i).foot (Y u)) ∧ B t < f.Z ((A j).foot (Y u))
 
-theorem Pass.orders (w : Pass f A S s i j Y B) (small : V.card ≤ 4) :
+theorem Flight.orders (w : Flight f A i j Y B) (small : V.card ≤ 4) :
     Usually (4*(1+1)) (fun t => InOrder f A V i j (Y t) (B t)) := by
   unfold InOrder
   refine Usually.all small ?_
@@ -56,6 +55,17 @@ theorem Pass.orders (w : Pass f A S s i j Y B) (small : V.card ≤ 4) :
   rw [View.dx,View.dx,f.at_foot w.first,f.at_foot w.last]
   exact ⟨fun d => sub_neg.mpr (h.1 d),fun d => sub_pos.mpr (h.2 d)⟩
 
+structure Pass (f : View) (A : α → Site R3) (S : Finset α) (s : α → Bool) (i j : α)
+    (Y : Fin b → R3) (B : Fin b → ℝ) : Prop where
+  win : ∀ t, Win A S s i j (Y t)
+  first : f.up (A i)
+  last : f.up (A j)
+  lo : ∀ t, f.Z ((A i).foot (Y t)) < B t ∧ f.Z ((A j).foot (Y t)) < B t
+  hi : ∀ ⦃t u⦄, t < u → B t < f.Z ((A i).foot (Y u)) ∧ B t < f.Z ((A j).foot (Y u))
+
+theorem Pass.flight (w : Pass f A S s i j Y B) : Flight f A i j Y B :=
+  ⟨w.first,w.last,w.lo,w.hi⟩
+
 def spoiled (n : ℕ) := 4*(1+1)+n
 
 theorem Pass.draw (w : Pass f A S s i j Y B) (p : Paths n) (small : V.card ≤ 4)
@@ -64,7 +74,7 @@ theorem Pass.draw (w : Pass f A S s i j Y B) (p : Paths n) (small : V.card ≤ 4
   have win (t) : Win A V s i j (Y t) :=
     ⟨u,v,(w.win t).diff,(w.win t).tie,fun _ m => (w.win t).strict _ (sub m),
       (w.win t).first,(w.win t).second⟩
-  refine ((w.orders small).and (returns p small f Y win)).imp ?_
+  refine ((w.flight.orders small).and (returns p small f Y win)).imp ?_
   rintro t ⟨a,u,r,g⟩
   exact ⟨win t,w.first,w.last,a,joins w.first w.last g (w.lo t) (w.hi r)⟩
 

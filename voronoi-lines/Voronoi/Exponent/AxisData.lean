@@ -12,20 +12,21 @@ namespace Voronoi.Exponent.Nearest
 
 open Finset Height Polar
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {C H δ : ℝ} {N : E}
+variable {S : Sample E χ} {C H δ : ℝ} {N : E}
 variable {i j : Finset S.label} {x y : S.label}
 
 namespace Sample
 
-noncomputable def Z (S : Sample E) (N : E) (i : Finset S.label) := z N (S.X i)
-noncomputable def W (S : Sample E) (N : E) (i : Finset S.label) := h N (S.X i)
-noncomputable def V (S : Sample E) (N : E) (i : Finset S.label) :=
+noncomputable def Z (S : Sample E χ) (N : E) (i : Finset S.label) := z N (S.X i)
+noncomputable def W (S : Sample E χ) (N : E) (i : Finset S.label) := h N (S.X i)
+noncomputable def V (S : Sample E χ) (N : E) (i : Finset S.label) :=
   (S.Z N i)⁻¹ • S.W N i
-noncomputable def T (S : Sample E) (N : E) (i : Finset S.label) :=
+noncomputable def T (S : Sample E χ) (N : E) (i : Finset S.label) :=
   Frame.direction (S.W N i)
 
-theorem beta (S : Sample E) (N : E) (i : Finset S.label) :
+theorem beta (S : Sample E χ) (N : E) (i : Finset S.label) :
     β S N i = ‖S.W N i‖ / S.Z N i := rfl
 
 theorem viewing (p : 0 < S.Z N i) : (S.Z N i)⁻¹ • S.X i = N+S.V N i := by
@@ -36,7 +37,7 @@ theorem viewing (p : 0 < S.Z N i) : (S.Z N i)⁻¹ • S.X i = N+S.V N i := by
 theorem view_size (p : 0 < S.Z N i) : ‖S.V N i‖ = β S N i := by
   rw [V,norm_smul,Real.norm_eq_abs,abs_of_pos (inv_pos.mpr p),beta,div_eq_inv_mul]
 
-theorem split_view (S : Sample E) (N : E) (i : Finset S.label) :
+theorem split_view (S : Sample E χ) (N : E) (i : Finset S.label) :
     S.V N i = β S N i • S.T N i := by
   by_cases zero : ‖S.W N i‖ = 0
   · simp [beta,V,norm_eq_zero.mp zero]

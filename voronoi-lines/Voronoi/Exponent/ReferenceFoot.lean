@@ -9,8 +9,9 @@ namespace Voronoi.Exponent.NearFoot
 open Set Finset Count Height Nearest Local
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {N X Y T O : E} {i j o : Finset S.label} {x y : S.label}
+variable {S : Sample E χ} {N X Y T O : E} {i j o : Finset S.label} {x y : S.label}
 variable {α θ η κ ζ δ ρ ξ d t ω τ ε K : ℝ} {q n b l D : ℕ}
 variable {u : Node S N} {G : TestGraph S q} {A : Annuli n κ}
 variable {s : Scale E} {f g : Frame E}

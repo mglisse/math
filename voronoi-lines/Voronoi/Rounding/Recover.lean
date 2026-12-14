@@ -17,9 +17,11 @@ variable {p : ι → ℝ} {w : α → ι → ℝ} {a b k n C D K : ℕ}
 
 namespace Flow
 
-variable (f : Flow B C D) {x y : α} {s t : ι}
-
 open Voronoi.Exponent
+
+section Slots
+
+variable {φ : α → ι → ι} (f : Flow B C D φ) {x y : α} {s t : ι}
 
 def copies :=
   (univ : Finset (α × α)).biUnion fun e =>
@@ -36,6 +38,10 @@ theorem copies_size : f.copies.card ≤ 4 * C := by
         rw [← mul_sum,Fintype.sum_prod_type]
         exact mul_le_mul_of_nonneg_left f.budget (by norm_num)
   exact_mod_cast b
+
+end Slots
+
+variable (f : Flow B C D) {x y : α} {s t : ι}
 
 def atMark (S : Finset α) (t : ι) :=
   f.copies.filter fun e => e.2.1 ∈ S ∧ e.2.2 ∈ S ∧ e.2.1 ≠ e.2.2 ∧

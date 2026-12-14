@@ -12,16 +12,18 @@ noncomputable section
 
 variable {α ι : Type} [Fintype α] [Fintype ι] [LinearOrder ι]
 variable {A B : α × α → Finset ι} {P : α → Finset ι}
+variable {φ : α → ι → ι}
 variable {p : ι → ℝ} {w : α → ι → ℝ} {a b k n C D K : ℕ}
 
-abbrev Plan (B : α × α → Finset ι) :=
-  {s : (α × α → Finset ι) × (α → Finset ι) // Covers B s.1 s.2}
+abbrev Plan (φ : α → ι → ι) (B : α × α → Finset ι) :=
+  {s : (α × α → Finset ι) × (α → Finset ι) // Covers φ B s.1 s.2}
 
 namespace Plan
 
-variable (J : Plan B)
+variable (J : Plan φ B)
 
-def tickets (x y : α) : Finset ι := J.val.1 (x,y) ∪ J.val.1 (y,x)
+def tickets (x y : α) : Finset ι :=
+  (J.val.1 (x,y) ∪ J.val.1 (y,x)).image (φ x)
 
 def live (x y : α) (t : ι) : ℝ :=
   if ∃ i ∈ J.tickets x y, t ∈ window (J.val.2 x) i then 1 else 0
@@ -45,11 +47,11 @@ theorem live_yes {x y : α} {t i : ι} (a : i ∈ J.tickets x y)
     (b : t ∈ window (J.val.2 x) i) : J.live x y t = 1 :=
   if_pos ⟨i,a,b⟩
 
-theorem demand {x y : α} {t : ι} (h : t ∈ B (x,y)) : 1 ≤ J.live x y t + J.live y x t := by
+theorem demand {x y : α} {t : ι} (h : t ∈ B (x,y)) : 1 ≤ J.live x y (φ x t) + J.live y x (φ y t) := by
   obtain ⟨i,m,l|l⟩ := J.property _ t h
-  · rw [J.live_yes (x:=x) (y:=y) (mem_union.mpr (.inl m)) l]
+  · rw [J.live_yes (x:=x) (y:=y) (mem_image_of_mem _ (mem_union.mpr (.inl m))) l]
     exact le_add_of_nonneg_right (J.live_nonneg _ _ _)
-  · rw [J.live_yes (x:=y) (y:=x) (mem_union.mpr (.inr m)) l]
+  · rw [J.live_yes (x:=y) (y:=x) (mem_image_of_mem _ (mem_union.mpr (.inr m))) l]
     exact le_add_of_nonneg_left (J.live_nonneg _ _ _)
 
 theorem started (x y : α) (t : ι) : J.live x y t ≤ (J.starts x y t : ℝ) := by

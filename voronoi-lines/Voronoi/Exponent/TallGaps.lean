@@ -8,8 +8,9 @@ namespace Voronoi.Exponent
 
 open Height Finset Nearest Tall
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {N : E} {K H M R ξ L U : ℝ} {q : ℕ}
+variable {S : Sample E χ} {N : E} {K H M R ξ L U : ℝ} {q : ℕ}
 
 namespace Nearest.TestGraph
 
@@ -18,7 +19,7 @@ variable (G : TestGraph S q)
 theorem site_label (x : G.I ⊕ G.J) :
     Sum.elim G.A G.B x = S.L (G.label x) := by cases x <;> rfl
 
-theorem proper (X : E) : Tall.Proper G.A G.B X := by
+theorem proper {S : Sample E} (G : TestGraph S q) (X : E) : Tall.Proper G.A G.B X := by
   constructor
   · intro a b n
     rw [G.site_label,G.site_label]

@@ -12,8 +12,9 @@ namespace Voronoi.Exponent.Mixed
 
 open Nearest Finset Count
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {N : E} {q m n D : ℕ} {C c η K : ℝ}
+variable {S : Sample E χ} {N : E} {q m n D : ℕ} {C c η K : ℝ}
 
 def radial (a : Axis S N C) (w : Away S N c) (pc : 0 < c) (pk : 0 < K)
     (B : Series S S.d n (K*C/c)) : Series S (S.rad N) n K where

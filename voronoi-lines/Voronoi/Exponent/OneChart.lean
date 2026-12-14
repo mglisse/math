@@ -19,9 +19,9 @@ variable {A : Annuli n κ} {i j : Finset S.label} {x y : S.label}
 variable {m l b' : ℕ} {F : S.label → S.label → Prop}
 
 structure ChartRule (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (q n l : ℕ) (K κ : ℝ) : Prop where
+    (q n l : ℕ) (K κ : ℝ) (χ : Option ℕ := none) : Prop where
   pos : 0 < κ
-  apply : ∀ {S : Sample E} {s : Scale E} {O B : E} {F : S.label → S.label → Prop},
+  apply : ∀ {S : Sample E χ} {s : Scale E} {O B : E} {F : S.label → S.label → Prop},
     ‖O‖ ≤ K → ∀ A : Annuli n κ, (∀ ⦃x y⦄, F x y →
       ∀ k, ∃ i, S.Hit i x y ∧ ContactBounds S s B K i ∧
         ‖S.Y s i-O‖ ∈ Icc (A.lo k) (A.hi k)) → Sparse univ F q l
@@ -64,7 +64,7 @@ theorem AnnularCuts.chart_rule [ProperSpace E] (cuts : AnnularCuts E q D) (seed 
   exact ⟨_,_,κ,t.rule d (fun S s O B => chart_code S s O B big t.pos c h)
     (Nat.lt_succ_self _)⟩
 
-def OneChart (K : ℝ) (S : Sample E) : Prop :=
+def OneChart {χ : Option ℕ} (K : ℝ) (S : Sample E χ) : Prop :=
   ∃ (s : Scale E) (B : E), ∀ i ∈ S.M, ContactBounds S s B K i
 
 theorem ChartRule.solve [ProperSpace E] (g : ChartRule E q n l K κ) :

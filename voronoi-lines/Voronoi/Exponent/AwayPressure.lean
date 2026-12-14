@@ -13,14 +13,15 @@ namespace Voronoi.Exponent.Nearest
 open Finset Polar
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {C H δ k K c : ℝ} {N : E}
+variable {S : Sample E χ} {C H δ k K c : ℝ} {N : E}
 variable {i j : Finset S.label} {x y : S.label} {dir : Bool}
 
-def Away (S : Sample E) (N : E) (c : ℝ) :=
+def Away (S : Sample E χ) (N : E) (c : ℝ) :=
   ∀ i ∈ S.M, c*S.d i ≤ ‖S.W N i‖
 
-structure Criterion (S : Sample E) (N : E) (k C : ℝ) (dir : Bool) : Prop where
+structure Criterion (S : Sample E χ) (N : E) (k C : ℝ) (dir : Bool) : Prop where
   near : ∀ i ∈ S.M, ∀ j ∈ S.M, ‖S.T N j-S.T N i‖ ≤ k/(8*C)
   select : ∀ i ∈ S.M, ∃ x ∈ i, S.d i/2 ≤ ‖S.Q i x‖ ∧
     decide (inner ℝ (S.T N i) (S.Q i x) ≤ k*S.d i) = dir

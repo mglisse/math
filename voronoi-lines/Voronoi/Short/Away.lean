@@ -1,4 +1,5 @@
 import Voronoi.Short.Flags
+import Voronoi.Short.Repeated
 import Voronoi.Log.MixedBand
 
 /-!
@@ -11,24 +12,25 @@ open Finset Exponent Exponent.Count Nearest Budget Orders
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
 variable {α β γ ι κ : Type} {s t r d n m k b h q j a L : ℕ}
-variable {f g l : ℕ → ℕ} {S : Sample R3} {G : TestGraph S q} {N : R3}
+variable {f g l : ℕ → ℕ} {S : Sample R3 χ} {G : TestGraph S q} {N : R3}
 variable {K H p ξ C c η δ M R : ℝ} {D : ℕ}
 
 variable {k : ℝ}
 
 theorem away_prepare (pC : 0 < C) (pc : 0 < c) (pk : 0 < k)
-    (next : Feasible 0 (fun _ => OffAxis.Prepared C H c k)) : Feasible 0 (fun _ => OffAxis C H c) := by
+    (next : Repeated (χ:=χ) (OffAxis.Prepared C H c k)) : Repeated (χ:=χ) (OffAxis C H c) := by
   obtain ⟨m,code,step⟩ := Exponent.mesh R3 1 (by positivity : 0 < k/(8*C))
-  refine next.fixed_partition (m*2) ?_
-  rintro _ S ⟨sm,N,z,a⟩
+  refine next.partition (m*2) ?_
+  rintro S ⟨sm,N,z,a⟩
   let P (i) := ∃ x ∈ i, S.d i/2 ≤ ‖S.Q i x‖ ∧ inner ℝ (S.T N i) (S.Q i x) ≤ k*S.d i
   let f := fun i => (code (S.T N i),decide (P i))
   refine ⟨_,f,(card_le_univ _).trans (by simp),?_⟩
   intro i _
   have sub : (S.piece f i).M ⊆ S.M := fun _ h => (mem_fiber.mp h).1
   have eq (j) (hj : j ∈ (S.piece f i).M) : f j = f i := (mem_fiber.mp hj).2
-  refine represents ⟨sm.sub sub,N,decide (P i),z.sub sub,a.sub sub,?_,?_⟩
+  refine ⟨sm.sub sub,N,decide (P i),z.sub sub,a.sub sub,?_,?_⟩
   · intro l hl j hj
     exact (step _ _ (a.unit pc (sub hj)).le (a.unit pc (sub hl)).le
       (congrArg Prod.fst ((eq _ hj).trans (eq _ hl).symm))).le
@@ -41,12 +43,11 @@ theorem away_prepare (pC : 0 < C) (pc : 0 < c) (pk : 0 < k)
     · obtain ⟨x,hx,r⟩ := Sample.far (sub hj)
       exact ⟨x,hx,r,(decide_eq_false (fun w => h ⟨x,hx,r,w⟩)).trans (decide_eq_false h).symm⟩
 
-theorem away_order (V : Motion) (P : Angles) (big : 201 ≤ C) (large : 2*C ≤ H)
+theorem away_order (V : Motion χ) (P : Angles χ) (big : 201 ≤ C) (large : 2*C ≤ H)
     (hcap0 : 2*C ≤ (P.atQ 0).δ*H)
     (pc : 0 < c) (pk : 0 < k) (sk : k ≤ 1) (rate : 100*C*k = 1)
-    (tiny0 : η ≤ (P.atQ 0).δ*c) (size : η ≤ 1) (M : Log.Arc.Family R3 C c η)
-    (diam : Feasible 0 (fun _ => DiameterBand C H)) :
-    Feasible 0 (fun _ => OffAxis.Prepared C H c k) := by
+    (tiny0 : η ≤ (P.atQ 0).δ*c) (size : η ≤ 1) (M : Log.Arc.Family R3 C c η χ) :
+    Repeated (χ:=χ) (OffAxis.Prepared C H c k) := by
   have pC : 0 < C := by linarith only [big]
   have r : 1 < 1+k/(C+1) := lt_add_of_pos_right _ (by positivity)
   obtain ⟨w,pw,grow⟩ := Flags.length_exists (P.atQ 0) r
@@ -54,9 +55,9 @@ theorem away_order (V : Motion) (P : Angles) (big : 201 ≤ C) (large : 2*C ≤ 
   let m := P.b*w
   let gap := max (max (4*C^2/(k*c)) (201/(k/16))) (max M.K (100*201/M.δ))
   have cost := (flag_cost V P n m).add ((V.slow n).add (Slow.const M.l))
-  refine Feasible.classify η ?_ (fun _ _ s _ sub => s.sub sub)
-  refine Feasible.classify M.δ ?_ (fun _ _ s _ sub => ⟨s.1.sub sub,s.2.sub sub⟩)
-  refine diam.bands gap (2*Flags.count n m + n + M.b) cost ?_
+  refine Repeated.classify η ?_ (fun _ s _ sub => s.sub sub)
+  refine Repeated.classify M.δ ?_ (fun _ s _ sub => ⟨s.1.sub sub,s.2.sub sub⟩)
+  refine ⟨gap,2*Flags.count n m + n + M.b,_,cost,?_⟩
   rintro q S ⟨⟨⟨sm,N,dir,A,a,t⟩,one⟩,two⟩
   let mix := M.atQ q
   let p := P.atQ q
@@ -71,8 +72,6 @@ theorem away_order (V : Motion) (P : Angles) (big : 201 ≤ C) (large : 2*C ≤ 
   have gr : 100*201 ≤ mix.δ*K := (div_le_iff₀' mix.pos).mp
     ((le_max_right _ _).trans (le_max_right _ _))
   let b := 2*Flags.count n m + n + mix.b
-  refine ⟨S.d,S.positive_d,?_,fun _ sub band =>
-    represents ⟨⟨sm.sub sub,N,A.sub sub⟩,band⟩⟩
   intro B
   have t₁ : 2*Flags.count n m ≤ b := by unfold b; omega
   have t₂ : n ≤ b := by unfold b; omega
@@ -100,10 +99,9 @@ theorem away_order (V : Motion) (P : Angles) (big : 201 ≤ C) (large : 2*C ≤ 
   · exact .inl (.inr (.inr ⟨h,g.take t₃ gap⟩))
   · exact .inr (.inr (.inr ⟨h,g.flip.take t₃ gap⟩))
 
-theorem away_axis (V : Motion) (P : Angles) (big : 201 ≤ C) (large : 2*C ≤ H)
+theorem away_test [Geometry χ] (V : Motion χ) (P : Angles χ) (big : 201 ≤ C) (large : 2*C ≤ H)
     (hcap : 2*C ≤ (P.atQ 0).δ*H)
-    (pc : 0 < c) (low : c ≤ 1/100) (diam : Feasible 0 (fun _ => DiameterBand C H)) :
-    Feasible 0 (fun _ => OffAxis C H c) := by
+    (pc : 0 < c) (low : c ≤ 1/100) : Repeated (χ:=χ) (OffAxis C H c) := by
   let p := P.atQ 0
   let k := 1/(100*C)
   let η := min (p.δ*c) (1/4)
@@ -114,10 +112,19 @@ theorem away_axis (V : Motion) (P : Angles) (big : 201 ≤ C) (large : 2*C ≤ H
   have hp := p.pos
   have pos : 0 < η := by unfold η; positivity
   have size : η ≤ 1/4 := min_le_right _ _
-  obtain ⟨_,_,cuts⟩ := RealAlgebra.Context.mixed 0
-  obtain ⟨t⟩ := Log.Arc.stages Frame.euclidean cuts big pc low pos size
+  obtain ⟨t⟩ := Geometry.mixed (χ:=χ) big pc low pos size
   exact away_prepare pC pc pk (away_order V P big large hcap pc pk sk rate
-    (min_le_left _ _) (by linarith only [size]) t diam)
+    (min_le_left _ _) (by linarith only [size]) t)
+
+theorem away_axis [Geometry χ] (V : Motion χ) (P : Angles χ) (big : 201 ≤ C) (large : 2*C ≤ H)
+    (hcap : 2*C ≤ (P.atQ 0).δ*H)
+    (pc : 0 < c) (low : c ≤ 1/100) (diam : Feasible (χ:=χ) 0 (fun _ => DiameterBand C H)) :
+    Feasible (χ:=χ) 0 (fun _ => OffAxis C H c) := by
+  refine (away_test V P big large hcap pc low).count (diam.mono ?_) ?_
+  · rintro _ _ ⟨⟨sm,N,a,_⟩,h⟩
+    exact ⟨⟨sm,N,a⟩,h⟩
+  · rintro _ ⟨sm,N,a,z⟩ _ h
+    exact ⟨sm.sub h,N,a.sub h,z.sub h⟩
 
 end
 end Voronoi.Short

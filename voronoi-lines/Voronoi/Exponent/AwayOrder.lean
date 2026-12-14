@@ -12,28 +12,29 @@ namespace Voronoi.Exponent.Nearest
 open Finset Count Budget Polar
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {q D : ℕ} {S : Sample E} {C H η k K c : ℝ} {N : E}
+variable {q D : ℕ} {S : Sample E χ} {C H η k K c : ℝ} {N : E}
 variable {dir : Bool}
 
 structure MixedTest (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (q : ℕ) (C c η : ℝ) where
+    (q : ℕ) (C c η : ℝ) (χ : Option ℕ := none) where
   δ : ℝ
   pos : 0 < δ
   small : δ ≤ η
   K : ℝ
   b : ℕ
   l : ℕ
-  cover : ∀ (S : Sample E) (N : E), Axis S N C → Away S N c → Positioned S →
+  cover : ∀ (S : Sample E χ) (N : E), Axis S N C → Away S N c → Positioned S →
     ∀ B : Series S S.d b K,
       Sparse univ (fun x y => (Tiny S δ x ∧ Huge S η y) ∧ B.record x y) q (l*levels S.n)
 
-def OffAxis (C H c : ℝ) (S : Sample E) :=
+def OffAxis (C H c : ℝ) (S : Sample E χ) :=
   SmallDiameter H S ∧ ∃ N, Axis S N C ∧ Away S N c
 
 namespace OffAxis
 
-def Prepared (C H c k : ℝ) (S : Sample E) :=
+def Prepared (C H c k : ℝ) (S : Sample E χ) :=
   SmallDiameter H S ∧ ∃ N dir, Axis S N C ∧ Away S N c ∧ Criterion S N k C dir
 
 theorem Prepared.sub {U : Finset (Finset S.label)} (a : Prepared C H c k S) (h : U ⊆ S.M) :
@@ -65,7 +66,7 @@ theorem prepare [ProperSpace E] (pC : 0 < C) (pc : 0 < c) (pk : 0 < k)
     · obtain ⟨x,hx,r⟩ := Sample.far (sub hj)
       exact ⟨x,hx,r,(decide_eq_false (fun w => h ⟨x,hx,r,w⟩)).trans (decide_eq_false h).symm⟩
 
-theorem data (p : Test E q) (A : Axis S N C) (big : 201 ≤ C)
+theorem data (p : Test E q χ) (A : Axis S N C) (big : 201 ≤ C)
     (sm : SmallDiameter H S) (large : 2*C ≤ H) (hcap : 2*C ≤ p.δ*H)
     (a : Away S N c) (pc : 0 < c) (t : Criterion S N k C dir)
     (pk : 0 < k) (sk : k ≤ 1) (rate : 100*C*k = 1) (step : 4*C^2 ≤ k*c*K)

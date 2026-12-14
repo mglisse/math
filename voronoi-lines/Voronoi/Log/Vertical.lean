@@ -120,7 +120,7 @@ theorem order (seed : Frame E) (prec : Tall.Precision K c ξ n)
 
 theorem interval {L U : ℝ} (prec : Tall.Precision K c ξ n)
     (seed : Frame E) (unit : ‖N‖ = 1) (big : 1 ≤ K) (ph : 0 < H)
-    (last : ∀ G, C G → Last N G.sites H K) (pin : ∀ G, C G → Has G x y)
+    (last : ∀ G, C G → ∀ i j, Data N (G.sites j) (z N (G.sites i).p) H K) (pin : ∀ G, C G → Has G x y)
     (ws : Narrow W ξ) (qs : Narrow Q ξ) (rs : Narrow R ξ) (g : Gap L U H K ξ)
     (all : ∀ G, C G → ∀ t ∈ Icc L U, ∀ e ∈ G.edges,
       Tall.Hit N G.A G.B (G.l e) (G.m e) W Q R K c t)
@@ -146,7 +146,7 @@ theorem interval {L U : ℝ} (prec : Tall.Precision K c ξ n)
   refine order (x:=x) (y:=y) (Q:=Q) (R:=R) seed prec low mk.center ws l.depth ?_
   intro G h
   obtain ⟨a,ax,ay⟩ := pin G h
-  have data := (last G h).data unit ph (.inl (G.l a))
+  have data := last G h (.inl (G.l a))
   have eq : G.sites (.inl (G.l a)) = S.L x := congrArg S.L ax
   rw [eq,← hp] at data
   have seg : Tall.Segment w X G.A G.B G.edges G.l G.m W Q R K c := by

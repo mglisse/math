@@ -412,7 +412,7 @@ Section 12 separates isolated events from ties continuing along a common curve. 
 Suppose the generic bound is $Dr^2$ for all sizes $r\le n$. The sample has expected complexity $O(D(n/b)^2)$. This pays for $O(Dn^2/b)$ such events and hence $O(Dn^2)$ approaching features per bin. Along continuing curves the argument on page 9 reappears, using a three-line equality locus. The transfer costs at most one logarithmic factor.
 
 \key{Further reading.}
-The \href{EXPONENT.pdf}{full proof} treats arbitrary inputs after the generic result. A \href{INTERVALS.pdf}{separate refinement} gives $O_\epsilon(n^2(1+\log n)^{2+\epsilon})$ features, with one more logarithm for incidences. For the precise formal statement of the main result see \href{Statement.lean}{Statement.lean}. The proved theorem uses the same definitions in \href{Voronoi/Diagram.lean}{Diagram.lean} and \href{Voronoi/Lines.lean}{Lines.lean}.
+The \href{EXPONENT.pdf}{full proof} treats arbitrary inputs after the generic result. The notes on \href{INTERVALS.pdf}{intervals}, \href{EXCEPTIONS.pdf}{large ties}, \href{REPETITIONS.pdf}{repeated pairs} and \href{ANCHORS.pdf}{a common origin} bound features, memberships and incidences together by $O(n^2 H(1+\log H)^k)$ for $H=1+\log n$ and fixed $k$. For the precise formal statement of the main result see \href{Statement.lean}{Statement.lean}. The proved theorem uses the same definitions in \href{Voronoi/Diagram.lean}{Diagram.lean} and \href{Voronoi/Lines.lean}{Lines.lean}.
 
 \par{\sffamily\bfseries\color{teal}Acknowledgments}\par
 This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.

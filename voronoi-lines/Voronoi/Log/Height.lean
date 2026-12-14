@@ -62,7 +62,7 @@ theorem ready (P : Angle.Family R3) (pe : 0 < η) (pos : 0 < ζ) (cost : 2*α �
     intro j hj k hk
     obtain ⟨ja,je⟩ := mem_fiber.mp hj
     obtain ⟨ka,ke⟩ := mem_fiber.mp hk
-    exact s.inj ka ja (ke.trans je.symm)
+    exact S.center_inj ka ja (s.same ka ja (ke.trans je.symm))
 
 def Heights :=
   ∀ C : ℝ, 201 ≤ C → ∃ c γ H₀ : ℝ, 0 < c ∧ c ≤ 1/100 ∧ 0 < γ ∧ 100*20100*γ ≤ 1 ∧

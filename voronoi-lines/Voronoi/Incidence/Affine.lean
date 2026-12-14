@@ -46,14 +46,16 @@ theorem cover {α β : Type} {S : Set β} {A : Finset α} {n : ℕ} (f : α → 
 
 variable [Nonempty ↥L] (c : Allowance (Fintype.card ↥L) d G)
 
-include g c in
+variable {Y : ℕ} (pay : Payment F d G Y)
+
+include g c pay in
 theorem memberships : (lineMemberships L).Finite ∧
-    (lineMemberships L).ncard ≤ d^14 * transferCost (Fintype.card ↥L) G := by
+    (lineMemberships L).ncard ≤ d^14 * Y := by
   let A := Finset.univ.sigma fun C : Cell F => C.labels
-  have b : A.card ≤ d^14 * transferCost (Fintype.card ↥L) G := by
+  have b : A.card ≤ d^14 * Y := by
     unfold A
     rw [card_sigma]
-    exact weight_total c (distinct g)
+    exact weight_total c (distinct g) pay
   apply cover (fun a : Entry F => (a.fst.part,a.snd.val)) b
   rintro ⟨D,i⟩ ⟨m,x,h,p⟩
   change i ∈ nearestLines L x at p
@@ -63,17 +65,29 @@ theorem memberships : (lineMemberships L).Finite ∧
   rw [winners_eq (C.exact_at (show x ∈ C.part by rw [e]; exact h))] at u
   exact ⟨⟨C,j⟩,mem_sigma.mpr ⟨mem_univ _,u⟩,Prod.ext e rfl⟩
 
-include g c in
+include g c pay in
 theorem incidences : (lineIncidences L).Finite ∧
-    (lineIncidences L).ncard ≤ d^24 * transferCost (Fintype.card ↥L) G := by
+    (lineIncidences L).ncard ≤ d^24 * Y := by
   let A := Finset.univ.filter fun a : Cell F × Cell F => a.1.Touch a.2
-  have b := Cell.touch_count c (distinct g) (A:=A) fun _ m => (mem_filter.mp m).2
+  have b := Cell.touch_count c (distinct g) pay (A:=A) fun _ m => (mem_filter.mp m).2
   apply cover (fun a : Cell F × Cell F => (a.1.part,a.2.part)) b
   rintro ⟨D,E⟩ ⟨m,n,x,h,p⟩
   obtain ⟨C,e⟩ := from_diagram g m
   obtain ⟨B,r⟩ := from_diagram g n
   have t : C.Touch B := ⟨x,by rw [r]; exact h,by rw [e]; exact p⟩
   exact ⟨(C,B),mem_filter.mpr ⟨mem_univ _,t⟩,Prod.ext e r⟩
+
+include g c pay in
+theorem combined_with :
+    (lineDiagram L).Finite ∧ (lineMemberships L).Finite ∧ (lineIncidences L).Finite ∧
+      (lineDiagram L).ncard + (lineMemberships L).ncard + (lineIncidences L).ncard ≤
+        (d^13 + d^14 + d^24) * Y := by
+  obtain ⟨fm,m⟩ := memberships g c pay
+  obtain ⟨fi,i⟩ := incidences g c pay
+  have u := Nat.add_le_add (Nat.add_le_add (Arbitrary.reduce_with c (distinct g) pay) m) i
+  rw [← add_mul,← add_mul] at u
+  refine ⟨by rw [diagram_eq g]; exact (finite_features F).image _,fm,fi,?_⟩
+  rwa [diagram_card g,card_features]
 
 /-- A bound G r² on every generic diagram of r ≤ n lines gives a bound
 K G n² (1 + ⌊log₂ n⌋) on all three counts for arbitrary n lines.
@@ -93,11 +107,7 @@ theorem combined_transfer :
   have a : 1 ≤ Fintype.card ↥L := by simpa using Finset.card_pos.mpr ne
   haveI : Nonempty ↥L := Fintype.card_pos_iff.mp a
   have c := use one (show GenericCost (Fintype.card ↥L) G by rw [Fintype.card_coe]; exact generic)
-  obtain ⟨fm,m⟩ := memberships g c
-  obtain ⟨fi,i⟩ := incidences g c
-  have u := Nat.add_le_add (Nat.add_le_add (Arbitrary.reduce c (distinct g)) m) i
-  rw [← add_mul,← add_mul,Fintype.card_coe] at u
-  refine ⟨by rw [diagram_eq g]; exact (finite_features F).image _,fm,fi,?_⟩
-  rwa [diagram_card g,card_features]
+  have v := combined_with g c (payment c (distinct g))
+  rwa [Fintype.card_coe] at v
 
 end Voronoi.Lines

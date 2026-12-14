@@ -13,15 +13,16 @@ namespace Voronoi.Exponent.Nearest
 open Finset Count Height
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {q : ℕ} {S : Sample E} {C H : ℝ} {N : E}
+variable {q : ℕ} {S : Sample E χ} {C H : ℝ} {N : E}
 
-structure Axis (S : Sample E) (N : E) (C : ℝ) : Prop where
+structure Axis (S : Sample E χ) (N : E) (C : ℝ) : Prop where
   unit : ‖N‖ = 1
   data : ∀ i ∈ S.M, ∀ x ∈ i,
     Localized N (S.X i) (S.L x) (S.d i) (S.r i) C
 
-def Along (C H : ℝ) (S : Sample E) : Prop :=
+def Along (C H : ℝ) (S : Sample E χ) : Prop :=
   SmallDiameter H S ∧ ∃ N, Axis S N C
 
 theorem Axis.sub {U : Finset (Finset S.label)} (a : Axis S N C) (h : U ⊆ S.M) :
@@ -33,19 +34,19 @@ theorem Along.sub {U : Finset (Finset S.label)} (a : Along C H S) (h : U ⊆ S.M
 
 namespace Normals
 
-variable {p : Polar.Test E q}
+variable {p : Polar.Test E q χ}
 
-structure Chart (p : Polar.Test E q) (H : ℝ) (S : Sample E)
+structure Chart (p : Polar.Test E q χ) (H : ℝ) (S : Sample E χ)
     (X : Finset S.label → E) : Prop where
   data : SmallDiameter H S
   unit : ∀ i ∈ S.M, ‖X i‖ = 1
   head : ∀ i ∈ S.M, ∃ y ∈ i, X i = (S.L y).normal (S.X i) (S.r i)
   cap : ∀ i ∈ S.M, ∀ j ∈ S.M, ‖X i-X j‖ < p.δ/4
 
-def Near (p : Polar.Test E q) (H : ℝ) (S : Sample E) : Prop :=
+def Near (p : Polar.Test E q χ) (H : ℝ) (S : Sample E χ) : Prop :=
   ∃ X, Chart p H S X
 
-def Ready (p : Polar.Test E q) (H : ℝ) (S : Sample E) : Prop :=
+def Ready (p : Polar.Test E q χ) (H : ℝ) (S : Sample E χ) : Prop :=
   ∃ X g, Chart p H S X ∧
     Grouping.Class S.M X (fun i => p.width*(S.d i/S.r i)) g
 

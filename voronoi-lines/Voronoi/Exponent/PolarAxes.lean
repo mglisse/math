@@ -15,7 +15,7 @@ open Height
 open scoped Classical
 
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {i : Finset S.label} {a b : S.label}
+variable {χ : Option ℕ} {S : Sample E χ} {i : Finset S.label} {a b : S.label}
 variable {X N : E} {f : Frame E} {δ ε B r t x : ℝ} {j : Site E}
 
 theorem frames [ProperSpace E] (seed : Frame E) (p : 0 < δ) :
@@ -39,21 +39,39 @@ theorem frames [ProperSpace E] (seed : Frame E) (p : 0 < δ) :
 
 noncomputable def ray (N X : E) := Frame.direction (h N X)
 
+/-- Single-observation numerical data. No victory condition is needed
+for these bounds, so they also apply after displacing a pair. -/
+noncomputable def slope (N X : E) := ‖h N X‖ / z N X
+
+structure Reading {α : Type} (L : α → Site E) (N : E) (δ : ℝ) (X : E) (a b : α) : Prop where
+  height : 0 < z N X
+  pos : 0 < slope N X
+  cap : slope N X ≤ δ
+  small : ∀ j, j = a ∨ j = b → ‖(L j).foot X‖ ≤ δ*‖h N X‖
+
+theorem Witness.read (w : Witness S N δ i a b) :
+    Reading S.L N δ (S.X i) a b := ⟨w.height,w.pos,w.cap,w.small⟩
+
+variable {α : Type} {L : α → Site E} {u v : α}
+
+theorem Reading.unit (w : Reading L N δ X u v) : ‖ray N X‖ = 1 :=
+  Frame.dir_unit ((div_pos_iff_of_pos_right w.height).mp w.pos)
+
 theorem Witness.unit (w : Witness S N δ i a b) : ‖ray N (S.X i)‖ = 1 :=
   Frame.dir_unit ((div_pos_iff_of_pos_right w.height).mp w.pos)
 
 theorem perpendicular (unit : ‖N‖ = 1) (X : E) : inner ℝ N (ray N X) = 0 := by
   rw [ray,Frame.direction,real_inner_smul_right,← alt N,Height.right unit,mul_zero]
 
-theorem Witness.tilt (w : Witness S N δ i a b) (unit : ‖N‖ = 1) (small : δ ≤ 1)
-    {k : S.label} (e : k = a ∨ k = b) (same : (S.L k).Same j) :
-    |inner ℝ j.u N| ≤ 2*β S N i := by
+theorem Reading.tilt (w : Reading L N δ X u v) (unit : ‖N‖ = 1) (small : δ ≤ 1)
+    {k : α} (e : k = u ∨ k = v) (same : (L k).Same j) :
+    |inner ℝ j.u N| ≤ 2*slope N X := by
   rw [same.angle,real_inner_comm,← alt]
-  refine ((S.L k).tilt unit w.height).trans ?_
-  rw [β,← mul_div_assoc]
+  refine ((L k).tilt unit w.height).trans ?_
+  rw [slope,← mul_div_assoc]
   refine div_le_div_of_nonneg_right ?_ w.height.le
-  have q : ‖(S.L k).foot (S.X i)‖ ≤ δ*‖h N (S.X i)‖ := w.small _ e
-  linarith only [q,mul_le_mul_of_nonneg_right small (norm_nonneg (h N (S.X i)))]
+  have q : ‖(L k).foot X‖ ≤ δ*‖h N X‖ := w.small _ e
+  linarith only [q,mul_le_mul_of_nonneg_right small (norm_nonneg (h N X))]
 
 structure Patch (f : Frame E) (X : E) (B δ r t x : ℝ) : Prop where
   atQuery : X = r • f.V t x
@@ -71,34 +89,34 @@ theorem scalar (f : Frame E) (X A : E) (p : 0 < z f.N X) (w : 0 < ‖h f.N X‖)
   rw [ray,Frame.direction,real_inner_smul_left,e]
   field_simp
 
-theorem Witness.patch (w : Witness S f.N δ i a b) (sm : δ ≤ 1/2)
-    (mesh : ‖ray f.N (S.X i)-f.T‖ < δ) :
-    ∃ r t x, Patch f (S.X i) (β S f.N i) δ r t x := by
+theorem Reading.patch (w : Reading L f.N δ X u v) (sm : δ ≤ 1/2)
+    (mesh : ‖ray f.N X-f.T‖ < δ) :
+    ∃ r t x, Patch f X (slope f.N X) δ r t x := by
   have p := w.height
-  have g : 0 < ‖h f.N (S.X i)‖ := (div_pos_iff_of_pos_right p).mp w.pos
-  have T := scalar f (S.X i) f.T p g f.NT
-  have v := scalar f (S.X i) f.e p g f.Ne
-  change _ = β S f.N i * _ at T v
+  have g : 0 < ‖h f.N X‖ := (div_pos_iff_of_pos_right p).mp w.pos
+  have T := scalar f X f.T p g f.NT
+  have v := scalar f X f.e p g f.Ne
+  change _ = slope f.N X * _ at T v
   have bound (A : E) (unit : ‖A‖ = 1) :
-      |inner ℝ (ray f.N (S.X i)) A - inner ℝ f.T A| ≤ δ := by
+      |inner ℝ (ray f.N X) A - inner ℝ f.T A| ≤ δ := by
     rw [← inner_sub_left]
     exact (abs_real_inner_le_norm _ _).trans (by rw [unit,mul_one]; exact mesh.le)
   have l := bound _ f.normT
   have e := bound _ f.norme
   rw [f.TT] at l
   rw [f.Te,sub_zero] at e
-  have u := real_inner_le_norm (ray f.N (S.X i)) f.T
+  have u := real_inner_le_norm (ray f.N X) f.T
   rw [w.unit,f.normT,one_mul] at u
   refine ⟨_,_,_,f.coordinates ((real_inner_comm _ _).trans (alt f.N _).symm) p,p,?_,?_,?_,?_⟩
   · rw [T]
-    have m : (1:ℝ)/2 ≤ inner ℝ (ray f.N (S.X i)) f.T :=
+    have m : (1:ℝ)/2 ≤ inner ℝ (ray f.N X) f.T :=
       by linarith only [(abs_le.mp l).1,sm]
     linarith only [mul_le_mul_of_nonneg_left m w.pos.le]
   · rw [T]
     exact mul_le_of_le_one_right w.pos.le u
   · rw [v,abs_mul,abs_of_pos w.pos,mul_comm]
     exact mul_le_mul_of_nonneg_right e w.pos.le
-  · rw [β,mul_div_cancel₀ _ p.ne']
+  · rw [slope,mul_div_cancel₀ _ p.ne']
 
 theorem aligned (unit : ‖X‖ = 1) (f : Frame E) (forward : 0 ≤ inner ℝ X f.e) :
     ‖X-f.e‖ ≤ 2*(|inner ℝ X f.N|+|inner ℝ X f.T|) := by

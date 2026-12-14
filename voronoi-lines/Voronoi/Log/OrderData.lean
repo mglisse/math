@@ -14,7 +14,9 @@ variable {α β γ ι κ : Type} {s t r d n m k b h q : ℕ}
 /-- A list of at most n labels at each endpoint suffices. -/
 def Charged (E : Finset α) (v w : α → β) (n : ℕ) :=
   ∃ L R : β → Finset α, (∀ y, (L y).card ≤ n) ∧ (∀ y, (R y).card ≤ n) ∧
-    ∀ e ∈ E, e ∈ L (v e) ∨ e ∈ R (w e)namespace Cut
+    ∀ e ∈ E, e ∈ L (v e) ∨ e ∈ R (w e)
+
+namespace Cut
 
 /-- The order on edges can depend on the layer. The comparisons and
 cuts apply to all tested sets at that layer whenever a test succeeds. -/
@@ -90,7 +92,9 @@ theorem Span.sub (r : Span D v E e a U) : a.list ⊆ E :=
 
 omit [Fintype ι] in
 theorem Span.restrict (r : Span D v E e a U) (s : W ⊆ U) : Span D v E e a W :=
-  ⟨r.outer,fun _ hi => r.order _ (s hi)⟩noncomputable def star (E : Finset α) (v : α → β) (y : β) :=
+  ⟨r.outer,fun _ hi => r.order _ (s hi)⟩
+
+noncomputable def star (E : Finset α) (v : α → β) (y : β) :=
   E.filter fun x => v x = y
 
 omit [Fintype ι] in
@@ -98,6 +102,8 @@ theorem star_member {p : β} (he : e ∈ star E v p) (sub : a.inside (star E v p
     ∀ x ∈ a.list, x ∈ E ∧ v x = v e := by
   intro x hx
   obtain ⟨mem,eq⟩ := mem_filter.mp (a.sub sub hx)
-  exact ⟨mem,eq.trans (mem_filter.mp he).2.symm⟩end Cut
+  exact ⟨mem,eq.trans (mem_filter.mp he).2.symm⟩
+
+end Cut
 
 end Voronoi.Log

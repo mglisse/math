@@ -1,4 +1,4 @@
-import Voronoi.Transverse.Power
+import Voronoi.Transverse.Bearing
 
 /-!
 # Comparing the quantity d² divided by distance for a repeated pair
@@ -20,7 +20,7 @@ structure Reading (S : Sample R3) (i : Finset S.label) (x y : S.label)
     (K η ε : ℝ) : Prop where
   hit : S.Hit i x y
   pose : Pose S i
-  transverse : Across K (S.L x).u (S.L y).u
+  transverse : Broad S i K
   small : ‖S.Q i x‖ ≤ η/4*S.d i
   large : η*S.d i ≤ ‖S.Q i y‖
   base : ∀ l, l = x ∨ l = y → ‖(S.L l).p‖ ≤ ε*S.d i
@@ -32,13 +32,6 @@ structure Ratios (K η ε B : ℝ) : Prop where
   thin : ε ≤ η/4
   short : 10000*K*ε ≤ η^2
   cost : 250000 ≤ η^2 * B
-
-theorem error (u v W Z : R3) (h : ‖u‖ ≤ M) (g : ‖v‖ ≤ M) :
-    2*inner ℝ (u-v) W - 2*inner ℝ (u-v) Z ≤ 4*M*‖W-Z‖ := by
-  have t := (real_inner_le_norm (u-v) (W-Z)).trans
-    (mul_le_mul_of_nonneg_right ((norm_sub_le _ _).trans (add_le_add h g)) (norm_nonneg _))
-  rw [inner_sub_right] at t
-  linarith only [t]
 
 theorem Ratios.big (t : Ratios K η ε B) : 1 ≤ B := by
   have a : η^2 ≤ 1 := by nlinarith only [t.pe,t.small]
@@ -52,14 +45,12 @@ theorem Ratios.peel (t : Ratios K η ε B) (h : Reading S i x y K η ε)
   let R := min (ε*S.d i) (ε*S.d j)
   have f (l) (u : l = x ∨ l = y) : ‖(S.L l).p‖ ≤ R := le_min (h.base _ u) (k.base _ u)
   have pos := (norm_nonneg _).trans (f x (.inl rfl))
-  refine (error _ _ _ _ (f _ (.inl rfl)) (f _ (.inr rfl))).trans ?_
-  have w : ‖view S j-view S i‖ ≤ K*(402*aperture S i+402*aperture S j) := by
+  refine (drift _ _ _ _ (f _ (.inl rfl)) (f _ (.inr rfl))).trans ?_
+  have w : ‖view S j-view S i‖ ≤ K*(aperture S i+aperture S j) := by
     rw [norm_sub_rev]
-    exact (h.transverse _ _ h.pose.unit k.pose.unit cap).trans
-      (mul_le_mul_of_nonneg_left (by
-        change aim S i x+aim S i y+aim S j x+aim S j y ≤ _
-        linarith only [h.pose.projection h.hit.left,h.pose.projection h.hit.right,
-          k.pose.projection k.hit.left,k.pose.projection k.hit.right]) t.pk.le)
+    exact h.transverse.compare k.transverse h.pose k.pose h.hit.left k.hit.left
+      (((S.L x).sizes _).1.trans (k.pose.size _ k.hit.left))
+      (((S.L x).sizes _).1.trans (h.pose.size _ h.hit.left)) cap
   have v := add_le_add (mul_le_mul_of_nonneg_right (min_le_left (ε*S.d i) (ε*S.d j))
     h.pose.ap.le) (mul_le_mul_of_nonneg_right (min_le_right (ε*S.d i) (ε*S.d j))
     k.pose.ap.le)
@@ -67,7 +58,7 @@ theorem Ratios.peel (t : Ratios K η ε B) (h : Reading S i x y K η ε)
     rw [mul_add,mul_add,mass,mass,← mul_assoc,← mul_assoc]
     exact v
   have m := add_pos h.pose.ma k.pose.ma
-  have z : 1608*K*ε ≤ η^2/4 := by
+  have z : 4*K*ε ≤ η^2/4 := by
     linarith only [t.short,sq_nonneg η]
   linarith only [mul_le_mul_of_nonneg_left w (by positivity : 0 ≤ 4*R),
     mul_le_mul_of_nonneg_left a t.pk.le,mul_le_mul_of_nonneg_right z m.le]

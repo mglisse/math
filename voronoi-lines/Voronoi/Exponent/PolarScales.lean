@@ -90,6 +90,69 @@ theorem spans {n : ℕ} (T : Fin n ↪o Fin b) :
 end Intervals
 
 variable {p : Parameters E q} {a c : Fin b → ℝ}
+section
+
+variable {α : Type} {D U : α → Site E} {i j : α} {Y X : E} {f : Frame E}
+
+/-- Bounds on a measured pair, without any condition on its other
+competitors. They can come from an exact mark or a perturbed test. -/
+def Window (D : α → Site E) (f : Frame E) (p : Parameters E q)
+    (l r : ℝ) (i j : α) (X : E) :=
+  Reading D f.N p.δ X i j ∧ slope f.N X ∈ Icc l r ∧ ‖ray f.N X-f.T‖ < p.δ
+
+theorem Window.close {s k : Fin b} (I : Intervals p a c) (lt : s < k)
+    (fst : Window D f p (a s) (c s) i j Y)
+    (snd : Window D f p (a k) (c k) i j X)
+    {o : Site E} (same : (D i).Same o) (front : 0 ≤ inner ℝ o.u f.e) :
+    Small f o p.ε (4*(a k/2)) := by
+  obtain ⟨u,⟨_,up⟩,_⟩ := fst
+  obtain ⟨w,⟨g,_⟩,mesh⟩ := snd
+  have small : p.δ ≤ 1 := by linarith only [p.small]
+  have low := u.tilt f.normN small (.inl rfl) same
+  have lim : |inner ℝ o.u f.N| ≤ p.δ*(a k/2) :=
+    low.trans ((mul_le_mul_of_nonneg_left up (by norm_num)).trans (I.low lt))
+  obtain ⟨r,t,l,patch⟩ := w.patch (by linarith only [p.small]) mesh
+  have foot : ‖o.foot X‖ ≤ p.δ*‖h f.N X‖ := by
+    rw [same.foot]
+    exact w.small _ (.inl rfl)
+  have tilt := lim.trans (mul_le_mul_of_nonneg_left
+    (by linarith only [g,I.pos k] : a k/2 ≤ slope f.N X) p.pos.le)
+  refine ⟨(patch.near w.pos (w.cap.trans small) p.pos foot front tilt).trans_eq p.method,?_⟩
+  rw [← p.method]
+  linarith only [lim,mul_pos p.pos (I.pos k)]
+
+
+
+theorem Window.point {l r : ℝ} (g : Window D f p l r i j X)
+    (same : ∀ i, (D i).Same (U i)) {V : Finset α}
+    (tie : (D i).score X = (D j).score X)
+    (strict : ∀ k ∈ V, k ≠ i → k ≠ j → (D k).score X < (D i).score X) :
+    ∃ t ∈ Icc (l/2) (p.L*r), ∃ R w, Point f V U i j p.ε t R w := by
+  obtain ⟨u,⟨lt,rt⟩,mesh⟩ := g
+  obtain ⟨R,t,w,b⟩ := u.patch (by linarith only [p.small]) mesh
+  have cmp (k) : slice f (U k) R t w = (D k).score X := by
+    rw [slice,← b.atQuery,(same k).score]
+  have low : p.δ*slope f.N X ≤ p.ε*t := by
+    rw [← p.method]
+    linarith only [mul_le_mul_of_nonneg_left b.low p.pos.le,mul_pos p.pos u.pos]
+  have large := mul_le_mul_of_nonneg_right p.extend (u.pos.trans_le rt).le
+  refine ⟨t,⟨by linarith only [b.low,lt],by linarith only [b.high,rt,large,u.pos]⟩,
+    R,w,⟨b.pos,b.strip.trans low,?_,?_,?_⟩⟩
+  · intro k e
+    rw [(same k).1]
+    have bound := u.small k e
+    rw [b.size] at bound
+    exact ((D k).sizes _).1.trans (bound.trans
+      (by linarith only [mul_le_mul_of_nonneg_right low b.pos.le]))
+  · rw [cmp,cmp]
+    exact tie.symm
+  · intro k hk ne nf
+    rw [cmp,cmp]
+    exact strict k hk ne nf
+
+
+end
+
 variable {S : Sample E} {f : Frame E} {L : S.label → Site E} {x y : S.label}
 
 /-- One occurrence in the chosen frame. -/
@@ -108,47 +171,16 @@ theorem two_observations {s k : Fin b} (I : Intervals p a c) (lt : s < k)
     (snd : Observation S f p (a k) (c k) x y)
     {j : Site E} (same : (S.L x).Same j) (front : 0 ≤ inner ℝ j.u f.e) :
     Small f j p.ε (4*(a k/2)) := by
-  obtain ⟨_,u,⟨_,up⟩,_⟩ := fst
-  obtain ⟨i,w,⟨g,_⟩,mesh⟩ := snd
-  have small : p.δ ≤ 1 := by linarith only [p.small]
-  have low := u.tilt f.normN small (.inl rfl) same
-  have lim : |inner ℝ j.u f.N| ≤ p.δ*(a k/2) :=
-    low.trans ((mul_le_mul_of_nonneg_left up (by norm_num)).trans (I.low lt))
-  obtain ⟨r,t,l,patch⟩ := w.patch (by linarith only [p.small]) mesh
-  have foot : ‖j.foot (S.X i)‖ ≤ p.δ*‖h f.N (S.X i)‖ := by
-    rw [same.foot]
-    exact w.small _ (.inl rfl)
-  have tilt := lim.trans (mul_le_mul_of_nonneg_left
-    (by linarith only [g,I.pos k] : a k/2 ≤ β S f.N i) p.pos.le)
-  refine ⟨(patch.near w.pos (w.cap.trans small) p.pos foot front tilt).trans_eq p.method,?_⟩
-  rw [← p.method]
-  linarith only [lim,mul_pos p.pos (I.pos k)]
-
+  obtain ⟨_,u,h⟩ := fst
+  obtain ⟨_,v,g⟩ := snd
+  exact Window.close (f:=f) I lt ⟨u.read,h⟩ ⟨v.read,g⟩ same front
 
 theorem Observation.point {l r : ℝ} (g : Observation S f p l r x y)
     (same : ∀ i, (S.L i).Same (L i)) {V : Finset S.label}
     (roles : ∀ j ∈ V, S.color j = S.color x ∨ S.color j = S.color y) :
     ∃ t ∈ Icc (l/2) (p.L*r), ∃ R w, Point f V L x y p.ε t R w := by
-  obtain ⟨i,u,⟨lt,rt⟩,mesh⟩ := g
-  obtain ⟨R,t,w,b⟩ := u.patch (by linarith only [p.small]) mesh
-  have cmp (k) : slice f (L k) R t w = (S.L k).score (S.X i) := by
-    rw [slice,← b.atQuery,(same k).score]
-  have low : p.δ*β S f.N i ≤ p.ε*t := by
-    rw [← p.method]
-    linarith only [mul_le_mul_of_nonneg_left b.low p.pos.le,mul_pos p.pos u.pos]
-  have large := mul_le_mul_of_nonneg_right p.extend (u.pos.trans_le rt).le
-  refine ⟨t,⟨by linarith only [b.low,lt],by linarith only [b.high,rt,large,u.pos]⟩,
-    R,w,⟨b.pos,b.strip.trans low,?_,?_,?_⟩⟩
-  · intro j e
-    rw [(same j).1]
-    have bound := u.small j e
-    rw [b.size] at bound
-    exact ((S.L j).sizes _).1.trans (bound.trans
-      (by linarith only [mul_le_mul_of_nonneg_right low b.pos.le]))
-  · rw [cmp,cmp]
-    exact u.hit.tie.symm
-  · intro j hj ne nf
-    rw [cmp,cmp]
-    exact u.hit.strict (roles j hj) ne nf
+  obtain ⟨_,w,h⟩ := g
+  exact Window.point (f:=f) (p:=p) ⟨w.read,h⟩ same w.hit.tie
+    (fun j hj => w.hit.strict (roles j hj))
 
 end Voronoi.Exponent.Nearest.Polar

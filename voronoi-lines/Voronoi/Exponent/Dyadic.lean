@@ -15,6 +15,7 @@ namespace Voronoi.Exponent.Nearest
 open Finset Count Budget
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {α E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable {m q b l J : ℕ} {K : ℝ} {M : Finset α} {x y : ℝ}
 
@@ -66,7 +67,7 @@ end Dyadic
 def OneBand (M : Finset α) (f : α → ℝ) : Prop :=
   ∃ D : ℝ, 0 < D ∧ ∀ i ∈ M, f i ∈ Set.Icc D (2*D)
 
-structure Series (S : Sample E) (f : Finset S.label → ℝ) (b : ℕ) (K : ℝ) where
+structure Series (S : Sample E χ) (f : Finset S.label → ℝ) (b : ℕ) (K : ℝ) where
   part : Fin b → Finset (Finset S.label)
   sub : ∀ t, part t ⊆ S.M
   full : ∀ t, (part t).Nonempty
@@ -74,7 +75,7 @@ structure Series (S : Sample E) (f : Finset S.label → ℝ) (b : ℕ) (K : ℝ)
 
 namespace Series
 
-variable {S : Sample E} {f : Finset S.label → ℝ}
+variable {S : Sample E χ} {f : Finset S.label → ℝ}
 
 def record (A : Series S f b K) (x y : S.label) :=
   ∀ t, ∃ i ∈ A.part t, S.Hit i x y

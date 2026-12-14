@@ -13,13 +13,14 @@ namespace Voronoi.Exponent.Nearest.Polar
 
 open Count Budget Height
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {q b : ℕ} {S : Sample E} {N : E} {δ : ℝ}
+variable {q b : ℕ} {S : Sample E χ} {N : E} {δ : ℝ}
 
-noncomputable def β (S : Sample E) (N : E) (i : Finset S.label) :=
+noncomputable def β (S : Sample E χ) (N : E) (i : Finset S.label) :=
   ‖h N (S.X i)‖ / z N (S.X i)
 
-structure Witness (S : Sample E) (N : E) (δ : ℝ) (i : Finset S.label)
+structure Witness (S : Sample E χ) (N : E) (δ : ℝ) (i : Finset S.label)
     (x y : S.label) : Prop where
   hit : S.Hit i x y
   height : 0 < z N (S.X i)
@@ -31,10 +32,11 @@ theorem Witness.symm {i : Finset S.label} {x y : S.label} (w : Witness S N δ i 
     Witness S N δ i y x :=
   ⟨w.hit.symm,w.height,w.pos,w.cap,fun _ e => w.small _ e.symm⟩
 
-def Across (S : Sample E) (N : E) (δ : ℝ) (a c : Fin b → ℝ) (x y : S.label) : Prop :=
+def Across (S : Sample E χ) (N : E) (δ : ℝ) (a c : Fin b → ℝ) (x y : S.label) : Prop :=
   ∀ t, ∃ i, Witness S N δ i x y ∧ β S N i ∈ Set.Icc (a t) (c t)
 
-structure Test (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] (q : ℕ) where
+structure Test (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] (q : ℕ)
+    (χ : Option ℕ := none) where
   δ : ℝ
   pos : 0 < δ
   small : δ ≤ 1
@@ -43,18 +45,18 @@ structure Test (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] (q : 
   b : ℕ
   l : ℕ
   many : 1 ≤ b
-  cover : ∀ (S : Sample E) (N : E), ‖N‖ = 1 →
+  cover : ∀ (S : Sample E χ) (N : E), ‖N‖ = 1 →
     ∀ a c : Fin b → ℝ, (∀ t, 0 < a t) → (∀ t, a t ≤ c t) →
     (∀ ⦃t u⦄, t < u → K*c t ≤ a u) →
     Sparse Finset.univ (Across S N δ a c) q (l*levels S.n)
 
 namespace Test
 
-variable (p : Test E q)
+variable (p : Test E q χ)
 
 /-- A bound for the actual sample being tested. This also lets a
 stronger angular estimate be used without a rank partition. -/
-def Controls (S : Sample E) (l : ℕ) :=
+def Controls (S : Sample E χ) (l : ℕ) :=
   ∀ (N : E), ‖N‖ = 1 →
     ∀ a c : Fin p.b → ℝ, (∀ t, 0 < a t) → (∀ t, a t ≤ c t) →
     (∀ ⦃t u⦄, t < u → p.K*c t ≤ a u) →

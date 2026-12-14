@@ -1,4 +1,4 @@
-import Voronoi.Exponent.SideWindow
+import Voronoi.Exponent.Visit
 
 /-!
 # Support inequalities at allowed winners, equation (37)
@@ -18,10 +18,10 @@ variable {α θ η κ ζ δ ρ ξ d t ω τ ε K : ℝ} {q n b l D : ℕ}
 variable {u : Node S N} {G : TestGraph S q} {A : Annuli n κ}
 variable {s : Scale E} {f g : Frame E}
 
-namespace Batch
+namespace Visit
 
-variable (a : Batch G u A d ρ ζ) (p : Prepared S N α θ o)
-variable (cap : θ ≤ 1/100000) {e r : G.edge}
+variable (a : Visit G u A d ρ ζ) (p : a.Valid)
+variable (cap : a.Small) {e r : G.edge}
 include a
 
 theorem error_pos (j : G.J) : 0 < a.error j := by
@@ -50,13 +50,13 @@ theorem compare (x : a.Allowed e X) (y : a.Allowed r Y) :
       (z N (Y-X)) (a.error (G.m e)) (a.error (G.m r)) :=
   Height.sandwich p.unit (a.left_win x (G.l r)) (a.right_win y (G.m e))
     (a.left_win y (G.l e)) (a.right_win x (G.m r))
-    (a.chord p x.1 y.1 _ _) (a.chord p y.1 x.1 _ _)
+    (p.chord x.1 y.1 _ _) (p.chord y.1 x.1 _ _)
 
 theorem speed (j) : ‖a.L j‖+a.error j ≤ 1201/d := by
   rw [le_div_iff₀ a.pd]
   have z := mul_le_mul_of_nonneg_right (a.scale_min j)
     (add_nonneg (norm_nonneg (a.L j)) (a.error_pos j).le)
-  linarith only [z,a.slope_upper p j,a.error_bound j,a.tiny]
+  linarith only [z,p.upper j,a.error_bound j,a.tiny]
 
 theorem lipschitz (x : a.Allowed e X) (y : a.Allowed r Y) :
     |z N (Y-X)| ≤ 1201/d*‖h N (Y-X)‖ :=
@@ -82,7 +82,7 @@ theorem separated {j k : G.J} (diff : 10000000*a.scale j ≤ a.scale k) :
     a.L j ≠ a.L k ∧ 8*(a.error j+a.error k) ≤ ‖a.L j-a.L k‖ := by
   have pj := a.scale_pos j
   have sep : 2*1200*a.scale j ≤ 1/400*a.scale k := by linarith only [diff,pj]
-  have lower := wide_ratio pj (a.scale_pos k) sep (a.slope_lower p cap j) (a.slope_upper p k)
+  have lower := wide_ratio pj (a.scale_pos k) sep (cap.lower j) (p.upper k)
   constructor
   · intro eq
     rw [eq,sub_self,norm_zero,mul_zero] at lower
@@ -91,6 +91,24 @@ theorem separated {j k : G.J} (diff : 10000000*a.scale j ≤ a.scale k) :
     have order : a.scale j ≤ a.scale k := by linarith only [diff,pj]
     linarith only [lower,a.error_bound j,a.error_bound k,a.tiny,
       mul_le_mul_of_nonneg_right order (a.error_pos k).le]
+
+end Visit
+
+namespace Batch
+
+variable (a : Batch G u A d ρ ζ)
+include a
+
+theorem error_pos (j : G.J) : 0 < a.error j := a.visit.error_pos j
+
+theorem error_bound (j : G.J) : a.scale j*a.error j ≤ 120000000*ρ := a.visit.error_bound j
+
+theorem near_plane (p : Prepared S N α θ o) {e r : G.edge} {L : E}
+    (x : a.Allowed e X) (y : a.Allowed r Y)
+    (l : ‖a.L (G.m e)-L‖+a.error (G.m e) ≤ ω/s.D)
+    (h : ‖a.L (G.m r)-L‖+a.error (G.m r) ≤ ω/s.D) :
+    |z N (Y-X)-inner ℝ (Height.h N (Y-X)) L| ≤ ω/s.D*‖Height.h N (Y-X)‖ :=
+  a.visit.near_plane (a.valid p) (e:=e) (r:=r) (s:=s) x y l h
 
 end Batch
 end Voronoi.Exponent.NearFoot

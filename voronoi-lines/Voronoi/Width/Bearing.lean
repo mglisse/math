@@ -10,9 +10,11 @@ open Finset Exponent Exponent.Count Nearest
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
+
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {q k n m b l : ℕ} {S : Sample E} {N : E}
-variable {p : Polar.Test E q} {H K D : ℝ} {i j : Finset S.label}
+variable {q k n m b l : ℕ} {S : Sample E χ} {N : E}
+variable {p : Polar.Test E q χ} {H K D : ℝ} {i j : Finset S.label}
 variable {X : Finset S.label → E} {g : Finset S.label → Finset S.label}
 
 namespace Scene

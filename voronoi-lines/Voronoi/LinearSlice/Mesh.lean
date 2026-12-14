@@ -44,15 +44,23 @@ theorem near {x : R3} (a : ‖x‖ = 1) (c : 1/2 ≤ inner ℝ x U) (l : ‖U-W�
   unfold PointsTo
   linarith only [p,c,l]
 
-theorem axes : ∃ d g, Axes d g := by
-  obtain ⟨d,r,w⟩ := mesh R3 1 (by norm_num : (0:ℝ) < 1/10)
-  have pick (i : Fin d) : ∃ u : R3, ‖u‖ = 1 ∧ ∀ x, ‖x‖ = 1 → r x = i → ‖x-u‖ < 1/10 := by
+theorem dense_axes : ∃ d, ∀ P : R3 → Prop,
+    (∀ x, ‖x‖ = 1 → ∃ y, ‖y‖ = 1 ∧ ‖x-y‖ < 1/20 ∧ P y) →
+    ∃ g, Axes d g ∧ ∀ i, P (g i) := by
+  obtain ⟨d,r,w⟩ := mesh R3 1 (by norm_num : (0:ℝ) < 1/20)
+  refine ⟨d,?_⟩
+  intro P dense
+  have pick (i : Fin d) : ∃ u : R3, ‖u‖ = 1 ∧ ∀ x, ‖x‖ = 1 → r x = i → ‖x-u‖ < 1/20 := by
     by_cases some : ∃ x, ‖x‖ = 1 ∧ r x = i
     · obtain ⟨x,g,e⟩ := some
       exact ⟨x,g,fun y h t => w y x h.le g.le (t.trans e.symm)⟩
     · exact ⟨_,Frame.euclidean.normN,fun x h e => (some ⟨x,h,e⟩).elim⟩
-  choose g unit z using pick
-  refine ⟨d,g,unit,?_⟩
+  choose u norm hit using pick
+  choose g unit fit spec using fun i => dense (u i) (norm i)
+  have z (i : Fin d) (x) (a : ‖x‖ = 1) (e : r x = i) : ‖x-g i‖ < 1/10 :=
+    (norm_sub_le_norm_sub_add_norm_sub _ (u i) _).trans_lt
+      (by linarith only [hit i x a e,fit i])
+  refine ⟨g,⟨unit,?_⟩,spec⟩
   intro x y a b
   rcases le_total 0 (inner ℝ x y) with l|l
   · obtain ⟨u,h,s,t⟩ := aligned x y a b l
@@ -61,6 +69,11 @@ theorem axes : ∃ d g, Axes d g := by
     obtain ⟨u,h,s,t⟩ := aligned x (-y) a neg (by rwa [inner_neg_right,neg_nonneg])
     exact ⟨r u,near a s (z _ _ h rfl),.inr (by
       simpa only [PointsTo,inner_neg_right,inner_neg_left] using near neg t (z _ _ h rfl))⟩
+
+theorem axes : ∃ d g, Axes d g := by
+  obtain ⟨d,h⟩ := dense_axes
+  obtain ⟨g,b,_⟩ := h (fun _ => True) (fun x n => ⟨x,n,by norm_num,trivial⟩)
+  exact ⟨d,g,b⟩
 
 def aimed (a : Bool) (M : Site R3) := if a then M.u else -M.u
 

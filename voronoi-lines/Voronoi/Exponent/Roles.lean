@@ -23,14 +23,52 @@ variable {k : ℕ} {x y : α}
 def Family (L : α → Site E) (M : Finset (Finset α)) (k : ℕ) : Prop :=
   ∀ S ∈ M, S.card = k+2 ∧ ∃ X, Exact L S X
 
-structure Colored (L : α → Site E) (M : Finset (Finset α)) (k : ℕ) where
+/-- A direction tangent to the bisector which improves the score
+of the pair relative to every other tied site in the test. -/
+def Visible (L : α → Site E) (V : Finset α) (X : E) (i j : α) : Prop :=
+  ∃ v, inner ℝ v ((L i).foot X) = inner ℝ v ((L j).foot X) ∧
+    ∀ z ∈ V, z ≠ i → z ≠ j → (L z).score X = (L i).score X →
+      inner ℝ v ((L z).foot X) < inner ℝ v ((L i).foot X)
+
+/-- The price of discarding bad centers in a test on s labels.
+The first term counts repeated feet and the second isolated ties. -/
+def checkPrice (d s : ℕ) := s^2*2 + 2^s*d
+
+structure Recorded (d : ℕ) (L : α → Site E) (M : Finset (Finset α))
+    (X : Finset α → E) (c : α → Fin (k+2)) : Prop where
+  separate : ∀ S ∈ M, ∀ i ∈ S, ∀ j ∈ S, i ≠ j → (L i).foot (X S) ≠ (L j).foot (X S)
+  once : ∀ U ∈ M, ∀ W ∈ M, X U = X W → ∀ i ∈ U, ∀ j ∈ U, i ≠ j → i ∈ W → j ∈ W → U = W
+  tests : ∀ V : Finset α, ∃ Z : Finset E, Z.card ≤ checkPrice d V.card ∧
+    ∀ S ∈ M, X S ∉ Z → ∀ i ∈ S, ∀ j ∈ S, i ≠ j → i ∈ V → j ∈ V →
+      (∀ l ∈ V, c l = c i ∨ c l = c j) → Visible L V (X S) i j
+
+abbrev Checks (χ : Option ℕ) (L : α → Site E) (M : Finset (Finset α))
+    (X : Finset α → E) (c : α → Fin (k+2)) : Prop :=
+  match χ with
+  | none => True
+  | some d => Recorded d L M X c
+
+theorem Checks.sub {χ : Option ℕ} {X : Finset α → E} {c : α → Fin (k+2)}
+    (h : Checks χ L M X c) (u : U ⊆ M) : Checks χ L U X c := by
+  cases χ
+  · trivial
+  · rename_i d
+    change Recorded d L M X c at h
+    refine ⟨fun _ a => h.separate _ (u a),fun _ a _ b => h.once _ (u a) _ (u b),?_⟩
+    intro V
+    obtain ⟨Z,p,b⟩ := h.tests V
+    exact ⟨Z,p,fun _ m => b _ (u m)⟩
+
+structure Colored (L : α → Site E) (M : Finset (Finset α)) (k : ℕ)
+    (χ : Option ℕ := none) where
   center : Finset α → E
   radius : Finset α → ℝ
   diameter : Finset α → ℝ
   color : α → Fin (k+2)
   size : ∀ S ∈ M, S.card = k+2
-  mark : ∀ S ∈ M, Mark L S (center S) (radius S) (diameter S)
+  mark : ∀ S ∈ M, Mark L S (center S) (radius S) (diameter S) χ
   inj : ∀ S ∈ M, Set.InjOn color (S : Set α)
+  checks : Checks χ L M center color
 
 def Roles (M : Finset (Finset α)) (k : ℕ) (f : Finset α → α → Fin (k+2)) : Prop :=
   ∀ S ∈ M, Set.InjOn (f S) (S : Set α)
@@ -67,7 +105,7 @@ theorem Family.color [Fintype α] (h : Family L M k) (sk : Skew L)
   obtain ⟨X,r,d,good⟩ := h.data sk
   rw [Fintype.card_fin] at ret
   refine ⟨c,ret,⟨X,r,d,c,fun _ hs => (h _ (mem_filter.mp hs).1).1,
-    fun _ hs => good _ (mem_filter.mp hs).1,?_⟩,rfl⟩
+    fun _ hs => good _ (mem_filter.mp hs).1,?_,trivial⟩,rfl⟩
   intro S hs x hx y hy eq
   obtain ⟨mem,agree⟩ := mem_filter.mp hs
   exact role S mem hx hy ((agree _ hx).symm.trans (eq.trans (agree _ hy)))
@@ -86,7 +124,7 @@ variable (s : Colored L M k)
 include s in
 theorem family : Family L M k := fun S hs => ⟨s.size _ hs,s.center S,(s.mark _ hs).wins⟩
 
-theorem complete (h : S ∈ M) (b : Fin (k+2)) : ∃ x ∈ S, s.color x = b := by
+theorem complete {χ : Option ℕ} (s : Colored L M k χ) (h : S ∈ M) (b : Fin (k+2)) : ∃ x ∈ S, s.color x = b := by
   have e : S.image s.color = univ := eq_of_subset_of_card_le (subset_univ _)
     (by rw [card_image_of_injOn (s.inj S h),card_univ,Fintype.card_fin,s.size S h])
   exact mem_image.mp (e.symm ▸ mem_univ b)
@@ -99,7 +137,7 @@ theorem pair (h : S ∈ M) (hx : x ∈ S) (hy : y ∈ S) (ne : x ≠ y) :
   have w := (s.mark S h).wins
   refine ⟨fun e => ne (s.inj S h hx hy e),w.tie hx hy,?_⟩
   intro z choice dx dy
-  exact w.strict hx (fun hz => choice.elim
+  exact Exact.strict w hx (fun hz => choice.elim
     (fun e => dx (s.inj S h hz hx e)) (fun e => dy (s.inj S h hz hy e)))
 
 end Colored

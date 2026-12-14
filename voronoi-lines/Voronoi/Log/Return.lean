@@ -98,34 +98,47 @@ def loss (m : ℕ) := 4 * (m+m)
 
 variable {L H : ι → ℝ} {X : ι → α → E}
 
-theorem steps (codes : Gate.Codes E m) (sk : Skew A)
-    (simple : Function.Injective (fun e => (v e,w e)))
+/-- The sublist U is allowed to depend on the tested edges.
+No observations outside this sublist are used. -/
+theorem sublist (codes : Gate.Codes E m)
     (ord : ∀ ⦃i j⦄, i < j → H i < L j)
-    (pass : ∀ t e, Step G A V s (v e) (w e) (X t e) (L t) (H t))
+    (pass : ∀ t ∈ U, ∀ e ∈ S, Step G A (labels v w S) s (v e) (w e) (X t e) (L t) (H t))
     (small : S.card ≤ 4) (many : loss m < U.card) :
-    ∃ t ∈ U, ∀ e ∈ S, Nonempty ((Layer.mk G A s (X t) (L t) (H t) sk simple).Moves S e) := by
+    ∃ t ∈ U, ∀ e ∈ S, Nonempty (G.Motion A (labels v w S) s (v e) (w e) (X t e) (L t) (H t)) := by
   let W := labels v w S
   have cap : W.card ≤ 8 := labels_le.trans (by omega)
-  have sub : W ⊆ V := by
-    obtain ⟨t,_⟩ := card_pos.mp ((Nat.zero_le _).trans_lt many)
-    refine union_subset ?_ ?_
-    · exact image_subset_iff.mpr fun e _ => (pass t e).visit.left
-    · exact image_subset_iff.mpr fun e _ => (pass t e).visit.right
-  have win (t : ι) (e : S) := (pass t e).visit.shrink sub (labels_v e.2) (labels_w e.2)
   choose c g using fun e : S => codes G A W cap s (v e) (w e)
   obtain ⟨t,mt,good⟩ := returns (fun (e : S) i => c e (X i e)) (U:=U)
     ((Nat.mul_le_mul_right _ ((Fintype.card_coe S).le.trans small)).trans_lt many)
   refine ⟨t,mt,?_⟩
   intro x hx
   let e : S := ⟨x,hx⟩
-  obtain ⟨⟨i,_,li,a⟩,⟨j,_,lj,b⟩⟩ := good e
+  obtain ⟨⟨i,mi,li,a⟩,⟨j,mj,lj,b⟩⟩ := good e
   have l := ord li
   have r := ord lj
-  exact Gate.of_climb (g e _ _ (win i e) a
-    (((pass i e).level.2.trans_lt l).le.trans (pass t e).level.1))
-    (g e _ _ (win t e) b.symm (((pass t e).level.2.trans_lt r).le.trans (pass j e).level.1))
-    (pass t e).level ⟨(pass i e).left.2.trans_lt l,(pass i e).right.2.trans_lt l⟩
-    ⟨r.trans_le (pass j e).left.1,r.trans_le (pass j e).right.1⟩
+  exact Gate.of_climb (g e _ _ (pass i mi e e.2).visit a
+    (((pass i mi e e.2).level.2.trans_lt l).le.trans (pass t mt e e.2).level.1))
+    (g e _ _ (pass t mt e e.2).visit b.symm (((pass t mt e e.2).level.2.trans_lt r).le.trans (pass j mj e e.2).level.1))
+    (pass t mt e e.2).level ⟨(pass i mi e e.2).left.2.trans_lt l,(pass i mi e e.2).right.2.trans_lt l⟩
+    ⟨r.trans_le (pass j mj e e.2).left.1,r.trans_le (pass j mj e e.2).right.1⟩
+
+theorem steps (codes : Gate.Codes E m) (sk : Skew A)
+    (simple : Function.Injective (fun e => (v e,w e)))
+    (ord : ∀ ⦃i j⦄, i < j → H i < L j)
+    (pass : ∀ t e, Step G A V s (v e) (w e) (X t e) (L t) (H t))
+    (small : S.card ≤ 4) (many : loss m < U.card) :
+    ∃ t ∈ U, ∀ e ∈ S, Nonempty ((Layer.fixed G A s (X t) (L t) (H t) sk simple).Moves S e) := by
+  have visit (t) (_ : t ∈ U) (e) (he : e ∈ S) :
+      Step G A (labels v w S) s (v e) (w e) (X t e) (L t) (H t) := by
+    have sub : labels v w S ⊆ V := union_subset
+      (image_subset_iff.mpr fun e _ => (pass t e).visit.left)
+      (image_subset_iff.mpr fun e _ => (pass t e).visit.right)
+    exact ⟨(pass t e).visit.shrink sub (labels_v he) (labels_w he),(pass t e).left,(pass t e).right⟩
+  obtain ⟨t,mt,good⟩ := sublist codes ord visit small many
+  refine ⟨t,mt,?_⟩
+  intro e he
+  obtain ⟨p⟩ := good e he
+  exact ⟨_,fun _ _ => rfl,p⟩
 
 theorem step_bound [Fintype α] [Fintype ι] (codes : Gate.Codes E m) (sk : Skew A)
     (simple : Function.Injective (fun e => (v e,w e)))
@@ -133,7 +146,7 @@ theorem step_bound [Fintype α] [Fintype ι] (codes : Gate.Codes E m) (sk : Skew
     (pass : ∀ t e, Step G A V s (v e) (w e) (X t e) (L t) (H t))
     (size : (Fintype.card α)^2 ≤ 2^h) (big : Cut.Overlap.layers (loss m) ≤ Fintype.card ι) :
     Charged univ v w (Cut.Overlap.cost (Fintype.card ι) h) :=
-  Layer.charge (fun t => ⟨G,A,s,X t,L t,H t,sk,simple⟩) size big
+  Layer.charge (fun t => Layer.fixed G A s (X t) (L t) (H t) sk simple) size big
     (fun _ small _ many => steps codes sk simple ord pass small many)
 
 end Voronoi.Log

@@ -24,20 +24,30 @@ structure Curve (L : α → Site R3) (U : Finset α) (x : R3) where
       ContinuousAt (fun q : (α → Site R3) × ℝ => Y q.1 q.2) p
   left : ∀ᶠ y in 𝓝 x, y ∈ ties L U → Y L (z y) = y
 
+noncomputable def Order3.Chart.curve {o : Order3 U} (c : Order3.Chart L o x) :
+    Curve L U x := {
+    Y := fun B t => c.solve B (0,0,t)
+    z := fun y => inner ℝ c.v (y-x)
+    start := c.base
+    zero := by simp
+    cont := by fun_prop
+    right := by
+      let f (z : (α → Site R3) × ℝ) : (α → Site R3) × Z := (z.1,0,0,z.2)
+      have cf : Continuous f := by unfold f; fun_prop
+      filter_upwards [(cf.continuousAt (x:=(L,0))).eventually c.right] with p g
+      exact ⟨o.of_box g.1,congrArg (fun w : Z => w.2.2) g.1,
+        g.2.comp (f:=f) (x:=p) cf.continuousAt⟩
+    left := by
+      have cf : Continuous (fun y : R3 => (L,y)) := by fun_prop
+      filter_upwards [(cf.continuousAt (x:=x)).eventually c.left] with y g a
+      change c.solve L (o.box c.v x L y) = y at g
+      rwa [o.box_tied a] at g
+  }
+
 theorem Triple.curve [Fintype α] (h : Triple L U x) : Nonempty (Curve L U x) := by
   obtain ⟨o⟩ := order_exists h.card
   obtain ⟨c⟩ := o.chart h
-  refine ⟨fun B t => c.solve B (0,0,t),fun y => inner ℝ c.v (y-x),
-    c.base,by simp,by fun_prop,?_,?_⟩
-  · let f (z : (α → Site R3) × ℝ) : (α → Site R3) × Z := (z.1,0,0,z.2)
-    have cf : Continuous f := by unfold f; fun_prop
-    filter_upwards [(cf.continuousAt (x:=(L,0))).eventually c.right] with p g
-    exact ⟨o.of_box g.1,congrArg (fun w : Z => w.2.2) g.1,
-      g.2.comp (f:=f) (x:=p) cf.continuousAt⟩
-  · have cf : Continuous (fun y : R3 => (L,y)) := by fun_prop
-    filter_upwards [(cf.continuousAt (x:=x)).eventually c.left] with y g a
-    change c.solve L (o.box c.v x L y) = y at g
-    rwa [o.box_tied a] at g
+  exact ⟨c.curve⟩
 
 theorem interval_near {P : ℝ → Prop} (h : ∀ᶠ t in 𝓝 (0:ℝ), P t) :
     ∃ r : ℝ, 0 < r ∧ ∀ t ∈ Set.Icc (-r) r, P t := by

@@ -12,11 +12,12 @@ noncomputable section
 
 variable {α ι : Type} [Fintype α] [Fintype ι] [LinearOrder ι]
 variable {A B : α × α → Finset ι} {P : α → Finset ι}
+variable {φ : α → ι → ι}
 variable {p : ι → ℝ} {w : α → ι → ℝ} {a b k n C D K : ℕ}
 
 namespace Flow
 
-variable (f : Flow B C D) {x y : α} {s t : ι}
+variable (f : Flow B C D φ) {x y : α} {s t : ι}
 
 def tick (x y : α) (t : ι) := ⌊4 * f.starts x y t⌋₊
 

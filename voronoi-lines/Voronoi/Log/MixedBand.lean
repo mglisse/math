@@ -24,6 +24,27 @@ open Panel
 variable {b n D : ℕ} {u' : ℕ} {i j : Fin (S.k+2)} {F : S.label → S.label → Prop}
 variable {L U : Fin (n+1) → ℝ} {A : Series S (S.rad N) (n+1+2) (2*R)}
 
+/-- Use a length-two subinterval once the measurements and the
+strict comparisons are available. -/
+theorem segment (d : Mixed.Precision c K J μ σ ξ n a) (seed : Frame E)
+    (unit : ‖N‖ = 1) (flat : z N v = 0) (uv : ‖v‖ = 1) {l u : ℝ} (pl : 0 < l) (len : 2*l ≤ u)
+    (ph : 0 < H) (cap : H/l ≤ ξ) (shift : |P|/l ≤ ξ)
+    (left : ∀ G, Z G → Mixed.Family N G.A e₁ P H K ξ (Icc l u))
+    (right : ∀ G, Z G → Mixed.Family N G.B e₂ P H K ξ (Icc l u))
+    (pin : ∀ G, Z G → Has G x y)
+    (gap : c ≤ offset N H P (S.L x)-offset N H P (S.L y))
+    (hits : ∀ G, Z G → ∀ t ∈ Icc l u, ∀ e ∈ G.edges,
+      Mixed.Hit G.A G.B (G.l e) (G.m e) N v t H c K ξ)
+    (cuts : Mixed.Cuts E q m D) : Panel Z (Fin n) (defects q D) := by
+  obtain ⟨w,rfl,sc,bw,rfl⟩ := units unit ph pl (cap.trans d.small) P
+  have sub : Icc w.B (2*w.B) ⊆ Icc l u := by
+    rw [bw]
+    exact Icc_subset_Icc le_rfl len
+  rw [← bw] at sc shift cap
+  exact interval d seed ph sc cap shift flat uv
+    (fun G g => (left G g).subset sub) (fun G g => (right G g).subset sub)
+    pin gap (fun G g t ht => hits G g _ (sub ht)) (fun G => cuts.second G w)
+
 theorem inside (d : Mixed.Precision r.lower r.upper J μ σ ξ n a) (seed : Frame E)
     (unit : ‖N‖ = 1) (flat : z N v = 0) (uv : ‖v‖ = 1)
     {j : ℕ} {L U : Fin (j+1) → ℝ} {A : Series S (S.rad N) (j+1+2) (2*R)}
@@ -43,14 +64,9 @@ theorem inside (d : Mixed.Precision r.lower r.upper J μ σ ξ n a) (seed : Fram
     obtain ⟨e,ex,ey⟩ := pin G h
     rw [← ex,← ey]
     exact b.comp.gaps e
-  obtain ⟨u,rfl,sc,bw,rfl⟩ := units unit ph (w.pos k) (cap.trans d.small) P
-  have sub : Icc u.B (2*u.B) ⊆ Icc (L k) (U k) := by
-    rw [bw]
-    exact Icc_subset_Icc le_rfl (w.long k)
-  rw [← bw] at sc shift cap
-  exact interval d seed ph sc cap shift flat uv
-    (fun G g => ((data G g).left k).subset sub) (fun G g => ((data G g).right k).subset sub)
-    pin gap (fun G g t ht => hits G g _ (sub ht)) (fun G => cuts.second G u)
+  exact segment d seed unit flat uv (w.pos k) (w.long k) ph cap shift
+    (fun G g => ((data G g).left k).family G.left_feet)
+    (fun G g => ((data G g).right k).family G.right_feet) pin gap hits cuts
 
 theorem band (seed : Frame E) (cuts : Mixed.Cuts E q m D)
     (d : Mixed.Precision r.lower r.upper J μ σ ξ (repeats (defects q D)) a)
@@ -85,26 +101,28 @@ theorem band (seed : Frame E) (cuts : Mixed.Cuts E q m D)
     ∀ t ∈ Icc (L k) (U k), ∀ e ∈ G.edges, P G e t
   refine Panel.blocks (C:=Z) roles pin good ?_ ?_ (fun _ z h => ⟨z,h⟩)
   · intro G g V bad
-    exact Panel.lost w.spans (P:=P G) (cuts.first G _ _ _ _ _ _)
-      (fun i _ e _ => (data G g).seen i e) V (subset_univ _) bad
+    refine Panel.lost w.spans (P:=P G) (cuts.first G _ _ _ _ _ _) ?_ V (subset_univ _) bad
+    intro i _ e _
+    obtain ⟨W,h,atW,pt,dir,lo,hi⟩ := (data G g).seen i e
+    exact ⟨_,atW,_,_,_,pt,dir,lo,hi,G.wins h⟩
   · intro k
     exact inside d seed ax.unit (S.flat ax.unit l) uv w k (fun G g => data G g.1)
       (fun _ g => g.1.2) (fun _ g => g.2) cuts
 
 
 structure Family (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (C c η : ℝ) where
+    (C c η : ℝ) (χ : Option ℕ := none) where
   δ : ℝ
   pos : 0 < δ
   small : δ ≤ η
   K : ℝ
   b : ℕ
   l : ℕ
-  cover : ∀ (u : ℕ) (S : Sample E) (N : E), Axis S N C → Away S N c →
+  cover : ∀ (u : ℕ) (S : Sample E χ) (N : E), Axis S N C → Away S N c →
     ∀ B : Series S S.d b K,
       Count.Sparse univ (fun x y => (Tiny S δ x ∧ Huge S η y) ∧ B.record x y) u l
 
-def Family.atQ (f : Family E C c η) (q : ℕ) : MixedTest E q C c η :=
+def Family.atQ {χ : Option ℕ} (f : Family E C c η χ) (q : ℕ) : MixedTest E q C c η χ :=
   ⟨f.δ,f.pos,f.small,f.K,f.b,f.l,fun S N ax w _ B =>
     (f.cover q S N ax w B).grow (Nat.le_mul_of_pos_right _ (Budget.levels_pos S.n))⟩
 

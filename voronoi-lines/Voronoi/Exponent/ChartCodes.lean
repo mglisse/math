@@ -10,8 +10,9 @@ namespace Voronoi.Exponent.Local
 
 open Set Finset Count Nearest
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {q n D : ℕ} {G : TestGraph S q} {K ξ r κ : ℝ}
+variable {S : Sample E χ} {q n D : ℕ} {G : TestGraph S q} {K ξ r κ : ℝ}
 variable {s : Scale E} {O T P U Q R B : E} {f : Frame E} {δ γ σ η ε u b d μ : ℝ}
 variable {A : Annuli n κ} {i j : Finset S.label} {x y : S.label}
 
@@ -19,14 +20,14 @@ variable {m : ℕ}
 
 abbrev Alphabet (m : ℕ) := Fin m × (Fin 4 → Fin m × Fin m)
 
-structure ChartCode (S : Sample E) (s : Scale E) (O B : E) (K μ : ℝ) (m : ℕ) where
+structure ChartCode (S : Sample E χ) (s : Scale E) (O B : E) (K μ : ℝ) (m : ℕ) where
   tag : Finset S.label → Alphabet m
   similar : ∀ {i j}, ContactBounds S s B K i → ContactBounds S s B K j → tag i = tag j →
     ‖S.Y s j-S.Y s i‖ ≤ μ → Matches S s μ i j
   direction : ∀ {i j}, 0 < ‖S.Y s i-O‖ → 0 < ‖S.Y s j-O‖ → tag i = tag j →
     ‖Frame.direction (S.Y s j-O)-Frame.direction (S.Y s i-O)‖ ≤ μ/2
 
-theorem chart_code (S : Sample E) (s : Scale E) (O B : E)
+theorem chart_code (S : Sample E χ) (s : Scale E) (O B : E)
     (big : 1 ≤ K) (pm : 0 < μ) (c : E → Fin m)
     (close : ∀ x y, ‖x‖ ≤ K → ‖y‖ ≤ K → c x = c y → ‖x-y‖ < μ/2) :
     Nonempty (ChartCode S s O B K μ m) := by

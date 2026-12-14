@@ -15,8 +15,8 @@ structure Tracks (α : Type) where
   l : ℝ
   r : ℝ
   paths : α → α → Set (Ribbon l r)
-  meet : ∀ ⦃e f a b⦄, a ∈ paths e f → b ∈ paths e f →
-    ∃ H ∈ Set.Icc l r, ∃ y, a.Hits H y ∧ b.Hits H y
+  stable : ∀ ⦃e f⦄, e ≠ f → ∀ ⦃a b c⦄, a ∈ paths e f → b ∈ paths e f → c ∈ paths f e →
+    l ≤ r ∧ (a.Before c → b.Before c) ∧ (c.Before a → c.Before b)
   sep : ∀ ⦃e f⦄, e ≠ f → ∀ ⦃a b⦄, a ∈ paths e f → b ∈ paths f e → a.Separate b
 
 namespace Tracks
@@ -35,10 +35,9 @@ theorem all (F : Tracks α) (ne : e ≠ f)
     {a b : Ribbon F.l F.r} (ma : a ∈ F.paths e f) (mb : b ∈ F.paths f e)
     (lt : a.Before b) : F.all_lt e f := by
   rintro x ⟨p,hp,xp⟩ y ⟨q,hq,yq⟩
-  obtain ⟨H,m,z,t,u⟩ := F.meet ma hp
-  obtain ⟨J,n,r,v,w⟩ := F.meet mb hq
-  have pq := (lt.change_left m t u (F.sep ne hp mb)).change_right n v w (F.sep ne hp hq)
-  exact pq ⟨m.1.trans m.2,le_rfl⟩ xp yq
+  obtain ⟨m,u,_⟩ := F.stable ne ma hp mb
+  have v := (F.stable ne.symm mb hq hp).2.2
+  exact v (u lt) ⟨m,le_rfl⟩ xp yq
 
 variable [LinearOrder α]
 

@@ -13,8 +13,9 @@ namespace Voronoi.Exponent.Tall
 open Height Finset Nearest Local Set Metric
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {N : E} {q m n D b : ℕ} {G : TestGraph S q}
+variable {S : Sample E χ} {N : E} {q m n D b : ℕ} {G : TestGraph S q}
 variable {K M R ξ : ℝ}
 
 structure Cuts (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] (q m D : ℕ) :
@@ -30,7 +31,7 @@ theorem many (G : TestGraph S q) (D : ℕ) :
     D + (Fintype.card G.I + Fintype.card G.J)^2 < count q D :=
   Nat.lt_succ_of_le (Nat.add_le_add_left (Nat.pow_le_pow_left (Nat.add_le_add G.capL G.capR) 2) _)
 
-noncomputable def tag (S : Sample E) (N : E) (code : E → Fin b)
+noncomputable def tag (S : Sample E χ) (N : E) (code : E → Fin b)
     (i : Finset S.label) (x y : S.label) :=
   (code (S.W N i),code (axis N (S.X i) (S.L x)),code (axis N (S.X i) (S.L y)))
 
@@ -43,7 +44,7 @@ theorem narrow (W : E) (ξ : ℝ) : Narrow (closedBall W (ξ/2)) ξ := by
 theorem Band.proj (a : Band S N K) {i : Finset S.label} (hi : i ∈ S.M) {x} (hx : x ∈ i) :
     ‖axis N (S.X i) (S.L x)‖ ≤ K := (h_bound a.unit _).trans (a.high i hi x hx).bound
 
-theorem Band.exclude (d : Band S N K) (seed : Frame E) (cuts : Cuts E q m D)
+theorem Band.exclude {S : Sample E} {G : TestGraph S q} (d : Band S N K) (seed : Frame E) (cuts : Cuts E q m D)
     (prec : Precision K (1/8) ξ (count q D)) (s : Ratios K ξ M R) {code : E → Fin b}
     (close : ∀ x y, ‖x‖ ≤ K → ‖y‖ ≤ K → code x = code y → ‖x-y‖ < ξ/2)
     {A : Series S (S.Z N) (m+1+2) (M*R)}

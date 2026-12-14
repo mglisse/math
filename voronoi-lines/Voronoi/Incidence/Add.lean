@@ -18,6 +18,7 @@ namespace Cell
 variable [Fintype α] [Nonempty α]
 variable {A : Finset (Cell L × Cell L)}
 variable (c : Allowance (Fintype.card α) d G) (lines : Distinct L)
+variable {Y : ℕ} (pay : Payment L d G Y)
 
 omit [Fintype α] [Nonempty α] in
 theorem one_target {P : Cell L → Prop} (has : ∀ a ∈ A, P a.1 ∧ x ∈ a.2.part)
@@ -30,9 +31,9 @@ theorem one_target {P : Cell L → Prop} (has : ∀ a ∈ A, P a.1 ∧ x ∈ a.2
   obtain ⟨a,m,rfl⟩ := mem_image.mp h
   exact (has a m).1
 
-include c lines in
+include c lines pay in
 theorem at_samples {f : Cell L → R3} (point : ∀ D, f D ∈ D.part)
-    (h : ∀ a ∈ A, f a.2 ∈ closure a.1.part) : A.card ≤ d^23 * transferCost (Fintype.card α) G := by
+    (h : ∀ a ∈ A, f a.2 ∈ closure a.1.part) : A.card ≤ d^23 * Y := by
   have g : A.card ≤ ∑ D : Cell L, d^9*D.labels.card := by
     refine pay_by (P:=fun a D => a.2 = D) (fun a _ => ⟨_,mem_univ _,rfl⟩) ?_
     intro D _
@@ -45,12 +46,12 @@ theorem at_samples {f : Cell L → R3} (point : ∀ D, f D ∈ D.part)
     obtain ⟨m,rfl⟩ := ma
     exact ⟨h a m,point _⟩
   rw [← mul_sum] at g
-  exact (g.trans (Nat.mul_le_mul_left _ (weight_total c lines))).trans_eq (by ring)
+  exact (g.trans (Nat.mul_le_mul_left _ (weight_total c lines pay))).trans_eq (by ring)
 
-include c lines in
+include c lines pay in
 theorem at_special (h : ∀ a ∈ A, ∃ x ∈ a.2.part, a.1.Special x) :
-    A.card ≤ d^13 * transferCost (Fintype.card α) G := by
-  obtain ⟨W,e,p⟩ := listed c lines
+    A.card ≤ d^13 * Y := by
+  obtain ⟨W,e,p⟩ := pay.points
   have g : A.card ≤ ∑ x ∈ W, d^11*weight L x := by
     refine pay_by (P:=fun a x => a.1.Special x ∧ x ∈ a.2.part) ?_ ?_
     · intro a m
@@ -65,11 +66,11 @@ theorem at_special (h : ∀ a ∈ A, ∃ x ∈ a.2.part, a.1.Special x) :
   rw [← mul_sum] at g
   exact (g.trans (Nat.mul_le_mul_left _ p)).trans_eq (by ring)
 
-include c lines in
-theorem touch_count (h : ∀ a ∈ A, a.1.Touch a.2) : A.card ≤ d^24 * transferCost (Fintype.card α) G := by
+include c lines pay in
+theorem touch_count (h : ∀ a ∈ A, a.1.Touch a.2) : A.card ≤ d^24 * Y := by
   choose f point u using sample_point lines
-  have b := split_count (fun a m => u a.2 a.1 (h a m)) (fun _ _ => at_samples c lines point)
-    (fun _ _ => at_special c lines)
+  have b := split_count (fun a m => u a.2 a.1 (h a m)) (fun _ _ => at_samples c lines pay point)
+    (fun _ _ => at_special c lines pay)
   have e : d^23 + d^13 ≤ d^24 := by
     nlinarith only [Nat.pow_le_pow_right c.pos (by decide : 13 ≤ 23),
       Nat.mul_le_mul_right (d^23) (show 2 ≤ d from (by decide : 2 ≤ 100).trans c.base)]

@@ -14,8 +14,9 @@ namespace Voronoi.Exponent.NearFoot
 open Set Finset Count Height Nearest
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {N M X Y : E} {i j : Finset S.label} {x y : S.label}
+variable {S : Sample E χ} {N M X Y : E} {i j : Finset S.label} {x y : S.label}
 variable {α β K H C t d r δ η ε θ γ μ : ℝ} {q n b : ℕ}
 
 /-- Choose a positive number strictly smaller than every positive entry. -/
@@ -58,8 +59,9 @@ theorem slopes (f : Frame E) (t : ℝ) (ne : X ≠ Y)
     mul_zero,zero_add,add_zero]
   rw [mul_comm c t,mul_div_cancel_right₀ _ pc]
 
-theorem generic (seed : Frame E) (S : Sample E) (unit : ‖N‖ = 1) (p : 0 < ε) :
-    ∃ M, ‖M‖ = 1 ∧ ‖M-N‖ ≤ ε ∧ Set.InjOn (S.W M) (S.M : Set (Finset S.label)) := by
+theorem generic (seed : Frame E) (S : Sample E χ) (unit : ‖N‖ = 1) (p : 0 < ε) :
+    ∃ M, ‖M‖ = 1 ∧ ‖M-N‖ ≤ ε ∧ ∀ ⦃i⦄, i ∈ S.M → ∀ ⦃j⦄, j ∈ S.M →
+      S.W M i = S.W M j → S.X i = S.X j := by
   let f := seed.map (ℝ ∙ (seed.N-N))ᗮ.reflection
   have eq : f.N = N := Submodule.reflection_sub (seed.normN.trans unit.symm)
   let a (b : Finset S.label × Finset S.label) :=
@@ -78,7 +80,7 @@ theorem generic (seed : Frame E) (S : Sample E) (unit : ‖N‖ = 1) (p : 0 < ε
     linarith only [lt,w,mul_le_mul_of_nonneg_right low (norm_nonneg (Frame.direction V-f.N))]
   · intro i hi j hj same
     by_contra ne
-    have v : a (i,j) = t := slopes f t (fun h => ne (S.center_inj hi hj h)) same
+    have v : a (i,j) = t := slopes f t ne same
     have ul := avoid (i,j) (mem_product.mpr ⟨hi,hj⟩) (v.symm ▸ pt)
     exact lt_irrefl _ (ul.trans_eq v)
 

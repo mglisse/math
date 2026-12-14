@@ -40,7 +40,7 @@ theorem angles : Nonempty Short.Angles := by
       obtain ⟨_,u,_⟩ := e ⟨0,Nat.succ_pos _⟩
       exact u.hit.ne_color
     obtain ⟨g,near⟩ := w N unit
-    refine orient_edges (S:=S) diff ?_
+    refine orient_edges (S:=S) (D:=S.L) diff ?_
     intro T r s roles inc sorted
     refine coded p sc I roles sorted unit ?_ g h near (Nat.lt_succ_self _)
     intro x y z t

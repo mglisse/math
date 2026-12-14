@@ -18,20 +18,21 @@ variable {K H p ξ C c η δ M R : ℝ} {D : ℕ}
 
 open Arbitrary
 
-theorem generic_cost (done : Feasible a (fun _ _ => True)) (pos : 1 ≤ j) :
-    ∃ B : ℕ, 1 ≤ B ∧ ∀ n s : ℕ, 1 ≤ s → levels n ≤ s^j →
-      GenericCost n (B*s*(levels n)^a) := by
+/-- Use any common bound on the auxiliary costs for all smaller sample
+sizes. Only the two grouping factors are kept separate. -/
+theorem generic_envelope (done : Feasible (χ:=none) a (fun _ _ => True)) :
+    ∃ B : ℕ → ℕ, Slow B ∧ ∀ n k : ℕ, (∀ h ≤ levels n, B h ≤ k) →
+      GenericCost n (k*(levels n)^a) := by
   obtain ⟨f,p,cost⟩ := support_cost done
   obtain ⟨m,_,count⟩ := feature_factor
-  obtain ⟨B,h⟩ := ((((Slow.const 1).add p).add p).mul (Slow.const m)) j pos
-  refine ⟨B+1,Nat.succ_pos _,?_⟩
-  intro n s ps u α _ hα l L g
+  refine ⟨_,(((Slow.const 1).add p).add p).mul (Slow.const m),?_⟩
+  intro n k u α _ hα l L g
   let d := Fintype.card α
   obtain ⟨_,c⟩ := count hα L g
   rw [card_features] at c
   have lev : levels d ≤ levels n :=
     Nat.succ_le_succ (Nat.log_mono_right (Nat.pow_le_pow_left l 4))
-  have b := h _ _ ps (lev.trans u)
+  have b := u _ lev
   have both := Nat.add_le_add (Nat.add_le_add (le_refl (d^2))
     (exact_cost (f:=fun h => f h*h^a) cost hα L g.skew 1 le_rfl (by decide)))
     (exact_cost (f:=fun h => f h*h^a) cost hα L g.skew 2 (by decide) le_rfl)
@@ -43,9 +44,25 @@ theorem generic_cost (done : Feasible a (fun _ _ => True)) (pos : 1 ≤ j) :
     _ ≤ (d^2*y^a + d^2*(f y*y^a) + d^2*(f y*y^a))*m :=
         Nat.mul_le_mul_right _ (Nat.add_le_add (Nat.add_le_add extra le_rfl) le_rfl)
     _ = (1+f y+f y)*m*y^a*d^2 := by ring
-    _ ≤ _ := Nat.mul_le_mul_right _
-      (Nat.mul_le_mul (b.trans (Nat.mul_le_mul_right _ (Nat.le_succ B)))
-        (Nat.pow_le_pow_left lev a))
+    _ ≤ _ := Nat.mul_le_mul_right _ (Nat.mul_le_mul b (Nat.pow_le_pow_left lev a))
+
+theorem generic_family (done : Feasible (χ:=none) a (fun _ _ => True)) :
+    ∃ B : ℕ → ℕ, Rate.Expo B ∧ ∀ j, 1 ≤ j → 1 ≤ B j ∧
+      ∀ n s : ℕ, 1 ≤ s → levels n ≤ s^j → GenericCost n (B j*s*(levels n)^a) := by
+  obtain ⟨f,h,cost⟩ := generic_envelope done
+  obtain ⟨B,e,fam⟩ := h.family
+  refine ⟨_,e.add (Rate.Expo.const 1),?_⟩
+  intro j pos
+  refine ⟨Nat.succ_pos _,?_⟩
+  intro n s ps u
+  exact cost n _ fun t l => (fam j pos _ s ps (l.trans u)).trans
+    (Nat.mul_le_mul_right _ (Nat.le_succ (B j)))
+
+theorem generic_cost (done : Feasible (χ:=none) a (fun _ _ => True)) (pos : 1 ≤ j) :
+    ∃ B : ℕ, 1 ≤ B ∧ ∀ n s : ℕ, 1 ≤ s → levels n ≤ s^j →
+      GenericCost n (B*s*(levels n)^a) := by
+  obtain ⟨_,_,p⟩ := generic_family done
+  exact ⟨_,p j pos⟩
 
 theorem allowance_pos (b : 1 ≤ k) (p : 1 ≤ s) (a n : ℕ) :
     1 ≤ k*s*(levels n)^a :=

@@ -19,7 +19,7 @@ variable {K H p ξ C c η δ M R : ℝ} {D : ℕ}
 
 open Arbitrary
 
-theorem features_bound (done : Feasible a (fun _ _ => True)) {ε : ℝ} (pos : 0 < ε) :
+theorem features_bound (done : Feasible (χ:=none) a (fun _ _ => True)) {ε : ℝ} (pos : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∀ L : Finset (AffineSubspace ℝ R3), L.Nonempty →
     (∀ i ∈ L, Module.finrank ℝ i.direction = 1) →
     (lineDiagram L).Finite ∧ ((lineDiagram L).ncard:ℝ) ≤
@@ -44,7 +44,7 @@ theorem features_bound (done : Feasible a (fun _ _ => True)) {ε : ℝ} (pos : 0
   · rw [Lines.diagram_card eq]
     exact convert (card_pos.mpr ne) pos u (fun s ps l => (bound s ps l).2)
 
-theorem combined_bound (done : Feasible a (fun _ _ => True)) {ε : ℝ} (pos : 0 < ε) :
+theorem combined_bound (done : Feasible (χ:=none) a (fun _ _ => True)) {ε : ℝ} (pos : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∀ L : Finset (AffineSubspace ℝ R3), L.Nonempty →
     (∀ i ∈ L, Module.finrank ℝ i.direction = 1) →
     (lineDiagram L).Finite ∧ (lineMemberships L).Finite ∧ (lineIncidences L).Finite ∧

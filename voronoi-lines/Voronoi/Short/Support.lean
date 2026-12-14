@@ -21,7 +21,7 @@ def PerPair (f : ℕ → ℕ) :=
   ∀ M : Finset (Finset α), Family L M k →
     M.card ≤ (support M).card * f (levels (Fintype.card α))
 
-theorem support_cost (done : Feasible a (fun _ _ => True)) :
+theorem support_cost (done : Feasible (χ:=none) a (fun _ _ => True)) :
     ∃ f : ℕ → ℕ, Slow f ∧ PerPair (fun h => f h * h^a) := by
   obtain ⟨B,f,p,pos,t⟩ := done
   refine ⟨_,(Slow.const (256*B)).mul p.fee,?_⟩

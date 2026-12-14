@@ -9,19 +9,20 @@ namespace Voronoi.Exponent.Tall
 
 open Height Finset Nearest
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {N : E} {C K H : ℝ} {i j : Finset S.label} {x : S.label}
+variable {S : Sample E χ} {N : E} {C K H : ℝ} {i j : Finset S.label} {x : S.label}
 variable {q : ℕ}
 
-structure Band (S : Sample E) (N : E) (K : ℝ) : Prop where
+structure Band (S : Sample E χ) (N : E) (K : ℝ) : Prop where
   unit : ‖N‖ = 1
   big : 1 ≤ K
   diam : ∀ i ∈ S.M, S.d i ∈ Set.Icc (1:ℝ) 2
   tall : ∀ i ∈ S.M, 2*K ≤ S.Z N i
   high : ∀ i ∈ S.M, ∀ x ∈ i, High N (S.L x) (S.X i) (S.Z N i) K
 
-def AllHeights (K : ℝ) (S : Sample E) := ∃ N, Band S N K
-def Terminal (K : ℝ) (S : Sample E) :=
+def AllHeights (K : ℝ) (S : Sample E χ) := ∃ N, Band S N K
+def Terminal (K : ℝ) (S : Sample E χ) :=
   ∃ N, Band S N K ∧ OneBand S.M (S.Z N)
 
 namespace Band
@@ -58,10 +59,10 @@ theorem depth (hi : i ∈ S.M) (hx : x ∈ i) (hj : j ∈ S.M) (hy : x ∈ j)
 
 end Band
 
-theorem normalize (big : 201 ≤ C) (ht : 8*C ≤ H)
-    (s : DiameterBand C H S) : Represents (AllHeights (2*C)) S := by
-  obtain ⟨⟨sm,N,a⟩,D,p,w⟩ := s
-  refine S.represents_inUnits 0 p ⟨N,a.unit,by linarith only [big],
+theorem normalize_at (big : 201 ≤ C) (ht : 8*C ≤ H)
+    (sm : SmallDiameter H S) (a : Axis S N C) {D : ℝ} (p : 0 < D)
+    (w : ∀ i ∈ S.M, S.d i ∈ Set.Icc D (2*D)) : Band (S.scaled p) N (2*C) := by
+  refine ⟨a.unit,by linarith only [big],
     fun i hi => normal_band p (w _ hi),?_,?_⟩
   have cap (i) (hi : i ∈ S.M) : 2*(2*C)*D ≤ S.Z N i := by
     have u := mul_le_mul_of_nonneg_left (w i hi).1 (by linarith only [big] : 0 ≤ 8*C)
@@ -86,5 +87,10 @@ theorem normalize (big : 201 ≤ C) (ht : 8*C ≤ H)
       exact v.foot.trans u
     · rw [Sample.scaled_u,le_div_iff₀ low,Sample.scaled_Z,← mul_div_assoc,div_le_iff₀ p]
       exact ((le_div_iff₀ (a.alt hi)).mp v.tilt).trans u
+
+theorem normalize (big : 201 ≤ C) (ht : 8*C ≤ H)
+    (s : DiameterBand C H S) : Represents (AllHeights (2*C)) S := by
+  obtain ⟨⟨sm,N,a⟩,D,p,w⟩ := s
+  exact S.represents_inUnits 0 p ⟨N,normalize_at big ht sm a p w⟩
 
 end Voronoi.Exponent.Tall

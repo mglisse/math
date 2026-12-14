@@ -60,19 +60,23 @@ theorem finite_paths : ∃ n, Paths n := by
     rw [← eq X k hk]
     exact hZ.2 k hk
 
-theorem returns (p : Paths n) (small : V.card ≤ 4) (f : View) (x : Fin b → R3)
-    (w : ∀ t, Win A V s i j (x t)) :
-    Usually n (fun t => ∃ u, t < u ∧ JoinedIn (track f A V s i j (x t)) (x t) (x u)) := by
+theorem filtered (p : Paths n) (small : V.card ≤ 4) (f : View) (x : Fin b → R3)
+    {P : Fin b → Prop} (w : ∀ t, P t → Win A V s i j (x t)) :
+    Usually n (fun t => P t → ∃ u, t < u ∧ P u ∧ JoinedIn (track f A V s i j (x t)) (x t) (x u)) := by
   obtain ⟨c,m⟩ := p f A V s i j small
   unfold Usually
   refine le_trans (card_le_card_of_injOn (c ∘ x) (t:=univ) (fun _ _ => mem_univ _) ?_)
     (by simp)
   intro a ha b hb e
-  simp only [Finset.mem_coe,mem_filter] at ha hb
+  simp only [Finset.mem_coe,mem_filter,Classical.not_imp] at ha hb
   rcases lt_trichotomy a b with l|l|l
-  · exact (ha.2 ⟨b,l,m _ _ (w a) e⟩).elim
+  · exact (ha.2.2 ⟨b,l,hb.2.1,m _ _ (w a ha.2.1) e⟩).elim
   · exact l
-  · exact (hb.2 ⟨a,l,m _ _ (w b) e.symm⟩).elim
+  · exact (hb.2.2 ⟨a,l,ha.2.1,m _ _ (w b hb.2.1) e.symm⟩).elim
+theorem returns (p : Paths n) (small : V.card ≤ 4) (f : View) (x : Fin b → R3)
+    (w : ∀ t, Win A V s i j (x t)) :
+    Usually n (fun t => ∃ u, t < u ∧ JoinedIn (track f A V s i j (x t)) (x t) (x u)) := by
+  simpa only [true_implies,true_and] using filtered p small f x (P:=fun _ => True) (fun t _ => w t)
 
 end
 end Voronoi.LinearSlice

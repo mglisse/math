@@ -14,6 +14,7 @@ namespace Voronoi.Exponent
 open Finset Count
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {α E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable {q l : ℕ}
 
@@ -35,10 +36,10 @@ end Plane.GraphImage
 
 namespace Nearest.Sample
 
-variable {S : Sample E} {i : Finset S.label} {x y : S.label}
+variable {S : Sample E χ} {i : Finset S.label} {x y : S.label}
 variable {F : S.label → S.label → Prop}
 
-structure Hit (S : Sample E) (i : Finset S.label) (x y : S.label) : Prop where
+structure Hit (S : Sample E χ) (i : Finset S.label) (x y : S.label) : Prop where
   mem : i ∈ S.M
   left : x ∈ i
   right : y ∈ i
@@ -52,12 +53,12 @@ theorem hit (z : i ∈ occurrences S.M (x,y)) : S.Hit i x y := by
 theorem Hit.symm (g : S.Hit i x y) : S.Hit i y x := ⟨g.mem,g.right,g.left,g.ne.symm⟩
 
 theorem Hit.ne_color (g : S.Hit i x y) : S.color x ≠ S.color y :=
-  (S.s.pair g.mem g.left g.right g.ne).1
+  fun p => g.ne (S.s.inj i g.mem g.left g.right p)
 
 theorem Hit.tie (g : S.Hit i x y) : (S.L x).score (S.X i) = (S.L y).score (S.X i) :=
   (S.s.mark i g.mem).wins.tie g.left g.right
 
-theorem Hit.strict (g : S.Hit i x y) {z : S.label}
+theorem Hit.strict {S : Sample E} {i : Finset S.label} {x y : S.label} (g : S.Hit i x y) {z : S.label}
     (roles : S.color z = S.color x ∨ S.color z = S.color y) (a : z ≠ x) (b : z ≠ y) :
     (S.L z).score (S.X i) < (S.L x).score (S.X i) :=
   (S.s.pair g.mem g.left g.right g.ne).2.2 z roles a b
@@ -65,7 +66,7 @@ theorem Hit.strict (g : S.Hit i x y) {z : S.label}
 theorem Hit.mem_of (g : S.Hit i x y) {z : S.label} (e : z = x ∨ z = y) : z ∈ i :=
   e.elim (fun h => h.symm ▸ g.left) fun h => h.symm ▸ g.right
 
-def RolesAt (S : Sample E) (c d : Fin (S.k+2)) (F : S.label → S.label → Prop)
+def RolesAt (S : Sample E χ) (c d : Fin (S.k+2)) (F : S.label → S.label → Prop)
     (x y : S.label) : Prop := S.color x = c ∧ S.color y = d ∧ F x y
 
 theorem by_roles (diff : ∀ ⦃x y⦄, F x y → S.color x ≠ S.color y)

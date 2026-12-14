@@ -12,10 +12,11 @@ open Finset Exponent Exponent.Count Nearest Budget Orders
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
 variable {α β γ ι κ : Type} {s t r d n m k b h q j a L : ℕ}
-variable {f g l : ℕ → ℕ} {S : Sample R3} {G : TestGraph S q} {N : R3}
+variable {f g l : ℕ → ℕ} {S : Sample R3 χ} {G : TestGraph S q} {N : R3}
 variable {K H p ξ C c η δ M R : ℝ} {D : ℕ}
-variable {P Q W : ℕ → Sample R3 → Prop} {u v : ℕ}
+variable {P Q W : ℕ → Sample R3 χ → Prop} {u v : ℕ}
 
 namespace Feasible
 

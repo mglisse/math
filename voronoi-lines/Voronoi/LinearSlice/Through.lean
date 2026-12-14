@@ -30,7 +30,7 @@ theorem separate (p : Plan A b h) {t : Fin b} (r : Across (p.scene t) T) :
   exact ⟨c,fun i j e => w e⟩
 
 theorem wall (p : Plan A b h) {a z : Fin b} (lt : a < z)
-    (pass : ∀ ⦃i j⦄, T i j → p.Works V s i j)
+    (pass : ∀ ⦃i j⦄, T i j → Flight p.f A i j (p.X i j) p.H)
     (first : Across (p.scene a) T) (last : Across (p.scene z) T) :
     ∃ U : Log.Wall R3, ∀ ⦃i j⦄, T i j → ∀ ⦃t⦄, a < t → t < z →
       U.Splits ((A i).foot (p.X i j t)) ((A j).foot (p.X i j t)) := by
@@ -61,7 +61,7 @@ theorem through (p : Plan A b h) (codes : Log.Gate.Codes R3 m) (sk : Skew A)
     Through p.scene F (Log.Sweep.poles m+1) (Log.Sweep.sideCost m h) q := by
   intro t T sub a c
   have d : 0 < Fin.last (Log.Sweep.poles m + 1 + 1) := Nat.succ_pos _
-  obtain ⟨U,u⟩ := p.wall (t.strictMono d) (fun _ _ v => pass (sub v)) a c
+  obtain ⟨U,u⟩ := p.wall (t.strictMono d) (fun _ _ v => (pass (sub v)).flight) a c
   refine Log.Sweep.one (s:=s) (V:=V) (M:=U) (L:=L ∘ mid t) (H:=R ∘ mid t)
     Frame.euclidean codes sk size (fun _ _ e => lr (sub e))
     (fun _ _ z => gaps (mid_strict t z)) ?_

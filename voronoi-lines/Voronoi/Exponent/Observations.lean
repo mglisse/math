@@ -8,8 +8,9 @@ namespace Voronoi.Exponent.Local
 
 open Set Finset Count Nearest
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {q n D : ℕ} {G : TestGraph S q} {K ξ r κ : ℝ}
+variable {S : Sample E χ} {q n D : ℕ} {G : TestGraph S q} {K ξ r κ : ℝ}
 variable {s : Scale E} {O T P U Q R B : E} {f : Frame E} {δ γ σ η ε u b d μ : ℝ}
 variable {A : Annuli n κ} {i j : Finset S.label} {x y : S.label}
 
@@ -88,6 +89,31 @@ theorem right (hit : S.Hit i (G.x e) (G.y e)) (acc : Precision K J ε μ) (a : G
   have v := c.lines _ h.right
   exact ⟨v,t.at_base v hit.right h.right (G.right _ _) acc.bound⟩
 
+theorem plane (pn : 0 < n) (acc : Precision K J ε μ)
+    (hx : x ∈ i) (hy : y ∈ i) (m : Margin K γ J)
+    (size : γ ≤ ‖s.P (S.grad s i x-S.grad s i y)‖) :
+    ∃ U, ‖U‖ = 1 ∧ inner ℝ (S.grad s i x-S.grad s i y) U = 0 ∧
+      ‖T-U‖ ≤ 2*((1+2*J)*μ) := by
+  obtain ⟨a⟩ := G.ne
+  obtain ⟨j,_,z,t,h,p⟩ := w.outer ⟨0,pn⟩ a
+  have pj := w.bounds.pos.trans_le m.big
+  have low := m.sep.trans (size.trans (s.contract _))
+  have pm := (one_div_pos.mpr pj).trans_le low
+  have d := p.slant w.unit ((A.lo_pos _).trans_le h.1) (acc.cap.trans acc.small) acc.pos pj low
+    (z.secant w.bounds.mem hx hy)
+  obtain ⟨U,unit,orth,close⟩ := correct w.unit (Frame.dir_unit pm)
+    (by linarith only [acc.pos,acc.tilt,acc.small]) d
+  refine ⟨U,unit,?_,close⟩
+  rw [real_inner_comm,Frame.dir_eq pm,real_inner_smul_right,orth,mul_zero]
+
+end Observations
+
+namespace Observations
+
+variable {S : Sample E} {G : TestGraph S q} {i : Finset S.label} {x y : S.label}
+variable (w : Observations G s i T B K μ A)
+include w
+
 theorem annular : Annular s G (S.Y s i) T μ A := by
   constructor
   · intro a
@@ -101,17 +127,8 @@ theorem exact_plane (pn : 0 < n) (acc : Precision K J ε μ)
     (hx : x ∈ i) (hy : y ∈ i) (m : Margin K γ J)
     (size : γ ≤ ‖s.P (S.grad s i x-S.grad s i y)‖) :
     ∃ U, ‖U‖ = 1 ∧ inner ℝ (S.grad s i x-S.grad s i y) U = 0 ∧ Annular s G (S.Y s i) U ε A := by
-  obtain ⟨a⟩ := G.ne
-  obtain ⟨j,_,z,t,h,p⟩ := w.outer ⟨0,pn⟩ a
-  have pj := w.bounds.pos.trans_le m.big
-  have low := m.sep.trans (size.trans (s.contract _))
-  have pm := (one_div_pos.mpr pj).trans_le low
-  have d := p.slant w.unit ((A.lo_pos _).trans_le h.1) (acc.cap.trans acc.small) acc.pos pj low
-    (z.secant w.bounds.mem hx hy)
-  obtain ⟨U,unit,orth,close⟩ := correct w.unit (Frame.dir_unit pm)
-    (by linarith only [acc.pos,acc.tilt,acc.small]) d
-  refine ⟨U,unit,?_,w.annular.adjust close acc.tilt⟩
-  rw [real_inner_comm,Frame.dir_eq pm,real_inner_smul_right,orth,mul_zero]
+  obtain ⟨U,unit,orth,close⟩ := w.plane pn acc hx hy m size
+  exact ⟨U,unit,orth,w.annular.adjust close acc.tilt⟩
 
 end Observations
 end Voronoi.Exponent.Local

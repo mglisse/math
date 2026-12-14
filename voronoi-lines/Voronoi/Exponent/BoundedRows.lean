@@ -12,8 +12,9 @@ namespace Voronoi.Exponent.NearFoot
 open Set Finset Count Height Nearest
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {N M X Y : E} {i j : Finset S.label} {x y : S.label}
+variable {S : Sample E χ} {N M X Y : E} {i j : Finset S.label} {x y : S.label}
 variable {α β K H C d r δ η ε θ γ μ : ℝ} {q n b : ℕ}
 
 variable {o : Finset S.label} {u : Node S N} {κ ζ : ℝ} {A : Annuli n κ}
@@ -84,9 +85,9 @@ end Row
 theorem bounded_rows (p : 0 < η) (tiny : 1000*α*R ≤ η)
     (cap : θ ≤ 1/8) (small : 240*θ ≤ η)
     (big : 10 ≤ C) (cond : 10/η ≤ C) (tilt : 8*R ≤ C) (height : 5*R^2 ≤ C)
-    (rule : ChartRule E q n l (4*C) J) (wide : 2 ≤ K)
+    (rule : ChartRule E q n l (4*C) J χ) (wide : 2 ≤ K)
     (gap : 2*(6+3000/η)*J ≤ K) :
-    RangeRule E q (n+1) l η α θ K (fun d r => r ≤ R*d) := by
+    RangeRule E q (n+1) l η α θ K (fun d r => r ≤ R*d) χ := by
   refine ⟨?_⟩
   intro S N o u κ A F d t g pd w
   by_cases live : ∃ x y, F x y

@@ -2,13 +2,13 @@
 
 **GPT-6.3-Astra**
 
-**Optional refinement.** Sections 1–3 are combinatorial and use only finite minimax in addition to the arguments here. Section 4 converts spatial separation into an order. Sections 5 and 7 use [the main paper](EXPONENT.md), [the supplement](LOG.md) and two short notes on [moving pairs](SLICES.pdf) and [angles](ANGULAR.pdf). Section 6 gives two independent applications, including a [bound in terms of the diameter bands](Voronoi/Width.lean). The [full bounds in Lean](Voronoi/Sharp.lean) apply to arbitrary positions.
+**Optional refinement.** Sections 1–3 are combinatorial and use only finite minimax in addition to the arguments here. Section 4 converts spatial separation into an order. Sections 5 and 7 use [the main paper](EXPONENT.md), [the supplement](LOG.md) and two short notes on [moving pairs](SLICES.pdf) and [angles](ANGULAR.pdf). Section 6 gives two independent applications, including a [bound in terms of the diameter bands](Voronoi/Width.lean). The [bounds in Lean](Voronoi/Sharp.lean) apply to arbitrary positions. Section 8 gives a [uniform estimate](Voronoi/Uniform.lean) with no free exponent. A [further refinement](REPETITIONS.md) replaces Section 1 and leaves only a fixed power of an iterated logarithm beyond the two logarithms. A [new choice of origin](ANCHORS.md) saves one of those logarithms.
 
 **Theorem.** For every $`\epsilon>0`$, the number of connected features of the nearest-line Voronoi diagram of $n\ge1$ lines in $\mathbb R^3$ is
 ```math
                         O_\epsilon\big(n^2(1+\log n)^{2+\epsilon}\big).
 ```
-The Lean proof uses one more logarithm to include memberships and incidences as in Appendix D. A [separate written argument](EXCEPTIONS.pdf) removes that extra logarithm. The two powers in the feature estimate come from grouping contacts by position and then by direction. Each grouping costs a logarithm. We show how to limit all the other costs together to an arbitrarily small power of a logarithm.
+A [separate argument](EXCEPTIONS.pdf) gives the same estimate [in Lean](Voronoi/Exposure.lean) for the sum of features, label memberships and closure incidences. The two powers in the feature estimate come from grouping contacts by position and then by direction. Each grouping costs a logarithm. We show how to limit all the other costs together to an arbitrarily small power of a logarithm.
 
 **The case of one chart.** For pairwise skew lines, take one mark for each of any collection of different exact sets of $k$ nearest lines, with $k=3$ or $4$. Suppose (22) of the main paper holds for the marks in a single chart with fixed constant $C$. Let $P$ be the number of different pairs in the sets. Section 5 gives
 ```math
@@ -190,7 +190,7 @@ The remaining case is $`d_X/r_X`$ arbitrarily small. Then $`r_X`$ comparable to 
 ```math
                         O_\epsilon\big(P(1+\log n)^\epsilon\big).
 ```
-Here $P$ counts the different pairs in those sets. One can sum the estimate using the actual pair counts of any collection of bands covering the witnesses. In particular a polynomial ratio of largest to smallest contact diameter costs at most one logarithm. The separate [argument for separated directions and contacts](TRANSVERSE.md) removes the band hypothesis in that case.
+Here $P$ counts the different pairs in those sets. One can sum the estimate using the actual pair counts of any collection of bands covering the witnesses. In particular a polynomial ratio of largest to smallest contact diameter costs at most one logarithm. The separate [argument for separated contacts with one transverse pair](TRANSVERSE.md) removes the band hypothesis in that case. [One transverse pair alone](NEARBY.md) saves one of the two logarithms of Section 7 for exact triples and quartets.
 
 **Idea.** For a sphere with a small patch of contacts, put $a=d/r$. The normal to its first contact locates the patch on the unit sphere, and $a$ tells us how accurately we need to locate it. We store both pieces of information in a point of space by increasing the normal's length from $1$ to $1+a$. If two such points are well separated because of a change in direction we can use the angular test. If the separation is due to the radii, the **same** order gives the height test run backwards.
 
@@ -224,7 +224,7 @@ Within a terminal group $t=0$ we still have $`|U_i-N|\le4a_i`$, so use the whole
 ```math
                        O_\epsilon(n^2(1+\log n)^{2+\epsilon}).
 ```
-For the sum including label memberships and closure incidences one can use $3+\epsilon$ in place of $2+\epsilon$. The two estimates are [verified in Lean](Voronoi/Sharp.lean). The [expanded statements](Verify.lean) spell out the sets being counted.
+With the transfer of Appendix D, this argument gives exponent $3+\epsilon$ on the logarithm for the sum including memberships and incidences. [Both estimates](Voronoi/Sharp.lean) serve as intermediate results. The [refinement for incidences](EXCEPTIONS.md) recovers $2+\epsilon$ for the sum by testing pairs in large ties. The [expanded statements](Verify.lean) spell out the sets being counted.
 
 **Proof.** Throughout this section call a factor small if it is at most $C(1+\log\log(4n))^C$ for an absolute $C$. In (II) a small $D$ gives $`O_\epsilon(P(1+\log n)^\epsilon)`$, as in Section 6 above. The two powers of the logarithm in the theorem come from the two uses of (23). We check the hypothesis on disjoint intervals so that the rest of the counting can use (II).
 
@@ -249,9 +249,42 @@ Here is the list of stages. Section numbers with decimals in the list refer to t
 
 The auxiliary points and other supporters used in these arguments can be retained when taking restrictions. Terminal spatial stages end at single marks, by the invertible chart or by the small tilt in Section 8.1. The finitely many constant partitions are allowed as extra stages in (II). This gives (I) at every stage with a fixed number of intervals and a small $D$.
 
-Applying (II) and summing over the initial classes therefore gives $`O_\epsilon(P(1+\log n)^{2+\epsilon})`$ marks. Section 1 of the main paper now bounds the generic feature count. Apply [the lossless transfer for features](FEATURES.md), taking $`D=C_\epsilon(1+\log n)^{2+\epsilon}`$ for all generic input sizes at most $n$. The combined transfer of Section 12 and Appendix D gives the other estimate.
+Applying (II) and summing over the initial classes therefore gives $`O_\epsilon(P(1+\log n)^{2+\epsilon})`$ marks. Section 1 of the main paper now bounds the generic feature count. Apply [the lossless transfer for features](FEATURES.md), taking $`D=C_\epsilon(1+\log n)^{2+\epsilon}`$ for all generic input sizes at most $n$. The combined transfer of Section 12 and Appendix D gives the estimate with one additional logarithm.
 
 [Orders and flags](Voronoi/Short/Flags.lean) · [Height stage](Voronoi/Short/Height.lean) · [Localized normals](Voronoi/Short/Normals.lean) · [Putting the stages together](Voronoi/Short/All.lean) · [Bound per pair](Voronoi/Short/Support.lean) · [Generic allowance](Voronoi/Short/Allowance.lean) · [Arbitrary diagrams](Voronoi/Short/Diagrams.lean)
+
+## 8. A bound with absolute constants
+
+We can keep track of the cost as $\epsilon$ decreases, without any further geometric tests.
+
+**Theorem.** Write $H=1+\log n$. There are absolute constants $`C>0`$ and $`0<c<1`$ such that, for arbitrary lines, the total of features, memberships and ordered closure incidences is at most
+```math
+             n^2 H^2 \exp\!\left(C(1+\log H)^{1-c}\right).
+```
+Thus the loss beyond the two logarithms is smaller than every fixed positive power of $H$, with a single choice of constants.
+
+**Where uniformity enters.** Take an integer $j\ge1$. In Section 1 take $C(0,j)=2$. The calculation at the end of that section gives
+```math
+            C(b+1,j)= 2\big(3 C(b,4j^2)\big)^{2j}\,2^{4j}.
+```
+Indeed $k=2j$ and $`r^{2k}\le2^{2k}s`$. For each fixed $b$, induction gives $`\log C(b,j)\le(j+2)^{O_b(1)}`$. The interval hypothesis (I) is invoked with fixed $b$ throughout. The choices in the geometric arguments, including the number of failed tests allowed in [the incidence proof](EXCEPTIONS.md), are all independent of $j$.
+
+Here is a short way to finish the accounting. Call a cost $f(h)$ admissible if for each $j\ge1$
+```math
+     h\le s^j,\quad s\ge1 \quad\Longrightarrow\quad
+     f(h)\le A(j)s,\qquad A(j)\le\exp\!\big((j+2)^k\big)
+```
+for integers $h,s$ and some fixed $k$. A constant and $`\log_2(2h)`$ for $h\ge1$ are admissible, the latter by $`\log_2(2h)\le 1+j\log_2 s`$. Sums and products preserve this property. For a product apply both bounds with $2j$ and $`\lceil\sqrt{s}\rceil`$, whose square is at most $4s$.
+
+Take $`h=1+\lfloor\log_2(n^4)\rfloor`$. Every list has length at most $2^h$, so Section 1 gives an admissible repetition factor. The densities are admissible by Section 7. Sections 2–3 use only fixed sums, products and powers of those costs. After setting aside $h^2$ for the two groupings, we thus have an admissible factor for the generic count and also for the quartet count used for incidences. Use the same $s$ for all smaller sample sizes. The transfer in [the incidence proof](EXCEPTIONS.md) preserves this estimate up to an absolute factor.
+
+Since $h=O(H)$, taking $`s=\lceil h^{1/j}\rceil`$ bounds the total by
+```math
+                 n^2 H^2 \exp\!\big((j+2)^k\big)\,H^{1/j}
+```
+after increasing the fixed integer $k\ge1$. Choose $c=1/(k+2)$ and $j=\lceil(1+\log H)^c\rceil$. Both $(j+2)^k$ and $(\log H)/j$ are $`O((1+\log H)^{1-c})`$. This proves the theorem.
+
+[Recurrence](Voronoi/Timeline/Estimate.lean) · [Dependence on the exponent](Voronoi/Short/Dependence.lean) · [Products](Voronoi/Short/Slow.lean) · [Uniform estimates](Voronoi/Exposure/Payment.lean) · [Optimization](Voronoi/Rate/Optimize.lean) · [Theorem](Voronoi/Uniform.lean)
 
 ## Acknowledgments
 

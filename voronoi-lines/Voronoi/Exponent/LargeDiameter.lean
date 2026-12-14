@@ -14,16 +14,17 @@ namespace Voronoi.Exponent.Nearest
 open Finset Count Budget
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {q N : ℕ} {S : Sample E} {C : ℝ}
+variable {q N : ℕ} {S : Sample E χ} {C : ℝ}
 
-def LargeDiameter (C : ℝ) (S : Sample E) : Prop :=
+def LargeDiameter (C : ℝ) (S : Sample E χ) : Prop :=
   Positioned S ∧ ∀ i ∈ S.M, S.r i ≤ C*S.d i
 
-def BoundedBand (C : ℝ) (S : Sample E) : Prop :=
+def BoundedBand (C : ℝ) (S : Sample E χ) : Prop :=
   LargeDiameter C S ∧ OneBand S.M S.d
 
-def SmallDiameter (C : ℝ) (S : Sample E) : Prop :=
+def SmallDiameter (C : ℝ) (S : Sample E χ) : Prop :=
   Positioned S ∧ ∀ i ∈ S.M, C*S.d i < S.r i
 
 theorem Positioned.sub {U : Finset (Finset S.label)} (a : Positioned S) (h : U ⊆ S.M) :
@@ -39,7 +40,7 @@ theorem SmallDiameter.sub {U : Finset (Finset S.label)} (a : SmallDiameter C S)
 
 namespace LargeDiameter
 
-noncomputable def view (S : Sample E) (i : Finset S.label) := (S.d i)⁻¹ • S.X i
+noncomputable def view (S : Sample E χ) (i : Finset S.label) := (S.d i)⁻¹ • S.X i
 
 theorem bounded (a : LargeDiameter C S) (i) (hi : i ∈ S.M) :
     ‖view S i‖ ≤ C+201 := by
@@ -50,7 +51,7 @@ theorem bounded (a : LargeDiameter C S) (i) (hi : i ∈ S.M) :
     ← div_eq_inv_mul,div_le_iff₀ p]
   linarith only [norm_sub_norm_le (S.X i) (S.Q i x),rad,a.1 _ hi _ hx,a.2 _ hi]
 
-def Close (C : ℝ) (S : Sample E) :=
+def Close (C : ℝ) (S : Sample E χ) :=
   LargeDiameter C S ∧ ∀ i ∈ S.M, ∀ j ∈ S.M, ‖view S i-view S j‖ < 1/16
 
 theorem advance (h : Close C S) (i) (hi : i ∈ S.M) (j) (hj : j ∈ S.M)

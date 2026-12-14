@@ -14,14 +14,15 @@ namespace Voronoi.Exponent.Nearest
 open Finset Height Polar
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {C H δ γ K M c : ℝ} {N : E}
+variable {S : Sample E χ} {C H δ γ K M c : ℝ} {N : E}
 variable {i j : Finset S.label} {x y : S.label}
 
-def CloseAxis (S : Sample E) (N : E) (c : ℝ) :=
+def CloseAxis (S : Sample E χ) (N : E) (c : ℝ) :=
   ∀ i ∈ S.M, ‖S.W N i‖ ≤ c*S.d i
 
-def SomeSmall (S : Sample E) (γ : ℝ) :=
+def SomeSmall (S : Sample E χ) (γ : ℝ) :=
   ∀ i ∈ S.M, ∃ x ∈ i, ‖S.Q i x‖ ≤ γ*S.d i
 
 theorem CloseAxis.sub {U : Finset (Finset S.label)} (a : CloseAxis S N c) (h : U ⊆ S.M) :

@@ -61,9 +61,10 @@ end Places
 
 theorem Separated.shift (a : Separated τ S) (O : R3) :
     Separated τ (S.inUnits O one_pos) := by
-  intro i hi x hx y hy d
-  obtain ⟨e,z⟩ := a i hi x hx y hy d
-  refine ⟨e,?_⟩
+  intro i hi
+  refine ⟨(a i hi).1,?_⟩
+  intro x hx y hy d
+  have z := (a i hi).2 x hx y hy d
   change τ*(S.d i/1) ≤ dist (((S.L x).inUnits O 1).foot (Site.moved O 1 (S.X i)))
     (((S.L y).inUnits O 1).foot (Site.moved O 1 (S.X i)))
   rw [div_one,Site.inUnits_foot,Site.inUnits_foot,Site.moved,Site.moved,inv_one,one_smul,

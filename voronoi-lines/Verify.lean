@@ -2,7 +2,7 @@ import Voronoi.Bounds
 
 /-!
 Run `lake build Voronoi.Bounds` followed by `lake env lean Verify.lean`.
-The seven examples restate the theorems using Mathlib definitions alone.
+The eleven examples restate the theorems using Mathlib definitions alone.
 The proofs use definitional equality, so this tests what is being counted.
 -/
 
@@ -112,6 +112,91 @@ example : ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧
         C * (L.card:ℝ)^2 * (1 + Real.log (L.card:ℝ))^((3:ℝ)+ε) :=
   fun _ h => Voronoi.line_voronoi_log_incidences h
 
+example : ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧
+    ∀ L : Finset (AffineSubspace ℝ (EuclideanSpace ℝ (Fin 3))), L.Nonempty →
+    (∀ i ∈ L, Module.finrank ℝ i.direction = 1) →
+    let nearest (x : EuclideanSpace ℝ (Fin 3)) :=
+      {i | i ∈ L ∧ ∀ j ∈ L, Metric.infDist x (i : Set _) ≤ Metric.infDist x (j : Set _)}
+    let diagram : Set (Set (EuclideanSpace ℝ (Fin 3))) :=
+      {S | ∃ x, S = connectedComponentIn {y | nearest y = nearest x} x}
+    let memberships : Set (Set (EuclideanSpace ℝ (Fin 3)) × AffineSubspace ℝ _) :=
+      {p | p.1 ∈ diagram ∧ ∃ x ∈ p.1, p.2 ∈ nearest x}
+    let incidences : Set (Set (EuclideanSpace ℝ (Fin 3)) × Set (EuclideanSpace ℝ (Fin 3))) :=
+      {p | p.1 ∈ diagram ∧ p.2 ∈ diagram ∧ ∃ x ∈ p.2, x ∈ closure p.1}
+    diagram.Finite ∧ memberships.Finite ∧ incidences.Finite ∧
+      (diagram.ncard : ℝ) + memberships.ncard + incidences.ncard ≤
+        C * (L.card:ℝ)^2 * (1 + Real.log (L.card:ℝ))^((2:ℝ)+ε) :=
+  fun _ h => Voronoi.line_voronoi_log_total h
+
+example : ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ c < 1 ∧
+    ∀ L : Finset (AffineSubspace ℝ (EuclideanSpace ℝ (Fin 3))), L.Nonempty →
+    (∀ i ∈ L, Module.finrank ℝ i.direction = 1) →
+    let nearest (x : EuclideanSpace ℝ (Fin 3)) :=
+      {i | i ∈ L ∧ ∀ j ∈ L, Metric.infDist x (i : Set _) ≤ Metric.infDist x (j : Set _)}
+    let diagram : Set (Set (EuclideanSpace ℝ (Fin 3))) :=
+      {S | ∃ x, S = connectedComponentIn {y | nearest y = nearest x} x}
+    let memberships : Set (Set (EuclideanSpace ℝ (Fin 3)) × AffineSubspace ℝ _) :=
+      {p | p.1 ∈ diagram ∧ ∃ x ∈ p.1, p.2 ∈ nearest x}
+    let incidences : Set (Set (EuclideanSpace ℝ (Fin 3)) × Set (EuclideanSpace ℝ (Fin 3))) :=
+      {p | p.1 ∈ diagram ∧ p.2 ∈ diagram ∧ ∃ x ∈ p.2, x ∈ closure p.1}
+    diagram.Finite ∧ memberships.Finite ∧ incidences.Finite ∧
+      (diagram.ncard : ℝ) + memberships.ncard + incidences.ncard ≤
+        (L.card:ℝ)^2 * (1 + Real.log (L.card:ℝ))^2 *
+          Real.exp (C * (1 + Real.log (1 + Real.log (L.card:ℝ)))^(1-c)) :=
+  Voronoi.line_voronoi_uniform
+
+example : ∃ (C : ℝ) (k : ℕ), 0 < C ∧
+    ∀ L : Finset (AffineSubspace ℝ (EuclideanSpace ℝ (Fin 3))), L.Nonempty →
+    (∀ i ∈ L, Module.finrank ℝ i.direction = 1) →
+    let nearest (x : EuclideanSpace ℝ (Fin 3)) :=
+      {i | i ∈ L ∧ ∀ j ∈ L, Metric.infDist x (i : Set _) ≤ Metric.infDist x (j : Set _)}
+    let diagram : Set (Set (EuclideanSpace ℝ (Fin 3))) :=
+      {S | ∃ x, S = connectedComponentIn {y | nearest y = nearest x} x}
+    let memberships : Set (Set (EuclideanSpace ℝ (Fin 3)) × AffineSubspace ℝ _) :=
+      {p | p.1 ∈ diagram ∧ ∃ x ∈ p.1, p.2 ∈ nearest x}
+    let incidences : Set (Set (EuclideanSpace ℝ (Fin 3)) × Set (EuclideanSpace ℝ (Fin 3))) :=
+      {p | p.1 ∈ diagram ∧ p.2 ∈ diagram ∧ ∃ x ∈ p.2, x ∈ closure p.1}
+    diagram.Finite ∧ memberships.Finite ∧ incidences.Finite ∧
+      (diagram.ncard : ℝ) + memberships.ncard + incidences.ncard ≤
+        C * (L.card:ℝ)^2 * (1 + Real.log (L.card:ℝ))^2 *
+          (1 + Real.log (1 + Real.log (L.card:ℝ)))^k :=
+  Voronoi.line_voronoi_loglog
+
+example : ∃ (C : ℝ) (k : ℕ), 0 < C ∧
+    ∀ L : Finset (AffineSubspace ℝ (EuclideanSpace ℝ (Fin 3))), L.Nonempty →
+    (∀ i ∈ L, Module.finrank ℝ i.direction = 1) →
+    let nearest (x : EuclideanSpace ℝ (Fin 3)) :=
+      {i | i ∈ L ∧ ∀ j ∈ L, Metric.infDist x (i : Set _) ≤ Metric.infDist x (j : Set _)}
+    let diagram : Set (Set (EuclideanSpace ℝ (Fin 3))) :=
+      {S | ∃ x, S = connectedComponentIn {y | nearest y = nearest x} x}
+    let memberships : Set (Set (EuclideanSpace ℝ (Fin 3)) × AffineSubspace ℝ _) :=
+      {p | p.1 ∈ diagram ∧ ∃ x ∈ p.1, p.2 ∈ nearest x}
+    let incidences : Set (Set (EuclideanSpace ℝ (Fin 3)) × Set (EuclideanSpace ℝ (Fin 3))) :=
+      {p | p.1 ∈ diagram ∧ p.2 ∈ diagram ∧ ∃ x ∈ p.2, x ∈ closure p.1}
+    diagram.Finite ∧ memberships.Finite ∧ incidences.Finite ∧
+      (diagram.ncard : ℝ) + memberships.ncard + incidences.ncard ≤
+        C * (L.card:ℝ)^2 * (1 + Real.log (L.card:ℝ)) *
+          (1 + Real.log (1 + Real.log (L.card:ℝ)))^k :=
+  Voronoi.line_voronoi_single_log
+
+#check Voronoi.line_voronoi_single_log
+#print axioms Voronoi.line_voronoi_single_log
+#print axioms Voronoi.Anchors.pairs
+#print axioms Voronoi.Anchors.tested_budget
+#check Voronoi.line_voronoi_loglog
+#print axioms Voronoi.line_voronoi_loglog
+#print axioms Voronoi.Repetition.price_bound
+#print axioms Voronoi.Repetition.estimate
+#print axioms Voronoi.Width.one_interval_loglog
+#print axioms Voronoi.Width.intervals_loglog
+#print axioms Voronoi.Transverse.separated_pairs_loglog
+#print axioms Voronoi.Nearby.one_pair_loglog
+#check Voronoi.line_voronoi_uniform
+#print axioms Voronoi.line_voronoi_uniform
+#print axioms Voronoi.Timeline.factor_expo
+#check Voronoi.line_voronoi_log_total
+#print axioms Voronoi.line_voronoi_log_total
+#print axioms Voronoi.Exposure.tested_budget
 #check Voronoi.line_voronoi_log_features
 #check Voronoi.line_voronoi_log_incidences
 #print axioms Voronoi.line_voronoi_log_features
@@ -120,6 +205,7 @@ example : ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧
 #print axioms Voronoi.Width.one_interval
 #print axioms Voronoi.Width.intervals
 #print axioms Voronoi.Transverse.separated_pairs
+#print axioms Voronoi.Nearby.one_pair
 #print axioms Voronoi.AngularScale.angles
 #print axioms Voronoi.LinearSlice.motion
 #print axioms Voronoi.Timeline.estimate
@@ -128,6 +214,8 @@ example : ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧
 #check Voronoi.line_voronoi_transfer
 #print axioms Voronoi.line_voronoi_transfer
 #print axioms Voronoi.Levels.transfer
+#print axioms Voronoi.Fan.reduction
+#print axioms Voronoi.Germ.transfer
 #check Voronoi.line_voronoi_polylog
 #print axioms Voronoi.line_voronoi_polylog
 #check Voronoi.line_voronoi_rate

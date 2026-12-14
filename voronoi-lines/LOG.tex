@@ -55,7 +55,7 @@
 \] for an absolute constant \(C\). In this supplement, \emph{polylogarithmic} always means at most a fixed power of \(1+\log(2n)\) times a fixed constant. All lists of scales used as geometric tests have constant length. The constant may be large.
 \vspace{0.9em}
 
-{\small \textbf{Supplement to \href{EXPONENT.md}{the exponent proof}.} Section numbers without a letter refer to the main manuscript. \href{Voronoi/Log.lean}{The Lean statement} and \href{Verify.lean}{the verification file} specify all three counts. For explicit exponents on the logarithm see the \href{INTERVALS.pdf}{further refinement}, which uses the order lemma below.\par}
+{\small \textbf{Supplement to \href{EXPONENT.pdf}{the exponent proof}.} Section numbers without a letter refer to the main manuscript. \href{Voronoi/Log.lean}{The Lean statement} and \href{Verify.lean}{the verification file} specify all three counts. For explicit exponents on the logarithm see the \href{INTERVALS.pdf}{further refinement}, which uses the order lemma below.\par}
 \vspace{0.5em}
 \enlargethispage{1.2\baselineskip}
 {\renewcommand{\baselinestretch}{0.89}\small
@@ -130,7 +130,7 @@ Classify each overlap at each layer of the common list. If one interval contains
   If \(g=wy\) precedes \(f=wv\), then \(z(g)\le s_v\). Otherwise the first reference at \(v\), followed by \(g,f\) and the last reference at \(y\), gives \(v,y,v,y\), since \(t_y>t_w>z(f)\).
 \item
   If both \(e,g\) precede \(f\), then \(z(g)\le s_v<z(e)\). In fact \(z(g)\le s_u\), since otherwise the first reference at \(u\), followed by \(g,e,f\), gives \(u,w,u,w\). Consequently \[
-                 d_g=t_w-s_y>t_u-s_u=S_u.                            \tag{F1}
+                 d_g=t_w-s_y>t_u-s_u=S_u.                            \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-F1}{}}F1}
   \] Indeed \(s_y<z(g)\le s_u\) and \(t_w>z(f)\ge t_u\). \href{Voronoi/Overlap/Meeting.lean}{Lean meetings} · \href{Voronoi/Overlap/Jumps.lean}{Length inequality}
 \end{itemize}
 
@@ -144,7 +144,7 @@ In the crossing case, at each second endpoint \(v\), all but at most one edge \(
 
 If \(A<2\), let \(f=wv\) and let \(e=uv\) precede it at \(v\). The first inequality gives \(z(f)\ge s_v+d_e\), while the second, applied to \(f<l\) at \(w\), gives \(z(f)\le t_w-d_l\). This would require \(d_e+d_l\le d_f\). Yet \(d_e>S_v/2\) and \(d_l>S_w/2\), both greater than \(d_f/2\).
 
-If \(A\ge2\), write \(R=2^{a/2}\). By (F1), \[
+If \(A\ge2\), write \(R=2^{a/2}\). By \hyperlink{vl-e-F1}{(F1)}, \[
                        d_g>S_u\ge R d_f .
 \] For the second inequality, if \(B\ge R\) use \(S_u\ge S_v\ge R d_f\). If \(B<R\) use \(S_u\ge R^2 d_e>R S_v\). Apply the same argument to \(f<l\), using the chosen earlier edge for \(l\), to get \(d_f>R d_l\). Thus \(d_g>2^a d_l\). This contradicts the common range \([2^a,2^{2a})\) for \(S_w/d_g\) and \(S_w/d_l\).
 

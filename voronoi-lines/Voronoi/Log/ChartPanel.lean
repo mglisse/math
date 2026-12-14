@@ -20,7 +20,7 @@ variable {i j : Finset S.label} {x y : S.label} {J : ℝ}
 
 namespace Chart
 
-def View (s : Scale E) (i : Finset S.label) (x y : S.label) (T B : E) (K μ : ℝ)
+def View {χ : Option ℕ} {S : Sample E χ} (s : Scale E) (i : Finset S.label) (x y : S.label) (T B : E) (K μ : ℝ)
     (A : Annuli n κ) (G : TestGraph S q) :=
   Observations G s i T B K μ A ∧ Has G x y
 
@@ -29,17 +29,8 @@ theorem common_plane (w : Observations G s i T B K μ A) (pn : 0 < n) (acc : Pre
     (size : γ ≤ ‖s.P (S.grad s i x-S.grad s i y)‖) :
     ∃ U, ‖U‖ = 1 ∧ inner ℝ (S.grad s i x-S.grad s i y) U = 0 ∧
       ∀ G' : TestGraph S q, Observations G' s i T B K μ A → Annular s G' (S.Y s i) U ε A := by
-  obtain ⟨a⟩ := G.ne
-  obtain ⟨j,_,z,t,h,p⟩ := w.outer ⟨0,pn⟩ a
-  have pj := w.bounds.pos.trans_le m.big
-  have low := m.sep.trans (size.trans (s.contract _))
-  have pm := (one_div_pos.mpr pj).trans_le low
-  have d := p.slant w.unit ((A.lo_pos _).trans_le h.1) (acc.cap.trans acc.small) acc.pos pj low
-    (z.secant w.bounds.mem hx hy)
-  obtain ⟨U,unit,orth,close⟩ := correct w.unit (Frame.dir_unit pm)
-    (by linarith only [acc.pos,acc.tilt,acc.small]) d
-  refine ⟨U,unit,?_,fun _ v => v.annular.adjust close acc.tilt⟩
-  rw [real_inner_comm,Frame.dir_eq pm,real_inner_smul_right,orth,mul_zero]
+  obtain ⟨U,unit,orth,close⟩ := w.plane pn acc hx hy m size
+  exact ⟨U,unit,orth,fun _ v => v.annular.adjust close acc.tilt⟩
 
 theorem separated (seed : Frame E) (hit : S.Hit i x y) (pn : 0 < n)
     (test : Distant.FarTest E q D J ε) (acc : Precision K J ε μ)
@@ -110,15 +101,15 @@ theorem close (seed : Frame E) (hit : S.Hit i x y) (pn : 0 < n)
         ((add_le_add (w.right hit acc z).2.2 d).trans (by linarith))
 
 structure Test (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (q D : ℕ) (K μ : ℝ) : Prop where
+    (q k : ℕ) (K μ : ℝ) (χ : Option ℕ := none) : Prop where
   pos : 0 < μ
   small : μ ≤ 1
-  apply : ∀ {S : Sample E} {s : Scale E} {i : Finset S.label}
+  apply : ∀ {S : Sample E χ} {s : Scale E} {i : Finset S.label}
     {T B : E} {κ : ℝ} {n : ℕ} {A : Annuli n κ} {x y : S.label}, 0 < n → S.Hit i x y →
-      Panel (View (q:=q) s i x y T B K μ A) (Fin n) (defects q D)
+      Panel (View (q:=q) s i x y T B K μ A) (Fin n) k
 
 theorem uniform (cuts : AnnularCuts E q D) (seed : Frame E) (big : 1 ≤ K) :
-    ∃ μ, Test E q D K μ := by
+    ∃ μ, Test E q (defects q D) K μ := by
   have pk := zero_lt_one.trans_le big
   obtain ⟨J,c⟩ := margin K pk (one_div_pos.mpr pk)
   obtain ⟨ε,t⟩ := Tight.uniform cuts (big.trans c.big) (show 0 < 1/(2*K^2) by positivity)

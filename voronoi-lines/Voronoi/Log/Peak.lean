@@ -10,10 +10,11 @@ namespace Voronoi.Log
 open Finset Exponent Exponent.Count
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {α β γ ι κ : Type} {s t r d n m k b h q : ℕ}
 open Set Nearest Local Height Mixed
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {G : TestGraph S q} {Z : TestGraph S q → Prop}
+variable {S : Sample E χ} {G : TestGraph S q} {Z : TestGraph S q → Prop}
 variable {u : Units E} {N v e₁ e₂ : E} {c K J H P ξ μ σ C η R : ℝ}
 variable {x y : S.label} {D : ℕ} {a : ℕ → ℝ} {r : Mixed.Ratios C c η}
 
@@ -40,6 +41,24 @@ theorem choose {t : ℝ} {α : Type} {A : α → Site E} (g : Cluster A ξ) (i :
   exact (norm_sub_le_norm_sub_add_norm_sub _ (Height.h N (A i).u) _).trans
     (by linarith only [a,bd])
 
+/-- The measured part of a role. Distinctness of feet is needed
+only when using the measurements to order actual strict wins. -/
+structure Tracking (N : E) (A : α → Site E) (e : E) (P H K ξ : ℝ) (T : Set ℝ) : Prop where
+  unit : ‖e‖ = 1
+  hor : z N e = 0
+  size : ∀ i, |offset N H P (A i)| ≤ K
+  param : ∀ t ∈ T, ∀ i, Nearby N e (A i) t H ξ
+
+theorem Tracking.subset {A : α → Site E} {T T' : Set ℝ}
+    (f : Tracking N A v P H K ξ T) (sub : T' ⊆ T) :
+    Tracking N A v P H K ξ T' :=
+  ⟨f.unit,f.hor,f.size,fun t ht => f.param t (sub ht)⟩
+
+theorem Tracking.family {A : α → Site E} {T : Set ℝ} (f : Tracking N A v P H K ξ T)
+    (distinct : ∀ i j, i ≠ j → ∀ X, (A i).foot X ≠ (A j).foot X) :
+    Mixed.Family N A v P H K ξ T :=
+  ⟨f.unit,f.hor,f.size,f.param,distinct⟩
+
 theorem families (d : Mixed.Context G N r ξ) (e : G.edge)
     (peak : ∀ f, difference N G f ≤ difference N G e)
     (s : Separation r ξ R) (cl : Cluster G.A ξ) (cr : Cluster G.B ξ)
@@ -51,8 +70,8 @@ theorem families (d : Mixed.Context G N r ξ) (e : G.edge)
     Comparable G N r H P ∧
       (∀ t, Interior G N ξ R t → H/t ≤ ξ) ∧
       (∀ t, Interior G N ξ R t → |P|/t ≤ ξ) ∧
-      Mixed.Family N G.A u P H r.upper ξ {t | Interior G N ξ R t} ∧
-      Mixed.Family N G.B v P H r.upper ξ {t | Interior G N ξ R t} := by
+      Tracking N G.A u P H r.upper ξ {t | Interior G N ξ R t} ∧
+      Tracking N G.B v P H r.upper ξ {t | Interior G N ξ R t} := by
   let H := difference N G e
   have max : ∀ f, difference N G f ≤ H := peak
   obtain ⟨i,h,w⟩ := hits e
@@ -78,8 +97,8 @@ theorem families (d : Mixed.Context G N r ξ) (e : G.edge)
     obtain ⟨j,hj,b⟩ := hits f
     exact ⟨j,hj,b.short d.fine.pos⟩
   exact ⟨comp,fun _ a => (d.first a e).1,fun _ a => (d.first a e).2,
-    ⟨uu,hu,comp.small,fun _ a => (bd _ a).1,G.left_feet⟩,
-    ⟨uv,hv,comp.large,fun _ a => (bd _ a).2,G.right_feet⟩⟩
+    ⟨uu,hu,comp.small,fun _ a => (bd _ a).1⟩,
+    ⟨uv,hv,comp.large,fun _ a => (bd _ a).2⟩⟩
 
 variable {b n : ℕ} {code : E → Fin b}
 variable {A : Series S (S.rad N) (n+1+2) (2*R)} {L U : Fin (n+1) → ℝ}
@@ -89,10 +108,11 @@ structure Slices (G : TestGraph S q) (N v e₁ e₂ : E) (H P : ℝ)
   comp : Comparable G N r H P
   cap : ∀ i, H/L i ≤ ξ
   shift : ∀ i, |P|/L i ≤ ξ
-  left : ∀ i, Mixed.Family N G.A e₁ P H r.upper ξ (Icc (L i) (U i))
-  right : ∀ i, Mixed.Family N G.B e₂ P H r.upper ξ (Icc (L i) (U i))
-  seen : ∀ i, ∀ e, ∃ t ∈ Icc (L i) (U i),
-    Mixed.Hit G.A G.B (G.l e) (G.m e) N v t H r.lower r.upper ξ
+  left : ∀ i, Tracking N G.A e₁ P H r.upper ξ (Icc (L i) (U i))
+  right : ∀ i, Tracking N G.B e₂ P H r.upper ξ (Icc (L i) (U i))
+  seen : ∀ i, ∀ e, ∃ W, S.Hit W (G.x e) (G.y e) ∧ S.rad N W ∈ Icc (L i) (U i) ∧
+    Mixed.Polar N (S.X W) (S.T N W) (S.rad N W) H (H*S.Z N W/S.rad N W^2) ∧
+    ‖S.T N W-v‖ ≤ ξ ∧ 2*r.lower ≤ H*S.Z N W/S.rad N W^2 ∧ H*S.Z N W/S.rad N W^2 ≤ r.upper/2
 
 theorem slices (d : Mixed.Context G N r ξ) (sep : Separation r ξ R)
     (close : Mesh code ξ) (w : Series.Windows A 2 R L U)
@@ -132,8 +152,8 @@ theorem slices (d : Mixed.Context G N r ξ) (sep : Separation r ξ R)
   intro k f
   have h := z.hit (Series.middle k) f
   have a := (close _ _ (d.away.unit r.pc h.mem).le uv.le (tagged _ f)).le
-  exact ⟨_,inside k f,d.hit comp ⟨h,(region _ _ (inside k f)).short d.fine.pos⟩
-    (a.trans (by linarith only [d.fine.pos]))⟩
+  exact ⟨_,h,inside k f,d.polar h.mem comp.pos,a.trans (by linarith only [d.fine.pos]),
+    d.heights comp ⟨h,(region _ _ (inside k f)).short d.fine.pos⟩⟩
 
 end Arc
 

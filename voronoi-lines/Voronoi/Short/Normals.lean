@@ -12,12 +12,13 @@ open Finset Exponent Exponent.Count Nearest Budget Orders
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
 variable {α β γ ι κ : Type} {s t r d n m k b h q j a L : ℕ}
-variable {f g l : ℕ → ℕ} {S : Sample R3} {G : TestGraph S q} {N : R3}
+variable {f g l : ℕ → ℕ} {S : Sample R3 χ} {G : TestGraph S q} {N : R3}
 variable {K H p ξ C c η δ M R : ℝ} {D : ℕ}
 
-theorem along_split (yes : Feasible 0 (fun _ => ByAxis C H c))
-    (no : Feasible 0 (fun _ => OffAxis C H c)) : Feasible 0 (fun _ => Along C H) := by
+theorem along_split (yes : Feasible (χ:=χ) 0 (fun _ => ByAxis C H c))
+    (no : Feasible (χ:=χ) 0 (fun _ => OffAxis C H c)) : Feasible (χ:=χ) 0 (fun _ => Along C H) := by
   refine yes.dichotomy no ?_
   rintro _ S ⟨sm,N,a⟩
   let f := fun i => decide (‖S.W N i‖ ≤ c*S.d i)
@@ -31,8 +32,8 @@ theorem along_split (yes : Feasible 0 (fun _ => ByAxis C H c))
     intro j hj
     exact (lt_of_not_ge (fun e => z ((eq _ hj).symm.trans (decide_eq_true e)))).le
 
-theorem orders (V : Motion) (P : Angles) (big : 201 ≤ C) :
-    ∃ H₀ : ℝ, ∀ H, H₀ ≤ H → Feasible 0 (fun _ => Along C H) := by
+theorem orders [Geometry χ] (V : Motion χ) (P : Angles χ) (big : 201 ≤ C) :
+    ∃ H₀ : ℝ, ∀ H, H₀ ≤ H → Feasible (χ:=χ) 0 (fun _ => Along C H) := by
   let p := P.atQ 0
   obtain ⟨c,γ,M,pc,tiny,pos,cut,two⟩ := height_stage V P C big
   refine ⟨max (max (8*C) M) (max (2*C) (2*C/p.δ)),?_⟩
@@ -40,15 +41,15 @@ theorem orders (V : Motion) (P : Angles) (big : 201 ≤ C) :
   obtain ⟨⟨a,b⟩,large,cap⟩ := (show (8*C ≤ H ∧ M ≤ H) ∧ (2*C ≤ H ∧ 2*C/p.δ ≤ H) by
     simpa only [max_le_iff] using h)
   have hcap := (div_le_iff₀' p.pos).mp cap
-  have one := diameter_stage big a
+  have one := diameter_stage (χ:=χ) big a
   exact along_split (near_axis V P big large hcap tiny pos cut one (two _ b))
     (away_axis V P big large hcap pc tiny one)
 
-theorem normal_stage (P : Angles) (cap : 2*(2*(P.atQ 0).width+202) ≤ H)
-    (next : Feasible 0 (fun _ => Along (2*(P.atQ 0).width+403) H)) :
-    Feasible 1 (fun _ => SmallDiameter H) := by
+theorem normal_stage (P : Angles χ) (cap : 2*(2*(P.atQ 0).width+202) ≤ H)
+    (next : Feasible (χ:=χ) 0 (fun _ => Along (2*(P.atQ 0).width+403) H)) :
+    Feasible (χ:=χ) 1 (fun _ => SmallDiameter H) := by
   let p := P.atQ 0
-  have grouped : Feasible 0 (fun q => Normals.Ready (P.atQ q) H) := by
+  have grouped : Feasible (χ:=χ) 0 (fun q => Normals.Ready (P.atQ q) H) := by
     have pk : 0 < 32*p.K := by linarith only [p.large]
     refine next.spatial pk P.b P.slow ?_
     rintro q S ⟨X,g,a,G⟩
@@ -57,7 +58,7 @@ theorem normal_stage (P : Angles) (cap : 2*(2*(P.atQ 0).width+202) ≤ H)
       exact Normals.early_at (P.bound q S) a G i hi
     · intro i hi
       exact represents (Normals.terminal a G cap i hi)
-  have near : Feasible 1 (fun q => Normals.Near (P.atQ q) H) := by
+  have near : Feasible (χ:=χ) 1 (fun q => Normals.Near (P.atQ q) H) := by
     refine grouped.group ?_
     intro q S h
     let p := P.atQ q

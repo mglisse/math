@@ -36,13 +36,13 @@ theorem scale_along (ne : s.N = N)
   unfold Local.Along at horizontal
   linarith only [horizontal,vertical]
 
-namespace Batch
+namespace Visit
 
-variable (a : Batch G u A d ρ ζ)
+variable (a : Visit G u A d ρ ζ)
 
 structure Rays (g : Frame E) (ω : ℝ) : Prop where
   axis : g.N = N
-  dir : ∀ k e, ‖u.ray (a.pick k e)-g.T‖ ≤ ω/16
+  horizontal : ∀ k e, Along u.O g.T (h N (a.pick k e)) (a.radius k e) (ω/16)
 
 structure SliceWins (g : Frame E) (ω t : ℝ) where
   point : G.edge → E
@@ -54,7 +54,7 @@ structure SliceWins (g : Frame E) (ω t : ℝ) where
 variable {a}
 noncomputable def SliceWins.param (c : a.SliceWins g ω t) (e) := inner ℝ (c.point e) g.e
 
-theorem SliceWins.injective (c : a.SliceWins g ω t) (p : Prepared S N α θ o) :
+theorem SliceWins.injective (c : a.SliceWins g ω t) (p : a.Valid) :
     Function.Injective c.param := by
   intro e r eq
   have d := c.across e r
@@ -68,44 +68,45 @@ theorem SliceWins.injective (c : a.SliceWins g ω t) (p : Prepared S N α θ o) 
   · exact of_not_not fun h => (x.left _ h).not_ge (y.left _ (Ne.symm h)).le
   · exact of_not_not fun h => (x.right _ h).not_ge (y.right _ (Ne.symm h)).le
 
-theorem Rays.horizontal (r : a.Rays g ω) (k e) :
-    Along u.O g.T (h N (S.X (a.pick k e))) (u.radius (a.pick k e)) (ω/16) := by
-  let i := a.pick k e
-  have pos : 0 < u.radius i := (A.lo_pos k).trans_le (a.dist k e).1
-  change ‖S.W N i-u.O-u.radius i • g.T‖ ≤ ω/16*u.radius i
-  rw [show S.W N i-u.O = u.radius i • u.ray i from Frame.dir_eq pos,
-    ← smul_sub,norm_smul,Real.norm_eq_abs,abs_of_pos pos,mul_comm (ω/16)]
-  exact mul_le_mul_of_nonneg_left (r.dir k e) pos.le
-
-theorem core_small (a : Batch G u A d ρ ζ) (gap : 16 ≤ ω*κ)
+theorem core_small (a : Visit G u A d ρ ζ) (gap : 16 ≤ ω*κ)
     (pw : 0 < ω) (k : Fin n) : u.core ≤ ω/16*A.lo k := by
   have h := mul_le_mul_of_nonneg_right gap A.core_pos.le
   rw [← a.core]
   linarith only [h,mul_le_mul_of_nonneg_left (A.near k) pw.le]
 
 theorem Rays.mark (r : a.Rays g ω) (b : Accuracy ξ ω τ ρ ζ)
-    (p : Prepared S N α θ o) (gap : 16 ≤ ω*κ) (ne : s.N = N) (eq : s.D = τ*d) (k e) :
-    Along (s.chart a.centerPoint) g.T (S.Y s (a.pick k e)) (u.radius (a.pick k e)/s.D) (ω/4) := by
-  let i := a.pick k e
-  have pos : 0 < u.radius i := (A.lo_pos k).trans_le (a.dist k e).1
+    (p : a.Valid) (gap : 16 ≤ ω*κ) (ne : s.N = N) (eq : s.D = τ*d) (k e) :
+    Along (s.chart a.centerPoint) g.T (s.chart (a.pick k e)) (a.radius k e/s.D) (ω/4) := by
+  have pos : 0 < a.radius k e := (A.lo_pos k).trans_le (a.dist k e).1
   obtain ⟨l,h⟩ := a.origin p.unit
-  apply scale_along ne (X:=S.X i)
+  apply scale_along ne (X:=a.pick k e)
   · rw [l]
     exact (r.horizontal k e).trans (mul_le_mul_of_nonneg_right (by linarith only [b.pw]) pos.le)
   rw [h,eq]
-  change |S.Z N i-S.Z N a.root| *(τ*d) ≤ _
-  have small : u.radius a.root ≤ u.radius i := by
-    refine (a.inside a.base).trans ((a.core_small gap b.pw k).trans ?_)
-    linarith only [mul_le_mul_of_nonneg_right b.omega (A.lo_pos k).le,A.lo_pos k,
-      show A.lo k ≤ u.radius i from (a.dist k e).1]
-  have spread : |S.Z N i-S.Z N a.root| *d ≤ 3000*u.radius i := by
-    linarith only [a.heights p (a.early a.base) (a.later k e),small]
+  have pk : 0 < κ := pos_of_mul_pos_right (lt_of_lt_of_le (by norm_num) gap) b.pw.le
+  have large : 1 ≤ κ := by
+    linarith only [mul_le_mul_of_nonneg_right b.omega pk.le,gap]
+  have spread := p.rise large k e
   linarith only [mul_le_mul_of_nonneg_left spread b.pt.le,
     mul_le_mul_of_nonneg_right b.thin pos.le,mul_pos b.pt pos]
 
 
+theorem chart_pair (s : Scale E) (G : TestGraph S q) {e : G.edge}
+    (w : Mixed.Win G.A G.B (G.l e) (G.m e) X) :
+    Local.Both s G.A G.B (G.l e) (G.m e) (s.chart X) := by
+  have p := pow_pos s.pos 2
+  have eq (b : Site E) : s.f b (s.chart X) = b.score X/s.D^2 := by
+    rw [Scale.f,s.physical_chart]
+  refine ⟨by rw [eq,eq,w.tie],?_,?_⟩
+  · intro j ne
+    rw [eq,eq]
+    exact div_lt_div_of_pos_right (w.left _ ne) p
+  · intro j ne
+    rw [eq,eq]
+    exact div_lt_div_of_pos_right (w.right _ ne) p
+
 theorem Rays.select (r : a.Rays g ω) (b : Accuracy ξ ω τ ρ ζ)
-    (p : Prepared S N α θ o) (gap : 16 ≤ ω*κ)
+    (p : a.Valid) (gap : 16 ≤ ω*κ)
     (ne : s.N = N) (eq : s.D = τ*d) (cuts : AnnularCuts E q D) :
     ∃ C : Finset ℝ, C.card ≤ D ∧ ∀ k, (∀ t ∈ A.interval k, t ∉ C) →
       Nonempty (a.SliceWins g ω (A.lo k)) := by
@@ -132,7 +133,7 @@ theorem Rays.select (r : a.Rays g ω) (b : Accuracy ξ ω τ ρ ζ)
       · rw [← mul_div_assoc]
         gcongr; exact s.pos.le; exact d.2
     obtain ⟨Y,y,w⟩ := sel _ _ clear e (mem_univ _) t ht'
-      ⟨_,sl,Sample.chart_win s G (a.hit k e)⟩ _ central
+      ⟨_,sl,chart_pair s G (e:=e) (p.outer k e).2⟩ _ central
     exact ⟨s.physical Y,by rw [s.chart_physical]; exact y,by rw [s.chart_physical]; exact w⟩
   choose X sl w using all
   have axis := ne.trans r.axis.symm
@@ -142,5 +143,5 @@ theorem Rays.select (r : a.Rays g ω) (b : Accuracy ξ ω τ ρ ζ)
   rw [← r.axis]
   exact transverse_horizontal axis (sl e) (sl j)
 
-end Batch
+end Visit
 end Voronoi.Exponent.NearFoot

@@ -11,14 +11,15 @@ open Finset Exponent Exponent.Count Nearest Budget Orders
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
 variable {α β γ ι κ : Type} {s t r d n m k b h q j a L : ℕ}
-variable {f g l : ℕ → ℕ} {S : Sample R3} {G : TestGraph S q} {N : R3}
+variable {f g l : ℕ → ℕ} {S : Sample R3 χ} {G : TestGraph S q} {N : R3}
 variable {K H p ξ C c η δ M R : ℝ} {D : ℕ}
-variable {P Q W : ℕ → Sample R3 → Prop} {u v : ℕ}
+variable {P Q W : ℕ → Sample R3 χ → Prop} {u v : ℕ}
 
 /-- Only the width classes incur a whole power of the logarithm.
 The function f bounds the losses charged within a single class. -/
-def Feasible (a : ℕ) (P : ℕ → Sample R3 → Prop) : Prop :=
+def Feasible (a : ℕ) (P : ℕ → Sample R3 χ → Prop) : Prop :=
   ∃ (B : ℕ) (f : ℕ → ℕ), Slow f ∧ (∀ h, 1 ≤ f h) ∧
     ∀ q S, q = levels S.n → P q S → Divided S.M (B*q^a) (f q)
 
@@ -28,7 +29,7 @@ theorem at_rep (h : ∀ T, q = levels T.n → P q T → Divided T.M u v)
     (l : q = levels S.n) (r : Represents (P q) S) :
     Divided S.M u v := by
   obtain ⟨L,sk,s,p⟩ := r
-  exact h { S with L := L, skew := sk, s := s } l p
+  exact h { S with L := L, sites := sk, s := s } l p
 
 theorem normalize (h : Feasible a Q) (sub : ∀ q S, P q S → Represents (Q q) S) :
     Feasible a P := by
@@ -58,6 +59,24 @@ theorem single (small : ∀ q S, P q S → ∀ i ∈ S.M, ∀ j ∈ S.M, j = i) 
   intro q S _ p
   rw [pow_zero,mul_one]
   exact (few (card_le_one.mpr (fun _ x _ y => small _ _ p _ y _ x))).one
+
+theorem one_center (small : ∀ q S, P q S → ∀ i ∈ S.M, ∀ j ∈ S.M, S.X j = S.X i) :
+    Feasible 0 P := by
+  refine ⟨1,_,Slow.const 1,fun _ => le_rfl,?_⟩
+  intro q S _ p
+  rw [pow_zero,mul_one]
+  refine (one_per_pair ?_).one
+  intro e
+  apply card_le_one.mpr
+  intro i hi j hj
+  obtain ⟨m,a,b,lt⟩ := Sample.hit hi
+  obtain ⟨u,v,w,_⟩ := Sample.hit hj
+  have eq := small q S p _ u _ m
+  cases χ with
+  | none => exact S.center_inj m u eq
+  | some d =>
+    have t : Recorded d S.L S.M S.X S.color := S.s.checks
+    exact t.once _ m _ u eq _ a _ b lt v w
 
 theorem split (next : Feasible a Q) (b c : ℕ)
     (splitter : ∀ q S, P q S → ∃ (β : Type) (z : Finset S.label → β),

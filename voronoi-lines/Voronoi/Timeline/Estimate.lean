@@ -33,17 +33,28 @@ theorem power_cover (pk : 0 < k) (p : 0 < s) :
     _ ≤ (2*(r-1))^k := Nat.pow_le_pow_left (by omega) _
     _ ≤ _ := by rw [mul_pow]; exact Nat.mul_le_mul_left _ f.le
 
-theorem estimate (b j : ℕ) (pj : 1 ≤ j) :
-    ∃ C : ℕ, 1 ≤ C ∧ ∀ s : ℕ, 1 ≤ s → Estimate b (2^(s^j)) (C*s) (C*s) := by
+/-- The factor for lists of length at most `2^(s^j)`. Keeping it as a
+function of j permits choosing j after the number of labels is known. -/
+def factor : ℕ → ℕ → ℕ
+  | 0, _ => 2
+  | b+1, j => 2*(3*factor b (2*j*(2*j)))^(2*j)*2^(2*(2*j))
+
+theorem estimate_at (b j : ℕ) (pj : 1 ≤ j) :
+    1 ≤ factor b j ∧ ∀ s : ℕ, 1 ≤ s →
+      Estimate b (2^(s^j)) (factor b j*s) (factor b j*s) := by
   induction b generalizing j with
   | zero =>
-    exact ⟨2,by decide,fun s hs => Estimate.larger (base _) le_rfl
+    rw [factor]
+    exact ⟨by decide,fun s hs => Estimate.larger (base _) le_rfl
       (Nat.le_mul_of_pos_right _ hs) (Nat.le_mul_of_pos_right _ hs)⟩
   | succ b ih =>
     let k := 2*j
     have pk : 1 ≤ k := by unfold k; omega
-    obtain ⟨C,pC,hC⟩ := ih (k*k) (by exact Nat.succ_le_of_lt (by positivity))
-    refine ⟨2*(3*C)^k*2^(2*k),Nat.succ_le_of_lt (by positivity),fun s hs => ?_⟩
+    let C := factor b (k*k)
+    obtain ⟨pC,hC⟩ := ih (k*k) (by exact Nat.succ_le_of_lt (by positivity))
+    change 1 ≤ C at pC
+    rw [factor]
+    refine ⟨Nat.succ_le_of_lt (by positivity),fun s hs => ?_⟩
     obtain ⟨r,pr,x,y⟩ := power_cover (k:=2*k) (by positivity) hs
     have len : 2^(s^j) ≤ (2:ℕ)^((r^k)^k) := by
       apply Nat.pow_le_pow_right (by decide)
@@ -57,6 +68,10 @@ theorem estimate (b j : ℕ) (pj : 1 ≤ j) :
     rw [pow_mul] at h
     exact Estimate.larger (raise (by exact Nat.succ_le_of_lt (by positivity))
       (by exact Nat.succ_le_of_lt (by positivity)) h) len cost cost
+
+theorem estimate (b j : ℕ) (pj : 1 ≤ j) :
+    ∃ C : ℕ, 1 ≤ C ∧ ∀ s : ℕ, 1 ≤ s → Estimate b (2^(s^j)) (C*s) (C*s) :=
+  ⟨_,estimate_at b j pj⟩
 
 end
 end Voronoi.Timeline

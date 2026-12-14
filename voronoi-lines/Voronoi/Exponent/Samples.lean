@@ -18,8 +18,16 @@ open scoped Classical
 variable {α β E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable {q k h a D b : ℕ} {u : ℝ}
 
+variable {χ : Option ℕ}
+
+abbrev ProperSites (χ : Option ℕ) (L : α → Site E) : Prop :=
+  match χ with
+  | none => Skew L
+  | some _ => ∀ i j, i ≠ j → ∀ X, (L i).foot X = (L j).foot X →
+      |inner ℝ (L i).u (L j).u| < 1
+
 def Colored.sub {L : α → Site E} {M U : Finset (Finset α)}
-    (s : Colored L M k) (t : U ⊆ M) : Colored L U k where
+    (s : Colored L M k χ) (t : U ⊆ M) : Colored L U k χ where
   center := s.center
   radius := s.radius
   diameter := s.diameter
@@ -27,25 +35,29 @@ def Colored.sub {L : α → Site E} {M U : Finset (Finset α)}
   size S hs := s.size S (t hs)
   mark S hs := s.mark S (t hs)
   inj S hs := s.inj S (t hs)
+  checks := s.checks.sub t
 
-structure Sample (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] where
+structure Sample (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (χ : Option ℕ := none) where
   label : Type
   [finite : Fintype label]
   [order : LinearOrder label]
   positive : 1 ≤ Fintype.card label
   L : label → Site E
-  skew : Skew L
+  sites : ProperSites χ L
   k : ℕ
   pk : 1 ≤ k
   small : k ≤ 2
   M : Finset (Finset label)
-  s : Colored L M k
+  s : Colored L M k χ
 
 attribute [instance] Sample.finite Sample.order
 
 namespace Sample
 
-variable (S : Sample E)
+variable (S : Sample E χ)
+
+theorem skew (S : Sample E) : Skew S.L := S.sites
 
 abbrev n := Fintype.card S.label
 abbrev X := S.s.center
@@ -54,7 +66,7 @@ abbrev r := S.s.radius
 abbrev color := S.s.color
 
 theorem size : S.M.card ≤ S.n^4 :=
-  Budget.objects S.s.family S.small le_rfl S.positive
+  Budget.objects_of_size S.s.size S.small le_rfl S.positive
 
 theorem cap (i : Finset S.label) (hi : i ∈ S.M) : i.card ≤ 4 := by
   rw [S.s.size i hi]
@@ -64,10 +76,10 @@ theorem rank_size : (univ : Finset S.label).card ≤ 2^levels S.n := by
   rw [card_univ]
   exact (le_self_pow₀ S.positive (by decide : (4:ℕ) ≠ 0)).trans (levels_large S.n).le
 
-def within (U : Finset (Finset S.label)) (sub : U ⊆ S.M) : Sample E :=
+def within (U : Finset (Finset S.label)) (sub : U ⊆ S.M) : Sample E χ :=
   { S with M := U, s := S.s.sub sub }
 
-noncomputable def piece (f : Finset S.label → β) (i : Finset S.label) : Sample E :=
+noncomputable def piece (f : Finset S.label → β) (i : Finset S.label) : Sample E χ :=
   S.within (fiber S.M f i) (filter_subset _ _)
 
 theorem inside {f : Finset S.label → β} {i j : Finset S.label} :
@@ -87,12 +99,12 @@ end Sample
 
 /-- A new placement of the same labels and marks is allowed in a
 child, for instance after translating the origin. -/
-def Represents (P : Sample E → Prop) (S : Sample E) : Prop :=
-  ∃ (L : S.label → Site E) (sk : Skew L) (s : Colored L S.M S.k),
-    P { S with L := L, skew := sk, s := s }
+def Represents (P : Sample E χ → Prop) (S : Sample E χ) : Prop :=
+  ∃ (L : S.label → Site E) (sk : ProperSites χ L) (s : Colored L S.M S.k χ),
+    P { S with L := L, sites := sk, s := s }
 
-theorem represents {P : Sample E → Prop} {S : Sample E} (p : P S) : Represents P S :=
-  ⟨S.L,S.skew,S.s,p⟩
+theorem represents {P : Sample E χ → Prop} {S : Sample E χ} (p : P S) : Represents P S :=
+  ⟨S.L,S.sites,S.s,p⟩
 
 def Solved (P : Sample E → Prop) (q : ℕ) : Prop :=
   ∃ b : ℕ, ∀ u : ℝ, 0 < u → ∃ h a D : ℕ, 0 < D ∧
@@ -105,7 +117,7 @@ variable {P Q : Sample E → Prop}
 theorem apply_rep {S : Sample E} (solve : ∀ T : Sample E, P T → T.Pays q b u h a D)
     (s : Represents P S) : S.Pays q b u h a D := by
   obtain ⟨L,sk,t,p⟩ := s
-  exact solve { S with L := L, skew := sk, s := t } p
+  exact solve { S with L := L, sites := sk, s := t } p
 
 theorem mono (solve : Solved Q q) (sub : ∀ S, P S → Q S) : Solved P q := by
   obtain ⟨b,t⟩ := solve

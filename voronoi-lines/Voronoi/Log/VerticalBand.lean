@@ -72,7 +72,7 @@ theorem band (d : Band S N K) (seed : Frame E) (cuts : Tall.Cuts E q m D)
       G.wins h⟩
   · intro k
     exact interval prec seed d.unit d.big ph
-      (fun G g => G.last d ph (tail _ g.1)) (fun _ g => g.1.2)
+      (fun G g => (G.last d ph (tail _ g.1)).data d.unit ph) (fun _ g => g.1.2)
       (narrow W ξ) (narrow Q ξ) (narrow T ξ) (gaps k) (fun _ g => g.2) cuts.second
 
 

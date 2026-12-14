@@ -39,12 +39,13 @@ theorem coded [Nonempty S.label] (p : Parameters E 1) (sc : Scale p.ε p.K)
   rw [(exact' i).1,(exact' j).1]
   exact off e.1
 
-theorem orient_edges (diff : ∀ ⦃x y⦄, F x y → S.color x ≠ S.color y)
+theorem orient_edges {χ : Option ℕ} {S : Sample E χ} {F : S.label → S.label → Prop}
+    {D : S.label → Site E} (diff : ∀ ⦃x y⦄, F x y → S.color x ≠ S.color y)
     (test : ∀ (T : S.label → S.label → Prop) (r s : Fin (S.k+2)), RoleGraph S T r s →
       (∀ ⦃x y⦄, T x y → either F x y) →
-      (∀ ⦃x y⦄, T x y → ‖(S.L x).p‖ ≤ ‖(S.L y).p‖) → Sparse univ T q m) :
+      (∀ ⦃x y⦄, T x y → ‖(D x).p‖ ≤ ‖(D y).p‖) → Sparse univ T q m) :
     Sparse univ F q (16*m) := by
-  let A (x y) := either F x y ∧ ‖(S.L x).p‖ ≤ ‖(S.L y).p‖
+  let A (x y) := either F x y ∧ ‖(D x).p‖ ≤ ‖(D y).p‖
   have not_eq ⦃x y⦄ (e : A x y) : S.color x ≠ S.color y :=
     e.1.elim (fun h => diff h) (fun h => (diff h).symm)
   have p : Sparse univ A q (16*m) := by

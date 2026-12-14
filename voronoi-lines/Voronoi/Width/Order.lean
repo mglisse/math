@@ -11,9 +11,11 @@ open Finset Exponent Exponent.Count Nearest
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
+
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {q k n m b l : ℕ} {S : Sample E} {N : E}
-variable {p : Polar.Test E q} {H K D : ℝ} {i j : Finset S.label}
+variable {q k n m b l : ℕ} {S : Sample E χ} {N : E}
+variable {p : Polar.Test E q χ} {H K D : ℝ} {i j : Finset S.label}
 variable {X : Finset S.label → E} {g : Finset S.label → Finset S.label}
 
 variable {x y u v : ℝ}
@@ -32,11 +34,11 @@ theorem reverse_gap (px : 0 < x)  (gap : K*x ≤ y)
   apply lt_of_mul_lt_mul_left _ pd.le
   linarith only [r,mul_le_mul_of_nonneg_left low pd.le]
 
-def place (S : Sample E) (X : Finset S.label → E) (g : Finset S.label → Finset S.label)
+def place (S : Sample E χ) (X : Finset S.label → E) (g : Finset S.label → Finset S.label)
     (j : Finset S.label) (i : Finset S.label) := dist (V S X g i) (V S X g j)
 
-def observation (S : Sample E) (X : Finset S.label → E) (g : Finset S.label → Finset S.label)
-    (j : Finset S.label) (p : Polar.Test E q) (w : Annuli b K) (tag : Bool) (t : Fin b)
+def observation (S : Sample E χ) (X : Finset S.label → E) (g : Finset S.label → Finset S.label)
+    (j : Finset S.label) (p : Polar.Test E q χ) (w : Annuli b K) (tag : Bool) (t : Fin b)
     (x y : S.label) :=
   ∃ i, S.Hit i x y ∧ place S X g j i ∈ Set.Icc (w.lo t) (w.hi t) ∧
     decide (place S X g j i ≤ cut p * width S i) = tag

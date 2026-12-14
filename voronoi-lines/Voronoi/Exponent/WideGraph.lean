@@ -9,8 +9,9 @@ namespace Voronoi.Exponent.NearFoot
 open Set Finset Count Height Nearest
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {N M X Y : E} {i j : Finset S.label} {x y : S.label}
+variable {S : Sample E χ} {N M X Y : E} {i j : Finset S.label} {x y : S.label}
 variable {α β K H C d r δ η ε θ γ μ : ℝ} {q n : ℕ}
 
 variable {o : Finset S.label} {u : Node S N} {κ ζ : ℝ} {A : Annuli n κ}
@@ -35,6 +36,37 @@ variable (b : WideRows u U G η d R ε) (e : G.edge) (f : Wide ε B R) (gap : 64
 variable (t : Prepared S N α θ o) (ne : s.N = N) (eq : s.D = B*d) (pd : 0 < d)
 include b e f t ne eq pd
 
+theorem measured (gap : 64 ≤ ε^2*κ) (p : 0 < κ/8) (l : 2*4*(κ/8) ≤ κ)
+    (k : Fin n) (j : G.edge) :
+    ∃ r ∈ Icc ((transfer U s.pos (le_refl 4) p l).lo k) ((transfer U s.pos (le_refl 4) p l).hi k),
+      Along (S.Y s (b.pick 0 e)) (u.ray (b.pick 0 e)) (S.Y s (b.pick k.succ j)) r ε := by
+  let i := b.pick k.succ j
+  have d := b.dist k.succ j
+  have pj := (U.lo_pos _).trans_le d.1
+  have sep : κ*u.radius (b.pick 0 e) ≤ u.radius i :=
+    (mul_le_mul_of_nonneg_left (b.dist 0 e).2
+      (by linarith only [p])).trans ((U.gaps (Fin.succ_pos k)).trans d.1)
+  refine ⟨u.radius i/s.D,?_,f.outer gap t ne eq pd
+    (b.row 0 e) (b.large _ _) (b.row k.succ j) (b.large _ _) pj sep (b.common _ _ _ _)⟩
+  exact ⟨div_le_div_of_nonneg_right ((half_le_self (U.lo_pos k.succ).le).trans d.1) s.pos.le,
+    div_le_div_of_nonneg_right (d.2.trans (by linarith only [U.hi_pos k.succ])) s.pos.le⟩
+
+theorem entry (tiny : d ≤ 1/24) (k) :
+    ‖s.v (S.L (G.label k))‖ ≤ 4 ∧ Aligned N (s.A (S.L (G.label k)) (S.Y s (b.pick 0 e))) 4 ε := by
+  rcases k with i|j
+  · obtain ⟨z,rfl⟩ := G.usedL i
+    exact f.aligned t (b.row 0 e) ne eq pd tiny (b.row 0 z).first (b.row 0 z).left
+  · obtain ⟨z,rfl⟩ := G.usedR j
+    exact f.aligned t (b.row 0 e) ne eq pd tiny (b.row 0 z).second (b.row 0 z).right
+
+end WideRows
+
+namespace WideRows
+variable {S : Sample E} {G : TestGraph S q} {o : Finset S.label} {u : Node S N}
+variable (b : WideRows u U G η d R ε) (e : G.edge) (f : Wide ε B R) (gap : 64 ≤ ε^2*κ)
+variable (t : Prepared S N α θ o) (ne : s.N = N) (eq : s.D = B*d) (pd : 0 < d)
+include b e f t ne eq pd
+
 theorem annular (gap : 64 ≤ ε^2*κ) (p : 0 < κ/8) (l : 2*4*(κ/8) ≤ κ) :
     Annular s G (S.Y s (b.pick 0 e)) (u.ray (b.pick 0 e)) ε
       (transfer U s.pos (le_refl 4) p l) := by
@@ -43,25 +75,14 @@ theorem annular (gap : 64 ≤ ε^2*κ) (p : 0 < κ/8) (l : 2*4*(κ/8) ≤ κ) :
     exact ⟨_,f.inner t ne eq pd (b.row 0 e) (b.large _ _) (b.dist _ _).2
       (b.row 0 j) (b.large _ _) (b.dist _ _).2,Sample.chart_win s G (b.row 0 j).hit⟩
   · intro k j
-    let i := b.pick k.succ j
-    have d := b.dist k.succ j
-    have pj := (U.lo_pos _).trans_le d.1
-    have sep : κ*u.radius (b.pick 0 e) ≤ u.radius i :=
-      (mul_le_mul_of_nonneg_left (b.dist 0 e).2
-        (by linarith only [p])).trans ((U.gaps (Fin.succ_pos k)).trans d.1)
-    refine ⟨u.radius i/s.D,?_,_,f.outer gap t ne eq pd
-      (b.row 0 e) (b.large _ _) (b.row k.succ j) (b.large _ _) pj sep (b.common _ _ _ _),
-      Sample.chart_win s G (b.row k.succ j).hit⟩
-    exact ⟨div_le_div_of_nonneg_right ((half_le_self (U.lo_pos k.succ).le).trans d.1) s.pos.le,
-      div_le_div_of_nonneg_right (d.2.trans (by linarith only [U.hi_pos k.succ])) s.pos.le⟩
+    obtain ⟨r,h,a⟩ := b.measured e f t ne eq pd gap p l k j
+    exact ⟨r,h,_,a,Sample.chart_win s G (b.row k.succ j).hit⟩
 
 theorem site (tiny : d ≤ 1/24) (k) :
     ‖s.v (G.sites k)‖ ≤ 4 ∧ Aligned N (s.A (G.sites k) (S.Y s (b.pick 0 e))) 4 ε := by
-  rcases k with i|j
-  · obtain ⟨z,rfl⟩ := G.usedL i
-    exact f.aligned t (b.row 0 e) ne eq pd tiny (b.row 0 z).first (b.row 0 z).left
-  · obtain ⟨z,rfl⟩ := G.usedR j
-    exact f.aligned t (b.row 0 e) ne eq pd tiny (b.row 0 z).second (b.row 0 z).right
+  cases k with
+  | inl i => exact b.entry e f t ne eq pd tiny (.inl i)
+  | inr j => exact b.entry e f t ne eq pd tiny (.inr j)
 
 theorem order (gap : 64 ≤ ε^2*κ) (tiny : d ≤ 1/24) (endpt : ∀ k, κ*U.hi k ≤ d)
     (seed : Frame E) (test : CloseTest E q n 4 1 ε) : G.Ordered := by

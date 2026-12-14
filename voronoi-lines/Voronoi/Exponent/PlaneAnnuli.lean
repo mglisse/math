@@ -38,7 +38,7 @@ noncomputable def stretch (A : Annuli n κ) : Annuli n (κ/5000) where
     rw [← mul_div_assoc,div_le_div_iff_of_pos_right v.s.pos]
     linarith only [A.gaps lt,A.lo_pos j]
 
-theorem fits (a : Batch G u A d ρ ζ) (b : Accuracy ξ ω τ ρ ζ) (wide : 80000 ≤ ξ^2*κ) :
+theorem fits (a : Visit G u A d ρ ζ) (b : Accuracy ξ ω τ ρ ζ) (wide : 80000 ≤ ξ^2*κ) :
     (v.stretch A).Fits ξ 1 := by
   refine ⟨b.px,b.tiny,by linarith only [wide],?_⟩
   intro k
@@ -67,7 +67,7 @@ theorem close_height (x : v.Close X ω) (b : Accuracy ξ ω τ ρ ζ) :
     mul_le_mul_of_nonneg_left v.bound (norm_nonneg (h N X)),
     mul_le_mul_of_nonneg_right b.omega (norm_nonneg (h N X)),norm_nonneg (h N X)]
 
-theorem inner_size (a : Batch G u A d ρ ζ) (b : Accuracy ξ ω τ ρ ζ)
+theorem inner_size (a : Visit G u A d ρ ζ) (b : Accuracy ξ ω τ ρ ζ)
     (x : v.Close (X-v.O) ω) (r : ‖h N X-u.O‖ ≤ u.core) :
     ‖v.s.chart X-v.s.chart v.O‖ ≤ (v.stretch A).core := by
   rw [← map_sub]
@@ -109,7 +109,7 @@ theorem chart_error (b : Accuracy ξ ω τ ρ ζ) (x : v.Close X ω)
   linarith only [r,zc,mul_pos b.pw pt]
 
 
-theorem in_tube (a : Batch G u A d ρ ζ) (b : Accuracy ξ ω τ ρ ζ)
+theorem in_tube (a : Visit G u A d ρ ζ) (b : Accuracy ξ ω τ ρ ζ)
     (ng : g.N = N) (gap : 16 ≤ ω*κ)
     (x : v.Close (X-v.O) ω) {k} (r : t ∈ Icc (A.lo k) (A.hi k))
     (along : Along u.O g.T (h N X) t ω) (f : Frame E) :

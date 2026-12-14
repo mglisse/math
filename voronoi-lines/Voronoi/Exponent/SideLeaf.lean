@@ -16,12 +16,11 @@ variable {α θ η κ ζ δ ρ ξ d t ω τ ε K : ℝ} {q n m l D : ℕ}
 variable {u : Node S N} {G : TestGraph S q} {A : Annuli n κ}
 variable {s : Scale E} {f g : Frame E}
 
-namespace Batch
+namespace Visit
 
-variable {a : Batch G u A d ρ ζ} {l₁ l₂ : G.J}
-variable (p : Prepared S N α θ o) (cap : θ ≤ 1/100000)
+variable {a : Visit G u A d ρ ζ} {l₁ l₂ : G.J}
 
-theorem slice (p : Prepared S N α θ o) (cap : θ ≤ 1/100000)
+theorem slice (p : a.Valid) (cap : a.Small)
     (b : Accuracy ξ ω τ ρ ζ) (r : a.Rays g ω) (gap : 16 ≤ ω*κ)
     (wide : 80000 ≤ ξ^2*κ) (cuts : AnnularCuts E q D) (many : Tall.count q D ≤ n) :
     ∃ t : G.edge → ℝ, Comparisons.Consecutive G.edges t G.l ∧
@@ -45,6 +44,11 @@ theorem slice (p : Prepared S N α θ o) (cap : θ ≤ 1/100000)
   refine r.ordered p cap b gap far k ?_ w
   rintro rfl
   linarith only [a.scale_pos i,far]
+
+end Visit
+
+namespace Batch
+variable {χ : Option ℕ} {S : Sample E χ} {u : Node S N} {G : TestGraph S q}
 
 /-- At a fixed right endpoint a label that also occurs at a much larger
 right endpoint has to be first or last among the left labels. -/

@@ -20,10 +20,10 @@ variable {m l b' u' : ℕ} {F : S.label → S.label → Prop}
 
 namespace Chart
 
-theorem rule (test : Test E q D K μ) (big : Middle.layers (defects q D) ≤ n) (d : Spacing K μ κ)
-    (code : ∀ (S : Sample E) (s : Scale E) (O B : E), Nonempty (ChartCode S s O B K μ m))
+theorem rule {χ : Option ℕ} (test : Test E q k K μ χ) (big : Middle.layers k ≤ n) (d : Spacing K μ κ)
+    (code : ∀ (S : Sample E χ) (s : Scale E) (O B : E), Nonempty (ChartCode S s O B K μ m))
     (many : Fintype.card (Alphabet m)*(n+1) < b') :
-    ChartRule E u' b' (16*((Fintype.card (Alphabet m))^b' * Display.cost n)) K κ := by
+    ChartRule E u' b' (16*((Fintype.card (Alphabet m))^b' * Display.cost n)) K κ χ := by
   refine ⟨d.positive,?_⟩
   intro S s O B F cap A w
   obtain ⟨C⟩ := code S s O B

@@ -9,8 +9,9 @@ namespace Voronoi.Exponent.Nearest
 open Finset Count
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {q : ℕ} {S : Sample E} {F : S.label → S.label → Prop}
+variable {q : ℕ} {S : Sample E χ} {F : S.label → S.label → Prop}
 variable {r s : Fin (S.k+2)}
 
 def TestGraph.Has (G : TestGraph S q) (x y : S.label) := ∃ e, G.x e = x ∧ G.y e = y

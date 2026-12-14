@@ -93,7 +93,8 @@ theorem families (s : Separation r ξ R) (cl : Cluster G.A ξ) (cr : Cluster G.B
 
 end Context
 
-theorem Comparable.gaps (p : Comparable G N r H P) (e : G.edge) :
+theorem Comparable.gaps {χ : Option ℕ} {S : Sample E χ} {G : TestGraph S q}
+    (p : Comparable G N r H P) (e : G.edge) :
     r.lower ≤ offset N H P (G.A (G.l e))-offset N H P (G.B (G.m e)) := by
   rw [offset,offset,← sub_div,le_div_iff₀ p.pos,sub_sub_sub_cancel_right]
   exact p.lower e

@@ -15,39 +15,21 @@ variable {f g l : ℕ → ℕ} {S : Sample R3} {G : TestGraph S q} {N : R3}
 variable {K H p ξ C c η δ M R : ℝ} {D : ℕ}
 variable {τ ε B D₀ : ℝ} {u v X Y U V : R3} {i j : Finset S.label} {x y : S.label}
 
-def coef (K B : ℝ) := 1+100000*B+8*K+1608*K*B
-def span (K B : ℝ) := K*(2*coef K B+402*B)
+def span (K B : ℝ) := K*(1+B)
 def speed (K B : ℝ) := 100000*B+4*span K B
-
-theorem solve (pk : 0 < K) (pb : 0 < B) (pa : 0 < p) (h : R^2 ≤
-    100000*B*p^2 + 4*p*(K*(2*R+402*B*p))) : R ≤ coef K B*p := by
-  rcases le_total R p with t|t
-  · exact t.trans (le_mul_of_one_le_left pa.le (by
-      unfold coef
-      linarith only [pb,pk,mul_pos pk pb]))
-  apply le_of_mul_le_mul_left _ (pa.trans_le t)
-  unfold coef
-  have v := mul_le_mul_of_nonneg_right t pa.le
-  linarith only [h,mul_le_mul_of_nonneg_left v pb.le,
-    mul_le_mul_of_nonneg_left v (mul_pos pk pb).le,mul_pos (pa.trans_le t) pa]
 
 namespace Link
 variable {w z : S.label} (h : Link S i j x y w z K η ε B)
 include h
 
 theorem view_gap : ‖view S i-view S j‖ ≤ span K B*aperture S i := by
-  let R := max (aim S i w) (aim S i z)
-  have ub := h.via R (le_max_left _ _) (le_max_right _ _)
-  have t : R^2 ≤ 100000*B*aperture S i^2 +
-      4*aperture S i*‖view S i-view S j‖ := by
-    rcases max_choice (aim S i w) (aim S i z) with f|f
-    · exact (congrArg (fun t => t^2) f).le.trans (h.tilt (.inl rfl))
-    · exact (congrArg (fun t => t^2) f).le.trans (h.tilt (.inr rfl))
-  have p := mul_pos (by norm_num : (0:ℝ) < 4) h.first.pose.ap
-  have g : R ≤ coef K B*aperture S i := solve h.plan.pk h.bp h.first.pose.ap
-    (t.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left ub p.le)))
+  have b := h.first.transverse.compare h.last.transverse h.first.pose h.last.pose
+    h.first.hit.left h.last.hit.left
+    ((((S.L x).sizes _).1.trans (h.first.pose.size _ h.first.hit.left)).trans
+      (mul_le_mul_of_nonneg_left h.order (by norm_num)))
+    ((h.common _ (.inl rfl)).trans (le_mul_of_one_le_left h.first.pose.pd.le (by norm_num))) h.cap
   unfold span
-  linarith only [ub,mul_le_mul_of_nonneg_left g h.plan.pk.le]
+  linarith only [b,mul_le_mul_of_nonneg_left h.short h.plan.pk.le]
 
 theorem vector_gap : ‖S.X i-‖S.X i‖ • view S j‖ ≤ span K B*S.d i := by
   have t := mul_le_mul_of_nonneg_left h.view_gap h.first.pose.length.le

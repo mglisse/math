@@ -21,14 +21,18 @@ open scoped Classical
 variable {α E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable {L : α → Site E} {M : Finset (Finset α)} {k n D A : ℕ} {u K : ℝ}
 
-theorem objects [Fintype α] (f : Nearest.Family L M k)
+theorem objects_of_size [Fintype α] (f : ∀ S ∈ M, S.card = k+2)
     (small : k ≤ 2) (size : Fintype.card α ≤ n) (pn : 1 ≤ n) : M.card ≤ n^4 := by
   have sub : M ⊆ powersetCard (k+2) univ :=
-    fun S hs => mem_powersetCard.mpr ⟨subset_univ _,(f S hs).1⟩
+    fun S hs => mem_powersetCard.mpr ⟨subset_univ _,f S hs⟩
   have a := card_le_card sub
   rw [card_powersetCard,card_univ] at a
   exact ((a.trans (Nat.choose_le_pow _ _)).trans (Nat.pow_le_pow_left size _)).trans
     (Nat.pow_le_pow_right pn (by omega))
+
+theorem objects [Fintype α] (f : Nearest.Family L M k)
+    (small : k ≤ 2) (size : Fintype.card α ≤ n) (pn : 1 ≤ n) : M.card ≤ n^4 :=
+  objects_of_size (fun S hs => (f S hs).1) small size pn
 
 noncomputable def factor (n : ℕ) (u : ℝ) := ⌈(n:ℝ)^u⌉₊
 noncomputable def depth (u : ℝ) := ⌈4/u⌉₊

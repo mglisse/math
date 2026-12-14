@@ -12,6 +12,7 @@ noncomputable section
 
 variable {α ι : Type} [Fintype α] [Fintype ι] [LinearOrder ι]
 variable {A B : α × α → Finset ι} {P : α → Finset ι}
+variable {φ : α → ι → ι}
 variable {p : ι → ℝ} {w : α → ι → ℝ} {a b k n C D K : ℕ}
 
 /-- Number of selected occurrences in terms of the available space n
@@ -20,13 +21,22 @@ def Budget (B : α × α → Finset ι) (n K : ℕ) : Prop :=
   ∀ ⦃A : α × α → Finset ι⦄ ⦃P : α → Finset ι⦄,
     (∀ e, A e ⊆ B e) → Charged univ A P → mass univ A ≤ n + K * weight P
 
+def LocalBudget (φ : α → ι → ι) (B : α × α → Finset ι) (n K : ℕ) : Prop :=
+  ∀ ⦃A : α × α → Finset ι⦄ ⦃P : α → Finset ι⦄,
+    (∀ e, A e ⊆ B e) → LocalCharge φ A P → mass univ A ≤ n + K * weight P
+
+omit [Fintype ι] in
+theorem Budget.at_id (h : Budget B n K) : LocalBudget (fun _ => id) B n K := by
+  intro A P a c
+  exact h a (fun e _ => by simpa only [image_id] using c e)
+
 def scale (K : ℕ) := 4*K+4
 
-theorem offer (h : Budget B n K) (l : Small B) (pos : ∀ x t, 0 ≤ w x t) :
-    ∃ J : Plan B, (J.total : ℝ) + bill w J ≤ 4*n + (scale K : ℝ) * weightOf w := by
+theorem offer (h : LocalBudget φ B n K) (l : SmallAt φ B) (pos : ∀ x t, 0 ≤ w x t) :
+    ∃ J : Plan φ B, (J.total : ℝ) + bill w J ≤ 4*n + (scale K : ℝ) * weightOf w := by
   let P := fun x => events (w x)
-  obtain ⟨A,a,c,g⟩ := select B P
-  let J : Plan B := ⟨(A,P),g⟩
+  obtain ⟨A,a,c,g⟩ := select φ B P
+  let J : Plan φ B := ⟨(A,P),g⟩
   have v : (weight P : ℝ) ≤ weightOf w := by
     simp only [weight,Nat.cast_sum]
     exact sum_le_sum fun x _ => events_size (pos x)
@@ -40,27 +50,27 @@ theorem offer (h : Budget B n K) (l : Small B) (pos : ∀ x t, 0 ≤ w x t) :
   simp only [scale,Nat.cast_mul,Nat.cast_add,Nat.cast_ofNat]
   linarith only [f,v', Nat.cast_nonneg (α:=ℝ) n]
 
-theorem singletons (B : α × α → Finset ι) (l : Small B) :
-    ∃ J : Plan B, ∀ x t, J.degree x t ≤ 4 := by
-  have g : Covers B B (fun _ => univ) := fun _ t h => ⟨t,h,.inl (center _ _)⟩
-  let J : Plan B := ⟨(B,fun _ => univ),g⟩
+theorem singletons (B : α × α → Finset ι) (l : SmallAt φ B) :
+    ∃ J : Plan φ B, ∀ x t, J.degree x t ≤ 4 := by
+  have g : Covers φ B B (fun _ => univ) := fun _ t h => ⟨t,h,.inl (center _ _)⟩
+  let J : Plan φ B := ⟨(B,fun _ => univ),g⟩
   refine ⟨J,fun x t => ?_⟩
   calc
-    _ ≤ ∑ y, if y ∈ crowd B x t then (1:ℝ) else 0 := by
+    _ ≤ ∑ y, if y ∈ atTime φ B x t then (1:ℝ) else 0 := by
       refine sum_le_sum fun y _ => ?_
       unfold Plan.live
       split
       next h =>
         obtain ⟨i,m,v⟩ := h
         have eq : i = t := at_price (mem_univ _) v
-        have inC : y ∈ crowd B x t :=
-          mem_filter.mpr ⟨mem_univ _,eq ▸ (mem_union.mp m : i ∈ B (x,y) ∨ i ∈ B (y,x))⟩
+        have inC : y ∈ atTime φ B x t :=
+          mem_filter.mpr ⟨mem_univ _,eq ▸ m⟩
         rw [if_pos inC]
       next => split <;> norm_num
-    _ = ((crowd B x t).card : ℝ) := by rw [← sum_filter]; simp
+    _ = ((atTime φ B x t).card : ℝ) := by rw [← sum_filter]; simp
     _ ≤ _ := by exact_mod_cast l x t
 
-theorem scaled_bill (r : ℝ) (J : Plan B) (w : α → ι → ℝ) :
+theorem scaled_bill (r : ℝ) (J : Plan φ B) (w : α → ι → ℝ) :
     bill (fun x t => r * w x t) J = r * bill w J := by
   simp only [bill,mul_sum,mul_assoc]
 
@@ -69,9 +79,9 @@ theorem scaled_weight (r : ℝ) (w : α → ι → ℝ) :
     weightOf (fun x t => r * w x t) = r * weightOf w := by
   simp only [weightOf,mul_sum]
 
-theorem price_test (h : Budget B n K) (l : Small B) (pos : ∀ x t, 0 ≤ w x t)
+theorem price_test (h : LocalBudget φ B n K) (l : SmallAt φ B) (pos : ∀ x t, 0 ≤ w x t)
     {r : ℝ} (p : 0 ≤ r) :
-    ∃ J : Plan B, r * J.total + bill w J ≤ r * (4*n) + (scale K : ℝ) * weightOf w := by
+    ∃ J : Plan φ B, r * J.total + bill w J ≤ r * (4*n) + (scale K : ℝ) * weightOf w := by
   rcases p.eq_or_lt with e|e
   · obtain ⟨J,g⟩ := singletons B l
     refine ⟨J,?_⟩

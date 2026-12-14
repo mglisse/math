@@ -13,8 +13,9 @@ namespace Voronoi.Exponent.NearFoot
 open Set Finset Count Height Nearest Local
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {N X Y T O : E} {i j o : Finset S.label} {x y : S.label}
+variable {S : Sample E χ} {N X Y T O : E} {i j o : Finset S.label} {x y : S.label}
 variable {α θ η κ ζ δ ρ ξ d t ω τ ε K : ℝ} {q n b l D : ℕ}
 variable {u : Node S N} {G : TestGraph S q} {A : Annuli n κ}
 variable {s : Scale E} {f g : Frame E}
@@ -117,12 +118,23 @@ theorem heights {e k : G.edge} (h : a.Actual i e) (v : a.Actual j k) :
   have w := p.spread h.1.mem v.1.mem (a.diam p h) (a.diam p v) (a.short p h) (a.short p v)
   linarith only [w,u.diff j i]
 
-theorem allowed {e} (h : a.Actual i e) : a.Allowed e (S.X i) := by
-  refine ⟨⟨h.2.trans (mul_le_mul_of_nonneg_right a.le a.pd.le),?_⟩,G.wins h.1⟩
+theorem window {e} (h : a.Actual i e) : a.Window (S.X i) := by
+  refine ⟨h.2.trans (mul_le_mul_of_nonneg_right a.le a.pd.le),?_⟩
   change |S.Z N i-S.Z N a.root| ≤ _
   apply (mul_le_mul_iff_left₀ a.pd).mp
   have b := a.early a.base
   linarith only [a.heights p b h,h.2,b.2,mul_le_mul_of_nonneg_right a.small a.pd.le]
+
+end Batch
+
+namespace Batch
+variable {S : Sample E} {u : Node S N} {G : TestGraph S q} {o : Finset S.label}
+variable (a : Batch G u A d ρ ζ) (p : Prepared S N α θ o)
+include a p
+variable {i : Finset S.label}
+
+theorem allowed {e} (h : a.Actual i e) : a.Allowed e (S.X i) :=
+  ⟨a.window p h,G.wins h.1⟩
 
 end Batch
 end Voronoi.Exponent.NearFoot

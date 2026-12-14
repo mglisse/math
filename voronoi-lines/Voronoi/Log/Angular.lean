@@ -120,7 +120,8 @@ theorem coded (p : Parameters E q) (I : Intervals p a c) (roles : RoleGraph S F 
 
 /-- The angular test supplies fixed parameters that work for every
 graph bound, even when it is chosen after seeing the number of labels. -/
-structure Family (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] where
+structure Family (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (χ : Option ℕ := none) where
   δ : ℝ
   pos : 0 < δ
   small : δ ≤ 1
@@ -129,12 +130,12 @@ structure Family (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] whe
   b : ℕ
   l : ℕ
   many : 1 ≤ b
-  cover : ∀ (u : ℕ) (S : Sample E) (N : E), ‖N‖ = 1 →
+  cover : ∀ (u : ℕ) (S : Sample E χ) (N : E), ‖N‖ = 1 →
     ∀ a c : Fin b → ℝ, (∀ t, 0 < a t) → (∀ t, a t ≤ c t) →
     (∀ ⦃t v⦄, t < v → K*c t ≤ a v) →
     Sparse Finset.univ (Across S N δ a c) u (l*Budget.levels S.n)
 
-def Family.atQ (f : Family E) (q : ℕ) : Polar.Test E q :=
+def Family.atQ {χ : Option ℕ} (f : Family E χ) (q : ℕ) : Polar.Test E q χ :=
   ⟨f.δ,f.pos,f.small,f.K,f.large,f.b,f.l,f.many,f.cover q⟩
 
 theorem test [ProperSpace E] (seed : Frame E) (d : Decomposition E q) :

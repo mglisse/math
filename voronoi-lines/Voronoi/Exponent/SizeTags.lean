@@ -13,8 +13,9 @@ namespace Voronoi.Exponent.Nearest
 open Finset Count
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {η δ K L : ℝ} {q b m : ℕ}
+variable {S : Sample E χ} {η δ K L : ℝ} {q b m : ℕ}
 variable {x y : S.label} {U : Finset (Finset S.label)}
 
 namespace Series
@@ -38,13 +39,13 @@ theorem record.flip {B : Series S S.d b K} (r : B.record x y) : B.record y x := 
 
 end Series
 
-def Tiny (S : Sample E) (η : ℝ) (x : S.label) :=
+def Tiny (S : Sample E χ) (η : ℝ) (x : S.label) :=
   ∀ i ∈ S.M, x ∈ i → ‖S.Q i x‖ ≤ η*S.d i
 
-def Huge (S : Sample E) (η : ℝ) (x : S.label) :=
+def Huge (S : Sample E χ) (η : ℝ) (x : S.label) :=
   ∀ i ∈ S.M, x ∈ i → η*S.d i ≤ ‖S.Q i x‖
 
-def Classified (η : ℝ) (S : Sample E) := ∀ x, Tiny S η x ∨ Huge S η x
+def Classified (η : ℝ) (S : Sample E χ) := ∀ x, Tiny S η x ∨ Huge S η x
 
 theorem Classified.sub (a : Classified η S) (h : U ⊆ S.M) : Classified η (S.within U h) := by
   intro x

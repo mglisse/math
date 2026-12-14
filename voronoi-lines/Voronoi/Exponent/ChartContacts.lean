@@ -13,8 +13,9 @@ namespace Voronoi.Exponent
 
 open Finset Nearest Height
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {s : Scale E} {S : Sample E} {N O T B : E} {i j : Finset S.label}
+variable {s : Scale E} {S : Sample E χ} {N O T B : E} {i j : Finset S.label}
 variable {x y : S.label} {K μ : ℝ}
 
 namespace Nearest.Sample
@@ -45,7 +46,7 @@ theorem chord (hi : i ∈ S.M) (hx : x ∈ i) (hy : y ∈ i) :
       -‖s.P (S.grad s i x-S.grad s i y)‖^2/2 :=
   s.tie_dot _ _ (chart_tie s hi hx hy)
 
-theorem chord_size (S : Sample E) (i x y) :
+theorem chord_size (S : Sample E χ) (i x y) :
     ‖s.P (S.grad s i x-S.grad s i y)‖ = dist (S.Q i x) (S.Q i y)/s.D := by
   rw [grad_eq,grad_eq,← map_sub,Scale.scaled_norm,dist_eq_norm]
 
@@ -67,7 +68,7 @@ theorem sandwich (hi : i ∈ S.M) (hx : x ∈ i) (hj : j ∈ S.M) (hy : y ∈ j)
   rw [← neg_sub (S.Y s j),inner_neg_left] at a
   linarith only [a,supporting s hi hx j y]
 
-theorem chart_win {q : ℕ} (G : TestGraph S q) {e : G.edge}
+theorem chart_win {S : Sample E} {i : Finset S.label} {q : ℕ} (G : TestGraph S q) {e : G.edge}
     (h : S.Hit i (G.x e) (G.y e)) :
     Local.Both s G.A G.B (G.l e) (G.m e) (S.Y s i) := by
   have w := G.wins h
@@ -87,7 +88,7 @@ end Nearest.Sample
 namespace Local
 
 /-- B centers the gradient boxes and may be arbitrarily large. -/
-structure ContactBounds (S : Sample E) (s : Scale E) (B : E) (K : ℝ) (i : Finset S.label) :
+structure ContactBounds (S : Sample E χ) (s : Scale E) (B : E) (K : ℝ) (i : Finset S.label) :
     Prop where
   mem : i ∈ S.M
   big : 1 ≤ K
@@ -99,7 +100,7 @@ structure ContactBounds (S : Sample E) (s : Scale E) (B : E) (K : ℝ) (i : Fins
   upright : s.D = 1 ∨ ∀ x ∈ i, 1/K ≤ |inner ℝ s.N (S.res s i x)|
   far : ∀ x ∈ i, ∃ y ∈ i, 1/K ≤ ‖s.P (S.grad s i x-S.grad s i y)‖
 
-structure Matches (S : Sample E) (s : Scale E) (μ : ℝ) (i j : Finset S.label) : Prop where
+structure Matches (S : Sample E χ) (s : Scale E) (μ : ℝ) (i j : Finset S.label) : Prop where
   mem : j ∈ S.M
   near : ‖S.Y s j-S.Y s i‖ ≤ μ
   grad : ∀ x ∈ i, ∀ y ∈ j, S.color x = S.color y → ‖S.grad s j y-S.grad s i x‖ ≤ μ

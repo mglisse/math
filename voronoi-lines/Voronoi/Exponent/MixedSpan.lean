@@ -12,8 +12,9 @@ namespace Voronoi.Exponent.Mixed
 
 open Height Finset Nearest
 
+variable {χ : Option ℕ}
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {N : E} {q : ℕ} {G : TestGraph S q}
+variable {S : Sample E χ} {N : E} {q : ℕ} {G : TestGraph S q}
 variable {C c η ξ t H P R : ℝ} {a b : Site E} {r : Ratios C c η}
 variable {i : Finset S.label} {e : G.edge}
 

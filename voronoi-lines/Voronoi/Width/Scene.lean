@@ -11,34 +11,36 @@ open Finset Exponent Exponent.Count Nearest
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
+
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {q k n m b l : ℕ} {S : Sample E} {N : E}
-variable {p : Polar.Test E q} {H K D : ℝ} {i j : Finset S.label}
+variable {q k n m b l : ℕ} {S : Sample E χ} {N : E}
+variable {p : Polar.Test E q χ} {H K D : ℝ} {i j : Finset S.label}
 variable {X : Finset S.label → E} {g : Finset S.label → Finset S.label}
 
-def normalized (S : Sample E) := ∀ i ∈ S.M, S.d i ∈ Set.Icc (1:ℝ) 2
+def normalized (S : Sample E χ) := ∀ i ∈ S.M, S.d i ∈ Set.Icc (1:ℝ) 2
 
-def width (S : Sample E) (i : Finset S.label) := S.d i / S.r i
+def width (S : Sample E χ) (i : Finset S.label) := S.d i / S.r i
 
 theorem positive (hi : i ∈ S.M) : 0 < width S i :=
   div_pos (S.positive_d i hi) (S.positive_r i hi)
 
-def V (S : Sample E) (X : Finset S.label → E) (g : Finset S.label → Finset S.label) :=
+def V (S : Sample E χ) (X : Finset S.label → E) (g : Finset S.label → Finset S.label) :=
   radial X (width S) ∘ g
 
-def cut (p : Polar.Test E q) := 4*p.width
-def margin (p : Polar.Test E q) := cut p + 10
-def radius (p : Polar.Test E q) := 2*margin p + 403
+def cut (p : Polar.Test E q χ) := 4*p.width
+def margin (p : Polar.Test E q χ) := cut p + 10
+def radius (p : Polar.Test E q χ) := 2*margin p + 403
 
-theorem pos_cut (p : Polar.Test E q) : 400 ≤ cut p := by
+theorem pos_cut (p : Polar.Test E q χ) : 400 ≤ cut p := by
   unfold cut
   linarith only [p.large_width]
 
-theorem big (p : Polar.Test E q) : 201 ≤ radius p := by
+theorem big (p : Polar.Test E q χ) : 201 ≤ radius p := by
   unfold radius margin
   linarith only [pos_cut p]
 
-structure Scene (p : Polar.Test E q) (H : ℝ) (S : Sample E)
+structure Scene (p : Polar.Test E q χ) (H : ℝ) (S : Sample E χ)
     (X : Finset S.label → E) (g : Finset S.label → Finset S.label) : Prop where
   band : normalized S
   base : Normals.Chart p H S X

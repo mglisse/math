@@ -10,10 +10,11 @@ namespace Voronoi.Log
 open Finset Exponent Exponent.Count
 open scoped Classical
 
+variable {χ : Option ℕ}
 variable {α β γ ι κ : Type} {s t r d n m k b h q : ℕ}
 open Set Nearest Local
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {S : Sample E} {G : TestGraph S q} {K ξ r κ : ℝ} {D : ℕ}
+variable {S : Sample E χ} {G : TestGraph S q} {K ξ r κ : ℝ} {D : ℕ}
 variable {s : Scale E} {O T P U Q R B : E} {f g h : Frame E} {δ γ σ η ε u b d μ : ℝ}
 variable {A : Annuli n κ} {a : ℕ → ℝ} {C : TestGraph S q → Prop}
 
