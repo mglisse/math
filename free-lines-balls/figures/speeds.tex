@@ -1,0 +1,45 @@
+\documentclass[border=2pt]{standalone}
+\input{common.tex}
+\begin{document}
+% For the last label j=5, q=20. At each t the later disk excludes
+% the interval between v- and v+. The previous disks exclude strips.
+\begin{tikzpicture}[x=.62cm,y=.052cm]
+\begin{scope}
+  \clip (1,0) rectangle (19,67);
+  \fill[far!8] plot[domain=1:19,samples=60] (\x,{2*(20-\x)+sqrt(2*(20-\x)^2+2)})
+     -- plot[domain=19:1,samples=60] (\x,{2*(20-\x)-sqrt(2*(20-\x)^2+2)}) -- cycle;
+  \foreach \i in {1,2,3,4}{
+    \fill[leftgroup,opacity=.135] (\i*4-1,0) rectangle (\i*4+1,67);
+    \foreach \s in {-1,1}{
+      \pgfmathsetmacro{\xx}{4*\i+\s}
+      \draw[leftgroup,thin] (\xx,0)--(\xx,67);}}
+  \foreach \s in {-1,1}{
+    \draw[thick,far] plot[domain=1:19,samples=60]
+      (\x,{2*(20-\x)+\s*sqrt(2*(20-\x)^2+2)});}
+  \foreach \i in {1,2,3,4}{
+    \foreach \s in {-1,1}{
+      \pgfmathsetmacro{\xx}{4*\i+\s}
+      \foreach \k in {-1,1}{
+        \pgfmathsetmacro{\yy}{2*(20-\xx)+\k*sqrt(2*(20-\xx)^2+2)}
+        \ifnum\i=2
+           \node[dot,fill=tangent,minimum size=6pt] at (\xx,\yy) {};
+        \else
+           \node[dot,fill=ink,minimum size=4pt] at (\xx,\yy) {};
+        \fi}}}
+\end{scope}
+\draw[axis] (1,0)--(19.65,0) node[small,right] {$t$};
+\draw[axis] (1,0)--(1,71) node[small,left] {$v$};
+\foreach \i in {1,2,3,4}{
+  \node[small,text=leftgroup,above] at (4*\i,67) {$A_{\i}$};
+  \foreach \s in {-1,1}{
+    \pgfmathtruncatemacro{\xx}{4*\i+\s}
+    \node[small,below] at (\xx,-.8) {$\xx$};}}
+\foreach \v in {0,20,40,60}{
+  \node[small,left] at (.96,\v) {$\v$};
+  \draw[muted,thin] (.93,\v)--(1.07,\v);}
+\draw[far,thin] (12.8,24.6)--(14,32)--(18.9,32);
+\node[small,text=far,anchor=west,fill=white,inner sep=1pt] at (14.2,38) {$A_5$ upper crossing};
+\draw[tangent,thin] (9.08,37.95)--(9.9,52)--(17.5,52);
+\node[small,text=tangent,anchor=west,fill=white,inner sep=1pt] at (10.02,58) {Four roots with $A_2$};
+\end{tikzpicture}
+\end{document}

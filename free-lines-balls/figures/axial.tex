@@ -1,0 +1,40 @@
+\documentclass[border=2pt]{standalone}
+\input{common.tex}
+\begin{document}
+\begin{tikzpicture}[x=1.42cm,y=.73cm]
+  \begin{scope}
+    \node[title,text=axial] at (-.65,3.55) {Adjacent contacts};
+    \node[small,anchor=east,text=muted] at (3.85,3.55) {$(h-1)(h-2)$};
+    \foreach \x in {0,3}{
+      \draw[guide,dashed] (\x,0)--(\x,2);
+    }
+    \path[fill=tangent!14] (1,0) plot[domain=1:2,samples=35,variable=\t]
+      ({\t},{(\t-1)*(\t-2)}) -- cycle;
+    \draw[axis] (-.52,0)--(3.55,0) node[right] {$h$};
+    \draw[line width=1pt,axial] plot[domain=-.22:3.22,samples=80,variable=\t]
+      ({\t},{(\t-1)*(\t-2)});
+    \foreach \x in {0,3}{
+      \node[dot,fill=axial,minimum size=5pt] at (\x,2) {};
+      \node[small,text=axial] at ({1.5+(\x-1.5)*.8},2.4) {$+2$};}
+    \foreach \x in {1,2}{\node[dot,minimum size=5pt] at (\x,0) {};}
+    \foreach \x in {0,1,2,3}{\node[small,below] at (\x,-.12) {$B_{\x}$};}
+  \end{scope}
+  \begin{scope}[shift={(5.2,0)}]
+    \node[title,text=tangent] at (-.65,3.55) {Skipping two balls};
+    \node[small,anchor=east,text=muted] at (3.85,3.55) {$h(h-3)$};
+    \begin{scope}[yshift=1.67cm]
+      \path[fill=tangent!10] (0,0) plot[domain=0:3,samples=65,variable=\t]
+        ({\t},{\t*(\t-3)}) -- cycle;
+      \draw[axis] (-.52,0)--(3.55,0) node[right] {$h$};
+      \draw[line width=1pt,tangent] plot[domain=-.19:3.19,samples=80,variable=\t]
+        ({\t},{\t*(\t-3)});
+      \foreach \x in {0,3}{\node[dot,minimum size=5pt] at (\x,0) {};}
+      \foreach \x in {1,2}{
+        \draw[tangent!65,dashed] (\x,0)--(\x,-2);
+        \node[dot,fill=tangent,minimum size=5pt] at (\x,-2) {};
+        \node[small,text=tangent] at ({1.5+(\x-1.5)*1.62},-2.27) {$-2$};}
+      \foreach \x in {0,1,2,3}{\node[small,above] at ({1.5+(\x-1.5)*.945},.07) {$B_{\x}$};}
+    \end{scope}
+  \end{scope}
+\end{tikzpicture}
+\end{document}

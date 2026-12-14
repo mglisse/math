@@ -1,0 +1,64 @@
+\documentclass[border=2pt]{standalone}
+\input{common.tex}
+\begin{document}
+\begin{tikzpicture}
+  % Graphs on the left. The coordinates on the horizontal axes run from 1 to 15.
+  \begin{scope}[x=.48cm,y=.37cm]
+    \node[title,text=leftgroup] at (.55,5.35) {Near balls};
+    \node[small,anchor=east,text=muted] at (15.45,5.35) {$R_{A_i}/(2s^2)\ \longrightarrow\ (t-p_i)^2-1$};
+    \foreach \p/\i in {4/1,8/2,12/3}{
+      \path[fill=leftgroup!15] (\p-1,0) plot[domain=-1:1,samples=35,variable=\t]
+        ({\p+\t},{\t*\t-1}) -- cycle;
+      \draw[leftgroup,line width=1pt] plot[domain=-2:2,samples=45,variable=\t]
+        ({\p+\t},{\t*\t-1});
+      \node[small,text=leftgroup] at (\p,2.1) {$A_{\i}$};}
+    \draw[axis] (.9,0)--(15.6,0) node[right] {$t$};
+    \foreach \p in {4,8,12}{
+      \draw[leftgroup,line width=1.5pt] (\p-1,0)--(\p+1,0);
+      \foreach \e in {-1,1}{
+        \node[dot] at (\p+\e,0) {};
+        \node[small] at (\p+\e,-1.34) {\the\numexpr\p+\e\relax};}}
+  \end{scope}
+  \begin{scope}[yshift=-3.03cm,x=.48cm,y=.37cm]
+    \node[title,text=far] at (.55,5.35) {Far balls};
+    \node[small,anchor=east,text=muted] at (15.45,5.35) {$R_{C_j}\ \longrightarrow\ (v-q_j)^2-1$};
+    \foreach \p/\j in {4/1,8/2,12/3}{
+      \path[fill=far!15] (\p-1,0) plot[domain=-1:1,samples=35,variable=\t]
+        ({\p+\t},{\t*\t-1}) -- cycle;
+      \draw[far,line width=1pt] plot[domain=-2:2,samples=45,variable=\t]
+        ({\p+\t},{\t*\t-1});
+      \node[small,text=far] at (\p,2.1) {$C_{\j}$};}
+    \draw[axis] (.9,0)--(15.6,0) node[right] {$v$};
+    \foreach \p in {4,8,12}{
+      \draw[far,line width=1.5pt] (\p-1,0)--(\p+1,0);
+      \foreach \e in {-1,1}{
+        \node[dot] at (\p+\e,0) {};
+        \node[small] at (\p+\e,-1.34) {\the\numexpr\p+\e\relax};}}
+  \end{scope}
+  \begin{scope}[shift={(8.62cm,-3.65cm)},x=.323cm,y=.323cm]
+    \node[title] at (-.3,17.4) {One axial pair};
+    \node[small,anchor=east,text=muted] at (16.2,17.4) {36 limiting roots};
+    \foreach \p in {4,8,12}{
+      \fill[leftgroup!12] (\p-1,1) rectangle (\p+1,15);
+      \fill[far!12] (1,\p-1) rectangle (15,\p+1);}
+    \foreach \x in {4,8,12}{
+      \foreach \y in {4,8,12}{
+        \fill[ink!17] (\x-1,\y-1) rectangle (\x+1,\y+1);}}
+    \foreach \p/\i in {4/1,8/2,12/3}{
+      \foreach \e in {-1,1}{
+        \draw[leftgroup,line width=.6pt] (\p+\e,1)--(\p+\e,15);
+        \draw[far,line width=.6pt] (1,\p+\e)--(15,\p+\e);}
+      \node[small,text=leftgroup] at (\p,-.25) {$A_{\i}$};
+      \node[small,text=far] at (-.25,\p) {$C_{\i}$};}
+    \draw[axis] (1,1)--(16,1) node[right] {$t$};
+    \draw[axis] (1,1)--(1,16) node[above left,yshift=-5pt] {$v$};
+    \fill[ink!50] (7,7) rectangle (9,9);
+    \foreach \x in {3,5,7,9,11,13}{
+      \foreach \y in {3,5,7,9,11,13}{
+        \node[dot] at (\x,\y) {};}}
+    \foreach \x in {7,9}{
+      \foreach \y in {7,9}{
+        \draw[touch] (\x,\y) circle[radius=2.85pt];}}
+  \end{scope}
+\end{tikzpicture}
+\end{document}

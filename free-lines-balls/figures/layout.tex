@@ -1,0 +1,41 @@
+\documentclass[border=2pt]{standalone}
+\input{common.tex}
+\begin{document}
+% For the limiting scene, projected along (0,-3/5,4/5).
+% Screen coordinates (x,4y/5+3z/5). Translation on the far patch.
+\begin{tikzpicture}[x=0.327cm,y=0.327cm]
+  \draw[axis] (-14.2,0)--(22.8,0) node[right] {$x$};
+  \draw[guide,densely dotted] (20,0)--(20,9.7);
+  \foreach \x in {14.8,15.55}{
+    \draw[white,line width=5pt] (\x-.25,-.75)--(\x+.32,1.52);
+    \draw[muted,line width=.75pt] (\x-.25,-.75)--(\x+.32,1.52);}
+  \node[small,text=muted,anchor=north] at (15.2,-1) {gap};
+  \node[small,anchor=north] at (20,-.35) {$H$};
+  \foreach \i in {1,2,3}{
+    \draw[draw=leftgroup,fill=leftgroup!9,line width=.75pt]
+      (-4*\i,1.6) circle[radius=1];
+    \fill[leftgroup] (-4*\i,1.6) circle[radius=.105];
+    \node[above,text=leftgroup] at (-4*\i,2.7) {$A_{\i}$};}
+  \foreach \k in {0,1,2,3}{
+    \draw[draw=axial,fill=axial!9,line width=.75pt] (4*\k,0) circle[radius=1];
+    \fill[axial] (4*\k,0) circle[radius=.105];
+    \node[below,text=axial] at (4*\k,-1.1) {$B_{\k}$};}
+  \foreach \j in {1,2,3}{
+    \draw[draw=far,fill=far!9,line width=.75pt] (20,.8+2.4*\j) circle[radius=1];
+    \fill[far] (20,.8+2.4*\j) circle[radius=.105];
+    \node[right,text=far] at (21.2,.8+2.4*\j) {$C_{\j}$};}
+  \foreach \x/\y/\tone in {-8/1.6/leftgroup,4/0/axial,8/0/axial,20/5.6/far}{
+    \draw[\tone,fill=\tone!38,line width=1.05pt] (\x,\y) circle[radius=1];
+    \fill[\tone] (\x,\y) circle[radius=.13];}
+  \node[text=leftgroup,font=\sffamily\bfseries\small] at (-8,6.6) {One near ball};
+  \draw[thin,leftgroup] (-8,5.75)--(-8,4.35);
+  \node[text=axial,font=\sffamily\bfseries\small] at (6,6.6) {An adjacent pair};
+  \draw[thin,axial] (6,5.75)--(6,3.8) (4,1.6)--(4,3.8)--(8,3.8)--(8,1.6);
+  \node[text=far,font=\sffamily\bfseries\small,anchor=east] at (18.35,7.95) {One far ball};
+  \draw[thin,far] (17.15,7.15)--(18.65,5.8);
+  \draw[muted,thin,Bar-Bar] (-12,-1.6)--(-8,-1.6)
+     node[midway,below,small] {$L$};
+  \draw[axis] (-18,0)--(-14.9,0) node[above,small] {$x$};
+  \draw[axis] (-18,0)--(-18,3) node[above,small] {$\frac45y+\frac35z$};
+\end{tikzpicture}
+\end{document}

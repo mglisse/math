@@ -1,0 +1,32 @@
+\documentclass[border=2pt]{standalone}
+\input{common.tex}
+\begin{document}
+% Projection on x,y with the x-gaps between the off-axis disks shortened.
+\begin{tikzpicture}[x=0.36cm,y=0.36cm]
+  \draw[axis] (-2.2,0)--(39,0) node[right,small] {$x$};
+  \draw[guide,dashed] (14.2,2)--(38.1,2);
+  \foreach \x in {14,18,22,26,30,34}{
+    \foreach \y in {-.24,.24}{
+      \draw[white,line width=3pt] (\x+\y-.22,-.48)--(\x+\y+.22,.48);
+      \draw[muted,line width=.65pt] (\x+\y-.22,-.48)--(\x+\y+.22,.48);}}
+  \foreach \k in {0,1,2,3}{
+    \ifnum\k=1 \def\shade{40}\else\ifnum\k=2 \def\shade{40}\else\def\shade{7}\fi\fi
+    \draw[axial,fill=axial!\shade,line width=.85pt] (4*\k,0) circle[radius=1];
+    \fill[axial] (4*\k,0) circle[radius=.105];
+    \node[below,text=axial] at (4*\k,-1.08) {$B_{\k}$};}
+  \foreach \i in {1,2,...,6}{
+    \def\tone{muted}\def\shade{6}
+    \ifnum\i=2 \def\tone{leftgroup}\def\shade{36}\fi
+    \ifnum\i=5 \def\tone{far}\def\shade{36}\fi
+    \pgfmathsetmacro{\xx}{12+4*\i}
+    \draw[\tone,fill=\tone!\shade,line width=.85pt] (\xx,2) circle[radius=1];
+    \fill[\tone] (\xx,2) circle[radius=.105];
+    \node[below,text=\tone] at (\xx,-1.08) {$A_{\i}$};}
+  \node[title,text=axial,anchor=center] at (6,5.6) {An adjacent pair};
+  \draw[axial,thin] (6,4.7)--(6,3) (4,1.35)--(4,3)--(8,3)--(8,1.35);
+  \node[title,text=leftgroup,anchor=center] at (20,5.6) {Earlier contact};
+  \draw[leftgroup,thin] (20,4.7)--(20,3.35);
+  \node[title,text=far,anchor=center] at (32,5.6) {Later contact};
+  \draw[far,thin] (32,4.7)--(32,3.35);
+\end{tikzpicture}
+\end{document}

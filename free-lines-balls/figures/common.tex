@@ -1,0 +1,21 @@
+\usepackage[T1]{fontenc}
+\usepackage[scaled=.96]{sourcesans}
+\usepackage{newpxtext,newpxmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing,patterns}
+\definecolor{ink}{HTML}{182D40}
+\definecolor{muted}{HTML}{4B6070}
+\definecolor{leftgroup}{HTML}{B75017}
+\definecolor{axial}{HTML}{225C99}
+\definecolor{far}{HTML}{007969}
+\definecolor{tangent}{HTML}{90355C}
+\definecolor{gridline}{HTML}{B9C9D3}
+\tikzset{every picture/.style={line cap=round,line join=round,>=Latex,
+  font=\sffamily\small,text=ink,draw=ink},
+  title/.style={font=\sffamily\bfseries\small,anchor=west},
+  label/.style={font=\sffamily\small},
+  small/.style={font=\sffamily\footnotesize},
+  dot/.style={circle,inner sep=0pt,minimum size=4pt,fill=ink,draw=white,line width=.35pt},
+  axis/.style={draw=muted,line width=.55pt,-{Latex[length=4pt]}},
+  guide/.style={draw=gridline,line width=.45pt},
+  touch/.style={fill=ink,draw=white,line width=.4pt}}

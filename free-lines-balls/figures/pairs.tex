@@ -1,0 +1,66 @@
+\documentclass[border=2pt]{standalone}
+\input{common.tex}
+\begin{document}
+\begin{tikzpicture}
+\begin{scope}[x=1.34cm,y=1.34cm]
+  % A near arc of angular half-width 9 degrees at -20 degrees, and a
+  % second arc of half-width 8 degrees at +25. Upper endpoint at -11.
+  \pgfmathsetmacro{\ri}{2*cos(9)}
+  \pgfmathsetmacro{\rj}{2*cos(8)}
+  \coordinate (O) at (0,0);
+  \coordinate (I) at (-20:\ri);
+  \coordinate (J) at (25:\rj);
+  \coordinate (P) at (-11:1);
+  \draw[axial,fill=axial!5,thick] (O) circle[radius=1];
+  \draw[leftgroup,fill=leftgroup!9,fill opacity=.8,thick] (I) circle[radius=1];
+  \draw[far,fill=far!8,fill opacity=.8,thick] (J) circle[radius=1];
+  \draw[axial,thick] (151:1) arc[start angle=151,end angle=377,radius=1];
+  \draw[leftgroup,line width=2.4pt] (-29:1) arc[start angle=-29,end angle=-11,radius=1];
+  \draw[far,line width=2.4pt] (17:1) arc[start angle=17,end angle=33,radius=1];
+  \foreach \a in {-29,-11,17,33}{\node[dot] at (\a:1) {};}
+  \draw[muted,dashed,thin] (O)--(P)--(I)--(-29:1)--cycle;
+  \node[dot,fill=axial] at (O) {};
+  \node[dot,fill=leftgroup] at (I) {};
+  \node[dot,fill=far] at (J) {};
+  \node[small,below left] at (O) {$O$};
+  \node[small,text=axial] at (-.58,.4) {$S$};
+  \node[small,text=leftgroup,right] at (I) {$a_i$};
+  \node[small,text=far,right] at (J) {$a_j$};
+  \pgfmathsetmacro{\proj}{\rj*cos(36)-1}
+  \pgfmathsetmacro{\v}{\rj*sin(36)}
+  \pgfmathsetmacro{\q}{sqrt(1-\proj^2)}
+  \coordinate (H) at ($(P)+(79:\v)$);
+  \coordinate (L) at ($(P)+(79:{\v-\q})$);
+  \coordinate (U) at ($(P)+(79:{\v+\q})$);
+  \draw[muted,densely dashed,thin] (H)--(J);
+  \draw[muted,thin] ($(H)+(79:.085)$)--++(-11:.085)--++(-101:.085);
+  \draw[ink,thin,-{Latex[length=4pt]}] (P)--++(79:2.55) node[above,small] {$v$};
+  \draw[tangent,very thick] (L)--(U);
+  \node[dot,fill=tangent,minimum size=5pt] at (L) {};
+  \node[dot,fill=tangent,minimum size=5pt] at (U) {};
+  \draw[muted,thin] (1.095,.185)--(1.47,.38) node[right,small,text=tangent] {$v^-$};
+  \draw[muted,thin] (U)--(1.84,2.1) node[right,small,text=tangent] {$v^+$};
+  \draw[muted,thin] (P)--(.43,.13) node[above,small] {$n_\theta$};
+  \node[title,anchor=center] at (.99,2.96) {Two crossings from one endpoint};
+\end{scope}
+\begin{scope}[shift={(8.34cm,-1.21cm)},x=.96cm,y=.96cm]
+  \node[title,anchor=center] at (2.5,5.39) {One axial pair, six off-axis balls};
+  \foreach \j in {2,...,6}{
+    \pgfmathtruncatemacro{\stop}{\j-1}
+    \node[small,text=far,left] at (-.09,\j-1.5) {$A_{\j}$};
+    \node[small,text=leftgroup,below] at (\j-1.5,-.06) {$A_{\stop}$};
+    \foreach \i in {1,...,\stop}{
+      \def\tone{gridline}\def\shade{19}\def\markclr{muted}
+      \ifnum\j=5\ifnum\i=2
+         \def\tone{tangent}\def\shade{16}\def\markclr{tangent}\fi\fi
+      \draw[\tone,fill=\tone!\shade] (\i-.96,\j-1.96) rectangle ++(.92,.92);
+      \foreach \u in {-.15,.15}{\foreach \v in {-.15,.15}{
+        \fill[\markclr] (\i-.5+\u,\j-1.5+\v) circle[radius=.072];}}}}
+  \node[text=leftgroup,small] at (2.5,-.81) {Earlier ball};
+  \node[text=far,small,rotate=90] at (-.99,2.5) {Later ball};
+  \node[text=tangent,small,anchor=west] at (2.77,1.53) {4 lines per pair};
+  \node[small,anchor=west] at (2.77,1.03) {15 pairs};
+  \node[small,anchor=west] at (2.77,.53) {60 lines};
+\end{scope}
+\end{tikzpicture}
+\end{document}

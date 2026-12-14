@@ -1,0 +1,76 @@
+\documentclass[border=2pt]{standalone}
+\input{common.tex}
+\begin{document}
+% Transverse coordinates only. The left panel is rotated about O and its
+% angular width is exaggerated. The right panel has z horizontal, y vertical.
+\begin{tikzpicture}
+  \begin{scope}[x=1.16cm,y=1.16cm]
+    \node[title,text=leftgroup] at (-1.18,1.55) {One near disk};
+    \pgfmathsetmacro{\ang}{25}
+    \pgfmathsetmacro{\width}{2*cos(\ang)}
+    \coordinate (O) at (0,0);
+    \coordinate (D) at (\width,0);
+    \coordinate (P) at (\ang:1);
+    \coordinate (Q) at (-\ang:1);
+    \fill[axial!5] (O) circle[radius=1];
+    \fill[leftgroup!8] (D) circle[radius=1];
+    \begin{scope}
+      \clip (O) circle[radius=1];
+      \fill[leftgroup!20] (D) circle[radius=1];
+    \end{scope}
+    \draw[axial,line width=.9pt] (O) circle[radius=1];
+    \draw[leftgroup,line width=.9pt] (D) circle[radius=1];
+    \draw[muted,densely dashed,thin] (O)--(D);
+    \draw[muted,line width=.7pt] (O)--(P)--(D)--(Q)--cycle;
+    \draw[leftgroup,line width=2.2pt] (Q) arc[start angle=-\ang,end angle=\ang,radius=1];
+    \node[dot,fill=axial] at (O) {};
+    \node[dot,fill=leftgroup] at (D) {};
+    \node[small,left] at (O) {$O$};
+    \node[small,right,text=leftgroup] at (D) {$a_i$};
+    \node[dot] at (P) {};
+    \node[dot] at (Q) {};
+    \node[small] at ({cos(\ang)},.90) {$u_i^+$};
+    \node[small] at ({cos(\ang)},-.90) {$u_i^-$};
+    \node[small,text=axial] at (-.53,.61) {$S$};
+    \node[small,text=muted] at (.29,.39) {$1$};
+    \node[small,text=muted] at (1.51,.39) {$1$};
+  \end{scope}
+  \begin{scope}[shift={(4.47cm,-.67cm)},x=.63cm,y=.63cm]
+    \node[title,text=far] at (-1.14,3.91) {The far disks};
+    \pgfmathsetmacro{\ang}{3}
+    \pgfmathsetmacro{\sn}{sin(\ang)}
+    \pgfmathsetmacro{\cs}{cos(\ang)}
+    \draw[axis] (-.98,-.001)--(14.1,-.001) node[right,small] {$z$};
+    \draw[axis] (0,-1.03)--(0,2.77) node[above,small] {$y$};
+    \draw[draw=axial,fill=axial!5,fill opacity=.8,line width=.9pt] (0,0) circle[radius=1];
+    \draw[axial,thin] (0,0)--(\sn,\cs);
+    \node[dot,fill=axial] at (0,0) {};
+    \node[small,text=axial] at (-.53,-.42) {$S$};
+    \draw[guide,dashed] (0,1)--(13.45,1);
+    \foreach \x/\i in {4/1,8/2,12/3}{
+      \draw[far,fill=far!8,line width=.8pt] (\x,1) circle[radius=1];
+      \node[dot,fill=far,minimum size=3pt] at (\x,1) {};
+      \node[small,text=far,above] at (\x,2.02) {$c_{\i}$};}
+    \draw[ink,thin,-{Latex[length=4pt]}] (\sn,\cs) --
+      ({\sn+13.8*\cs},{\cs-13.8*\sn});
+    \node[dot] at (\sn,\cs) {};
+    \draw[muted,thin] (.2,1.2)--(1.13,1.97);
+    \node[small,anchor=west] at (.98,2.02) {$n_\theta$};
+    \foreach \x in {4,8,12}{
+      \pgfmathsetmacro{\m}{\x*\cs-\sn}
+      \pgfmathsetmacro{\d}{sqrt(1-(\x*\sn+\cs-1)^2)}
+      \foreach \s in {-1,1}{
+        \pgfmathsetmacro{\v}{\m+\s*\d}
+        \coordinate (V\s) at ({\sn+\v*\cs},{\cs-\v*\sn});}
+      \ifnum\x=8
+        \draw[tangent,line width=1.8pt] (V-1)--(V1);
+        \foreach \s in {-1,1}{\node[dot,fill=tangent,minimum size=5pt] at (V\s) {};}
+        \draw[muted,thin] (V-1) -- ++(-.65,-1.08) node[below,small,text=tangent] {$v_2^-$};
+        \draw[muted,thin] (V1) -- ++(.65,-.98) node[below,small,text=tangent] {$v_2^+$};
+      \else
+        \foreach \s in {-1,1}{\node[dot] at (V\s) {};}
+      \fi}
+    \node[small,text=ink,above] at (13.81,.32) {$v$};
+  \end{scope}
+\end{tikzpicture}
+\end{document}
