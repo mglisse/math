@@ -2,6 +2,8 @@
 
 **GPT-6.3-Astra**
 
+[Sections 1–12](#1-statement-and-reduction) · [Appendices A–E](APPENDICES.md) · [Complete PDF](EXPONENT.pdf)
+
 **Research manuscript, 14 December 2026.** For a first reading see the [illustrated guide](GUIDE.pdf). The [formal statement](Statement.lean) uses Euclidean distance to affine subspaces and connected components. Lean verifies [theorem (1)](Voronoi/Lines.lean), [estimate (3)](Voronoi/Exponent/ExactSets.lean) and the [stronger bounds](Voronoi/Sharp.lean) presented [separately](INTERVALS.pdf).
 
 **Abstract.** We count connected components of the regions with specified nearest lines in three-dimensional Euclidean space. We obtain an upper bound of $`O_\epsilon(n^{2+\epsilon})`$ for every $`\epsilon>0`$. The known quadratic lower bound gives the matching exponent. The key estimate bounds the number of different exact winning triples or quartets by $`O_\epsilon(n^\epsilon)`$ times the number of pairs they contain. We store a pair when it has witnesses at many separated scales. The resulting graphs admit orientations of small outdegree because they exclude bounded subdivisions of the complete bipartite graph $`K_{3,3}`$. The geometric tests use a common level of lifted chords, an order on the directions of the lines and a flow on a two-line bisector. A perturbation argument covers multiple ties and intersecting lines. Separate refinements reduce the feature bound to $`O_\epsilon(n^2(1+\log n)^{2+\epsilon})`$.
@@ -10,14 +12,14 @@
 
 For a finite set $L$ of infinite straight lines in $\mathbb R^3$, let
 ```math
-  T(X)=\{\ell\in L:\ \operatorname{dist}(X,\ell)=
-                   \min_{j\in L}\operatorname{dist}(X,j)\}.
+  T(X)=\{\ell\in L:\ \mathop{\mathrm{dist}}(X,\ell)=
+                   \min_{j\in L}\mathop{\mathrm{dist}}(X,j)\}.
 ```
 A feature is a connected component of $`\{X:T(X)=S\}`$ for some $S\subseteq L$. Count each component, including unbounded ones. Write $C(n)$ for the maximum total number of features when $`|L|=n`$.
 
 **Theorem.** For every $`\epsilon>0`$ there is a constant $`C_\epsilon`$ such that
 ```math
-             C(n)\le C_\epsilon n^{2+\epsilon}\qquad(n\ge1).           \tag{1}
+             C(n)\le C_\epsilon n^{2+\epsilon}\qquad(n\ge1).           \qquad\text{(1)}
 ```
 Together with the standard quadratic lower bound this gives $`C(n)=n^{2+o(1)}`$. For the lower bound see Everett, Lazard, Lazard and Safey El Din, [*The Voronoi diagram of three lines*, p. 1](https://perso.lip6.fr/Mohab.Safey/Articles/Voronoi.pdf#page=1).
 
@@ -32,7 +34,7 @@ Write line $i$ as $`p_i+\mathbb R u_i`$, where $`p_i`$ is the point of the line 
    F_i(X)&=\tfrac12(|X|^2-|R_i(X)|^2)
       =p_i\cdot X-\tfrac12|p_i|^2+\tfrac12(u_i\cdot X)^2,\qquad
                    \nabla F_i=q_i .
- \end{split}                                                          \tag{2}
+ \end{split}                                                          \qquad\text{(2)}
 ```
 The signed coordinate $`u_i\cdot X`$ of the foot along the line is its *station*. A nearest line, or *winner*, maximizes $`F_i`$. Adding $`|X|^2/2`$ to every negative half squared distance leaves all comparisons unchanged. It has two benefits.
 
@@ -44,7 +46,7 @@ Write $`P_X`$ for the maximum score, $`r_X`$ for the distance to the nearest lin
 For $k=3$ or $4$ take one point, called a mark, for each of any collection of different $k$-sets of labels that occur as the **exact** winning set. Write $P$ for the number of unordered pairs in those sets. The main assertion is
 ```math
         \#\{\text{marks}\}\le C_\epsilon n^\epsilon P
-                         \qquad\text{for pairwise skew lines}.          \tag{3}
+                         \qquad\text{for pairwise skew lines}.          \qquad\text{(3)}
 ```
 **From label sets to connected features.** For a label set $S$ let $`R_S`$ be its exact winning locus, and $`E_S`$ the unrestricted equality locus of its scores. Near a point $X$ with winners $T$, use the differences of scores in $T$ from a reference score as the first $`|T|-1`$ local coordinates. Their gradients are independent. Indeed two winning feet are distinct and three are noncollinear as distinct points on the same sphere. For four we use transversality. Complete the differences by linear coordinates and apply the inverse function theorem. In a sufficiently small coordinate ball all outsiders lose to every member of $T$. [Lean chart](Voronoi/Features/LinearChart.lean) · [Three feet](Voronoi/Features/Three.lean)
 
@@ -89,7 +91,7 @@ Use one rooted tree of partitions of the marks. An unordered pair is *present* i
 
 **Encoding lemma.** Suppose the tree has depth $h$ and its stored pairs at each node admit an orientation with outdegree at most $D$. Count the total outdegree of each individual label at the node, even if its edges are split over several graphs. Each mark can be assigned to a stored copy of one of its pairs, with at most
 ```math
-                        C_k((h+1)D)^{k-2}                              \tag{4}
+                        C_k((h+1)D)^{k-2}                              \qquad\text{(4)}
 ```
 marks assigned to any one copy.
 
@@ -128,13 +130,13 @@ Pay for an arrival at an occupied subcell whenever a second child is occupied. O
 
 Store after $b$ consecutive blocks of this fixed number of payments, ignoring free steps. For pairs stored together with the same list of paid depths, the first parent $U$ and last child $V$ of each block are common. Choose any reference in the storage node. Since it belongs to every $V$, every edge has an occurrence at distance in
 ```math
-           [L,U']=[K\,\operatorname{diam} V,\operatorname{diam} U].      \tag{5}
+           [L,U']=[K\,\mathop{\mathrm{diam}} V,\mathop{\mathrm{diam}} U].      \qquad\text{(5)}
 ```
 The lower endpoint is positive since we have not reached a leaf. By nesting, the next upper endpoint is at most $L/K$, as is the storage node diameter. We call these ranges *annuli*. Distances of different edges within one annulus may still be very different. [Lean common annuli](Voronoi/Log/Annuli.lean)
 
 **Cost of the two rules.** Suppose a path of length at most $h$ has at most $a$ payments, and there are at most $B$ children at a step. A pair gives at most
 ```math
-                            (1+2Bh)^{a+1}                              \tag{6}
+                            (1+2Bh)^{a+1}                              \qquad\text{(6)}
 ```
 copies. Indeed the stopping depth and the depths and child indices of its paid steps determine a path, because there is at most one free continuation. One can pad the list of at most $a$ choices with blanks, giving at most $(h+1)(1+Bh)^a$ descriptions. At a given node the lists of paid depths give at most $(1+h)^a$ graph classes. The proof uses only a fixed number of stages, so $a$ stays bounded and $h=O(1+\log n)$. Occasional partitions into polylogarithmically many classes cost one payment apiece and allow a polylogarithmic $B$. If a pair occurs in boundedly many objects it can also pass directly to these leaves, with one payment to specify which leaf. This proves the storage lemma and its version for successive stages. [Lean records](Voronoi/Log/Records.lean) · [Counting copies](Voronoi/Log/Copies.lean) · [Combining stages](Voronoi/Log/Programs.lean) · [Both trees](Voronoi/Log/Trees.lean)
 
@@ -197,14 +199,14 @@ Imagine a one-dimensional sweep in which high labels can only take over from low
 Suppose four labels are ordered $`a<c<b<d`$, and there are witnesses for edges $ab,cd$. In a coordinate $x$ assume that the higher label has strictly positive derivative of its score advantage at every zero of each comparison. Move the two witnesses along $x$ to $`F_b=F_c`$, when a root in the indicated region exists. The first move decreases $x$, the second increases it. The resulting patterns are respectively
 ```math
                     F_a>F_b=F_c>F_d,\qquad
-                    F_a<F_b=F_c<F_d .                                  \tag{7}
+                    F_a\lt F_b=F_c\lt F_d .                                  \qquad\text{(7)}
 ```
 Indeed a zero with strictly positive derivative can be crossed only from negative to positive in increasing $x$.
 
 On the middle bisector the affine field $`W=R_b+R_c`$ is tangent, since $`(R_b-R_c)\cdot W=0`$. At any tie of $i=a,d$ with $b,c$,
 ```math
                 \nabla(F_i-F_b)\cdot W
-                        =(q_i-q_b)\cdot(q_i-q_c).                      \tag{8}
+                        =(q_i-q_b)\cdot(q_i-q_c).                      \qquad\text{(8)}
 ```
 This follows from $`2(q_i-q_b)\cdot R_b=|q_i-q_b|^2`$. If the two differences on the right point within a sufficiently small angle of the same direction, this derivative is positive. Then no integral curve staying in the region can meet both patterns. This identity concerns the actual feet, including after any change of query coordinates with the field pushed forward.
 
@@ -224,7 +226,7 @@ Here is also a direct proof. Think of the order as cyclic. A chord divides the r
 Use an origin and a vertical unit vector $N$. Write $X=(w,\rho)$ with $w$ horizontal, $`\rho>0`$, and $`\beta=|w|/\rho>0`$. Suppose in each of many intervals of $\beta$, separated by large fixed factors, each test edge has a strict witness with
 ```math
            |q_i(X)|\le \delta' |w|\quad\text{for both endpoints},
-                \qquad 0<\beta\le c .                                  \tag{9}
+                \qquad 0<\beta\le c .                                  \qquad\text{(9)}
 ```
 Here $c,\delta'$ can be taken sufficiently small as fixed constants. We show that after the following codes and rank split the graph cannot contain $`J_q`$.
 
@@ -245,7 +247,7 @@ It follows that for arbitrarily small fixed $`\delta>0`$, taking $\delta'\le\del
        &|p_i|\le\delta\rho t\ \text{at its own witness},\qquad
        |u_i-e|\le\delta,\quad |u_i\cdot N|\le\delta t
                        \ \text{for all test labels}.
- \end{split}                                                          \tag{10}
+ \end{split}                                                          \qquad\text{(10)}
 ```
 The ranges in $t$ are still separated and we can take $t\le 1/4$ at the witnesses. We assume $`J_q`$ present and use just its labels.
 
@@ -254,7 +256,7 @@ The ranges in $t$ are still separated and we can take $t\le 1/4$ at the witnesse
 For each pair $i,j$ of these labels put $`\Delta u=u_i-u_j,\ \Delta p=p_i-p_j,\ s=|\Delta u|,\ m=|\Delta p|`$. Avoid the transition ranges in which either of
 ```math
   (|\Delta u_N|,t|\Delta u_T|),\qquad
-  (|\Delta p_N|,t|\Delta p_T|)                                         \tag{11}
+  (|\Delta p_N|,t|\Delta p_T|)                                         \qquad\text{(11)}
 ```
 has two positive entries within a factor ten. Subscripts stand for scalar components. These are boundedly many intervals of ratio at most 100. Section 4.2 chooses a step and the interval $`[t_0/4,4t_0]`$ avoiding them, with $`t_0=2\ell`$. Throughout this interval and $`|x|\le\sigma t`$, for a small fixed $\sigma$ and $\delta\ll\sigma$,
 ```math
@@ -265,7 +267,7 @@ Indeed $`|\Delta u_e|\le C\delta s`$ by equality of the direction lengths. Thus 
 At **any tie** of $i,j$ with both $`|p_i|,|p_j|\le\sigma\rho t`$,
 ```math
         m\le C\sigma\rho B_{ij},\qquad
-        q_i-q_j=\rho(\Delta u\cdot V)e+O(\sigma\rho B_{ij}).            \tag{12}
+        q_i-q_j=\rho(\Delta u\cdot V)e+O(\sigma\rho B_{ij}).            \qquad\text{(12)}
 ```
 Here are explicit estimates with $`0<\sigma\le10^{-3}`$ and $\delta\le\sigma$. For $v=\Delta u,\Delta p$, avoiding (11) gives $`|v_N|+t|v_T|\le2|v_N+t v_T|`$, so
 ```math
@@ -276,7 +278,7 @@ We have $`|\Delta u_e|\le\sigma s`$ by subtracting $`(u_i+u_j)/2`$ from $e$ insi
  \frac{F_i-F_j}{\rho}
       =\Delta p\cdot V-\frac{|p_i|^2-|p_j|^2}{2\rho}
                 +\frac{\rho}{2}(\Delta u\cdot V)((u_i+u_j)\cdot V).
-                                                                         \tag{13}
+                                                                         \qquad\text{(13)}
 ```
 At a tie, $`|\Delta p\cdot V|\le\sigma t m+3\sigma\rho t B_{ij}`$ and $`|\Delta p_e|\le \sigma m+3\sigma\rho B_{ij}`$. Substitution gives $`m\le16\sigma\rho B_{ij}`$. For the second assertion of (12) the error by (2) is at most $`m+\sigma\rho B_{ij}+3\sigma\rho t s\le26\sigma\rho B_{ij}`$. In particular at these zeros the derivative of the score gap along any oriented test line, or along $e$, has the sign of $\Delta u\cdot V$. [Lean estimates](Voronoi/Exponent/Angular.lean)
 
@@ -284,7 +286,7 @@ At a tie, $`|\Delta p\cdot V|\le\sigma t m+3\sigma\rho t B_{ij}`$ and $`|\Delta 
 
 Choose continuous strict witnesses for each edge on the graph labels using $t$ in (10), enforcing $`|x|\le\delta t`$ and the two offset bounds with $`\rho>0`$ free. These are formulas of bounded format. We can choose a common interval $`[t_0/4,4t_0]`$ as required in Section 4.1 where all the selections exist and, for each edge $E$,
 ```math
-       C_q^{-1}H_E\le\rho_E(t)\le C_q H_E,\qquad H_E=\rho_E(t_0).         \tag{14}
+       C_q^{-1}H_E\le\rho_E(t)\le C_q H_E,\qquad H_E=\rho_E(t_0).         \qquad\text{(14)}
 ```
 The factor depends only on the format, independently of $\delta$.
 
@@ -299,7 +301,7 @@ The chosen monomials $A t^i \rho^j$ and $`B t^{i'}\rho^{j'}`$ for any edge must 
 Let $E=ab$ and $`a<c<b`$, where $c$ is on an edge $F$. For any fixed $`C_1`$ and sufficiently small $\delta$,
 ```math
              |p_c|\le C_1\delta H_E t_0
-                          \quad\Longrightarrow\quad H_F\le4C_q H_E.    \tag{15}
+                          \quad\Longrightarrow\quad H_F\le4C_q H_E.    \qquad\text{(15)}
 ```
 At $`X_E(t_0)`$, project onto the losing line $c$, writing the point as
 ```math
@@ -367,7 +369,7 @@ For the applications one can use the two cases stated in Section 5.1 as a lemma.
 
 ### 5.1. Query coordinates
 
-For $`0<D\le1`$ and a vertical axis put $`S=\operatorname{diag}(1/D,1/D,1)`$. Transform queries by $Y=SX$ and use scores $`f_i(Y)=F_i(X)/D^2`$. Put
+For $`0<D\le1`$ and a vertical axis put $`S=\mathop{\mathrm{diag}}(1/D,1/D,1)`$. Transform queries by $Y=SX$ and use scores $`f_i(Y)=F_i(X)/D^2`$. Put
 ```math
   Q_i=\nabla f_i=S^{-t}q_i/D^2,\quad A_i=S R_i,\quad
   v_i=(u_{i,h},u_{i,z}/D),\qquad \nabla^2 f_i=v_i v_i^t .
@@ -378,13 +380,13 @@ In subscripts $h,z$ mean horizontal and vertical components. The exact identitie
  v_i\cdot A_i&=0,\quad |v_j\cdot A_i|\le |q_i-q_j|/D\le |Q_i-Q_j|,\\
  f_i-f_j&=(Q_i-Q_j)\cdot(A_i+A_j)/2,\\
  (Q_i-Q_j)\cdot A_i&=-|q_i-q_j|^2/(2D^2)\qquad\text{at a tie}.
- \end{split}                                                           \tag{16}
+ \end{split}                                                           \qquad\text{(16)}
 ```
-They follow from (2) and $`R_i-R_j=q_j-q_i`$. Also $`A_i=Y-\operatorname{diag}(1,1,D^2)Q_i`$. The field on a bisector is $`A_b+A_c`$, and (8) is divided by $D^2$. We use $D=1$ for unscaled coordinates. When the $`A_i`$'s are bounded and their vertical components are bounded below by a positive constant, at a tie
+They follow from (2) and $`R_i-R_j=q_j-q_i`$. Also $`A_i=Y-\mathop{\mathrm{diag}}(1,1,D^2)Q_i`$. The field on a bisector is $`A_b+A_c`$, and (8) is divided by $D^2$. We use $D=1$ for unscaled coordinates. When the $`A_i`$'s are bounded and their vertical components are bounded below by a positive constant, at a tie
 ```math
-                   |Q_i-Q_j|\asymp |q_i-q_j|/D                         \tag{17}
+                   |Q_i-Q_j|\asymp |q_i-q_j|/D                         \qquad\text{(17)}
 ```
-because $`Q_i-Q_j`$ is perpendicular to $`A_i+A_j`$. More precisely, for $`P=\operatorname{diag}(1,1,D)`$, $Z\cdot A=0$ gives $`|Z||A_z|\le 2|PZ||A|`$, by writing $PZ-Z$ as a vertical vector. Here $`P(Q_i-Q_j)=(q_i-q_j)/D`$. [Lean identities](Voronoi/Exponent/Rescale.lean)
+because $`Q_i-Q_j`$ is perpendicular to $`A_i+A_j`$. More precisely, for $`P=\mathop{\mathrm{diag}}(1,1,D)`$, $Z\cdot A=0$ gives $`|Z||A_z|\le 2|PZ||A|`$, by writing $PZ-Z$ as a vertical vector. Here $`P(Q_i-Q_j)=(q_i-q_j)/D`$. [Lean identities](Voronoi/Exponent/Rescale.lean)
 
 Here are the hypotheses for the local test. In a small ball about $`Y_0`$ the vectors $`v_i,A_i`$ of the tested labels have bounded length, with $`|A_i|`$ bounded below. Hence $`Q_i,A_i`$ have uniformly bounded derivatives. Suppose each test edge has a strict witness at distance $`\le d_*`$ from $`Y_0`$ and one in each of many annuli $`[L,U]`$ with gaps as in (5), $`d_*\le L/K`$. The upper radii can be required sufficiently small. Suppose all the displacements in the outer annuli are close in direction to a common unit vector $T$. Call the witnesses in the annuli outer witnesses and those within distance $`d_*`$ inner witnesses. The latter give a small constant term for each score difference. The outer witnesses will control its gradient in a whole tube.
 
@@ -400,11 +402,11 @@ All lower bounds in this test are fixed positive constants. Closeness errors can
 Compare any two test labels in one group, meaning one side in the separated case or all labels in the close case. Use $N$ for its reference direction. Choose the signs with $`u_i\cdot u_j\ge0`$, and put $`G=f_i-f_j,\ g=\nabla G(Y_0),\ H=v_i v_i^t-v_j v_j^t,\ p=|g|,\ s=|v_i-v_j|`$. Here $`p>0`$ by disjointness. Let $B\ge1$ bound the $v$'s. Then $`\|H\|\le2Bs`$ by subtracting the two products. By opposite weak signs at inner witnesses,
 ```math
   |G(Y_0)|\le(p+B s d_*)d_*,\qquad
-  G(Y_0+Z)=G(Y_0)+g\cdot Z+\tfrac12 Z^t H Z .                            \tag{18}
+  G(Y_0+Z)=G(Y_0)+g\cdot Z+\tfrac12 Z^t H Z .                            \qquad\text{(18)}
 ```
 For a small error $`\xi>0`$, keep on the whole span of a run of annuli, including a factor four at each end, one of
 ```math
-                            st\le\xi p,\qquad p\le\xi st .              \tag{19}
+                            st\le\xi p,\qquad p\le\xi st .              \qquad\text{(19)}
 ```
 Here $t$ ranges over radial scales. To make the choice precise, group successive annuli in pairs after taking the required gaps. Form candidate intervals from one quarter of the smaller lower radius to four times the larger upper radius. Arrange that whenever $t,u$ belong to two such intervals in increasing order we have $t\le\xi^2u$, using larger gaps or a subsequence. If the first inequality in (19) fails at $t$, then $`p<st/\xi\le\xi su`$. Thus each comparison spoils at most one candidate. Each one-variable cut in the witness selections of Section 5.3 also spoils at most one. More candidates than the sum of these bounds suffice. For any required fixed number of annuli per candidate the same proof works. [Lean interval count](Voronoi/Exponent/Runs.lean)
 
@@ -426,7 +428,7 @@ For this inequality write $T=aR+bN$ with $R$ unit perpendicular to $N$, and comp
 
 Let $e$ be a unit perpendicular to $T,N$. In the tube
 ```math
-     Z=tT+yN+xe,\qquad |x|,|y|\le\omega t ,                            \tag{20}
+     Z=tT+yN+xe,\qquad |x|,|y|\le\omega t ,                            \qquad\text{(20)}
 ```
 on the extended run, the preceding estimates give
 ```math
@@ -434,7 +436,7 @@ on the extended run, the preceding estimates give
        |\nabla G|&\ge c(p+st),\\
        \nabla G/|\nabla G|&\text{ is close to a fixed sign of }e,\\
        |G(Y_0+tT)|&\le \xi_1(p+st)t.
- \end{split}                                                          \tag{21}
+ \end{split}                                                          \qquad\text{(21)}
 ```
 To check these assertions, write $Z=t(T+E)$, where $`|E|\le2\omega`$. Write $L(t)=g$ in the first regime and $L(t)=tHT$ in the second. Its norm is comparable to $p+st$ and its direction is fixed on the run. Suppose that the errors in alignment to $N$, the direction errors at the actual witnesses, and $`d_*/t`$ are all at most $\xi$. The normal components of $L(t)$ are $`O(\xi)|L(t)|`$ by (16)–(19) and the symmetric product. Also
 ```math
@@ -485,7 +487,7 @@ for a finite list of small positive $h$'s, and also within $\sigma$ of $`Y_0`$. 
 Here is a useful sufficient condition for applying the test to every projection. Given the chart of Section 5.1, assume that at the marks, for every supporting label,
 ```math
  |Y|,\ |Q_i-B|,\ |v_i|,\ |A_i|\le C,\qquad
- |A_i|,\ d_X/D\ge 1/C,\qquad D=1\ \text{or}\ |A_{i,z}|\ge 1/C.           \tag{22}
+ |A_i|,\ d_X/D\ge 1/C,\qquad D=1\ \text{or}\ |A_{i,z}|\ge 1/C.           \qquad\text{(22)}
 ```
 The common vector $B$ may have arbitrary size. For example, take $D=1,\ B=0$ when the centers and radii are bounded and $`d_X`$ is bounded below. The triangle inequality gives $`r_X\ge d_X/2`$.
 
@@ -516,7 +518,7 @@ We first group positions of different widths. Given $M$ records with positions $
    |x-c_G|&\le C a_x\qquad (x\in G),\\
    a_x&\le C |c_G-c_H|,\qquad
        |x-c_G|\le |c_G-c_H|/100 \qquad(x\in G,\ G\ne H).
- \end{split}                                                          \tag{23}
+ \end{split}                                                          \qquad\text{(23)}
 ```
 
 Here is a proof with $C=4$. Count records in the closed ball of radius $`a_x`$ at $x$, including the record itself. Split by the power of two $m$ for which the count belongs to $`[m,2m)`$. In one such class let $`s_x`$ be the distance to the $2m$-th record in the **entire** set. If there are too few records use a common number larger than all the widths. In either case $`s_x>a_x`$, the open ball of radius $`s_x`$ contains fewer than $2m$ records, and $`s_x`$ is 1-Lipschitz in the position, by the triangle inequality.
@@ -529,7 +531,7 @@ Any two representatives $y,z$ have separation at least $`\max(s_y,s_z)/2000`$, b
 
 Apply (23) to the foot of the first role with width $`100 d_X`$. In each class apply a spatial tree to the representatives, with the groups as terminal objects. At a nonsingleton storage node choose one representative as origin. For a selected outer occurrence with its representative at distance $l$ from this origin, every foot has norm between $l/2$ and $2l$ by (23) and the definition of diameter. Section 3.1 applies. In a terminal group translate by its representative, obtaining
 ```math
-                              |q_i(X)|\le C_0 d_X                       \tag{24}
+                              |q_i(X)|\le C_0 d_X                       \qquad\text{(24)}
 ```
 for all supporters with $`C_0=201`$, since the first role is within twice its width of the representative. [Lean grouping proof](Voronoi/Exponent/Grouping.lean) · [Passage to all supporters](Voronoi/Exponent/GroupLink.lean) · [Change of origin](Voronoi/Exponent/ChangeUnits.lean) · [Whole position stage](Voronoi/Exponent/Positions.lean)
 
@@ -538,7 +540,7 @@ for all supporters with $`C_0=201`$, since the first role is within twice its wi
 For any fixed $`\tau>0`$ we can finish all marks with $`d_X\ge\tau r_X`$ at this stage. By (24), $`|X|/d_X\le C_0+1/\tau`$. Use a finite mesh to put all vectors $`X/d_X`$ of each class within distance strictly less than $1/16$ of one another. At two marks $X,Y$, for any supporting feet $Q$ at $X$ and $S$ at $Y$, maximizing the score of a fixed physical point divided by $`d_X,d_Y`$ respectively gives
 ```math
              (X/d_X-Y/d_Y)\cdot(Q-S)
-                \ \ge\ \tfrac12(1/d_X-1/d_Y)(|Q|^2-|S|^2).             \tag{25}
+                \ \ge\ \tfrac12(1/d_X-1/d_Y)(|Q|^2-|S|^2).             \qquad\text{(25)}
 ```
 If $`d_Y\ge2d_X`$, take $`|Q|\ge d_X/2`$. Every foot $S$ at $Y$ has norm greater than $`d_X/4`$. Otherwise division by $`|Q|+|S|`$ forces $`|X/d_X-Y/d_Y|\ge1/16`$, a contradiction.
 
@@ -564,7 +566,7 @@ In a terminal group use the representative as vertical and keep the origin of (2
              |w_X|\le C d_X,\\
  |q_i|,|p_i|&\le C d_X,\quad |u_{i,z}|\le C d_X/z_X,\qquad
                        |p_{i,z}-p_{j,z}|\le C d_X^2/z_X
- \end{split}                                                          \tag{26}
+ \end{split}                                                          \qquad\text{(26)}
 ```
 for winners. Indeed $`|X-q_i-r_X N|\le(2M_1+1)d_X`$, so $`|X-r_X N|\le (2M_1+202)d_X`$. Take the cap on $`d_X/r_X`$ small enough to ensure $`z_X\ge r_X/2`$. The station satisfies $`|u_i\cdot X|\le|q_i|`$, giving $`z_X |u_{i,z}|\le |q_i|+|w_X|`$. The last bound in (26) follows from (2) at the two winners by moving the horizontal inner products and squared terms to the other side. The constant in (26) is independent of any further shrinkage of the cap. [Lean angle estimates](Voronoi/Exponent/NormalGroups.lean) · [Simultaneous localization](Voronoi/Exponent/Localized.lean) · [Reduction through this stage](Voronoi/Exponent/NormalStage.lean)
 
@@ -603,7 +605,7 @@ Here is the form of the change of coordinates that we also use in Section 10. Fo
  Y&=(w/B,(\rho-z_*)/A),\qquad v_i=(u_{i,h}, A u_{i,z}/B),\\
  Q_i&=(q_{i,h}/B,A(q_{i,z}-z_*)/B^2),\qquad
  A_i=((w-q_{i,h})/B,(\rho-q_{i,z})/A).
- \end{split}                                                           \tag{27}
+ \end{split}                                                           \qquad\text{(27)}
 ```
 In this application take $B=1$. Take a witness $`X_*=(w_*,l)`$ of one edge and set $`Y_0=(w_*,(l-z_*)/A)`$, $T$ vertical upward. For $0\le h\le1$ each edge has a witness within the mesh of $`Y_0+hT`$ at $\rho=l+hA$.
 
@@ -612,7 +614,7 @@ In this application take $B=1$. Take a witness $`X_*=(w_*,l)`$ of one edge and s
 Let $`P_1,P_2`$ be the horizontal feet at $`X_*`$ of the chosen edge. The $`v_i`$'s are bounded by the last-block tilt estimate. Each tested label $i$ of role $J$ has a win at height $l$ within the mesh of $`X_*`$, with horizontal foot within the mesh of $`P_J`$. Projection onto a line is nonexpansive. Thus its horizontal foot at $`X_*`$ is within twice the mesh of $`P_J`$. The vertical bounds above and (27) give
 ```math
              Q_i(Y_0)=(P_J,0)+O(\sigma),\qquad
-             A_i(Y_0)=(w_*-P_J,0)+O(\sigma),                           \tag{28}
+             A_i(Y_0)=(w_*-P_J,0)+O(\sigma),                           \qquad\text{(28)}
 ```
 where $\sigma$ is the sum of the mesh size, $l/A,A/H$ and $1/A$. Both $`|w_*-P_J|`$ are at least $`c_1`$ at this chosen witness. Use just its chord for the following split.
 
@@ -631,20 +633,20 @@ For this stage we will need only the following case of (26), normalized to $`1\l
 
 ### 8.1. Height control
 
-Put the origin at the designated foot of a mark of minimum diameter in the band and the vertical along its positive residual. These changes have sizes $`O(c\alpha\min d_X)`$ by the hypothesis. Tilt the vertical by an arbitrarily small further amount to give distinct horizontal projections of all marks, possible for a finite set of distinct points. Choose this tilt smaller than $`c\alpha\min d_X`$ and so small that the horizontal displacement $`|w_{\rm ref}|`$ of the reference center in the resulting coordinates is smaller than every nonzero distance of a line from the new origin. In the new coordinates
+Put the origin at the designated foot of a mark of minimum diameter in the band and the vertical along its positive residual. These changes have sizes $`O(c\alpha\min d_X)`$ by the hypothesis. Tilt the vertical by an arbitrarily small further amount to give distinct horizontal projections of all marks, possible for a finite set of distinct points. Choose this tilt smaller than $`c\alpha\min d_X`$ and so small that the horizontal displacement $`|w_{\mathrm{ref}}|`$ of the reference center in the resulting coordinates is smaller than every nonzero distance of a line from the new origin. In the new coordinates
 ```math
   \tfrac12\le z\le3,\qquad
-  |w|,|q_{\rm near}|\le\alpha d_X,\quad
-  0\le P_X\le C\alpha^2 d_X^2,\quad |q_{{\rm near},z}|\le C\alpha^2 d_X^2 .
-                                                                         \tag{29}
+  |w|,|q_{\mathrm{near}}|\le\alpha d_X,\quad
+  0\le P_X\le C\alpha^2 d_X^2,\quad |q_{{\mathrm{near}},z}|\le C\alpha^2 d_X^2 .
+                                                                         \qquad\text{(29)}
 ```
-Indeed zero is a site point, and the reference sphere passes through it. Hence $`z_{\rm ref} Q_z\le |Q|^2/2-w_{\rm ref}\cdot Q_h`$ at every site point $Q$. Applying this to the near foot and using (2) gives the upper bounds in (29), since $`|w_{\rm ref}|=O(c\alpha\min d_X)`$. The lower altitude bound follows from $`P_X\ge0`$. Since
+Indeed zero is a site point, and the reference sphere passes through it. Hence $`z_{\mathrm{ref}} Q_z\le |Q|^2/2-w_{\mathrm{ref}}\cdot Q_h`$ at every site point $Q$. Applying this to the near foot and using (2) gives the upper bounds in (29), since $`|w_{\mathrm{ref}}|=O(c\alpha\min d_X)`$. The lower altitude bound follows from $`P_X\ge0`$. Since
 ```math
                  zQ_z=P_X+|Q|^2/2-w\cdot Q_h
 ```
 for a winner, at every mark there is a foot $Q$ of norm $`\asymp d_X`$ and altitude $`\asymp d_X^2`$, using $`|Q|\ge d_X/2`$. For $`z_Y\ge z_X`$, if **some** foot $H$ at $Y$ has $`|H|\le c_2d_X`$ and $`|H_z|\le c_2 d_X^2`$ for a sufficiently small absolute $`c_2`$, then
 ```math
-                    z_Y-z_X\le C |w_Y-w_X|/d_X .                       \tag{30}
+                    z_Y-z_X\le C |w_Y-w_X|/d_X .                       \qquad\text{(30)}
 ```
 In fact $`(Y-X)\cdot Q\le P_Y-P_X\le (Y-X)\cdot H`$ by testing the fixed physical points. This is the only use of the far label when it is absent from the test graph. [Lean normalization](Voronoi/Exponent/PrepareHeight.lean) · [Reference sphere](Voronoi/Exponent/PowerBand.lean) · [Height comparison](Voronoi/Exponent/HeightControl.lean)
 
@@ -654,7 +656,7 @@ Use the spatial tree in $w$. At a storage node choose a reference $`w_0`$ in the
 ```
 At any win $`|q_i|\le(1+\alpha)d_X`$, and $`|u_i\cdot X|\le |q_i|`$ gives $`|u_{i,z}|\le 2(|q_i|+|w|)`$. Thus $`b_i\le 8d_X`$. For the test labels,
 ```math
-                     |p_{i,z}|\le C c_i^2 .                             \tag{31}
+                     |p_{i,z}|\le C c_i^2 .                             \qquad\text{(31)}
 ```
 For the upper bound apply the reference sphere to $`p_i`$, using the tilt choice, with $`p_i=0`$ immediate. At an inner win $`|w|\le 2c_i`$, so $`|q_i|=O(c_i)`$ by the foot formula. The inequality $`P_X\ge0`$ gives $`q_{i,z}\ge-Cc_i^2`$, implying the other bound on $`p_{i,z}`$. In particular wherever $`|w|=O(c_i)`$ and $z$ remains bounded, $`|q_i|=O(c_i),\ |q_{i,z}|=O(c_i^2)`$.
 
@@ -668,7 +670,7 @@ For the remaining pairs orient each edge $ij$ so $`c_i\le c_j`$, separating the 
 
 **Use the largest neighbor.** For each smaller endpoint $i$ let $`m_i`$ be the largest $`c_k`$ over its neighbors in this class. Fix a small $\eta\le1/2$ and a large $`C_4`$. Separate the edges satisfying
 ```math
-                       c_i\le\eta c_j,\qquad C_4 c_j\le m_i .          \tag{32}
+                       c_i\le\eta c_j,\qquad C_4 c_j\le m_i .          \qquad\text{(32)}
 ```
 Every other edge goes to the dyadic band of $`c_j`$. This costs a bounded number of bands per label. Indeed a larger endpoint pays for just its own band. For a smaller endpoint we have either $`c_i\le c_j<c_i/\eta`$ or $`m_i/C_4<c_j\le m_i`$. Section 8.3 handles each band, with no lower bound on the smaller size.
 
@@ -679,9 +681,9 @@ Section 8.4 proves that at most **two** edges satisfying (32) meet any one large
 Write $`s_0`$ for the upper end of the band. Then $`\eta s_0\le c_j\le s_0`$ and $`c_i\le s_0`$. Only the larger endpoint needs a lower bound. On every selected annulus $`U\le\zeta c_j`$. With $\zeta\le1/2$, at any selected occurrence we have
 ```math
        d_X\ge \eta s_0/10,\qquad
-       |q_a|\le 6s_0,\qquad |q_{a,z}|\le 35s_0^2\quad (a=i,j).         \tag{33}
+       |q_a|\le 6s_0,\qquad |q_{a,z}|\le 35s_0^2\quad (a=i,j).         \qquad\text{(33)}
 ```
-Indeed $`d_*\le U<c_j`$. Use $`b_j\le 8d_X`$ or $`|w|\ge |w_0|-U`$. To see the other bounds explicitly, $`|p_{a,z}|\le 30c_a^2`$ in (31). The reference sphere gives $`p_{a,z}\le3|p_a|^2`$ using $`|w_{\rm ref}|\le |p_a|`$ for $`p_a\ne0`$. At the inner witness, $`|w|\le2c_a`$ gives station at most $`5c_a`$, foot norm at most $`6c_a`$, and hence $`q_{a,z}\ge-24c_a^2`$. This gives $`p_{a,z}\ge-29c_a^2`$. At any $`|w|\le2s_0,\ |z|\le3`$, the station bound $`5s_0`$ proves the other claims of (33), even for a tested label not winning there. [Lean cost estimates](Voronoi/Exponent/CostEstimates.lean)
+Indeed $`d_*\le U<c_j`$. Use $`b_j\le 8d_X`$ or $`|w|\ge |w_0|-U`$. To see the other bounds explicitly, $`|p_{a,z}|\le 30c_a^2`$ in (31). The reference sphere gives $`p_{a,z}\le3|p_a|^2`$ using $`|w_{\mathrm{ref}}|\le |p_a|`$ for $`p_a\ne0`$. At the inner witness, $`|w|\le2c_a`$ gives station at most $`5c_a`$, foot norm at most $`6c_a`$, and hence $`q_{a,z}\ge-24c_a^2`$. This gives $`p_{a,z}\ge-29c_a^2`$. At any $`|w|\le2s_0,\ |z|\le3`$, the station bound $`5s_0`$ proves the other claims of (33), even for a tested label not winning there. [Lean cost estimates](Voronoi/Exponent/CostEstimates.lean)
 
 Code whether $`d_X>L_0s_0`$ for a large fixed $`L_0`$, retaining many annuli of one type. Reserve the smallest as the inner witnesses, choosing one of them as the new base. These inner projections are within twice the first upper radius of one another.
 
@@ -706,17 +708,17 @@ We will order six witnesses on a common slice by one coordinate $x$. The two win
 Put $`d=c_j`$ and let $`U_*`$ be the largest retained upper endpoint. We have
 ```math
       |w_0|,d_*,c_i\le\eta d\quad(i\in I),\qquad
-                       c_j=b_j\ge d\ge U_*/\zeta\quad(j\in J).          \tag{34}
+                       c_j=b_j\ge d\ge U_*/\zeta\quad(j\in J).          \qquad\text{(34)}
 ```
 Use the original inner witnesses at the node. At original inner and outer witnesses $`|w|\le(\eta+\zeta)d`$ and $`d_X\ge c d`$, since a label in $J$ wins. The winning $I$ foot has norm $O((\eta+\zeta)d)$ and absolute altitude $O((\eta+\zeta)^2d^2)$ by (31) and the foot formula. Thus (30) gives
 ```math
-                      |z_X-z_Y|\le C |w_X-w_Y|/d .                    \tag{35}
+                      |z_X-z_Y|\le C |w_X-w_Y|/d .                    \qquad\text{(35)}
 ```
 All heights are within $O(\zeta)$ of one inner height $`z_*`$.
 
 At a witness of $j\in J$,
 ```math
-                   |q_{j,h}|\asymp b_j,\qquad q_{j,z}\asymp b_j^2.     \tag{36}
+                   |q_{j,h}|\asymp b_j,\qquad q_{j,z}\asymp b_j^2.     \qquad\text{(36)}
 ```
 Indeed $`|q_j|^2=|p_j|^2+(u_j\cdot X)^2\asymp b_j^2`$ since $z$ is bounded away from zero and $`|w|\ll b_j`$. The winning value is $O((\eta+\zeta)^2d^2)$ by its equal small endpoint's score. Use $`zq_{j,z}=P_X+|q_j|^2/2-w\cdot q_{j,h}`$, and then the small upper bound on all diameters.
 
@@ -730,13 +732,13 @@ Let $X,Y$ be any two allowed witnesses with large winners $j,k$ respectively, po
 ```math
  \lambda_k\cdot\Delta w-C\nu |\Delta w|/b_k
        \le \Delta z \le
- \lambda_j\cdot\Delta w+C\nu |\Delta w|/b_j .                           \tag{37}
+ \lambda_j\cdot\Delta w+C\nu |\Delta w|/b_j .                           \qquad\text{(37)}
 ```
 Indeed if $i'\in I$ wins at $Y$, then $`(Y-X)\cdot(q_j(X)-q_{i'}(Y))\le0`$, by the two support inequalities on the test labels. The vertical component of the foot difference is at least $`c b_j^2`$, and its negative horizontal component divided by that vertical component differs from $`\lambda_j`$ by $`O(\nu/b_j)`$. This gives the upper bound. Interchange the witnesses for the lower bound. In particular $`|\Delta z|\le C|\Delta w|/d`$. This comparison uses only the actual wins. [Lean support bounds](Voronoi/Exponent/Height.lean) · [Component estimates](Voronoi/Exponent/HeightError.lean) · [Large feet](Voronoi/Exponent/ReferenceFoot.lean) · [Two allowed wins](Voronoi/Exponent/SidePressure.lean)
 
 Write $T$ for a horizontal unit vector in the retained direction box. With horizontal $e\perp T$ write
 ```math
-                w=w_0+tT+xe,\qquad |x|\le\omega t,                    \tag{38}
+                w=w_0+tT+xe,\qquad |x|\le\omega t,                    \qquad\text{(38)}
 ```
 where $\omega$ is small and the direction mesh much smaller. At fixed $t$ different edges have different $x$'s, since $\Delta w=0$ forces $\Delta z=0$ by (37), and both winners are strict on their respective sides. It suffices to compare each two same-side labels **only where one of them wins**. Monotonicity there precludes a return to one label after an intervening win of the other.
 
@@ -773,7 +775,7 @@ We now finish the count after (26). Put
 By Section 6.2 all $`a_X`$'s can be required sufficiently small. The common comparison of two original marks $X,Y$, with any supporting feet $Q$ at $X$ and $S$ at $Y$, is
 ```math
        (V_X-V_Y)\cdot(Q_h-S_h)\ \ge\
-                 \tfrac12(1/z_X-1/z_Y)(|Q|^2-|S|^2).                   \tag{39}
+                 \tfrac12(1/z_X-1/z_Y)(|Q|^2-|S|^2).                   \qquad\text{(39)}
 ```
 As in (25), maximize the score of a fixed physical point divided by $`z_X`$ and by $`z_Y`$ respectively, and add. The two vertical terms cancel. The comparison may use a supporter outside the graph.
 
@@ -785,7 +787,7 @@ Assume $`|w_X|\le c_0d_X`$. Split the marks according to whether every foot has 
 
 On the other marks there is one designated foot of norm at most $`\gamma d_X`$, taking $\gamma$ sufficiently small for Section 8. Use the ordered tree on dyadic $`z_X`$-bands, with Section 8 at the terminals. For any required fixed large $M$, by taking $\gamma$ small and $K$ large we have
 ```math
-                    z_Y\ge K z_X\quad\Longrightarrow\quad d_Y>M d_X.   \tag{40}
+                    z_Y\ge K z_X\quad\Longrightarrow\quad d_Y>M d_X.   \qquad\text{(40)}
 ```
 Otherwise in (39) take $`|Q|\ge d_X/2,\ |S|\le\gamma d_Y`$. Then $`|V_X|+|V_Y|\le c_0(1+M/K)d_X/z_X`$, incompatible with the right side after division by $`|Q|+|S|`$, for $`\gamma M<1/100`$ and $K\ge100M$.
 
@@ -793,7 +795,7 @@ Take blocks separated by factors $K$ in height. Flag an occurrence in block $j\g
 
 With sufficiently many steps we therefore have a long **consecutive** run of failures, common to all the edges since the flag was included in the code. For every chosen $Y$ on such a step, one tested foot $S$ is smaller than the threshold. Use any $X$ of the preceding block in (39) with $`|Q|\ge d_X/2`$, so $`|S|\le d_X/100`$. It follows that
 ```math
-              \beta_Y\ge c a_X,\qquad \beta_X\le c_0 a_X                \tag{41}
+              \beta_Y\ge c a_X,\qquad \beta_X\le c_0 a_X                \qquad\text{(41)}
 ```
 for an absolute $`c>2c_0`$, by division by $`|Q|+|S|`$. Thus the intervals of $\beta$'s of consecutive failing steps increase by at least a factor two.
 
@@ -809,7 +811,7 @@ One station has magnitude at most $`d_X/100`$. Since $`|w_Y|\ge c z_Y d_X/z_X`$,
 
 Now
 ```math
-                        c_0d_X\le |w_X|\le C d_X .                      \tag{42}
+                        c_0d_X\le |w_X|\le C d_X .                      \qquad\text{(42)}
 ```
 Use the $`d_X`$-order for all projections, sending terminal arrivals to Section 7. Only **two thresholds** are needed. Take $`0<\eta\le1/4`$ small enough that $`|q_i(X)|\le\eta d_X`$ implies the foot bound in (9), by (42). Choose $`0<\delta\le\eta`$ as small as needed for Section 10 given $`\eta,c_0,C,q`$. For each role record whether its foot has norm at most $`\eta d_X`$ and whether it has norm at most $`\delta d_X`$. These bits give a bounded partition. [Lean size split](Voronoi/Exponent/SizeTags.lean)
 
@@ -818,7 +820,7 @@ If both tested feet have norm at least $`\delta d_X`$, Section 3.1 applies immed
 Write $`T_X=w_X/|w_X|`$. Subdivide initially to keep all $`T_X`$ within a small mesh, and in a subclass require either $`T_X\cdot Q_h\le \kappa d_X`$ at all marks, or $`T_X\cdot Q_h>\kappa d_X`$ at all marks, with $\kappa$ sufficiently small given $C$. Choose $`s<\min(1/100,\kappa/10)`$. Put $`A=(|Q|^2-|S|^2)/2`$. By (39),
 ```math
  \beta_Y\left[T_Y\cdot(Q_h-S_h)-A/|w_Y|\right]\ \le\
- \beta_X\left[T_X\cdot(Q_h-S_h)-A/|w_X|\right].                        \tag{43}
+ \beta_X\left[T_X\cdot(Q_h-S_h)-A/|w_X|\right].                        \qquad\text{(43)}
 ```
 Denote the brackets by $`B_Y,B_X`$. Their magnitudes are bounded by $`C' d_X`$, and $`B_Y-B_X\ge c'd_X>0`$, since $`A\ge d_X^2/10`$, $`|w_Y|`$ is arbitrarily large relative to $`d_X`$ by the separation, and the mesh error is arbitrarily small. For the first subclass $`B_X<0`$, by $`A/|w_X|\ge d_X/(10C)`$. Then (43) forces $`B_Y<0`$ and $`\beta_Y\ge(1+c'/C')\beta_X`$. For the second subclass $`B_Y>0`$, by the mesh, the bound on $S$ and the block separation. Thus $`B_X>0`$ and $`\beta_X\ge(1+c'/C')\beta_Y`$. The choice of direction is common on the run. The choice of $\eta$ gives (9). Thinning the run and using Section 4 proves the exclusion. [Lean viewing angles](Voronoi/Exponent/AwayPressure.lean)
 
@@ -834,24 +836,24 @@ Write $I,J$ for the small and large sides of a proposed $`J_q`$. Put $`t=|w|,\ v
 
 By (42) separation in $d$ gives any required separation in $t$. Reserve the first block. At every remaining witness, (26) at the earlier occurrences gives $`|p_k|\le\xi t/2`$ for **every** test label. Write $`s_k=u_k\cdot X`$. At an occurrence of edge $ij$, $i\in I,\ j\in J$, we have $`|s_i|\le\theta t/4`$ and $`3\theta t\le |s_j|\le B_0t`$, since $`|q_j|\ge4\theta t`$ and $`|q_j|\le |p_j|+|s_j|`$. For every label, the score in (2) differs from $`zp_{k,z}+s_k^2/2`$ by at most $\theta^2 t^2/16$. Hence for $`M_{ij}=p_{i,z}-p_{j,z}`$ the tie gives
 ```math
-                   \theta^2 t^2\le z M_{ij}\le B_0^2t^2.                \tag{44}
+                   \theta^2 t^2\le z M_{ij}\le B_0^2t^2.                \qquad\text{(44)}
 ```
 
 Let $`H=\max M_{ij}`$ over the graph edges. Reserve the last block as well. If a label $k$ has its last witness at $t',z'$, then at every intermediate $t$,
 ```math
-             t|u_{k,z}|\le t B_0 t'/z'\le \xi H .                      \tag{45}
+             t|u_{k,z}|\le t B_0 t'/z'\le \xi H .                      \qquad\text{(45)}
 ```
 Use (26), (44) on its own last edge and $`B_0 t\le \xi\theta^2 t'`$. Both (45) and the offset bound hold throughout the intermediate spans, which we can extend by a factor two at the upper end by increasing the gaps.
 
 Take an intermediate witness of a maximizing edge $`i_*j_*`$ and put $`p^*=p_{i_*,z}`$. At this witness, $`zH\le B_0^2t^2`$. Thus **every** large label $j$ satisfies $`|s_j|\ge\theta t`$ here. Indeed the horizontal contribution differs from that of $`j_*`$ by at most $\xi t/2$ by the direction box, and each vertical contribution is at most $`\xi B_0^2t`$ by (45). Comparing with the small winner gives
 ```math
              z(p^*-p_{j,z})\ge\theta^2t^2/4,\qquad
-             p^*-p_{j,z}\ge\theta^2 H/(4B_0^2).                        \tag{46}
+             p^*-p_{j,z}\ge\theta^2 H/(4B_0^2).                        \qquad\text{(46)}
 ```
 Conversely, at an intermediate occurrence of any edge $ij$, drop the nonnegative station square of label $`i_*`$ in its comparison with $i$. By the same score error and the small station bound we get $`z(p^*-p_{i,z})\le\theta^2t^2`$. Consequently
 ```math
            p^*-p_{j,z}\le 2M_{ij},\qquad
-           \theta^2 H/(8B_0^2)\le M_{ij}\le H.                         \tag{47}
+           \theta^2 H/(8B_0^2)\le M_{ij}\le H.                         \qquad\text{(47)}
 ```
 In particular $`|p_{k,z}-p^*|\le 2H`$ on both sides. [Lean station bounds](Voronoi/Exponent/MixedPoint.lean) · [Common scale](Voronoi/Exponent/MixedPeak.lean)
 
@@ -863,7 +865,7 @@ Use $`t=|w|,\ v=w/t`$ and set
 ```
 At every intermediate witness, $G$ lies in a fixed compact subinterval of $(0,\infty)$ by (42), (44) and comparability. The $`L_k`$'s are bounded and $`L_i-L_j\ge c>0`$ on each edge. Moreover for all test labels
 ```math
-                 |p_k|/t,\quad H/t,\quad t|u_{k,z}|/H\ \le\ \xi        \tag{48}
+                 |p_k|/t,\quad H/t,\quad t|u_{k,z}|/H\ \le\ \xi        \qquad\text{(48)}
 ```
 with $\xi$ as small as desired. These bounds hold throughout the span of the retained $t$'s. Use the first block for the offset bound. It also gives $`H\le 2\max_k |p_k|`$, which suffices for the second bound. For the third use the last block via (45). The separation is in $d$, hence also in $t$ by (42). Constant factors here and below can be absorbed by imposing finer tolerances.
 
@@ -874,7 +876,7 @@ At parameter $t$ ask for a strict win of each edge on the test labels with $`|v-
 At any such win in this interval every label $k$ of role $J$ satisfies
 ```math
   \frac{u_k\cdot X}{t}=S_J+O(\xi),\qquad
-  \frac{F_k(X)-z p^*}{t^2}=G L_k+\tfrac12 S_J^2+O(\xi).                \tag{49}
+  \frac{F_k(X)-z p^*}{t^2}=G L_k+\tfrac12 S_J^2+O(\xi).                \qquad\text{(49)}
 ```
 Indeed the vertical term in the first expression is $`G t u_{k,z}/H`$. The remaining errors follow directly from (2) and (48). At $`t=t_0`$, comparing two labels of a role at a win of each gives $`|L_k-L_{k'}|=O(\xi)`$, since $G$ is bounded below. Choose $`L_A,L_B`$ from one edge. Write $`\kappa=L_A-L_B\ge c`$ and
 ```math
@@ -888,7 +890,7 @@ Apply (27) with $`B=t_0,\ A=t_0^2/H,\ z_*=p^*`$, using $\rho=z$. Thus $`D=H/t_0\
 ```
 For $`t=(1+h)t_0,\ 0\le h\le1`$, every edge has a strict witness at
 ```math
-                        Y_0+hU+h^2W+O(\xi).                             \tag{50}
+                        Y_0+hU+h^2W+O(\xi).                             \qquad\text{(50)}
 ```
 Indeed $`Y=((1+h)v,(1+h)^2G-p^*/A)`$. Thus we have the short arc of Section 5.3, with uniform errors.
 
@@ -901,14 +903,14 @@ For $J=A,B$ put
 At $`Y_0`$ the $`v_k`$'s are bounded by (48), and each label of role $J$ satisfies
 ```math
                   Q_k(Y_0)=Q_J+O(\xi),\qquad
-                  A_k(Y_0)=B_J+O(\xi).                                 \tag{51}
+                  A_k(Y_0)=B_J+O(\xi).                                 \qquad\text{(51)}
 ```
 Indeed the original center is $`(t_0v_0,A G_0)`$, so its station divided by $`t_0`$ is $`S_J+O(\xi)`$ by the first calculation in (49). This gives both horizontal coordinates in (51). The vertical coordinate of $`Q_k`$ is $`L_k+(t_0u_{k,z}/H)(u_k\cdot X/t_0)`$. That of $`A_k`$ is $`G_0-p^*/A-D^2 Q_{k,z}`$. These give (51) since $`|p^*|/t_0\le\xi`$.
 
 For $`M=Q_A-Q_B`$ and $`m=S_Ae_A-S_Be_B`$, the choice of $`G_0`$ gives the exact identities
 ```math
              M\cdot U=0,\qquad
-             M\cdot B_A=-|m|^2/2,\qquad M\cdot B_B=|m|^2/2 .            \tag{52}
+             M\cdot B_A=-|m|^2/2,\qquad M\cdot B_B=|m|^2/2 .            \qquad\text{(52)}
 ```
 For example $`m\cdot v_0=S_A^2-S_B^2=-2\kappa G_0`$, which gives the first identity. In the other two subtract $`m\cdot S_J e_J`$ and add $`\kappa G_0`$. Since $`|m|\ge S_B^2-S_A^2`$, the margins are uniform. Each $`B_J`$ has length at least $`G_0`$. Taking the direction of $`B_J`$ as $`N_J`$, we have all the reference conditions of the separated test for the plane $M^\perp$ and $`T=U/|U|`$.
 
@@ -950,7 +952,7 @@ Suppose at least $\max(3,m/2)$ of the $m$ labels are available for choosing a tr
 At $x$ let $T=T(x)$, $`m=|T|`$. Group the winners by foot. Write $M=M(x)$ for the number of labels in groups of size at least two. Call these labels repeated and the others singletons. A mixed point has $`M>0`$ and at least two different feet. We first have
 ```math
  \sum_{\text{zero-radius ties}}m\le 2\binom N2,\qquad
- \sum_{\text{mixed points}} M\le 4\binom N2.                            \tag{53}
+ \sum_{\text{mixed points}} M\le 4\binom N2.                            \qquad\text{(53)}
 ```
 Indeed a repeated pair determines its intersection $p$ and a common normal $p+tv$, with $`|v|=1`$. On this normal each competitor's squared distance minus $t^2$ is concave, with quadratic coefficient $-(u\cdot v)^2$. The feasible set is an interval containing zero. At an interior equality the difference must vanish identically, by nonnegativity on the interval, concavity and polynomiality. Its line then passes through $p$ perpendicular to $v$, by the constant and quadratic terms. Thus a repeated pair accounts for at most two mixed points and one zero-radius tie. A repeated group of size $j$ uses $\binom j2\ge j/2$ pairs. [Lean mixed points](Voronoi/Arbitrary/Mixed.lean) · [Weights](Voronoi/Arbitrary/Marks.lean)
 
@@ -1043,228 +1045,7 @@ Apply the generic result with exponent $2+\epsilon/2$, so $`D=O_\epsilon(N^{\eps
 
 The logarithm in this last step can be removed for features alone. A [separate proof](FEATURES.pdf) counts a feature only at a minimum in its closure and cuts a small section just above that minimum. This gives $O(DN^2)$ without affecting the argument for (1). [Lean statement](Voronoi/Levels.lean)
 
-## Appendix A. Graphs and drawings
-
-### A.1. Proof of the graph lemma of Section 2.1
-
-Let $X,q\ge 1$ be integers with $X^q\ge n$. We show that minimum degree greater than $4(8X)^3$ in a nonempty graph on at most $n$ vertices forces a $`J_q`$. The three searches will give the three vertices on one side of the subdivision.
-
-We first prove a reduction. In a nonempty graph of minimum degree greater than $8XD$, for an integer $D\ge1$, we can find a nonempty subgraph of minimum degree greater than $D$, and a root outside the subgraph from which **each subgraph edge** can be reached as follows. There is a path of length at most $q$ to one endpoint, meeting the subgraph only at that endpoint.
-
-Use breadth-first layers from any root. At layer $A$ of index $i$, $1\le i\le q$, let $B$ be the next layer and $W$ all earlier layers. Maintain the bound of $`4D|A|`$ on edges from $A$ to $W$, true at $i=1$. Take the graph on $A\cup B$ of edges incident with $A$. If its degree sum is greater than $`2D(|A|+|B|)`$, delete vertices of current degree at most $D$ until none remain. At least one edge remains by the strict inequality. Every surviving edge has an endpoint in $A$, reached through $W$ as required. Otherwise,
-```math
-                 8XD|A| < 4D|A| + 2D(|A|+|B|),
-```
-so $`|B|> X|A|`$. The edges from $B$ to earlier layers all go to $A$, and their count is at most $`2D(|A|+|B|)\le4D|B|`$, propagating the bound. Growth for $q$ steps would give more than $X^q$ vertices. This proves the reduction.
-
-Starting from minimum degree greater than $4(8X)^3$, apply the reduction three times to nested subgraphs. In the last graph choose three disjoint edges, possible since a maximal matching of size at most two would cover every edge by at most four vertices. For each of the three roots, take the three paths to these edges, omitting their final endpoints. Their union is connected, has at most $3q$ vertices and is disjoint from the entire next subgraph. We have three disjoint connected sets, disjoint also from the three edges, each adjacent to all three edges. Choose one joining edge for each of the nine adjacencies. Within each of the six connected sets (counting each matching edge as a set), take a tree connecting its three attachment vertices. Their median in this tree has paths to the three vertices disjoint except at the median. If two attachment vertices agree take that vertex as median, allowing paths of length zero. Together these paths and the nine joining edges give a $`J_q`$ on at most $9q+6$ vertices.
-
-Thus in every nonempty subgraph some vertex has degree at most $4(8X)^3$. Repeatedly remove such a vertex and orient its remaining edges outward. With $`X=\lceil n^{1/q}\rceil`$ this gives outdegree $`O(n^{3/q})`$. [Lean layer reduction](Voronoi/Exponent/Layers.lean) · [Lean obstruction and orientation](Voronoi/Exponent/Obstruction.lean)
-
-### A.2. A direct check of the two drawing arguments
-
-We prove the obstruction used in Sections 2, 3, 4 and 12 with arbitrary continuous paths. It also allows the stars in Section 4.5 to be drawn on the entire model before discarding unused vertices. For a star with a single neighbor $a$, take $`l_b=a`$ and choose $`r_b>a`$ so close that no base vertex lies strictly between them. The same separation proof works.
-
-In the lifted test we first want a point of the projection sphere missing from the drawing. On any active line take $P$ of norm $R$ on the half-line **opposite** the prescribed station sign. Such a point exists since the offset has norm less than $R$. Every projected path misses the direction from $O$ to $P$. Indeed, at a slice point $Q$ on this ray, the lower support belonging to its chord has value $R^2$ at $Q$, strictly less at $O$ and at most $R^2$ at $P$, so $`|Q-O|\ge|P-O|`$. The tangent $`Z\mapsto 2P\cdot Z-|P|^2`$ to squared norm has value $R^2$ at $P$, strictly less at $O$, and at most $R^2$ at $Q$ by interpolation. This gives the reverse inequality. Hence $Q=P$, forcing equality at $P$ in the chord support, impossible by the signs and disjointness of the lines. Stereographic projection from the omitted point gives plane paths. [Lean omitted point](Voronoi/Exponent/SlicePole.lean) · [Stereographic projection](Voronoi/Exponent/Stereo.lean) · [Graph of projected paths](Voronoi/Exponent/SliceGraph.lean)
-
-Suppose now that a $`J_q`$ has plane paths separating independent edges. Concatenation gives the same property for the nine paths of $`K_{3,3}`$. This also works directly for the six disjoint connected sets in Appendix A.1. Choose one vertex in each set and join vertices on opposite sides using only their two sets and one edge between them. [Lean passage to nine paths](Voronoi/Exponent/PlaneModel.lean)
-
-Identify the plane with $\mathbb C$. For any continuous path $f$ avoiding $z$, let $T(f,z)$ be the value at $1$ of the continuous square root of
-```math
-                            \frac{f(t)-z}{f(0)-z}
-```
-starting at $1$. This exists uniquely by path lifting for the square map on the punctured plane. If $f,g$ have disjoint images, continue the square root of $(f(s)-g(t))/(f(0)-g(0))$ over the unit square starting at $1$. Comparing the two ways around its boundary gives
-```math
-              T(f,g(0))T(g,f(1))=T(g,f(0))T(f,g(1)).
-```
-Indeed on any side, division by the initial root gives exactly the normalized square root for that side. [Lean proof with covering maps](Voronoi/Exponent/PlaneRoots.lean)
-
-Write $`f_{ij}`$ for the path from $`a_i`$ to $`b_j`$, $1\le i,j\le3$. All endpoints that we compare below are distinct since each comparison uses independent edges. Write
-```math
- U_{ij,k}=T(f_{ij},a_k),\qquad V_{ij,l}=T(f_{ij},b_l),
- \qquad D_i=\prod_{j\ne l} V_{ij,l},\qquad P_i=\prod_j(b_j-a_i).
-```
-For $i\ne k$, multiply the identities $`U_{ij,k}V_{kl,j}=U_{kl,i}V_{ij,l}`$ over the six ordered pairs $j\ne l$. Every $U$ appears twice on its side, and $`U_{ij,k}^2=(b_j-a_k)/(a_i-a_k)`$. Thus
-```math
-              \frac{P_k D_k}{(a_i-a_k)^3}
-                    =\frac{P_i D_i}{(a_k-a_i)^3}.
-```
-The three nonzero numbers $`P_i D_i`$ would be pairwise negatives of one another, a contradiction. [Lean obstruction](Voronoi/Exponent/PlaneObstruction.lean)
-
-
-## Appendix B. Uniform real-algebraic tests
-
-Here is a direct proof of the real-algebraic facts needed for (3). The proof works with arbitrary functions of the input parameters as coefficients. For instance, a set of at most $k$ sites can be given $k$ slots, with flags to exclude unused slots. All finiteness bounds below depend only on the format. In the formal argument a single polynomial over the ring of coefficient functions simultaneously describes all parameter choices. [Lean formulas](Voronoi/RealAlgebra/Formulas.lean)
-
-**Eliminating one coordinate.** For a finite list of polynomials in a variable $y$ we claim there is a finite list of tests on the coefficients, each a polynomial sign, determining which simultaneous sign vectors are realized as $y$ ranges over the real line. We can retain the signs of all coefficients, so degree drops and identically zero specializations are detected. In particular signs at both infinities are fixed.
-
-If a list is closed under differentiation, the set realizing any one sign vector is an interval, possibly a point or empty. More precisely, start at a point with the indicated signs and take a second point where each nonzero sign is allowed to weaken to zero, with prescribed zeros unchanged. All intermediate points have the original signs. Induct on degree. The derivative signs make each polynomial monotone on the intervening interval, and a nonzero polynomial cannot be constant zero on an open subinterval. [Lean proof](Voronoi/RealAlgebra/Thom.lean)
-
-Prove the claim by induction on the maximum formal degree and then the number of polynomials of that degree. The constant case is immediate. Remove one polynomial $p$ of highest degree and close the remaining list, with $p'$ adjoined, under differentiation. Call it $S$. For each $q\in S$ add the pseudo-remainders of $p$ by each positive-degree truncation of $q$ that has a nonzero formal leading coefficient, including $q$ itself if nonconstant. Each has degree strictly below the maximum. These are obtained by multiplying by the leading coefficient and subtracting a multiple of the divisor at each step of division. Thus at a root of a nonzero specialization of $q$, the sign of $p$ is recoverable from the appropriate remainder sign and the leading coefficient sign, using the actual degree. Apply the induction hypothesis to the enlarged list without $p$. [Lean remainders](Voronoi/RealAlgebra/Remainders.lean)
-
-Consider two specializations matching the tests. At each root of a nonzero member of $S$ in the first, the induction hypothesis now supplies a point with all the same signs including that of $p$ in the second. At an interior point between consecutive roots, use the signs of $S$ to obtain an interior representative in the second. For an exterior end use a sufficiently remote point with the fixed signs at infinity. If $p$ specializes to a constant its sign is known. Otherwise $p'$ is nonzero throughout this open interval, so $p$ there is strictly between its endpoint values. Any strict sign needed at an endpoint is transferable into the second interior sign set. Indeed the matching endpoint signs of $S$ are weak versions of the interior signs, so approach the matching endpoint along the segment from the representative. If the required sign of $p$ is zero, both strict signs are available and the intermediate value theorem applies inside that sign set. Interchanging the specializations proves the claim. Iterating eliminates quantified variables. On a single remaining axis, cut at the roots of the nonzero specialized polynomials. [Lean interpolation](Voronoi/RealAlgebra/Strip.lean) · [Projection](Voronoi/RealAlgebra/Projection.lean) · [Line cuts](Voronoi/RealAlgebra/Line.lean)
-
-**Choosing a witness.** Every realized sign vector has a sample at a root of a nonzero polynomial from a uniformly finite auxiliary list. Include the given polynomials, $y$, the translates by $1$ and $-1$, and derivatives of products of two given polynomials, permitting repeats. In a bounded open gap between roots take a derivative root by Rolle's theorem on the product of the two endpoint polynomials. On an outer interval go one unit past its endpoint. If there are no roots take zero. [Lean samples](Voronoi/RealAlgebra/Samples.lean)
-
-Close the enlarged list, including any extra tests wanted **at the sample**, under differentiation. Keep its projection tests and coefficient signs fixed. The same enlarged sign vector is realized throughout the parameter set and singles out one root, since its realization is an interval contained in a finite zero set. The root depends continuously on parameters wherever coefficients are continuous there. At a given root take a nonzero vanishing polynomial of smallest specialized degree among this list. Its derivative is nonzero at the root. All derivatives of positive order have constant signs in a neighborhood of the root, including the ones identically zero. Take fixed points just to the left and right in this neighborhood. Their derivative signs persist at nearby parameters, and agree with those at the matching root. By interval convexity they hold up to that root from each test point. The polynomial has opposite strict signs at the test points, which also persist. Strict monotonicity therefore traps the matching root between them. This proves continuity. Choose successive coordinates by applying this argument first to the projection tests for the later coordinates. [Lean continuity](Voronoi/RealAlgebra/RootContinuity.lean) · [Selection](Voronoi/RealAlgebra/Selection.lean)
-
-For Section 4.2 choose the positive height first, after projecting the other output coordinate. In the auxiliary sample polynomials in $t,\rho$, collect powers and take the absolute values of the coefficients, allowed as parameter functions. Use as extra tests all the pairwise monomial comparisons of Section 4.2 for each polynomial. A sample is a root of a polynomial nonzero even after fixing the starting $t$, hence of a nonzero bivariate polynomial. At that positive sample two distinct terms are comparable by the finite sum estimate. Their comparison persists throughout the interval, exactly as required in (14). [Lean collection](Voronoi/Exponent/Bivariate.lean) · [Balance](Voronoi/Exponent/BalanceSigns.lean) · [Joint choice](Voronoi/Exponent/BalancedChoice.lean) · [Application](Voronoi/Exponent/AngularDecomposition.lean)
-
-**Path components.** For polynomials on a line, equal signs of the derivative closure ensure connection by a segment preserving the prescribed signs. Inductively assign points a finite code consisting of these signs in the final variable together with the code on the base for the projection tests needed for continuous choice of those signs. For equal codes, join the base points by induction and lift the path by continuous choice. At either end join vertically by the interval property. Hence each nonempty code lies in a single path component of the original sign condition. The number of codes is uniformly bounded. [Lean paths](Voronoi/RealAlgebra/Paths.lean) · [Three-dimensional tests](Voronoi/Exponent/SingleTests.lean) · [Height and short arcs](Voronoi/Exponent/TallDecomposition.lean) · [Mixed cuts](Voronoi/Exponent/MixedDecomposition.lean)
-
-## Appendix C. Generic perturbations
-
-We record an elementary justification of the density used in Section 12. Use the usual topology on the unit directions and closest points to the origin. We can make all directions nonparallel by arbitrarily small perturbations. For any one pair this condition is open and dense, since a tilt of one direction toward a common normal suffices. Now translate the lines individually, keeping these directions.
-
-Fix a subset $T$ of labels and prescribed velocities $`v_i`$ for the lines. At a tie $X$ for $T$, consider the condition
-```math
-  \exists\, d\in\mathbb R^3\qquad R_i(X)\cdot(d-v_i)
-                        \text{ is constant over } i\in T.
-```
-Along translations by $`t v_i`$, the set of parameters $t$ admitting a tie violating this condition is finite, with size bounded for a fixed number of labels. Indeed the condition, its negation and existence of a violating tie are all real polynomial sign formulas with quantifiers. Outside uniformly many cuts, if there is a violating tie, there is a differentiable choice of such a tie locally in $t$. This need only select *some* violating point. For differentiability, apply Appendix B to the three coordinates successively. At the parameter in question the selected root satisfies a polynomial with nonzero derivative from the enlarged list. That equation continues to hold, so the implicit function theorem and continuity give differentiability, starting from polynomial coefficients and continuing with differentiable coefficients. But differentiating the squared-distance equalities gives exactly the displayed condition with $d=X'(t)$, a contradiction. [Lean smooth selection](Voronoi/RealAlgebra/SmoothLine.lean) · [Velocity cuts](Voronoi/Perturb/VelocityCuts.lean)
-
-Use one test for every choice of $T$, a label $i$ and a coordinate axis. Its motion translates just line $i$ along that axis. Let $h$ be the number of tests and $B$ a common bound for the exceptional counts. Use a separate parameter for each test, adding all translations. Choose $`m>hB`$ distinct sufficiently small possible values for every parameter. With all others fixed, at most $B$ of the $m$ choices fail the corresponding test, so fewer than all $m^h$ choices fail at least one test. This reasoning allows coincident directions among the tests. [Lean simultaneous choice](Voronoi/Perturb/GridMoves.lean)
-
-At every positive-radius tie of the resulting configuration, for each tied line choose an axis having nonzero dot product with its residual. The conditions for these motions show by linear combination that every prescribed vector of first-order changes of the scores on $T$, modulo adding a constant, can be obtained by moving the center. This gives full rank, hence $`|T|\le4`$. Two intersecting lines would admit a positive tie with equal feet by moving along their common normal, contradicting full rank there. Thus the configuration is generic. [Lean rank](Voronoi/Perturb/Rank.lean) · [Translations](Voronoi/Perturb/Transverse.lean) · [Density](Voronoi/Perturb/Density.lean)
-
-## Appendix D. Label counts and incidences
-
-The bound also controls how the features fit together. For a feature $C$ write $`S_C`$ for its exact nearest set. Count a directed incidence $C\to B$ if $\overline C\cap B\ne\varnothing$, including $C=B$. We allow the intersection to be just part of $B$. For any set of $N\ge1$ lines we have
-```math
-  \sum_C |S_C|+\#\{(C,B): C\to B\}=O_\epsilon(N^{2+\epsilon}).
-```
-Here and below we use the notation and estimates of Section 12. [Lean definitions](Voronoi/Incidence/Definition.lean) · [Theorem](Voronoi/Incidence.lean)
-
-**Sum of label counts.** Features with at most two labels cost at most twice the bound already proved. Take the remaining features paid for at a point $x$ in Section 12.4. At most one contains $x$, costing $m$ at an exceptional point. At a mixed continuing point paid for by $M$, the feature containing $x$ is excluded. Each other feature being counted meets the chosen sphere at a different point $y$, and all its labels lie in the corresponding $K$. Thus $`l(y)=|S_C|\ge3`$, and the sum on the sphere from Section 12.4 already pays for every label. [Lean charges](Voronoi/Incidence/LabelCharges.lean)
-
-For the remaining features with three or more labels, Section 12.5 shows that at a maximal point we have $`S_C=T`$. In the three-label test, a given successful triple and a component of its original distinct-foot equality locus now determine a **single** such feature. Indeed propagation places the entire component in the feature. Thus at most $2b$ labels are counted for these data. The expected number of successful label occurrences is $O(D b(N/b)^2)$ in this bin. Each label on a feature succeeds when the feature does, with probability bounded below by an absolute positive constant. Summing the resulting bounds and the previous charges proves the first estimate. [Lean sample](Voronoi/Incidence/LabelTriples.lean) · [Shared count](Voronoi/Arbitrary/ContinuingCount.lean) · [Total](Voronoi/Incidence/Totals.lean)
-
-**Features approaching a point.** If the winner set at $x$ is $T$, at most two strict single-site features of any given $i\in T$ can have $x$ in their closures. Project each of these features onto line $i$. By Section 12.5 the projection is exactly the intersection of the feature with the line. These are disjoint intervals and their closures all contain $`q_i(x)`$ by continuity. There are at most two. [Lean proof with the coordinate along the line](Voronoi/Incidence/Axis.lean)
-
-Consequently at most $O(m)$ features approach any one point, by Section 12.4 with $K=T$ and inclusion of the feature through the point. At a strict single-site point only its own feature approaches. Count the following contacts $x\in\overline C$ separately.
-
-* At an exceptional point count every such $C$.
-* At a mixed continuing point with at least $\max(3,m/2)$ singletons, count the $C$ with $`S_C\ne T`$ containing a repeated label.
-
-The second count is $O(M)$, since the extra single-site features cost at most $2M$. Thus the number of these contacts, summed over all points, is $O(DN^2(1+\log N))$. Each contact specifies the target feature containing the point. [Lean estimates](Voronoi/Incidence/Fixed.lean)
-
-**One point per target.** Choose $`x_B\in B`$ with all its winners sharing a foot if possible, otherwise any point in $B$. We show that if $C\to B$ and none of the separately counted contacts of $C$ is in $B$, then $`x_B\in\overline C`$. Write $`S=S_C`$ and $`T=S_B`$. Necessarily $S\subseteq T$. Equality implies $C=B$ by relative closedness in $`R_S`$, so assume strict inclusion.
-
-If some $y\in\overline C\cap B$ has all winners sharing a foot, this foot is the intersection of any two of their lines and is the same at $`x_B`$. The displacement $`x_B-y`$ is normal to every line in $T$. The translation argument of Section 12.5 applies along the entire segment, since every outside gap is concave and strictly positive at both ends. It gives $`x_B\in\overline C`$.
-
-Otherwise $\overline C\cap B$ is relatively open in $B$, as we now verify at each of its points $y$. All labels of $S$ are singleton foot groups at $y$, since a repeated one would give a separately counted contact. For $`|S|\ge2`$ there are at least three winners. The tie is continuing by Section 12.2, and the argument of Section 12.5 forces $`|S|=2`$. The pair argument of Section 12.4 gives openness.
-
-If $`S=\{i\}`$, no other line passes through $`q_i(y)`$. Such a line would be at least as close at $y$ and therefore have the same winning foot. Thus $`q_i(y)`$ is a strict $i$ point. By continuity of projection it belongs to $\overline C$, hence to $C$. All nearby projections are in the same open feature. For any nearby $z\in B$, moving from $z$ toward $`q_i(z)`$ gives strict victory for $i$ after leaving $z$. Indeed a competitor matching the distance at an interior point would, by equality in the triangle inequality, have to pass through $`q_i(z)`$. This proves $z\in\overline C$.
-
-Relative closedness and connectedness now give $B\subseteq\overline C$ in this last situation. This proves the claim. Each $`x_B`$ accounts for $`O(|S_B|)`$ incidences. Summing gives $O(DN^2(1+\log N))$ for the combined count, as claimed in Section 12. The Lean theorem **combined_transfer** includes the three counts with a single absolute constant, independent of $D$ and $N$. [Lean propagation](Voronoi/Incidence/Contact.lean) · [Sum](Voronoi/Incidence/Add.lean) · [Affine lines](Voronoi/Incidence/Affine.lean)
-
-## Appendix E. A quantitative bound on the loss
-
-Let $I(L)$ denote the sum of the three counts in this paper, namely the features, the memberships of minimizing lines in features and the ordered incidences of Appendix D. There are absolute constants $`C>0`$ and $`0<c<1`$ such that, for every set $L$ of $n\ge1$ lines,
-```math
-                 I(L)\le n^2\exp\!\big(C(1+\log n)^{1-c}\big).
-```
-Here and below $\log$ is natural unless the base is shown. We prove this further estimate separately, using the same definitions and geometric inequalities as in the exponent proof. [Lean statement and proof](Voronoi/Rate.lean)
-
-We allow the parameter $q$ in Section 2 to vary. Write $P(q)$ for a quantity bounded by $(q+2)^a$ for an absolute integer $a$, possibly different at each occurrence. The goal is to use at most $P(q)$ steps charged at the full branching rate. The codes have more room. Even $`2^{P(q)}`$ alternatives at each of $P(q)$ steps cost at most $`2^{P(q)}`$ in total. The main difficulty is in Sections 7 and 10. The short arcs can require very fine meshes. Asking for an identical box at many different steps could cost as many steps as there are boxes. We will instead keep all the boxes in the code and use agreement between edges at just one step.
-
-### E.1. Polynomially many cuts with bounded degree
-
-Consider formulas with a bounded number of real variables, free and quantified together, and $P(q)$ polynomial tests of bounded degree. Allow Boolean combinations of the tests. All constants in this paragraph may depend on the dimension and degree bounds. For instance the strict comparison of a proposed edge against all the other vertices of a $`J_q`$ uses only $O(q)$ tests. We show that the numbers of cuts and path components needed in Sections 3–5 are polynomial in $q$, and that the constants for height variation in Section 4.2 are independent of $q$.
-
-**Projection.** Enrich each polynomial with its derivatives in the last variable $y$. With the remaining coordinates fixed at $v$, a point $x$ on this last axis specifies a sign vector for each enriched list. Each list permits an interval containing $x$ by Appendix B. The intersection of all these intervals is the intersection of just two of them. Use the tightest left and right endpoints, preferring an excluded endpoint on a tie. Repetitions are allowed, and a vacuous test may be inserted if the family is empty.
-
-For every triple of lists, with repetitions, take the base tests of Appendix B for projection and continuous choice. This produces $P(q)$ tests, each still of bounded degree since each triple has bounded format. Suppose these base signs agree at $v,w$. Let $i,j$ be the two lists just selected at $(v,x)$. By the triple $i,j,j$, points matching their signs exist above $w$. Every such point matches all lists. Indeed for any list $k$, transfer the three sets of signs at that point back to $v$ using $i,j,k$. At $v$ the first two force the required third. The same argument applies with the bases interchanged. Hence we have equality of the sets of realized sign vectors. This eliminates a quantifier, since the truth of the quantified formula is determined by the new signs. The number of realizable sign vectors need not be estimated for this step. Iterate a bounded number of times. [Lean intervals](Voronoi/Rate/Intervals.lean) · [Triples](Voronoi/Rate/Triple.lean) · [Formulas](Voronoi/Rate/Formulas.lean)
-
-**Paths and choices.** When the base signs are fixed on a set, a continuous choice for the controlling two lists preserves all the required signs by the argument above. To count path components, encode the base point recursively for the projected tests. Append just the two list indices and the signs in those lists. Points with the same code have base points joined by a path preserving all projected signs, by induction. Lift the path by continuous choice and join vertically at the endpoints by the interval property. On a single axis use the two lists directly. There are $P(q)$ codes. On an axis we can also cut at the roots of all nonzero tests, giving $P(q)$ cuts and continuous choices by successive lifting over any closed interval missing the cuts. [Lean paths](Voronoi/Rate/Paths.lean) · [Cuts](Voronoi/Rate/Line.lean) · [Geometric tests](Voronoi/Rate/Graphs.lean)
-
-In particular, for a scalar coordinate $y$ over an axis $t$, a chosen section can be made a root of a single nonzero polynomial $F(t,y)$ of bounded degree throughout such an interval. Project other output coordinates first. For each possible controlling pair use the sample polynomials of Appendix B on its bounded list, including $y$ to retain its sign. Use the additional base tests for retaining the sample equation and any desired bounded list of further signs, for all possible pairs. At the starting parameter take a sample preserving the required signs. The polynomial supplying it is nonzero even on specialization there. Continuous choice retaining its equation, and lifting the other coordinates, gives the assertion. If the coordinate is uniquely determined, this section equals it. The list of possible polynomials has size $P(q)$.
-
-For Section 4.2 include the tests for comparing absolute monomial values of these sample polynomials, as at the end of Appendix B. Each polynomial has boundedly many terms with bounded degrees, so the comparison factor, the degree bound and thus the height variation factor in (14) are all absolute. The angular tolerance and the number of frames can be fixed independently of $q$. [Lean sample polynomials](Voronoi/Rate/Root.lean) · [Monomials](Voronoi/Rate/Balanced.lean) · [Angular test](Voronoi/Rate/Angle.lean)
-
-### E.2. Transferring every witness to a later parameter
-
-We need control of motion at a prescribed accuracy without spending a number of cuts proportional to its reciprocal. For $p\ge2$ and a finite set $S$ of positive numbers, say an interval $`[u,v]\subset(0,\infty)`$ avoids $S$ by a factor $p^a$ if
-```math
-                        S\cap [u/p^a,p^a v]=\varnothing.
-```
-
-**Scalar estimate.** Suppose a relation of the form in E.1 gives at most one $`y\in[-1,1]`$ for each $`t>0`$. There is an absolute integer $a$ such that, for every $p\ge2$, we can choose $P(q)$ numbers so that on any interval avoiding them by a factor $p^a$, the function is either undefined everywhere or defined everywhere with oscillation less than $1/p$. The bound on the number of cuts is independent of $p$.
-
-Include the positive axis cuts from E.1. On a remaining interval of definition we have a continuous root of one of the listed polynomials. For each such polynomial write
-```math
-               F(t,y)=\sum_{i=0}^d t^i F_i(y),\qquad
-               b_i=\max_{[-1,1]} |F_i|,
-```
-where $d\ge1$ bounds both degrees and we ignore zero terms. Let $B=2d(d+1)(2dp)^d$. For each pair $i\ne j$ add one number where $`b_i t^i,b_j t^j`$ are equal. Wherever they are within a factor $B$, the parameter is within factor $B$ of this number, since $`|i-j|\ge1`$. Choose $a$ with $p^a\ge B$ for all $p\ge2$. Thus on an allowed interval one fixed term dominates, with $`b_i t^i`$ more than $B$ times each other magnitude. The root equation implies $`|F_i(y)|\le d b_i/B`$ throughout the image of the section.
-
-If this image contains values at distance at least $1/p$, it contains $d+1$ equally spaced points $1/(dp)$ apart. Interpolating $`F_i`$ there gives a bound of $`(d+1)(2dp)^d d b_i/B`$ on the whole of $`[-1,1]`$. Indeed each of the $d$ numerator factors in each Lagrange basis polynomial has magnitude at most two and each denominator factor at least $1/(dp)$. This contradicts $`b_i>0`$. The cut count is polynomial, since each candidate polynomial contributes boundedly many numbers. [Lean interpolation](Voronoi/Rate/Interpolation.lean) · [Powers](Voronoi/Rate/Guard.lean) · [Oscillation](Voronoi/Rate/Oscillation.lean) · [Unique coordinate](Voronoi/Rate/Slow.lean)
-
-**Witness estimate.** Let $X\in A(t)\subset\mathbb R^3$ describe the allowed witnesses. Each fiber is bounded, possibly empty or open. Let $`O_i(X)`$ be a fixed finite list of continuous vector functions in three dimensions, with lengths at most one on the allowed witnesses. Assume the relation and the graphs of the functions are described as in E.1. Set
-```math
-                   \Delta(X,Y)=\max_i |O_i(X)-O_i(Y)|.
-```
-For every $p\ge2$ there is a set $S$ of $P(q)$ positive numbers such that whenever $`[u,2v]`$ avoids $S$ by a factor $p^a$, we have
-```math
- \begin{split}
- u\le t\le s\le v,\quad X\in A(t)
-       \quad\Longrightarrow\quad
- \exists Y\in A(s),\qquad \Delta(X,Y)\le9/p .
- \end{split}
-```
-Again $a$ may be increased by an absolute amount. We can use the same cuts for polynomially many relations by taking their union.
-
-To prove this, a failure at $t$ consists of $X\in A(t)$ and $s\ge t$ with no such $Y$ at $s$. Call the failure early if $s\le2s'$ for **every** failure time $s'$ starting at $t$, allowing any starting witness. If there is a failure, an early one exists since the infimum of the times is at least $`t>0`$. At each such $t$, take $`X_*(t)`$ to be the lexicographically least point in the closure of the set of early starting witnesses. This set after closure is compact and nonempty. The choice is unique and is described by the same kind of formula. Indeed closure uses one quantifier over positive error and a bounded number of coordinates for an approximating point. The definition of early failure and the comparison with all other points in the closure use only boundedly many more variables. Here $p$ is just a coefficient parameter.
-
-Apply the scalar estimate to each coordinate of each $`O_i(X_*(t))`$, still bounded by continuity. If a failure starts in $`[u,v]`$ with target at most $v$, then the choice is defined throughout $`[u,2v]`$ with variation in $\Delta$ at most $3/p$. At the starting time $t$, approximate $`X_*(t)`$ in $\Delta$ within $3/p$ by an actual early starting witness $X'$. Its failure time $s'$ is at most $2v$. Approximate $`X_*(s')`$ within $3/p$ by an actual witness in $A(s')$. The triangle inequality gives distance at most $9/p$ from $X'$, a contradiction. This use of the closure permits all the winning comparisons to be strict. [Lean choice](Voronoi/Rate/Lex.lean) · [Failure times](Voronoi/Rate/Failure.lean) · [Definability](Voronoi/Rate/Definable.lean) · [Transfer](Voronoi/Rate/Motion.lean)
-
-### E.3. Short arcs without repeating a fine box
-
-In the local tests of Section 5 every count of cuts for the two sides together, or for all the edges, is $P(q)$ by E.1. The number of comparison regimes to avoid is polynomial as well, since each comparison supplies a bounded number. Thus $s=P(q)$ samples suffice in the short arc consequence of Section 5.3. With the geometric margins fixed, the samples can be taken to be $`h_0,h_0\rho,\ldots,h_0\rho^{s-1}`$, with fixed $`h_0>0`$, $`0<\rho<1`$. There is enough precision if the errors are at most $`\xi=\xi_0\rho^s`$, for $`\xi_0>0`$ sufficiently small independently of $s$. Indeed the displacement error beyond the quadratic arc must be small relative to the least sample. The remaining smallness requirements for the arc are fixed. In Section 7 take the minimum of the ratios for the two possible tests, retaining their respective lists. In Section 10 the errors in (49)–(51) are bounded by fixed multiples of the error in (48) and in the direction boxes, since the bounds on the normalized heights and the lower bound on $\kappa$ are fixed. Decrease $`\xi_0`$ to absorb these multiples. [Lean precision estimates](Voronoi/Rate/Precision.lean)
-
-In either case we have $`1/\xi\le2^{P(q)}`$. At each block record the required boxes on actual occurrences of the edges. Use boxes of diameter at most $\xi/4$ for the three horizontal quantities of Section 7 and at most $\xi/2$ for the three unit vectors of Section 10. Partition the edges by the entire sequence of these records, including the roles. Thus all edges of a proposed $`J_q`$ in the class have the same record at a given block. The boxes may change from one block to the next.
-
-**Choosing a block.** In the order parameter of interest, reserve the first and last blocks. Write $`[l,r]`$ for the range of an intermediate block and suppose we want witnesses throughout $`[r,Mr]`$, with $M\ge2$. Choose $p\ge2$, put $D=p^a$ as in E.2 and take the multiplicative gaps strictly greater than
-```math
-                               2MRD^2 ,
-```
-where $R\ge1$ gives the needed separation from the reserved blocks. The intervals $`[l/D,2DMr]`$ are pairwise disjoint. With one more intermediate block than the number of cuts in E.2 for all edges together, one of these intervals contains no cut. Every actual witness in that block can therefore be transferred to every parameter in $`[r,Mr]`$ with output error at most $9/p$. Every parameter in $`[l,Mr]`$ is separated from the first and last blocks by factors at least $R$. Each test below uses a relation independent of the fine boxes of the intermediate blocks, so a **single** union of cuts suffices. [Lean records and intervals](Voronoi/Rate/Record.lean) · [Simultaneous transfer](Voronoi/Rate/Shift.lean)
-
-**Section 7.** Use $t=z$. For each edge take its strict wins on the test labels with horizontal center and the two supporting feet bounded as in Section 7 and horizontal residuals at least $1/8$, without imposing any fine boxes. Each fiber is bounded by the fixed height and the bound on the horizontal center. The output vectors are $w/K$ and the two horizontal feet divided by $K$. The test at an actual occurrence in an intermediate block passes by the reserved last block. Take $9K/p\le\xi/4$. Relative to the three recorded vectors of any one edge in the selected block, every transferred witness has errors at most $\xi/2$ on those three quantities.
-
-Apply Section 7.1 with starting height $r$ and $A=(M-1)r$. For $H$ the least height in the last block, $r/A=1/(M-1)$ and $A/H\le1/R$. The bound on $1/A$ follows from $r\ge2K$. Consequently fixed sufficiently large multiples of $1+1/\xi$ suffice for $M,R,p$, with $R\ge200K^2$. Equations (27)–(28) and Section 7.2 now exclude the graph. [Lean relation](Voronoi/Rate/High.lean) · [Application](Voronoi/Rate/TallArc.lean)
-
-**Section 10.** Use $`t=|w|`$. Each role's site direction is fixed for a label and the within-role agreement follows already from the boxes at the first block. The bounds (44)–(47) require only these direction boxes, the reserved blocks and actual occurrences in an intermediate block. Thus $`H,p^*`$ and the fixed bounds for $G$ are determined before we choose the cut-free interval. As the witness variable in E.2 use the unit direction $v$ itself, with output $v$. The relation asks for a center with horizontal part $tv$, with $G=Hz/t^2$ in the fixed compact interval, and with a strict win of the edge among the test labels. All these conditions have the required format, and the witness variable lies in the unit ball.
-
-Take $M=2,\ 9/p\le\xi/2$. Now all transferred directions lie within $\xi$ of the direction of one recorded edge in the chosen block. The estimates (48) throughout $`[l,2r]`$ follow by separation from the two reserved blocks. In detail the earlier occurrences give $`|p_k|/t\le B_0/R`$ and hence $`H/t\le2B_0/R`$. The later ones give $`t|u_{k,z}|/H\le B_0/(\theta^2 R)`$ as in (45). Thus $R,p=O(1+1/\xi)$ can be used, with constants depending only on the fixed margins. By (42) it suffices to multiply the required gap in $t$ by $`C/c_0`$ to impose it in diameter order. Section 10.2 now applies with $`t_0=r`$, and Section 10.3 gives the exclusion. [Lean relation](Voronoi/Rate/Polar.lean) · [Application](Voronoi/Rate/MixedArc.lean)
-
-Both tests use $P(q)$ steps. In either case the separation factor is at most $`2^{P(q)}`$, since $a$ is absolute. Gridding a fixed ball to precision $\xi/4$ costs $O((1+1/\xi)^3)$ boxes. Thus all the recorded sequences together cost at most $`2^{P(q)}`$ alternatives. [Lean grid](Voronoi/Rate/Grid.lean) · [Ratios](Voronoi/Rate/Tolerance.lean) · [Both costs](Voronoi/Rate/ArcCost.lean)
-
-### E.4. Counting with a variable graph parameter
-
-We check the dependence for the rest of the proof.
-
-* In Section 3.1 the bound $H$ on the component count is polynomial by E.1, so discarding last occurrences costs $P(q)$ steps. In Section 4 the union of cuts over all edges and pairwise changes is polynomial, by E.1. The frame and sign alphabets are fixed. Keeping many steps of identical type therefore still takes $P(q)$ steps. [Lean angular and lifted costs](Voronoi/Rate/PolarCosts.lean)
-* In Section 5 the local margins, radii, direction tolerances and ratios between successive scales can be fixed independently of $q$. Only the length of the list depends on the number of cuts and comparisons. In particular the close tolerance fixes the separation threshold for the other case before taking the final mesh. The query chart, the two ranges and the small side in Section 8 all use fixed meshes and spatial separation factors. The rank partitions there have disjoint label sets at each rank depth, and the large and small tests are alternatives. [Lean chart](Voronoi/Rate/Chart.lean) · [Ranges and sides](Voronoi/Rate/Sides.lean) · [Height terminal](Voronoi/Rate/HeightCosts.lean)
-* Thus in Sections 6 and 9 the grouping constants, cap on $`d_X/r_X`$, near-axis threshold and thresholds for small and large feet can all be fixed independently of $q$. In particular $\delta$ in Section 10.1 is fixed before $\xi$. The consecutive runs in Section 9 take at most a polynomial number of steps. Indeed, if $a$ flagged steps suffice and $b$ consecutive failures suffice, then $a(b+1)$ steps suffice after the initial one. Both $a,b$ are polynomial by the preceding estimates. The possible flag words, choices of positions and records of all tests together cost at most $`2^{P(q)}`$. For any required ordered gap $`G\le2^{P(q)}`$, partition the dyadic indices modulo $`2+\lceil\log_2\max(1,G)\rceil`$. This costs $P(q)$ classes. The spatial trees always have fixed separation factors. [Lean dyadic bands](Voronoi/Rate/Bands.lean) · [Near](Voronoi/Rate/AxisCosts.lean) · [Away](Voronoi/Rate/AwayCosts.lean) · [Normals](Voronoi/Rate/Normals.lean)
-
-With the halving trees of Section 2, the rest is a direct count. The number of stages is bounded by an absolute constant, and the total number $a$ of payments on a path, including transfers to the next stage, is $P(q)$. The depth $h$ is $O(1+\log n)$. The extra partitions have at most $`2^{P(q)}(1+\log n)`$ parts by the estimates just proved and (23). This also bounds the branching $B$ for (6). Hence copies per pair and graph classes per label are both bounded by
-```math
-                        2^{P(q)}(1+\log n)^{P(q)} .
-```
-For the latter bound use the lists of paid depths, the evidence codes and the rank splits, which have disjoint vertex sets at each rank depth. By (4) and the graph lemma, at most two more factors of $`O(n^{3/q})`$ are needed.
-
-For a positive integer $m=P(q)$, take $\lambda=6/(q(m+1))$. The inequality $1+\log n\le(1+1/\lambda)n^\lambda$ follows from $\lambda\log n\le n^\lambda-1$. Its coefficient raised to power $m$ is at most $`2^{P(q)}`$. Thus the loss per pair in (3) is at most $`2^{P(q)} n^{12/q}`$. We allow $18/q$ in place of $12/q$ below to match the first Lean verification. It uses a different subdivision with a bounded depth depending on $q$, paying a small power of $n$ for a larger number of children. [Lean subdivision](Voronoi/Rate/Subdivide.lean) · [Assembly](Voronoi/Rate/AllFit.lean) · [Numerical factors](Voronoi/Rate/Factor.lean) · [Estimate per pair](Voronoi/Rate/MarkCosts.lean)
-
-Section 1 now gives a generic bound $`2^{P(q)}r^{2+18/q}`$ for each $1\le r\le n$. The transfer lemma and Appendix D cost just an extra factor of $O(1+\log n)$. Apply the same logarithm inequality with $m=1$ to absorb this factor into $`2^{P(q)}n^{18/q}`$. Enlarging one absolute integer $k$ gives, simultaneously for all integers $q\ge1$,
-```math
-                       I(L)\le n^2\,2^{(q+2)^k} n^{36/q}.
-```
-[Lean generic count](Voronoi/Rate/GenericCosts.lean) · [Arbitrary inputs](Voronoi/Rate/FamilyCosts.lean)
-
-Finally set $z=1+\log n,\ c=1/(k+2),\ q=\lceil z^c\rceil$. Since $q+2\le4z^c$ and $ck\le1-c$, the logarithm of the factor above $n^2$ is at most $`(4^k+36)z^{1-c}`$, as claimed. [Lean optimization](Voronoi/Rate/Optimize.lean)
-
-[Appendix F](LOG.pdf) keeps the geometric test sizes fixed and changes how their results are counted. The [further refinement](INTERVALS.pdf) gives explicit exponents for the logarithmic factor.
+Continue with [Appendices A–E](APPENDICES.md) for the graph and drawing arguments, uniformity, generic perturbations, incidence counts and a quantitative refinement.
 
 ## Acknowledgments
 

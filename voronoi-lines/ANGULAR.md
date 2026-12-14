@@ -23,7 +23,7 @@ Here $`C_1`$ may be any fixed constant, by shrinking the tolerances after choosi
 
 Suppose we have edges $ab,cb,cd$ with $`a<c<b<d`$ at a good step. Applying the first consequence to $ab$ with middle label $c$ gives $`H_{cd}\le K H_{ab}`$, since $`p_c^*\le p_b^*\le\delta H_{ab}t`$. Hence $`H_{ab}>K H_{cd}`$ by the second consequence. Applying the first one in reverse to $cd$ and the label $b$ now forces
 ```math
-                          p_b^*>48J\delta H_{cd}t .                     \tag{1}
+                          p_b^*>48J\delta H_{cd}t .                     \qquad\text{(1)}
 ```
 In particular this configuration is impossible when $`p_b^*\le2p_c^*`$. This proves the geometric part of the comparable case.
 
@@ -56,13 +56,13 @@ Indeed $`|p_b-p_c|\ge p_b^*/2`$, the absolute $e$-component of the difference is
 ```
 The two terms on the right before the error are each at most $`a_{cb}g(t)`$. Both coefficients are positive. For $`d_{cb}`$ this follows also from strict order on any good step. At a minimizing step the two estimates give
 ```math
-                         0 < p_b^*\le32\delta w_{cb}<w_{cb}.           \tag{2}
+                         0 < p_b^*\le32\delta w_{cb}\lt w_{cb}.           \qquad\text{(2)}
 ```
 
 On good steps the absence of cancellation from Section 4.1 puts the magnitudes of $`P_{bc},D_{bc}`$ between half and twice the larger terms. In particular
 ```math
  \tfrac14 w_{cb}\omega D_{bc}\le |P_{bc}|\le 4w_{cb}\omega D_{bc},
- \qquad t p_b^*\le 8 |P_{bc}| .                                       \tag{3}
+ \qquad t p_b^*\le 8 |P_{bc}| .                                       \qquad\text{(3)}
 ```
 For the last inequality use the same component argument with the sum of the two absolute terms at most $`2|P_{bc}|`$.
 
@@ -73,14 +73,14 @@ At any one of the tested witnesses $`X=H(V_0+xe)`$, let $`S_i=u_i\cdot X`$ be it
 For $`i<j`$ we have $`D_{ji}/2\le D^X_{ji}\le 2D_{ji}`$ by (12) and the bound on $`|x|`$. Factoring the difference of the two squared stations in the score gives
 ```math
           (F_j(X)-F_i(X))/H=P_{ji}+D^X_{ji}T^X_{ji}+E,\qquad
-                  |E|\le 3\delta t P                                \tag{4}
+                  |E|\le 3\delta t P                                \qquad\text{(4)}
 ```
 whenever $`p_i^*,p_j^*\le P\le\delta Ht`$. Indeed the offset term in the $e$-direction costs at most $`2|x|P`$, and the quadratic offset terms at most $P^2/H$.
 
 At the $cb$ witness use $`P=p_b^*`$. The error in (4) is at most $`|P_{bc}|/2`$ by (3). Thus $`T^{X_{cb}}_{bc}`$ has the sign opposite to $`P_{bc}`$, and
 ```math
  \tfrac1{16}w_{cb}\omega\le |T^{X_{cb}}_{bc}|\le16 w_{cb}\omega,
-             \qquad w_{cb}\le48\delta H_{cb}t .                        \tag{5}
+             \qquad w_{cb}\le48\delta H_{cb}t .                        \qquad\text{(5)}
 ```
 The last bound uses $`|S_i|\le3\delta H_{cb}t`$ for each endpoint by (10). Notice that the **sum** of the stations has a controlled sign even when the individual stations can change sign.
 
@@ -90,13 +90,13 @@ The last bound uses $`|S_i|\le3\delta H_{cb}t`$ for each endpoint by (10). Notic
 
 At a good step with the configuration of (1), equations (1), (2) and (5) imply
 ```math
-                          Jw_{cd}<p_b^*<w_{cb}.                        \tag{6}
+                          Jw_{cd}\lt p_b^*\lt w_{cb}.                        \qquad\text{(6)}
 ```
 For $h\in A$ put $`q(h)=\max_l w_{hl}`$ over its incident edges. Use only incident labels. Each label $i$ is present during the closed interval $`[p_i^*,q(i)]`$, where $`q(i)=p_i^*`$ for $i\in B$. Thus a label in $B$ is present at a single time.
 
 **Exclusion.** Suppose $hl$ is also tested, $h\in A$, and
 ```math
-                  p_h^*\le M w_{cd},\qquad w_{hl}\ge M w_{cb}.          \tag{7}
+                  p_h^*\le M w_{cd},\qquad w_{hl}\ge M w_{cb}.          \qquad\text{(7)}
 ```
 Then $h$ cannot be strictly after $c$ on this good step.
 
@@ -117,7 +117,7 @@ This is impossible. In fact this case already contradicts (6) without using $h$.
 
 * If $`P_{bc}>0`$, then $`T^X_{hc}>T^X_{bc}\ge-16W`$. At $`Y=X_{hl}`$ the common sign gives $`P_{lh}>0`$, so
 ```math
-                      T^Y_{hc}<T^Y_{lh}\le-MW/16 .
+                      T^Y_{hc}\lt T^Y_{lh}\le-MW/16 .
 ```
 The same error bound applies at $Y$ to $h,c$, because $`48\delta H_{hl}t\ge w_{hl}\ge Mw_{cb}>Mp_b^*`$. Compare $h$ with $c$ by (4), first at $Y$ where $h$ wins, then at $X$ where $c$ wins. This gives
 ```math

@@ -51,7 +51,7 @@ We can now test up to 54 edges together. Discard the failed layers of all subset
 
 Keep a positive fraction depending only on $b$ of the edges, or stop if there are already $`O_b(n)`$. We arrange that on a common list of $\Omega(b)$ layers, at each vertex $v$ four fixed reference edges incident to it bracket every retained edge $e$ there in the tournament,
 ```math
-                 g_1<g_2<e<g_3<g_4.
+                 g_1\lt g_2\lt e\lt g_3\lt g_4.
 ```
 To see this, on any list of $t\ge b/240$ layers consider one vertex of degree $d\ge8$. Each five incident edges have a single order on at least $`(t-10C_0)/120\ge t/240`$ layers. Outside at most $`10C_0`$ layers every triple is transitive. Record the four outside edges in order and the list of these layers. There are at most $d^4 2^b$ records for $\binom d5$ sets. Hence one record works for $`\Omega_b(d)`$ middle edges. Apply this at every vertex of the first class, discarding at most $8n$ edges at lower degrees. Keep one common list by pigeonholing the at most $2^b$ choices. Repeat on the second class with the retained graph and that list. References may belong to the original graph. The formal proof finds the two outer and the two inner references in succession. [Lean bracketing](Voronoi/Log/Bracket.lean) · [Counting](Voronoi/Overlap/Batches.lean)
 
@@ -65,7 +65,7 @@ At a successful test including these references, $`z(e)\in I_v`$. For each remai
 
 Classify each overlap at each layer of the common list. If one interval contains the other, record which is smaller, breaking ties arbitrarily. Otherwise exchange roles and reverse the coordinate as needed to write an edge as $uv$ with
 ```math
-      s_u<s_v<t_u<t_v,\qquad S_u\ge S_v,\qquad d_{uv}=t_u-s_v .
+      s_u\lt s_v\lt t_u\lt t_v,\qquad S_u\ge S_v,\qquad d_{uv}=t_u-s_v .
 ```
 Here $`d_{uv}`$ is the overlap length. Call this the crossing case. In the following comparisons all edges have the same roles and reversal, and we work on one successful layer.
 
@@ -73,7 +73,7 @@ Here $`d_{uv}`$ is the overlap length. Call this the crossing case. In the follo
 * If $g=wy$ precedes $f=wv$, then $`z(g)\le s_v`$. Otherwise the first reference at $v$, followed by $g,f$ and the last reference at $y$, gives $v,y,v,y$, since $`t_y>t_w>z(f)`$.
 * If both $e,g$ precede $f$, then $`z(g)\le s_v<z(e)`$. In fact $`z(g)\le s_u`$, since otherwise the first reference at $u$, followed by $g,e,f$, gives $u,w,u,w$. Consequently
 ```math
-                 d_g=t_w-s_y>t_u-s_u=S_u.                            \tag{F1}
+                 d_g=t_w-s_y>t_u-s_u=S_u.                            \qquad\text{(F1)}
 ```
 Indeed $`s_y<z(g)\le s_u`$ and $`t_w>z(f)\ge t_u`$. [Lean meetings](Voronoi/Overlap/Meeting.lean) · [Length inequality](Voronoi/Overlap/Jumps.lean)
 
@@ -156,7 +156,7 @@ For the angular and local arguments we need just **five edges on six labels** an
 ```
 where $a,c,h\in A$ are distinct and $b,j,d\in B$ are distinct. We want the central edge $cb$ to be in the middle at both ends,
 ```math
-                  a<c<h\text{ at }b,\qquad j<b<d\text{ at }c.          \tag{F}
+                  a\lt c\lt h\text{ at }b,\qquad j\lt b\lt d\text{ at }c.          \qquad\text{(F)}
 ```
 **Five-edge lemma.** If no fixed choice satisfies (F) on at least $r/36$ layers, there are at most $2\cdot 2^r$ edges per vertex on average, counting each edge once.
 

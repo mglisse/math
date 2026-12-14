@@ -25,7 +25,7 @@ The idea is to **put a price on each entry of each list**. An expensive interval
 We have a list of $m$ graphs on the same labels. For an interval $I$ of indices let $E(I)$ be the union of the graphs in it. Say a graph has density at most $D$ if its restriction to every vertex set $V$ has at most $`D|V|`$ edges. Our hypothesis, for fixed $b\ge 1$ and $D\ge1$, is that
 ```math
  \bigcap_{j=1}^b E(I_j)\quad\text{has density at most }D
- \quad\text{for all disjoint nonempty intervals } I_1,\ldots,I_b.         \tag{I}
+ \quad\text{for all disjoint nonempty intervals } I_1,\ldots,I_b.         \qquad\text{(I)}
 ```
 Different edges need not occur at the same time within an interval. This freedom will let us use a geometric test on witnesses chosen separately for each pair.
 
@@ -127,7 +127,7 @@ At a leaf the number of choices is at most the number of distinct pairs there. T
 
 As $m\le n^k$ for distinct marks on $n$ labels, taking $\eta$ sufficiently small yields, for fixed $k,b,s$ and every $`\epsilon>0`$,
 ```math
-                m=O_{k,b,s,\epsilon}\big(PD^{k-2}(1+\log n)^\epsilon\big).     \tag{II}
+                m=O_{k,b,s,\epsilon}\big(PD^{k-2}(1+\log n)^\epsilon\big).     \qquad\text{(II)}
 ```
 The case of no marks is immediate. The Lean proof takes a common bound for $H/P$ and $K$, sufficient here since all our density bounds are smaller than every positive power of $1+\log n$. It uses the same [recovery lemma](Voronoi/Exponent/Storage.lean) as the exponent proof.
 

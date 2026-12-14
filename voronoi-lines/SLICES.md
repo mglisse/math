@@ -41,11 +41,11 @@ If its endpoints on $a,b$ lie strictly to the left and right respectively, the c
 **Local rules.** For any fixed set of at most six edges, all but an absolute constant number of layers satisfy the following two rules for the indicated pairs in the set. All orders and signs in a rule are on that layer.
 ```math
 \begin{array}{lll}
- a<c<d<b,\quad ab,cd\in E &\Longrightarrow&
+ a\lt c\lt d\lt b,\quad ab,cd\in E &\Longrightarrow&
                  \sigma_{ab}(c)=\sigma_{ab}(d),\\[2pt]
- a<c<b<d,\quad ab,cd\in E &\Longrightarrow&
+ a\lt c\lt b\lt d,\quad ab,cd\in E &\Longrightarrow&
                  \sigma_{ab}(c)=-\sigma_{cd}(b).
-\end{array}                                                       \tag{S}
+\end{array}                                                       \qquad\text{(S)}
 ```
 Here the edges in a rule are independent. In the first rule one interval contains the other. In the second the two intervals interleave.
 
@@ -79,12 +79,12 @@ Thus we use just one sign of the edge in its new orientation.
 
 **Length inequality.** Suppose
 ```math
-                  u<w<v<y,\qquad
+                  u\lt w\lt v\lt y,\qquad
                   f=wv,\quad e=uv,\quad g=uy
 ```
 are remaining edges, so $`d_f<d_e<d_g`$. Suppose (S) holds on these edges and their references and $\tau(e)=\tau(g)$. Then
 ```math
-                                d_g>S_w.                             \tag{J}
+                                d_g>S_w.                             \qquad\text{(J)}
 ```
 
 **Proof.** Write $tv,ay,wz$ for the references at $v,y,w$. Thus $`t<u,\ a<u`$. If $`S_w\ge d_g`$, then $`z>y`$, since $`w>u`$. Apply (S) as follows.
@@ -105,7 +105,7 @@ The first line uses the intervals of $uv,wv$ inside $ay$. The second uses the tw
 Let $b$ be the number of remaining layers, a fixed sufficiently large integer. At every layer orient each edge as above, reversing the axis if necessary so that the vertex of greater reach is on the left. Break equalities by keeping the original orientation. For this orientation record the reversal bit and $\tau(uv)$. Use
 ```math
                   A=\frac{S_u}{d_{uv}},\qquad B=\frac{S_v}{d_{uv}},
-                  \qquad 1<B\le A .
+                  \qquad 1\lt B\le A .
 ```
 Record the alternative $`A<2`$. For $A\ge2$ take the power of two $a$ such that $`2^a\le A<2^{2a}`$, and record $a$ and whether $`B\ge2^{a/2}`$.
 

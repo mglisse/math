@@ -12,7 +12,7 @@ We do not assume general position. The issue here is what happens when many line
 
 Fix $`\epsilon>0`$ and put $`D=C_\epsilon(1+\log n)^{2+\epsilon}`$ with a sufficiently large constant. The generic bound for every input size $r\le n$ is $D r^2$ by [Section 7 of the interval count](INTERVALS.md#7-a-bound-for-the-full-diagram). By Section 12 and Appendix D of the main paper, we need only show
 ```math
-                  \sum_x m(x)=O(Dn^2)                                  \tag{1}
+                  \sum_x m(x)=O(Dn^2)                                  \qquad\text{(1)}
 ```
 over noncontinuing positive ties with at least three singleton feet, where $m(x)$ is the number of winners at $x$. A foot is the orthogonal projection of the center onto a winning line. A singleton foot belongs to just one winner. A tie is continuing if all the winners still agree on a whole short arc through $x$ of the equality curve of three labels with different feet. All sums can first be taken over arbitrary finite selections of points. This avoids any finiteness assumption in using (1).
 

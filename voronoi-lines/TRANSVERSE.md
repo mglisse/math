@@ -42,7 +42,7 @@ The constants are independent of any further increase in the bound required on $
 **Transversality.** For any tested pair $i,j$ and unit vectors $U,V$ in the cap,
 ```math
               |U-V|\lesssim
-              |u_i\cdot U|+|u_j\cdot U|+|u_i\cdot V|+|u_j\cdot V|.    \tag{T1}
+              |u_i\cdot U|+|u_j\cdot U|+|u_i\cdot V|+|u_j\cdot V|.    \qquad\text{(T1)}
 ```
 Indeed $U+V,U-V$ are perpendicular and $`|U+V|\ge1`$. If the right side were smaller than $`\tau |U-V|/4`$, the two line directions would have very small components along both normalized vectors. To see the constant, let $e$ complete this frame and let $`b_k`$ be the sum of the two absolute components for $`u_k`$. Then $`|u_k\cdot e|\ge 1-b_k`$. Expanding the scalar product gives $`|u_i\cdot u_j|\ge1-b_i-2b_j`$, and $`b_k|U-V|\le 2(|u_k\cdot U|+|u_k\cdot V|)`$. This proves (T1).
 
@@ -64,7 +64,7 @@ Here and below the reserved first step is omitted. Put $`\Delta=|U-V|`$. Let $i$
 Add the reverse comparison at $Y$ to get
 ```math
             L_X |u_k\cdot U|^2+L_Y |u_i\cdot V|^2
-                 \le 50000(m_X+m_Y)+4E\Delta .                         \tag{T2}
+                 \le 50000(m_X+m_Y)+4E\Delta .                         \qquad\text{(T2)}
 ```
 Use (T1) for the pair at $Y$. Its two projections on $V$ are $`O(a_Y)`$. The first term of (T2) now gives
 ```math

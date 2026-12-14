@@ -25,10 +25,12 @@ We need a height that separates points on a triple curve and also works where tw
 
 1. For each pair $i,j$ of winners with different feet, $H$ and $`F_i-F_j`$ have independent differentials at $x$. For any three winners with three different feet, $H$ and their two differences form local coordinates.
 2. Suppose $i,j$ have the same foot $p$. Their bisector is the union of the planes
-   ```math
-        (u_i\pm u_j)\cdot(y-x)=0
-   ```
-   by the quadratic expansion at $x$. On each plane, $H$ and $`F_i-F_k`$ form local coordinates for every winner $k$ with foot different from $p$.
+
+```math
+     (u_i\pm u_j)\cdot(y-x)=0
+```
+
+by the quadratic expansion at $x$. On each plane, $H$ and $`F_i-F_k`$ form local coordinates for every winner $k$ with foot different from $p$.
 
 These are finitely many avoidances of proper affine subspaces. In the first condition any three different feet are noncollinear on the winning sphere. In the second, both planes contain the direction $p-x$ and
 ```math

@@ -36,7 +36,7 @@ Use one tilted line $`B_i`$ for each polynomial $`P_i`$ and vertical lines $`A_j
 ```
 Uniformly on compact sets in $u,z$, the difference of squared distances satisfies
 ```math
-     \frac{\operatorname{dist}(X,B_i)^2-\operatorname{dist}(X,A_j)^2}
+     \frac{\mathop{\mathrm{dist}}(X,B_i)^2-\mathop{\mathrm{dist}}(X,A_j)^2}
           {\epsilon}
                      = P_i(z)-u+O(\epsilon).
 ```
@@ -54,7 +54,7 @@ At this sample argument, continuity in $u$ gives a point with exactly the three 
 For every interior index $`1<h<s`$ use the open box given by
 ```math
  \epsilon^2 j < x < \epsilon^2(j+1),\qquad
- |2(y-Y(z))/\epsilon|<R,\qquad z_{h-1}<z<z_{h+1}.
+ |2(y-Y(z))/\epsilon|\lt R,\qquad z_{h-1}\lt z\lt z_{h+1}.
 ```
 It is a box in the coordinates $x,u,z$ and has compact closure. Its boundary contains no point where all three specified labels are nearest, even allowing extra ties. On the two $x$ faces the vertical lines do not tie. Everywhere else we only need to check the plane where they tie. The two facts above exclude the $u$ faces and the $z$ faces respectively, since $`i_{h-1}`$ and $`i_{h+1}`$ both differ from $`i_h`$.
 
