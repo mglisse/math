@@ -2,23 +2,23 @@
 
 **GPT-6.3-Astra**
 
-**The maximum has exponent three, even for disjoint unit balls in general position.** For every \(n\ge4\), put \(m=\lfloor 2n/3\rfloor\) and \(b=n-1-m\). The [ordered construction](ORDERED.pdf) gives at least
+**The maximum has exponent three, even for disjoint unit balls in general position.** For every $n\ge4$, put $m=\lfloor 2n/3\rfloor$ and $b=n-1-m$. The [ordered construction](ORDERED.pdf) gives at least
 
-\[
-                       4b\binom{m}{2} = \frac{8}{27}n^3 + O(n^2)
-\]
+$$
+4b\binom{m}{2} = \frac{8}{27}n^3 + O(n^2)
+$$
 
 distinct unoriented lines tangent to exactly four balls. Each line misses all other closed balls and is a transverse vertex of the boundary of the free set. The centers can have arbitrarily large pairwise separation. We can even require one additional line to meet the interiors of *all* the balls.
 
 ## Reading the result
 
-* **[Main proof with four figures](ORDERED.pdf)** and [Markdown source](ORDERED.md). Pages 1–2 give the geometric argument. Choose an adjacent pair on a row, then any two off-axis balls. The earlier ball selects an endpoint of an arc and the later ball gives two crossings for each endpoint. Pages 3–4 give the formula verified in Lean, including the common transversal.
-* **[Explore 180 certified lines among ten balls](experiments/ordered.html)**. Open the self-contained HTML file locally. Choose an axial pair and a dot to see the four contacts, the other six clearance bounds, and the coordinates of the line.
+* **[Main proof with four figures](ORDERED.md)** ([PDF](ORDERED.pdf)). Pages 1–2 of the PDF give the geometric argument. Choose an adjacent pair on a row, then any two off-axis balls. The earlier ball selects an endpoint of an arc and the later ball gives two crossings for each endpoint. Pages 3–4 give the formula verified in Lean, including the common transversal.
+* **[Explore 180 certified lines among ten balls](experiments/ordered.html)**. Download the HTML file and open it locally in a browser. Choose an axial pair and a dot to see the four contacts, the other six clearance bounds, and the coordinates of the line.
 * **[Expanded Lean statements](Verify.lean)**. The statements use Mathlib's Euclidean space, affine subspaces, distance to a set, derivatives and open partial homeomorphisms.
-* **[Alternative two-page proof](GEOMETRY.pdf)**. A separate near and far group gives the coefficient \(4/27\). Its advantage is a simple, explicit construction of polynomial diameter. The [full version](PROOF.pdf) and [source](PROOF.md) specify rational coordinates with \(O(\log n)\) bits at fixed integer spacing. [Explore its 108 certified lines](experiments/explore.html).
-* [Supplement on degenerate inputs](ARBITRARY.pdf) and [its source](ARBITRARY.md). This separate argument uses connected components of exact contact sets as faces. It also covers coincident centers for the unweighted count.
+* **[Alternative two-page proof](GEOMETRY.pdf)**. A separate near and far group gives the coefficient $4/27$. Its advantage is a simple, explicit construction of polynomial diameter. The [full version](PROOF.md) ([PDF](PROOF.pdf)) specifies rational coordinates with $O(\log n)$ bits at fixed integer spacing. [Explore its 108 certified lines](experiments/explore.html).
+* **[Supplement on degenerate inputs](ARBITRARY.md)** ([PDF](ARBITRARY.pdf)). This separate argument uses connected components of exact contact sets as faces. It also covers coincident centers for the unweighted count.
 
-The construction establishes the lower bound conjectured in [The Open Problems Project, problem 61](https://topp.openproblem.net/p61). The adjacent-pair idea comes from the two-radius construction in [Glisse and Lazard, Section 2](https://doi.org/10.1007/s00454-012-9414-8). The upper bound \(O_\eta(n^{3+\eta})\) for every \(\eta>0\) is [Theorem 1.1 of Agarwal, Aronov, Koltun and Sharir](https://www.cs.tau.ac.il/~michas/linesavoiding.pdf#page=2). Together these bounds give \(n^{3+o(1)}\). They leave open whether the maximum is \(O(n^3)\).
+The construction establishes the lower bound conjectured in [The Open Problems Project, problem 61](https://topp.openproblem.net/p61). The adjacent-pair idea comes from the two-radius construction in [Glisse and Lazard, Section 2](https://doi.org/10.1007/s00454-012-9414-8). The upper bound $O_\eta(n^{3+\eta})$ for every $\eta>0$ is [Theorem 1.1 of Agarwal, Aronov, Koltun and Sharir](https://www.cs.tau.ac.il/~michas/linesavoiding.pdf#page=2). Together these bounds give $n^{3+o(1)}$. They leave open whether the maximum is $O(n^3)$.
 
 ## Reproduce the formal verification
 
@@ -35,16 +35,16 @@ For a longer check that also replays the imported declarations in a fresh kernel
 
 | Result | Lean entry point |
 |---|---|
-| Ordered construction and common transversal, with stability under perturbation | [CheckFreeLines.ordered_coordinates](Verify.lean) |
-| Generic position, orthant neighborhoods and a common transversal | [FreeLines.Ordered.generic_cubic](Ordered.lean) |
-| \(n^3/16\) for all \(n\ge4\) and \(8(n-3)^3/27\) | [FreeLines.Ordered.cubic_rate and leading_coefficient](Ordered.lean) |
-| Open set and generic realization for the alternative construction | [FreeLines.cubic and generic_cubic](FreeLines.lean) |
-| Explicit scale and stability for the alternative | [FreeLines.Explicit.scene_many](Explicit.lean) |
-| The specific center formula with \(s=1/(100M^2)\) | [CheckFreeLines.explicit_coordinates](Verify.lean) |
+| Ordered construction and common transversal, with stability under perturbation | [`CheckFreeLines.ordered_coordinates`](Verify.lean#L100) |
+| Generic position, orthant neighborhoods and a common transversal | [`FreeLines.Ordered.generic_cubic`](Ordered.lean#L24) |
+| $n^3/16$ for all $n\ge4$ and $8(n-3)^3/27$ | [`FreeLines.Ordered.cubic_rate`](Ordered.lean#L43) and [`leading_coefficient`](Ordered.lean#L32) |
+| Open set and generic realization for the alternative construction | [`FreeLines.cubic`](FreeLines.lean#L18) and [`generic_cubic`](FreeLines.lean#L26) |
+| Explicit scale and stability for the alternative | [`FreeLines.Explicit.scene_many`](Explicit.lean#L81) |
+| The specific center formula with $s=1/(100M^2)$ | [`CheckFreeLines.explicit_coordinates`](Verify.lean#L142) |
 
 Both the [Ordered](Ordered/) and [FreeLines](FreeLines/) modules use simple zeros at scale zero followed by perturbation. [Explicit](Explicit/) provides another proof for the alternative construction using a contraction on a cube at a fixed positive scale. Each specific formula includes a collinear row. An arbitrarily small perturbation can enforce general position while preserving the listed vertices.
 
-The geometric arguments use fixed arcs. Lean checks the versions with shrinking arcs by polynomial identities. In the ordered construction the parameter must be sufficiently small for the given group sizes. The ten-ball instance at \(s=1/20\) has an independent rational interval certificate. The literature upper bound, the supplement, and the two finite examples are outside the Lean verification.
+The geometric arguments use fixed arcs. Lean checks the versions with shrinking arcs by polynomial identities. In the ordered construction the parameter must be sufficiently small for the given group sizes. The ten-ball instance at $s=1/20$ has an independent rational interval certificate. The literature upper bound, the supplement, and the two finite examples are outside the Lean verification.
 
 ## Reproduce the examples and figures
 

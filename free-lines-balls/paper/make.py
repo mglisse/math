@@ -23,8 +23,19 @@ EDITIONS = {
 
 
 def latex(text):
+    # Short equations stacked for narrow screens fit side by side in print.
+    text = re.sub(r"\\begin{gathered}\n(.*?)\n\\end{gathered}",
+                  lambda m: m[1].replace(r"\\", r"\qquad"), text, flags=re.S)
+    # Pandoc's Markdown reader accepts the raw TeX used for the figures.
+    # Translate GitHub's protected math spans and fences to dollar math for it.
+    text = re.sub(r"\$`([^`\n]+)`\$", r"$\1$", text)
+    text = re.sub(r"^```math\n(.*?)\n```$", r"$$\n\1\n$$", text, flags=re.M | re.S)
+    # GitHub needs isolated displays. In print keep the surrounding prose
+    # in the same paragraph, respecting headings and the end of a list.
+    text = re.sub(r"\n\n(?= *\$\$\n)", "\n", text)
+    text = re.sub(r"\n\$\$\n\n(?=\w)", "\n$$\n", text)
     return subprocess.run(
-        ["pandoc", "-f", "markdown+tex_math_single_backslash", "-t", "latex", "--wrap=none"],
+        ["pandoc", "-f", "markdown+tex_math_dollars", "-t", "latex", "--wrap=none"],
         input=text, capture_output=True, text=True, check=True
     ).stdout.strip()
 

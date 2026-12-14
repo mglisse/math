@@ -59,10 +59,10 @@ A line is \emph{free} if it meets no open obstacle ball. We count faces of all d
 \textbf{Theorem.} For positive integers \(a,b,c\) and any \(D>2\), there is a nonempty open set of configurations of \(a+b+1+c\) unit balls, with all center distances greater than \(D\), having at least \(4abc\) distinct free lines tangent to exactly four balls. The tangencies at each of these lines are transverse.
 
 For \(n\ge4\), take \(a,b,c\) as equal as possible with sum \(n-1\). Even for disjoint balls in general position this gives at least \[
-  4\left\lfloor\frac{n-1}3\right\rfloor
-   \left\lfloor\frac n3\right\rfloor
-   \left\lfloor\frac{n+1}3\right\rfloor
-   = \frac{4}{27}n^3+O(n^2)
+4\left\lfloor\frac{n-1}3\right\rfloor
+ \left\lfloor\frac n3\right\rfloor
+ \left\lfloor\frac{n+1}3\right\rfloor
+ = \frac{4}{27}n^3+O(n^2)
 \] vertices. This proves the \(\Omega(n^3)\) lower bound conjectured in \href{https://topp.openproblem.net/p61}{The Open Problems Project, Problem 61}. \href{https://www.cs.tau.ac.il/~michas/linesavoiding.pdf\#page=2}{Theorem 1.1 of Agarwal, Aronov, Koltun and Sharir} gives an \(O_\eta(n^{3+\eta})\) upper bound for every \(\eta>0\). Thus the maximum complexity is \(n^{3+o(1)}\), with or without disjointness.
 
 \subsection{Three independent choices}\label{three-independent-choices}
@@ -84,23 +84,23 @@ Choose \(a\) disjoint closed subarcs of positive length inside that arc. For sub
 \subsection{From planar crossings to lines in space}\label{from-planar-crossings-to-lines-in-space}
 
 Fix \(B_k,B_{k+1}\) at stations \(m\pm d\) with \(d=L/2\). Put \(\varepsilon=1/H\) and consider lines \[
- \ell(x)=\big(x,\ r n_\theta+(g+\varepsilon v(x-m))\tau_\theta\big).
+\ell(x)=\big(x,\ r n_\theta+(g+\varepsilon v(x-m))\tau_\theta\big).
 \] For \(\varepsilon,v>0\) the slope determines \(\theta,v\) locally, and the point at \(x=m\) determines \(r,g\). For a center \(P=(X,p)\) the squared distance to the line minus one is \[
- F_P=(r-n_\theta\cdot p)^2+
-      \frac{(g+\varepsilon v(X-m)-\tau_\theta\cdot p)^2}{1+\varepsilon^2 v^2}-1 .
+F_P=(r-n_\theta\cdot p)^2+
+     \frac{(g+\varepsilon v(X-m)-\tau_\theta\cdot p)^2}{1+\varepsilon^2 v^2}-1 .
 \] The \(n_\theta\) component is constant. The second term is a squared planar distance.
 
 \textbf{The axial pair.} The equations for this pair are \(r^2+(g\pm\varepsilon v d)^2/(1+\varepsilon^2v^2)=1\). Take \[
- g=0,\qquad r=\sqrt{1-\frac{\varepsilon^2v^2d^2}{1+\varepsilon^2v^2}} .
+g=0,\qquad r=\sqrt{1-\frac{\varepsilon^2v^2d^2}{1+\varepsilon^2v^2}} .
 \] For small positive \(\varepsilon\) and bounded positive \(v\) the Jacobian in \(r,g\) has determinant of magnitude \(8r\varepsilon v d/(1+\varepsilon^2 v^2)>0\). At any axial station \(X\) we have \[
- F_{(X,0)}=\frac{\varepsilon^2v^2}{1+\varepsilon^2v^2}(X-m+d)(X-m-d).
+F_{(X,0)}=\frac{\varepsilon^2v^2}{1+\varepsilon^2v^2}(X-m+d)(X-m-d).
 \] Every other axial ball is missed strictly because no station lies between the chosen two.
 
 \illustration{.76}{axial}{\textbf{Figure 3.} Axial excess at \(X=Lh\), up to a positive factor. Any skipped ball would block the line.}
 
 \textbf{The two ends.} Substitute \(g,r\) above. The remaining expressions extend smoothly to \(\varepsilon=0\), since for a far ball \(\varepsilon(X-m)=1-\varepsilon m\). Their limiting values are \[
- F_{A_i}\longrightarrow |n_\theta-a_i|^2-1,\qquad
- F_{C_j}\longrightarrow |n_\theta+v\tau_\theta-c_j|^2-1 .
+F_{A_i}\longrightarrow |n_\theta-a_i|^2-1,\qquad
+F_{C_j}\longrightarrow |n_\theta+v\tau_\theta-c_j|^2-1 .
 \] For each of the two arc endpoints of \(A_i\), the ray gives two choices of \(v\) for \(C_j\). The limiting Jacobian in \(\theta,v\) is triangular with nonzero diagonal, since both planar crossings are transverse. The other near and far inequalities are strict by disjointness of the subarcs and of the far disks.
 
 The implicit function theorem preserves all four simple roots and the strict inequalities for sufficiently large \(H\). Including the two independent axial equations gives rank four. Choose a single \(H>Lb+D\) large enough for all triples. Separation along \(x\) or \(z\) gives center distances above \(D\). Different triples \((i,k,j)\) give different contact sets, proving the count \(4abc\).
