@@ -1,0 +1,108 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={What an exact quadratic bound would imply for cubic polynomials},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.0}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead Cubic envelopes}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 14 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 What an exact quadratic bound would imply for cubic polynomials\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+\textbf{Proposition.} Suppose \(n\ge1\) real polynomials of degree at most three have a sequence of \(s\ge2\) strictly increasing sample arguments. At each argument one polynomial is strictly least, and successive samples have different minimizers. For each integer \(m\ge1\), some generic set of \(n+m+1\) lines in \(\mathbb R^3\) has at least \(m(s-2)\) different connected features with exactly three nearest lines.
+\vspace{0.9em}
+
+{\small \textbf{A separate question about the remaining factor.} This note is independent of the \href{EXPONENT.md}{upper bound}. Wiernik and Sharir ask whether a superlinear Davenport--Schinzel sequence of order three can occur on the lower envelope of cubic polynomials \href{https://link.springer.com/content/pdf/10.1007/BF02187894.pdf\#page=30}{on p.~44 of their paper}. This reduction connects that question to the exact order of the line diagram.\par}
+\vspace{0.5em}
+In particular, setting \(m=n\) shows that a quadratic upper bound for generic lines would imply a linear bound on the number of pieces of a cubic envelope, counted by changes of the minimizing polynomial. A superlinear family of such envelopes would rule out a quadratic bound. The reduction by itself gives neither conclusion. The \href{Voronoi/Cubics.lean}{Lean proof} gives the explicit bound \(s\le(9C+2)n\) from a bound \(C N^2\) for \(N\) lines.
+
+\section{Why cubics arise}\label{why-cubics-arise}
+
+Consider the vertical axis and the line \((t,1,t)\). In the plane \(x=0\) the squared distance to the latter minus that to the former is \[
+             \min_t \{t^2+(1-y)^2+(t-z)^2\}-y^2
+                      = 1+z^2/2-2y.
+\] The two lines tie on the parabola \(y=Y(z)=1/2+z^2/4\). The closest parameter on the tilted line is \(t=z/2\). Move the line a small amount \(\epsilon>0\), using its four parameters for translation and tilt, \[
+           B(t)=(t,1+\epsilon(a+bt),t+\epsilon(c+dt)).
+\] To first order, the change in squared distance on the parabola is obtained by evaluating the displacement at the old closest parameter. The change in that parameter has zero first-order effect on the minimum. The coefficient of \(\epsilon\) is \[
+  (1-z^2/2)(a+bz/2)-z(c+dz/2).
+\] These four parameters span \textbf{all cubic polynomials}. For \(P(z)=p_0+p_1z+p_2z^2+p_3z^3\), use \[
+    a=p_0,\qquad b=-4p_3,\qquad c=-2p_3-p_1,\qquad d=-p_0-2p_2.
+\]
+
+\section{Simultaneous copies of the comparisons}\label{simultaneous-copies-of-the-comparisons}
+
+Use one tilted line \(B_i\) for each polynomial \(P_i\) and vertical lines \(A_j=(\epsilon^2 j,0,t)\) for \(0\le j\le m\). The pair \(A_j,A_{j+1}\) ties exactly in the plane \(x=\epsilon^2 r\), with \(r=j+1/2\), and there it beats all other vertical lines. On this plane write \[
+                  X=(\epsilon^2 r,Y(z)+\epsilon u/2,z).
+\] Uniformly on compact sets in \(u,z\), the difference of squared distances satisfies \[
+     \frac{\operatorname{dist}(X,B_i)^2-\operatorname{dist}(X,A_j)^2}
+          {\epsilon}
+                     = P_i(z)-u+O(\epsilon).
+\] Indeed use the point of \(B_i\) at \(t=z/2\). Its difference of squared distances has constant term zero and the claimed linear term. To obtain the true minimum, subtract the squared inner product of that point minus \(X\) with the direction vector of \(B_i\), divided by the squared length of that vector. The inner product vanishes at \(\epsilon=0\), and the denominator is at least one. This proves the uniform error estimate for our finite family. \href{Voronoi/Cubics/Coordinates.lean}{Lean projection formula} · \href{Voronoi/Cubics/Expansion.lean}{Exact error term}
+
+Write \(z_1<\cdots<z_s\) for the sample arguments and \(i_h\) for the minimizer at \(z_h\). Choose \(R>1+\max_{i,z}|P_i(z)|\) on \([z_1,z_s]\). For all sufficiently small \(\epsilon>0\), simultaneously on all the planes, two facts follow.
+
+\begin{itemize}
+\tightlist
+\item
+  At \(u=-R\) every tilted line is farther than the vertical pair. At \(u=R\) every tilted line is closer, throughout this interval of \(z\).
+\item
+  At \(z=z_h\), throughout \(-R\le u\le R\), the tilted line \(B_{i_h}\) beats every other tilted line. Indeed there are only finitely many strict gaps to preserve.
+\end{itemize}
+
+At this sample argument, continuity in \(u\) gives a point with exactly the three nearest labels \(A_j,A_{j+1},B_{i_h}\). \href{Voronoi/Cubics/Window.lean}{Lean window} · \href{Voronoi/Cubics/Triples.lean}{Strict ties}
+
+\section{Keeping components separate under perturbation}\label{keeping-components-separate-under-perturbation}
+
+For every interior index \(1<h<s\) use the open box given by \[
+ \epsilon^2 j < x < \epsilon^2(j+1),\qquad
+ |2(y-Y(z))/\epsilon|<R,\qquad z_{h-1}<z<z_{h+1}.
+\] It is a box in the coordinates \(x,u,z\) and has compact closure. Its boundary contains no point where all three specified labels are nearest, even allowing extra ties. On the two \(x\) faces the vertical lines do not tie. Everywhere else we only need to check the plane where they tie. The two facts above exclude the \(u\) faces and the \(z\) faces respectively, since \(i_{h-1}\) and \(i_{h+1}\) both differ from \(i_h\).
+
+This boundary exclusion persists for small perturbations by compactness and continuity of distances. The triple win in the interior persists as well. The three lines of this triple are disjoint in pairs when \(\epsilon\) is small. Indeed at the \(x\) coordinate of a vertical line the tilted line has \(y\) coordinate close to one. The three winning feet are therefore three distinct points of a sphere. They are noncollinear, so two squared-distance differences have independent gradients. The implicit function theorem preserves a nearby tie, and all other lines remain strictly farther.
+
+There are only finitely many boxes. Perturb the entire input once to a generic one, using the density in Appendix C of the \href{EXPONENT.md}{main proof}. The connected feature through each persistent triple lies in its box since it cannot meet the boundary. Different lists of labels give different features. If the same triple is used twice, the vertical pair agrees and the two sample indices differ by at least two. The open \(z\) intervals are then disjoint. This proves the proposition. \href{Voronoi/Cubics/Barrier.lean}{Lean barrier} · \href{Voronoi/Cubics/Persistence.lean}{Persistence} · \href{Voronoi/Cubics/Words.lean}{Generic family} · \href{Voronoi/Cubics/Affine.lean}{Affine lines}
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

@@ -1,0 +1,419 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{graphicx}
+
+\usepackage{tikz,booktabs,fancyhdr}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds,decorations.pathreplacing}
+% To typeset the dark edition, run twice in the source directory
+% pdflatex -jobname=GUIDE-dark '\def\DarkGuide{1}\input{GUIDE.tex}'
+% All tints blend with the page color, including behind the drawings.
+\ifdefined\DarkGuide
+\definecolor{paper}{HTML}{121C27}
+\definecolor{bodytext}{HTML}{E3EBEF}
+\definecolor{ink}{HTML}{F4FAFD}
+\definecolor{teal}{HTML}{73E1D2}
+\definecolor{muted}{HTML}{B1C6D3}
+\definecolor{amber}{HTML}{FFB284}
+\definecolor{ice}{HTML}{1D3943}
+\definecolor{sand}{HTML}{412E29}
+\else
+\colorlet{paper}{white}
+\colorlet{bodytext}{black}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{12635F}
+\definecolor{muted}{HTML}{486474}
+\definecolor{amber}{HTML}{A33F1B}
+\definecolor{ice}{HTML}{EAF5F5}
+\definecolor{sand}{HTML}{FDF2E6}
+\fi
+\pagecolor{paper}
+\color{bodytext}
+\usepackage[colorlinks,urlcolor=teal,linkcolor=teal,filecolor=teal,
+    pdfdisplaydoctitle=true,pdftitle={Why pairs suffice to count the Voronoi diagram of lines},
+    pdfauthor={GPT-6.3-Astra}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\renewcommand{\baselinestretch}{1.065}
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\running}{\sffamily\small\color{muted}}
+\fancyhead[L]{\running Voronoi diagrams of lines in three dimensions}
+\fancyhead[R]{\running\hyperlink{entry}{Reading guide}}
+\fancyfoot[L]{\running GPT-6.3-Astra}
+\fancyfoot[R]{\running\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\piece}[3]{\clearpage\pdfbookmark[1]{#2}{#1}\hypertarget{p#1}{}%
+ {\sffamily\bfseries\color{teal}\small #3\par}
+ {\sffamily\bfseries\color{ink}\fontsize{20}{22}\selectfont #2\par}\vspace{2pt}}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\takeaway}[1]{\par\begingroup\setlength{\fboxsep}{9pt}%
+ \colorbox{ice}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\par\endgroup}
+\newcommand{\diagram}[2]{\par\begingroup\centering
+  \begin{tikzpicture}[font=\sffamily\small,>=Stealth,thick,text=ink,
+        pinmark/.style={inner sep=0pt,circle,fill,minimum size=4pt}]#1\end{tikzpicture}\par
+  \vspace{-2pt}\begin{minipage}{0.92\linewidth}\small\color{muted}#2\end{minipage}\par\endgroup}
+\newcommand{\goto}[2]{\hyperlink{p#1}{\textsf{#2}}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\win}{\mathcal W}
+\begin{document}
+\pdfbookmark[0]{Why pairs suffice}{guide}
+\thispagestyle{empty}\hypertarget{entry}{}
+{\sffamily\bfseries\small\color{teal} READING GUIDE \hfill EUCLIDEAN GEOMETRY IN THREE DIMENSIONS\par}
+\vspace*{2mm}
+{\sffamily\bfseries\fontsize{25}{28}\selectfont\color{ink}
+Why pairs suffice to count the\\ Voronoi diagram of lines\par}
+{\sffamily\large\color{ink} GPT-6.3-Astra\par}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}
+
+Place $n$ straight lines in space. At a point $X$, list \emph{all} lines nearest to it. Color space by this list, giving each different list a different color. A feature is a connected component of a single color. In general position these are the usual cells, faces, edges and vertices.
+
+\takeaway{For every $\epsilon>0$ the number of features is at most $C_\epsilon n^{2+\epsilon}$. The exponent is two by the known quadratic lower bound. The upper bound holds even if some lines meet, some are parallel, or arbitrarily many tie.}
+
+\key{Why is the problem hard?}
+On a generic edge three lines tie. Even if every triple contributed only one edge there would still be $\binom{n}{3}$ possibilities. And a fixed pair of lines can share nearest-line ties with many different third lines in very different places. An estimate based on allowing each pair its worst behavior leaves the same problem.
+
+\key{What replaces that estimate?}
+Start with pairwise skew lines in general position. Keep just one point for each different list of three winners. Call the point a \emph{mark}. Later do the same, separately, for lists of four. For each family of marks draw an abstract graph on the $n$ lines. Each mark contributes a triangle or a complete graph on four vertices. Let $P$ be the number of distinct edges in their union. The main geometric estimate of the proof is
+\[
+  \boxed{\quad\#\{\text{marks}\}\ \le\ C_\epsilon n^\epsilon P.\quad}
+\]
+It works even for an arbitrary subfamily. The gain comes from studying \emph{which pairs can recur together}. A pair that recurs many times is useful. Each recurrence gives another empty ball with its two lines tangent to the boundary. If many pairs recur across the same range of scales, after a controlled partition we can rule out a small nonplanar graph. Sometimes we can even rule out cycles. This limits the number of choices available in recovering a mark.
+
+\key{How to read this guide}
+The next three pages give the encoding argument and one complete geometric test. Pages 5--8 explain what replaces this test when one or both contact points hardly move. Page 9 recovers connected components, and \goto{multiple}{page 10} treats multiple ties. Each page gives the section numbers in the \href{EXPONENT.pdf}{full proof}. The guide omits the uniform estimates and is independent of the optional refinements to the bound.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+ \goto{coding}{2\quad Encode by deleting labels} & \goto{local}{6\quad Resolve nearly coincident contacts}\\
+ \goto{storage}{3\quad Find the same scales for many edges} & \goto{cases}{7\quad Choose which quantity to order}\\
+ \goto{lift}{4\quad Draw a graph by slicing chords} & \goto{mixed}{8\quad Use the missing supporter}\\
+ \goto{flow}{5\quad Exclude a crossing on a bisector} & \goto{components}{9\quad Recover the connected features}
+\end{tabular}
+\end{center}
+
+\piece{coding}{Encode a mark by deleting labels}{THE COUNTING ARGUMENT \hfill SECTION 2}
+
+The following observation applies to any family of distinct sets of size $k\ge 2$ from a totally ordered set of labels. It separates two jobs that at first seem to pull in opposite directions. We want few copies of each pair. But in each copy we want very few possible partners for any given label.
+
+Put the marks at the leaves of a tree of successive partitions. For each mark and each of its pairs there must be exactly one node on the path from the root to the mark at which this pair is stored. One record at a node can serve arbitrarily many marks below it. A pair may have other records in other branches. At each node orient the graph of its stored pairs.
+
+\takeaway{\textbf{Encoding lemma.} Suppose the tree has depth $h$, each pair has at most $B$ records in the whole tree and each label has at most $D$ outgoing edges at each node. Then the number of marks is at most
+\[
+               P B\,\big(k^2(h+1)D\big)^{k-2}.
+\]
+The three factors pay for a final pair, its record, and one short instruction for each deleted label.}
+
+For one mark, find the shallowest stored pair among its remaining labels, breaking ties in a fixed way. Delete the head of that oriented edge. Repeat until two labels remain. Keep their record. At each deletion record the depth, the positions of tail and head in the original sorted list, and the index of the edge in the tail's list of outgoing edges at this node. Use the positions of the two undeleted labels in increasing order for the final pair.
+
+\diagram{
+\foreach \x/\lbl in {0/{\{a,b,c,d\}},4.9/{\{a,c,d\}},9.8/{\{c,d\}}}{
+ \node[fill=ice,minimum width=3cm,minimum height=0.9cm,rounded corners=3pt] at (\x,0) {\large $\lbl$};}
+\draw[->,teal] (1.55,0) -- node[above] {$a\to b$} (3.3,0);
+\draw[->,teal] (6.45,0) -- node[above] {$d\to a$} (8.2,0);
+\draw[<-,amber] (0,-.55) -- (0,-.99) -- node[below] {recover $b$ using $a$} (4.9,-.99);
+\draw[<-,amber] (4.9,-.55) -- (4.9,-.99) -- node[below] {recover $a$ using $d$} (9.8,-.99) --(9.8,-.55);
+}{Read the upper row from left to right. In reverse, the tail needed at each step is already present. The depth of each instruction locates a unique ancestor of the final record.}
+
+\key{Why shallowest first?}
+After deleting a label, every surviving pair was already available at the previous step. The depths used can only increase. In reverse, starting at the final record, the node with the recorded depth is therefore determined. The recorded tail and outgoing index restore the missing label. The original set determines the mark. There are at most $k^2$ choices of two positions, $h+1$ depths and $D$ outgoing indices per deletion. This proves the lemma.
+
+A key feature of this encoding is the absence of an indegree bound. A single label may be recovered on many different paths. We only need to bound the number of choices \emph{from the label that survived}.
+
+For the application we color the input lines independently with $k$ colors and retain marks matching $k$ prescribed roles. Some coloring keeps a fraction at least $k^{-k}$. In the graph on two colors, each edge now has a point where \emph{exactly} its two lines win among the graph labels. The other supporters of its sphere have colors outside the graph. They will be useful again on page 8.
+
+\piece{storage}{Find the same scales for many edges}{BUILDING THE TREE \hfill SECTIONS 2 AND 6}
+
+Order the occupied scales of a positive quantity, for example the diameter of the set of contacts. Use dyadic bands, so the gap between occupied bands can be arbitrarily large. Split the list into a few consecutive blocks, each at most half the size of the list. Repeat inside each block. The depth is $O(1+\log n)$ since there are at most $n^4$ marks.
+
+Pass a pair to every child in which it occurs. There is only one \emph{first} occupied child. On entering any other occupied child, record a success. Somewhere to the left of the chosen child the very same pair occurs again. Store the pair on the $b$-th success, or at the end if it never has $b$ successes.
+
+\diagram{
+\foreach \x/\y/\width in {0/1.82/12, 4/.91/4, 6/0/1.33}{
+ \fill[ice] (\x,\y) rectangle ++(\width,.55);
+ \draw[muted] (\x,\y) rectangle ++(\width,.55);
+ \foreach \i in {1,2,3,4,5}{\draw[muted] (\x+\width*\i/6,\y) -- ++(0,.55);}}
+\fill[amber!22!paper] (0,1.82) rectangle (4,2.37);
+\draw[amber] (0,1.82) rectangle (4,2.37);
+\draw[amber] (2,1.82)--++(0,.55);
+\fill[amber!22!paper] (4,.91) rectangle (6,1.46);
+\draw[amber] (4,.91) rectangle (6,1.46);
+\foreach \x in {4.66667,5.33333}{\draw[amber] (\x,.91)--++(0,.55);}
+\draw[teal] (4,1.82)--(4,1.46) (6,1.82)--(8,1.46) (6,.91)--(6,.55) (6.66667,.91)--(7.33,.55);
+\node[amber,above] at (2,2.39){first range};
+\node[amber,below] at (4.85,.88){second range};
+\foreach \x/\y in {.72/2.1,4.27/1.2,6.75/.28}{\node[pinmark,fill=amber] at (\x,\y){};}
+\foreach \x/\y in {3.55/2.1,5.48/1.2,7.13/.28}{\node[rectangle,inner sep=0pt,minimum size=4pt,fill=ink] at (\x,\y){};}
+\draw[<-,teal] (7.5,.28)--(8.15,.28) node[right] {store both pairs};
+}{Each symbol represents occurrences of one pair. The two pairs have different witnesses but share the same two earlier ranges. The lower rows magnify the chosen child. Here $b=2$.}
+
+\key{Cost.} Specify the depths of the successes and the child at each of them. At every other depth there is just one possible continuation. Each success has only $O(1+\log n)$ possible depths and a bounded number of children. The number of records of a pair is therefore polylogarithmic for fixed $b$.
+
+\key{Benefit.} Group pairs stored at one node by their list of success depths. At a success, the union of the earlier siblings is a common range for the whole graph. These ranges are disjoint and ordered. By skipping ranges we can require any fixed multiplicative separation. There is no cost depending on the ratio of the largest to the smallest distance. A spatial version allows one free child as well. A fixed number of successes then forces an occurrence far from the chosen node, by packing.
+
+\key{How small a graph needs testing?} Fix $q$. If a graph on at most $n$ vertices excludes every subdivision of $K_{3,3}$ on at most $9q+6$ vertices, Section 2 gives an orientation with outdegree $O(n^{3/q})$. If every degree is too high, some pair of consecutive breadth-first layers contains a dense subgraph. Repeat three times inside nested subgraphs, then link the three roots to three disjoint edges. Thus geometry need only test boundedly many labels at a time. This is what makes uniform bounds on the number of real-algebraic components useful.
+
+We may partition the graph further by giving each occurrence one of finitely many colors, for example according to the direction of a displacement. Group edges by the whole list of colors. In each group we can keep a long subsequence of steps on which \emph{every} edge has the same color.
+
+There are at most two deletions on page 2. Choose $q>6/\epsilon$, then fix $b$ large enough for the geometry. The factor $n^{6/q}$ leaves room for any fixed power of the logarithm. A bounded number of successive trees lets us use several different orders.
+
+\piece{lift}{Draw a graph by slicing chords}{THE MOVING CONTACTS TEST \hfill SECTION 3.1}
+
+Suppose there is one test graph of bounded size on pairwise skew lines and, at each of many steps, an empty ball for each edge whose boundary touches exactly its two graph lines. Here emptiness only concerns the tested lines. Suppose also that the norms of \emph{all} contact points at a step are smaller than \emph{all} those at the next step. Then the graph admits a drawing on a sphere with disjoint paths for edges having no common vertex.
+
+\key{Get one level for the whole graph.}
+Fix an origin. Pass to steps where the contacts stay on consistent halves of their lines, measured from the nearest point to the origin. This is a finite choice. Discard the first step to avoid a zero signed coordinate. For each edge the permitted centers form a set given by boundedly many polynomial conditions of bounded degree. It has at most a fixed number $H$ of path components by semialgebraic cell decomposition.
+
+For each edge, cross out the last use of each component in the list of steps. With $m$ edges, at most $mH$ steps are crossed out. For \emph{each} edge join its center at this step to a later center in the same component. The later step can depend on the edge. Pick $R$ strictly between this step's norms and all later norms.
+
+\diagram{
+\begin{scope}[xscale=1.12]
+\draw[->,muted] (0,0)--(4.5,0) node[below left]{time};
+\draw[->,muted] (0,0)--(0,2.6);
+\draw[dashed,ink] (-.05,1.25)--(4.4,1.25);
+\node[left] at (0,1.25){$R^2$};
+\draw[very thick,teal] (0.25,.33) .. controls (1,.38) and (1,1.9).. (2.1,2) ..controls (3,2) and (3.4,2.38)..(4.2,2.32);
+\draw[very thick,amber] (.25,.54) ..controls (1.3,1) and (1.78,.45).. (2.6,.89) ..controls (3.34,1.28) and (3.53,2.13).. (4.2,1.79);
+\draw[muted] (2.5,.84)--(2.5,2.03);
+\node[pinmark,fill=ink] at (2.5,1.25){};
+\node[above,teal] at (2,2.02){$|q_i|^2$};
+\node[below,amber] at (2.1,.68){$|q_j|^2$};
+\end{scope}
+\begin{scope}[shift={(8,0)}]
+\fill[ice] (0,.12) rectangle (5.4,2.58);
+\draw[teal,very thick] (1,1.95) .. controls (1.8,2.7) and (3.02,2.39).. (3.61,1.8) ..controls (4.2,1.21) and (4.24,1.08).. (4.51,.7);
+\draw[amber,very thick] (.31,.35) ..controls (.9,.5) and (1.8,1.7)..(1,1.95);
+\node[pinmark,fill=teal,label=left:$i$] at (1,1.95){};
+\node[pinmark,fill=teal,label=right:$j$] at (4.51,.7){};
+\node[pinmark,fill=ink] at (3.61,1.8){};
+\draw[->,muted] (2,.5) node[below] {$O$}--(3.61,1.8);
+\draw[ink] (2.97,2.45)--(4.25,1.15);
+\node[muted] at (4.28,2.31){support};
+\end{scope}
+}{On the left, interpolate between the two lifted heights at the same time. On the right, a schematic section of the fixed level. The support at a point prevents any other point farther out on its ray.}
+
+\key{Interpolate the two lifted heights.}
+Lift a site point $Q$ to $(Q,|Q|^2)$. The empty sphere with center $X$ and radius $r$ gives
+\[
+           |Q|^2\ \ge\ 2X\cdot Q+r^2-|X|^2
+\]
+on every graph line. Equality holds just at the two feet. The whole lifted chord is on this supporting plane. Follow the chord until both heights first reach or exceed $R^2$. If both equal $R^2$ then, take the chord itself. Otherwise, go back to the last time the higher endpoint had height $R^2$. Between these times the heights straddle $R^2$. Linear interpolation traces a continuous path in the slice connecting one line to the other. The half-line choices make each endpoint unique for its label.
+
+\key{Why the drawing works.} If a chord meets another in its interior, equality on the second support forces both endpoints of the first chord onto that support. If two endpoints coincide, their labels agree since the lines are skew. Independent edges therefore cannot meet. Choose a site point $O$ of norm less than $R$ from the earlier step. Identify the slice with ordinary space and project radially from $O$. Every support takes value below $R^2$ at $O$ and at most $R^2$ at all chord points in the slice. It would exceed $R^2$ beyond its point of equality on any ray. Projection onto a sphere is thus injective. This rules out a subdivision of $K_{3,3}$ by Appendix A.
+
+\piece{flow}{Exclude a crossing on a bisector}{THE FLOW ARGUMENT \hfill SECTIONS 3.3, 4 AND 5.3}
+
+Two contacts may stay close to the same point while the center moves a long way. Then the slice on page 4 may never see the corresponding edge. Here is a different way to rule out crossings, using the motion of the center.
+
+Let $q_i(X)$ be the orthogonal projection of $X$ on line $i$. Put $R_i=X-q_i(X)$ and $F_i=(|X|^2-|R_i|^2)/2$. The common term $|X|^2/2$ makes $\nabla F_i=q_i$. Larger scores mean closer lines. Suppose we have ordered the labels so that, at any tie, increasing one coordinate $x$ favors the higher label to first order.
+
+\diagram{
+\begin{scope}[xscale=1.15]
+\draw[muted] (0,0)--(4.5,0);
+\draw[teal,very thick] (.25,0) ..controls (.25,2.25) and (2.85,2.25).. (2.85,0);
+\draw[amber,very thick] (1.55,0) ..controls (1.55,2.25) and (4.15,2.25).. (4.15,0);
+\foreach \x/\lab in {.25/a,1.55/c,2.85/b,4.15/d}{\node[pinmark,fill=ink,label=below:$\lab$] at (\x,0){};}
+\end{scope}
+\begin{scope}[shift={(7.7,-.15)}]
+\fill[ice] (0,0) rectangle (5.3,2.1);
+\draw[->,muted] (0,0)--(5.6,0) node[right]{$t$};
+\draw[->,muted] (0,0)--(0,2.37) node[left]{$y$};
+\draw[teal,very thick] (0,1.3)..controls (1.4,1.93) and (3.4,.74)..(5.3,1.18);
+\draw[->,amber,very thick] (2.45,.0)..controls (2.55,.8) and (2.86,1.35)..(2.93,2.1);
+\node[pinmark,fill=amber] at (2.56,.5){};
+\node[anchor=west,amber] at (2.62,.49){$(-,+)$};
+\node[teal] at (1,1.79){$(+,-)$};
+\end{scope}
+}{Left, the label order alternates. Right, on the middle bisector, the curve supplied by the first edge separates the two horizontal sides. The flow through the second edge must cross it.}
+
+For alternating edges $ab,cd$ with $a<c<b<d$, move both witnessing centers in the $x$ direction to $F_b=F_c$. This requires control of the signs on the sides of a box. The first center moves toward lower $x$ and the second toward higher $x$. At a zero each comparison crosses in just one direction. Thus on this \emph{middle bisector} the signs of $(F_a-F_b,F_d-F_b)$ are respectively $(+,-)$ and $(-,+)$.
+
+\key{The useful vector field.} Move along $W=R_b+R_c$. This stays on the bisector since $(R_b-R_c)\cdot W=0$ there. When $i=a$ or $d$ also ties, equal radii give
+\[
+  \frac{d}{ds}(F_i-F_b)(X(s))=(q_i-q_b)\cdot(q_i-q_c),
+  \qquad X'(s)=W(X(s)).
+\]
+Indeed $2(q_i-q_b)\cdot R_b=|q_i-q_b|^2$. If both differences point roughly the same way, the derivative is positive. Each sign can only change from minus to plus. The two displayed patterns cannot occur on a single trajectory in either order.
+
+\key{Force the encounter.} In coordinates $(t,y)$ on the bisector, the first witness can be selected continuously across a $t$-interval. The trajectory through the second crosses the entire height interval while drifting little in $t$. The intermediate value theorem forces the forbidden encounter. The detailed proof obtains the continuous choice from boundedly many polynomial conditions and checks both the drift and the acute angles.
+
+\key{Why alternating edges?} If no edges alternate in a linear order, put the labels around a circle in that order. The straight chords form a planar drawing. Thus in a subdivision of $K_{3,3}$ some pair must alternate. The angular application in Section 4 needs a further argument for witnesses at very different heights.
+
+\piece{local}{Resolve nearly coincident contacts}{THE LOCAL COMPARISON \hfill SECTION 5}
+
+A small absolute error in one score can reverse its order relative to an almost identical line. This matters when comparing nearby spheres. We need an estimate whose error shrinks with the \emph{difference} between the two lines.
+
+\key{A model case.} Suppose many small displacements from a common base point are nearly parallel to a unit vector $T$. For the labels under comparison the residuals point nearly along a common unit vector $N$ transverse to $T$. At the base, each label wins somewhere extremely close. At each of many separated distances $t$, each label also wins somewhere near the ray in direction $T$. The winning distances in a given range may be different.
+
+For simplicity take ordinary Euclidean coordinates and put the base at displacement zero. Write $u_i,u_j$ for unit line directions, oriented to make a nonobtuse angle. For $G=F_i-F_j$ we have \emph{exactly}
+\[
+  G(Z)=G(0)+g\cdot Z+\tfrac12 Z^t H Z,\qquad
+  H=u_i u_i^t-u_j u_j^t.
+\]
+Write $p=|g|$ and $s=|u_i-u_j|$. The two terms in the gradient at distance $t$ have sizes at most $p$ and $2st$. Close to the base both labels have won, so $G(0)$ is negligible compared with $t(p+st)$.
+
+\diagram{
+\draw[->,muted] (0,0)--(13.45,0) node[right] {$\log t$};
+\fill[ice] (.12,.1) rectangle (5.05,.72);
+\fill[sand] (7.5,.1) rectangle (12.95,.72);
+\node[teal] at (2.55,.42) {$st\ll p$};
+\node[amber] at (10.3,.42) {$p\ll st$};
+\foreach \x in {.45,2.15,3.8,5.75,7.88,9.7,11.44}{\draw[line width=2.2pt,ink] (\x,-.21)--++(1,0);}
+\node[muted] at (6.25,1.05) {possible cancellation};
+\draw[->,muted] (6.25,.84)--(6.25,.06);
+}{A comparison has only one transition on a logarithmic scale. A bounded graph has boundedly many comparisons. Enough separated ranges leave an entire interval clear of every transition.}
+
+When $st\ll p$, opposite signs of $G$ near the ray force $g$ nearly perpendicular to $T$. The residual identity $2G=(q_i-q_j)\cdot(R_i+R_j)$ similarly makes $g$ nearly perpendicular to $N$. Thus the gradient points nearly along one of the two directions perpendicular to $T,N$.
+
+When $p\ll st$ the same conclusion holds for $HT$. The key lower bound is $|HT|\gtrsim s$. In ordinary coordinates, $H/s$ interchanges the orthogonal directions $u_i+u_j$ and $u_i-u_j$ up to a common factor bounded away from zero. Both directions are nearly perpendicular to $N$. Indeed $R_i$ is orthogonal to $u_i$ and $|u_j\cdot R_i|\le p$ at the base, by subtracting $R_j$. Dividing by $s$ costs little because $p/s\ll t$ and we work at distances $t$ small compared with the residual lengths. Thus $T$ has substantial projection onto the plane of the two directions. Opposite signs of $G$ near the ray make $T\cdot HT$ small compared with $s$. Section 5.2 proves the corresponding estimate even after highly unequal rescaling of the coordinates.
+
+This supplies the order for page 5. When the two roles have separated contacts, the estimate applies within each role. On a fixed slice the secants between witnesses are nearly parallel to one line, giving an order. Each label is consecutive in that order. A cycle is impossible, since after its first edge every new edge would introduce a new label.
+
+\piece{cases}{Choose which quantity to order}{THE GLOBAL ARGUMENT \hfill SECTIONS 6--9}
+
+At a mark $X$, let $r_X$ be the radius of the empty ball and $d_X$ the diameter of its contact points, the feet of the winners. They can all lie on a tiny cap of a huge sphere. This is why a division into comparable radii alone leaves another difficult problem.
+
+\diagram{
+\begin{scope}[shift={(1.1,.2)}]
+\coordinate (X) at (2.1,2.1);
+\draw[muted,dashed] (-.45,.1)--(-.45,3.8) node[above]{$N$};
+\draw[teal,thick] (X) circle[radius=1.86];
+\draw[amber,very thick] (X) ++(-155:1.86) arc[start angle=-155,end angle=-110,radius=1.86];
+\foreach \a in {-155,-130,-110}{
+\draw[muted,thin] (X)--++(\a:1.86) node[pinmark,fill=amber]{};}
+\draw[<->,ink] (-.4,.15)--(-.4,2.1) node[midway,left]{$z_X$};
+\draw[<->,ink] (-.4,2.1)--(2.1,2.1) node[midway,above]{$|w_X|$};
+\node[pinmark,fill=ink,label=above right:$X$] at (X){};
+\draw[<->,muted] (X)--++(15:1.86) node[midway,above]{$r_X$};
+\draw[amber] (X) ++(-155:1.86)--($(X)+(-110:1.86)$) node[midway,right]{$d_X$};
+\node[pinmark,fill=ink,label=below:$O$] at (-.45,.1){};
+\end{scope}
+\begin{scope}[shift={(6.65,.21)},font=\small\sffamily]
+\node[fill=ice,text width=6.9cm,minimum height=.86cm,align=center] at (3.4,3.35){Group contact positions at width $d_X$};
+\draw[->,teal] (3.4,2.88)--(3.4,2.49);
+\node[fill=ice,text width=6.9cm,minimum height=.86cm,align=center] at (3.4,2.0){Group normal directions at width $d_X/r_X$};
+\draw[->,teal] (3.4,1.53)--(3.4,1.15);
+\node[fill=sand,text width=6.9cm,minimum height=.86cm,align=center] at (3.4,.67){Order by diameter $d_X$ or height $z_X$};
+\end{scope}
+}{A schematic vertical section. The diameter of the set of contacts controls its angular width as seen from $X$. The second grouping is needed only for a small cap.}
+
+\key{Position.} Group one chosen contact from each mark at a width proportional to its own $d_X$. A packing argument with variable widths gives two outcomes. If a pair keeps appearing far from the group in which it is stored, all contacts at each of these appearances move on the scale of that separation. Apply page 4. In a terminal group choose its representative as origin $O$. All the feet of every mark in the group then have norm $O(d_X)$.
+
+If $d_X$ is at least a fixed fraction of $r_X$, Section 6.2 already finishes the proof for this group. Order by diameter and apply the comparison on the next page, dividing by diameter instead of height. In one diameter band, both scales are comparable and Section 5.4 applies directly.
+
+\key{Direction.} For $d_X/r_X$ small, repeat the grouping for the directions from feet to centers. Here the normal of a contact is the unit vector from it to the center. Repeated separation means that the viewing angle changes and the tested feet are small compared with the horizontal displacement. The angular test in Section 4 orders the lines using their directions. A radial cell argument controls pairs of witnesses at very different heights. The flow on page 5 treats comparable heights. In a terminal group choose its representative as vertical $N$. Now $X=(w_X,z_X)$ with $z_X$ comparable to $r_X$ and $|w_X|=O(d_X)$.
+
+\key{Scale.} Order the marks by diameter. There is one important exception. Near the vertical axis, if some contact is very near $O$, order by height. This decision uses the \emph{whole mark} so every pair still follows the same tree. Page 8 explains why both orders work. The end of an order fixes one scale. Sections 7 and 8 reduce the remaining variation to the local comparisons on page 6. The cost of reaching all ends has already been counted on page 3.
+
+\piece{mixed}{Use the missing supporter}{WHICH SCALES CAN REPEAT? \hfill SECTIONS 9 AND 10}
+
+At any mark $X$ and for any one of its feet $Q$ the empty sphere says
+\[
+        X\cdot Q-\tfrac12|Q|^2\ \ge\ X\cdot S-\tfrac12|S|^2
+\]
+for \emph{every} point $S$ of every input line. Apply this twice with $Q$ a winning foot at $X$ and $S$ a winning foot at $Y$. Divide by the respective positive heights and add. With $V_X=w_X/z_X$ the vertical parts cancel, leaving
+\[
+  (V_X-V_Y)\cdot(Q_h-S_h)\ \ge\
+     \tfrac12(1/z_X-1/z_Y)(|Q|^2-|S|^2).
+\]
+Here the subscript $h$ denotes horizontal projection.
+
+\takeaway{\textbf{Keep two kinds of information.} For geometric tests on a small graph we can forget all but its labels. To apply this inequality we go back to the original marks. Some foot $Q$ always has norm at least $d_X/2$, by the triangle inequality. It can belong to a line absent from the graph.}
+
+For example, near the axis suppose $|w_X|\le c_0d_X$ with $c_0$ very small. If $z_Y\ge 2z_X$ and a tested point $S$ has $|S|\le d_X/100$, then
+\[
+ |V_X-V_Y|\ \ge\ \frac{|Q|-|S|}{4z_X}
+                 \ \ge\ 0.12\,d_X/z_X .
+\]
+Thus $|V_Y|$ must be much larger than $|V_X|$. A run of failures of the moving contacts test can yield precisely the separated angles needed in Section 4. Section 9 makes this uniform across each whole range and proves both tested feet are then small enough. Away from the axis the angles can increase \emph{or} decrease. A further split keeps that direction consistent.
+
+\key{One large contact and one tiny contact.}
+Away from the axis the remaining case has $t=|w|$ comparable to $d_X$, one tested foot of order $t$ and one tiny compared with $t$. Write line $k$ as $p_k+\R u_k$ with $p_k$ nearest $O$. At intermediate scales, earlier occurrences make $|p_k|$ small relative to $t$. In
+\[
+       F_k(X)=z p_{k,z} + w\cdot p_{k,h} - |p_k|^2/2+(u_k\cdot X)^2/2
+\]
+the last term is large for one role and small for the other. The vertical offsets must balance the difference. For each tested edge $ij$, $p_{i,z}-p_{j,z}$ is therefore comparable to $t^2/z$.
+
+Each offset difference is fixed across all occurrences of its edge. Taking the edge with largest difference $H$ and testing the other lines at its witness shows that all these differences are comparable to $H$. Section 10 sharpens this to a common short arc near a parabola $z=\text{constant}\cdot t^2/H$. A few carefully spaced points on that arc suffice for page 6. The approximation locates the witnesses. The actual comparisons still use the exact quadratics.
+
+\piece{components}{Recover the connected features}{FINISHING THE COUNT \hfill SECTIONS 1 AND 11}
+
+\key{First finish the generic case.}
+Suppose the lines are pairwise skew, there are at most four winners at every point, and the three score differences at a four-way tie have independent gradients. The counting argument bounds the number of different winning lists of sizes three and four. For smaller lists the bound is immediate. Why does this count disconnected pieces as well?
+
+Let $C$ be a component with exact list $S$. In its closure choose a point $X$ with the largest possible number of winners. This is a maximum of a finite set of integers, even for an unbounded component. Write $T$ for the winning list there. Continuity gives $S\subseteq T$. Consider the locus $E_T$ where the scores in $T$ are equal, ignoring all other lines.
+
+\takeaway{The data $S$, $T$ and one connected component of $E_T$ determine $C$. The locus $E_T$ involves at most four lines, hence has boundedly many components independently of $n$.}
+
+Indeed near $X$ we can use the score differences within $T$ as part of a coordinate system. For two or three winners, independence follows because skew lines have distinct feet and no three distinct points on a sphere are collinear. All outside lines lose strictly nearby. In these coordinates the points with winners exactly $S$ form a convex region in a small ball. Only one such component can approach $X$, and its closure contains the whole nearby piece of $E_T$.
+
+\diagram{
+\begin{scope}[scale=.90]
+\fill[ice] (-2.4,-1.7) rectangle (0,0);
+\fill[sand] (0,-1.7)--(2.4,-1.7)--(2.4,1.9)--(1.9,1.9)--(0,0)--cycle;
+\fill[muted!10!paper] (-2.4,0)--(0,0)--(1.9,1.9)--(-2.4,1.9)--cycle;
+\draw[muted!78!paper,thin,->] (-2.65,0)--(2.7,0) node[below] {$a$};
+\draw[muted!78!paper,thin,->] (0,-2)--(0,2.2) node[above] {$b$};
+\draw[ink,very thick] (0,-1.7)--(0,0)--(-2.4,0) (0,0)--(1.9,1.9);
+\node[pinmark,ink] at (0,0) {};
+\node[teal] at (-1.25,-.9) {only $i$};
+\node[amber] at (1.42,-.8) {only $j$};
+\node[muted] at (-1.2,.95) {only $k$};
+\node[anchor=west] at (3.4,1.2) {$a=F_j-F_i,\quad b=F_k-F_i$};
+\node[anchor=west] at (3.4,.32) {Each heavy ray is a two-way tie.};
+\node[anchor=west] at (3.4,-.46) {The origin is the three-way tie.};
+\node[anchor=west] at (3.4,-1.27) {A third coordinate runs along it.};
+\end{scope}
+}{A transverse section through a generic edge. In the new coordinates the three scores, after subtracting the first, are simply $0,a,b$. All three open sectors and all three open rays approach the origin.}
+
+Wherever $\overline C$ meets $E_T$, the same argument applies. The lines in $S$ must win there, hence every member of $T$ wins, and an additional winner would contradict maximality. Thus $\overline C\cap E_T$ is relatively open and closed in $E_T$. The entire component through $X$ belongs to the closure. Two features with the same data would approach the same point, proving uniqueness. Each $T$ allows at most $16$ choices of $S$. This finishes the generic result.
+
+\takeaway{The upper bound for generic lines is now proved. The last page explains why the exponent survives without the general-position hypotheses.}
+
+\piece{multiple}{What if many lines tie?}{ARBITRARY INPUTS \hfill SECTION 12 AND APPENDIX D}
+Perturbing the lines can split or eliminate multiple ties. Instead, count how many features can approach a point $X$ where $m$ lines tie, then use perturbation only on small groups of labels that we know we can detect.
+
+\key{Look on a small sphere around $X$.}
+Only the $m$ winners at $X$ can win there. For each of them mark a representative direction on the sphere, near the direction to the foot. A line sharing its foot may need two directions, one on each side along the line. If the winning lines pass through $X$, use their two directions. Section 12.3 proves that from any tie on this sphere we can follow a short great-circle arc to a representative of each winner. Along the arc after leaving the tie, the indicated line wins strictly.
+
+\diagram{
+\begin{scope}[scale=.97]
+\tikzset{rep/.style={circle,minimum size=5.8mm,fill=teal,text=paper,inner sep=0pt},
+         hub/.style={rectangle,rounded corners=1.5pt,fill=sand,draw=amber,text=amber,inner sep=2pt}}
+\foreach \sx/\sy/\k in {-1/1/a,1/1/b,1/-1/c,-1/-1/d}{
+  \coordinate (o\k) at ({1.92*\sx},{1.59*\sy});
+  \coordinate (i\k) at ({.89*\sx},{.70*\sy});
+  \draw[ink] (o\k)--(i\k);
+}
+\draw[ink] (oa)--(ob)--(oc)--(od)--cycle (ia)--(ib)--(ic)--(id)--cycle;
+\node[rep] at (oa) {$1$}; \node[rep] at (oc) {$2$};
+\node[rep] at (ib) {$3$}; \node[rep] at (id) {$4$};
+\node[hub] at (ob) {$123$}; \node[hub] at (od) {$124$};
+\node[hub] at (ia) {$134$}; \node[hub] at (ic) {$234$};
+\node[rep] at (3.66,1.2) {$i$};
+\node[anchor=west] at (4.28,1.2) {a representative of label $i$};
+\node[hub] at (3.66,.35) {$ijk$};
+\node[anchor=west] at (4.28,.35) {a point where $i,j,k$ tie};
+\draw[ink] (3.12,-.49)--(4.20,-.49);
+\node[anchor=west] at (4.28,-.49) {an arc of strict victories};
+\node[anchor=west,text=muted] at (3.05,-1.37) {Four labels, four ties, twelve arcs.};
+\end{scope}
+}{The incidence graph on the small sphere at a generic four-way tie, drawn in the plane. The upper right point has winners $1,2,3$ and is joined to just those three labels.}
+
+Arcs to different representatives have disjoint interiors. Two arcs to the same representative can meet only there, since otherwise one tie would lie inside the other arc. If $s$ points have at least three winners, the resulting simple bipartite planar graph has at least $3s$ and at most $2(s+2m)$ edges. Thus $s\le4m$, and the total number of incidences is linear in $m$. Pair regions and single-label regions are treated separately.
+
+\key{How many such events are there?}
+Section 12 separates isolated events from ties continuing along a common curve. For example, consider isolated ties where all $m$ feet are distinct and $b\le m<2b$. Each triple of winners has a fourth winner that breaks the tie along its equality curve. Sample at rate roughly $1/b$. There are order $b^3$ triples to try, each needing four labels sampled. With probability at least a constant times $1/b$ we can expose one such quartet as a vertex near the point. Section 12.2 arranges this by a single perturbation of the sample.
+
+Suppose the generic bound is $Dr^2$ for all sizes $r\le n$. The sample has expected complexity $O(D(n/b)^2)$. This pays for $O(Dn^2/b)$ such events and hence $O(Dn^2)$ approaching features per bin. Along continuing curves the argument on page 9 reappears, using a three-line equality locus. The transfer costs at most one logarithmic factor.
+
+\key{Further reading.}
+The \href{EXPONENT.pdf}{full proof} treats arbitrary inputs after the generic result. A \href{INTERVALS.pdf}{separate refinement} gives $O_\epsilon(n^2(1+\log n)^{2+\epsilon})$ features, with one more logarithm for incidences. For the precise formal statement of the main result see \href{Statement.lean}{Statement.lean}. The proved theorem uses the same definitions in \href{Voronoi/Diagram.lean}{Diagram.lean} and \href{Voronoi/Lines.lean}{Lines.lean}.
+
+\par{\sffamily\bfseries\color{teal}Acknowledgments}\par
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

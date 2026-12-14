@@ -1,0 +1,308 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Counting recurring pairs by cutting their time intervals},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.06}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 14 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Counting recurring pairs by cutting their time intervals\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+\textbf{Theorem.} For every \(\epsilon>0\), the number of connected features of the nearest-line Voronoi diagram of \(n\ge1\) lines in \(\mathbb R^3\) is \[
+                        O_\epsilon\big(n^2(1+\log n)^{2+\epsilon}\big).
+\] The Lean proof uses one more logarithm to include memberships and incidences as in Appendix D. A \href{EXCEPTIONS.pdf}{separate written argument} removes that extra logarithm. The two powers in the feature estimate come from grouping contacts by position and then by direction. Each grouping costs a logarithm. We show how to limit all the other costs together to an arbitrarily small power of a logarithm.
+\vspace{0.9em}
+
+{\small \textbf{Optional refinement.} Sections 1--3 are combinatorial and use only finite minimax in addition to the arguments here. Section 4 converts spatial separation into an order. Sections 5 and 7 use \href{EXPONENT.md}{the main paper}, \href{LOG.md}{the supplement} and two short notes on \href{SLICES.pdf}{moving pairs} and \href{ANGULAR.pdf}{angles}. Section 6 gives two independent applications, including a \href{Voronoi/Width.lean}{bound in terms of the diameter bands}. The \href{Voronoi/Sharp.lean}{full bounds in Lean} apply to arbitrary positions.\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+\clearpage
+\textbf{The case of one chart.} For pairwise skew lines, take one mark for each of any collection of different exact sets of \(k\) nearest lines, with \(k=3\) or \(4\). Suppose \href{EXPONENT.pdf\#vl-e-22}{(22)} of the main paper holds for the marks in a single chart with fixed constant \(C\). Let \(P\) be the number of different pairs in the sets. Section~\hyperlink{vl-s-5}{5} gives \[
+             \#\text{marks}=O_{C,\epsilon}\big(P(1+\log n)^\epsilon\big).
+\] In particular this applies if, after translating and scaling, the centers and radii are bounded and the diameters of the sets of nearest feet are bounded below by a positive constant. The lines may have arbitrarily close directions, and some of the feet at each mark may be arbitrarily close together.
+
+Here is the difficulty. Suppose we sort the marks and keep a pair on file from its first occurrence to its last. There can be many pairs on file at once, even though each mark uses only a few. We need both a short file and a short list of possible partners of a given line at any instant. We can close and reopen a file, and can list a pair at either endpoint. How do we decide when to do this?
+
+The idea is to \textbf{put a price on each entry of each list}. An expensive interval can be cut. Two consecutive cuts for one pair will require a payment at both endpoints. Section~\hyperlink{vl-s-1}{1} bounds the number of such repeated payments. Section~\hyperlink{vl-s-2}{2} makes the prices work simultaneously for all the lists. Section~\hyperlink{vl-s-3}{3} then recovers a mark from one pair as in the main proof. A useful point is that the times at which an edge is kept available can include times when it never occurred.
+
+\section[1. Repetitions paid for at both endpoints]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Repetitions paid for at both endpoints}\label{repetitions-paid-for-at-both-endpoints}
+
+We have a list of \(m\) graphs on the same labels. For an interval \(I\) of indices let \(E(I)\) be the union of the graphs in it. Say a graph has density at most \(D\) if its restriction to every vertex set \(V\) has at most \(D|V|\) edges. Our hypothesis, for fixed \(b\ge 1\) and \(D\ge1\), is that \[
+ \bigcap_{j=1}^b E(I_j)\quad\text{has density at most }D
+ \quad\text{for all disjoint nonempty intervals } I_1,\ldots,I_b.         \tag{I}
+\] Different edges need not occur at the same time within an interval. This freedom will let us use a geometric test on witnesses chosen separately for each pair.
+
+We can supply each label with a set of times called its \textbf{events}. In the application they indicate that an accumulated price has crossed an integer. Let \(W\) be the total number of events, counting an event at each label separately. Choose some of the actual edge occurrences. Call the choice separated if between any two chosen occurrences of the same edge, \textbf{including} the two times themselves, there is an event at each of its endpoints. The two events may be at different times.
+
+\textbf{Repetition lemma.} Let \(P\) be the number of distinct chosen edges. For every \(\eta>0\) the total number of chosen occurrences is at most \[
+             F(P+DW),\qquad F=C_{b,\eta}(1+\log m)^\eta
+\] when \(m\ge1\). This estimate will also hold for any subfamily. In particular it applies when the chosen occurrences and the events have both been restricted to the same subinterval.
+
+\textbf{The accounting rule.} Allow separate coefficients \(X,Y\) and write \((X,Y)\) for a bound \(XP+YDW\). An edge with \(p\) events at one endpoint has at most \(2+2p\) chosen occurrences. For instance, each gap between successive choices uses an event at that endpoint and one event can pay for only two gaps. For the base case \(b=0\) require the entire union to have density at most \(D\). Then \((2,2)\) works. Indeed if label \(v\) has \(p_v\) events, then \[
+            \sum_{xy}\min(p_x,p_y)\le D\sum_v p_v .
+\] Sum the density estimate over the sets \(\{v:p_v\ge i\}\) for positive integers \(i\).
+
+Partition the times into consecutive groups and contract each group to one time. Keep just one copy per chosen edge and one event per label in each group where present. Both (I) and separation persist, since a contracted interval lifts to an interval. This is the reason for allowing events at the endpoints.
+
+Call a label heavy \textbf{in one group} if it has at least \(u\) events there, with \(u\ge1\) an integer. Let \(W_h\) count the original events at heavy labels in their respective groups and \(W_c\) all the contracted events. Then \[
+                   W_c+W_h\le W+W_h/u .
+\] Each light event is counted at most once. At a heavy label the extra contracted event costs at most \(1/u\) of that label's events in that group.
+
+\textbf{Length increase.} Assume \((Z,Z)\) works for \(b\) up to length \(N^u\) and \((uq,uq)\) for \(b+1\) up to length \(N\), with \(Z\ge1\) and \(q\ge2\). We claim that \((3Zuq,3Zuq)\) works for \(b+1\) up to length \(N^u\).
+
+Put \(A=Zuq\). For lengths up to \(N^i\), \(0\le i\le u\), we prove the sharper bound \((A,A+2iZq)\). The case \(i=0\) is immediate. To go from \(i\) to \(i+1\), use at most \(N\) groups, each of size at most \(N^i\). Let \(P_L\) and \(P_G\) count the edges used in just one group and in more than one group, respectively.
+
+\begin{itemize}
+\tightlist
+\item
+  A single-group edge with a light endpoint has at most \(2u\le A\) chosen occurrences. Apply induction within each group to the remaining single-group edges, retaining only the heavy labels' events. Their combined cost, including the first edges, is at most \[
+                     A P_L+(A+2iZq)D W_h .
+  \]
+\item
+  For the other edges, the contracted list contains at most \(uq(P_G+D W_c)\) copies by hypothesis. Within a group split these edges into those also used earlier and the rest, which are used later. On each part (I) now holds with \(b\) intervals. Indeed the missing interval is supplied by the whole prefix or suffix outside the group. Apply \((Z,Z)\) separately to the two parts within each group. This costs, over all groups, \[
+                     A(P_G+D W_c)+2Z D W .
+  \]
+\end{itemize}
+
+Add the bounds and use the accounting rule. The extra charge above \(A(P+DW)\) is at most \((1+2i)ZqD W_h+2ZDW\le 2(i+1)ZqD W\). This proves the claim at \(i=u\).
+
+\textbf{Choice of lengths.} We show by induction on \(b\) that for every positive integer \(j\) a bound \((Cs,Cs)\) holds up to length \(2^{s^j}\), for all integers \(s\ge1\) and some \(C=C(b,j)\). This implies the lemma by rounding up \((\log_2 m)^{1/j}\) with \(1/j\le\eta\), using at least one.
+
+Suppose \((Z,Z)\) works for \(b\) up to length \(2^{u^k}\). Starting at length 2 with coefficient \(2u\), apply the length increase \(k\) times, each time raising the length to the power \(u\). For \(b+1\) we get a common coefficient \[
+                    2u(3Z)^k\quad\text{at length }2^{u^k}.
+\] Take \(k=2j\), \(r=\lceil s^{1/(2k)}\rceil\), \(u=r^k\). Then \(s^j\le u^k=r^{k^2}\). By induction with exponent \(k^2\) take \(Z=C(b,k^2)r\). The new coefficient is a constant times \(r^{2k}\), hence at most a constant times \(s\), as required.
+
+\href{Voronoi/Timeline/Blocks.lean}{Contraction} · \href{Voronoi/Timeline/Global.lean}{Edges spanning several groups} · \href{Voronoi/Timeline/Heavy.lean}{Heavy labels} · \href{Voronoi/Timeline/Local.lean}{One group} · \href{Voronoi/Timeline/Combine.lean}{Combining the costs} · \href{Voronoi/Timeline/Iterate.lean}{Iteration} · \href{Voronoi/Timeline/Estimate.lean}{Repetition lemma}
+
+\section[2. Paying for simultaneous access]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. Paying for simultaneous access}\label{paying-for-simultaneous-access}
+
+Now each time is one mark, a set of \(k\) labels, and its edges are all pairs in that mark. Let \(P\) denote the number of different pairs used anywhere. We first need just the following consequence of Section~\hyperlink{vl-s-1}{1}, for some \(H,K\ge1\).
+
+\begin{quote}
+For any system of \(W\) events, any separated choice of actual occurrences has size at most \(H+K W\).
+\end{quote}
+
+We show that it takes only \(O(H)\) directed intervals to cover all actual edge occurrences with at most \(O(K+k)\) outgoing neighbors at any one label and time. A directed interval \(x\to y\) makes \(y\) available from \(x\) throughout the interval. Either direction covers the unordered pair. Extraneous pairs are allowed.
+
+\textbf{First fix arbitrary prices.} Charge a nonnegative amount \(p(x,t)\) for having one outgoing neighbor at label \(x\) and time \(t\), and put \(R=\sum_{x,t}p(x,t)\). At each label take the times when the integer part of the cumulative price increases. These are our events. We have \(W\le R\), and any interval without an event at \(x\) has price less than one there.
+
+For each pair \(xy\) choose a maximal separated subset of its actual occurrences. For every choice at time \(t\), install two directed intervals, one from each endpoint. From \(x\) use the largest event-free interval at \(x\) containing \(t\), or the singleton \(t\) if \(t\) is an event at \(x\). Do the same from \(y\). Any unchosen occurrence conflicts with some chosen one at one endpoint, meaning that the whole closed span between them has no event at that endpoint. So it is covered.
+
+There are at most \(2(H+KR)\) intervals. Each interval from \(x\) costs at most \(1+p(x,t)\). At most \(k\) of those extra charges occur for any \((x,t)\), because they come from actual pairs at that time. Thus the number of intervals \textbf{plus} the total price of the outgoing lists is bounded by \[
+                        4H+(4K+k)R .
+\]
+
+\textbf{Use all prices at once.} Finite minimax gives a distribution over covers with expected number of intervals at most \(4H\) and expected outgoing list size at most \(4K+k\) at each label and time. Indeed use as rows the number of intervals divided by \(4H\), and each individual list size divided by \(4K+k\). The columns are the finitely many covers constructed above. For any nonnegative weighting of the rows, some column has weighted sum at most the sum of the weights. This follows by scaling the price inequality when the interval row has positive weight. When it has zero weight, use just singleton intervals, obtained by making every time an event. Minimax now gives the assertion.
+
+\textbf{A deterministic list.} For a directed pair let \(a(t)\) be the probability it is available at \(t\), and \(s(t)\) the expected number of its intervals starting by time \(t\). If \(v\le t\), then \[
+                         a(t)-a(v)\le s(t)-s(v).
+\] Every gain in adjacency needs a start. At every demand choose a direction with \(a(t)\ge 1/2\). Group those choices of the same directed pair by the positive integer \(\lfloor4s(t)\rfloor\). For each used integer install a single interval from the first time that integer is attained through the last choice in the group. Throughout this interval \(a\ge1/4\), by the displayed inequality applied up to the last choice.
+
+The number of groups for a directed pair is at most four times the expected total number of its intervals. And any label has at most \(4(4K+k)\) outgoing neighbors at any time, since each has at least a quarter unit of probability. We have proved the desired bounds, with at most \(16H\) intervals.
+
+\href{Voronoi/Rounding/Prices.lean}{Prices} · \href{Voronoi/Rounding/Windows.lean}{Event-free intervals} · \href{Voronoi/Rounding/Selection.lean}{Maximal choice} · \href{Voronoi/Rounding/Offers.lean}{Total price} · \href{Voronoi/Rounding/Mixture.lean}{Minimax} · \href{Voronoi/Rounding/Ranks.lean}{Rounding}
+
+\section[3. From intervals to sets of labels]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. From intervals to sets of labels}\label{from-intervals-to-sets-of-labels}
+
+\textbf{Recovery.} At the time of a mark, choose a covering interval for each pair. Delete the head of the interval with the earliest start, discard the pairs using that head, and repeat until two labels remain. Keep the final directed interval. At its starting time \textbf{all} the intervals used to delete a head are still present. They began no later and all contain the mark time. In reverse order, the tail of each deleted pair is now known, so a deleted label can be recovered by choosing one outgoing neighbor of one known label. The number of different marks is at most \[
+                    16H\,\big[4k(4K+k)\big]^{k-2}.
+\] This is the same recovery rule as in \href{EXPONENT.md\#22-encoding-a-mark}{Section 2.2 of the main paper}. Here its only requirement is that an earlier pair can be read at the start of a later one, provided both were chosen for the same mark.
+
+\textbf{Orders within orders.} Suppose a tree of depth at most \(s\) partitions the marks into ordered groups, with individual marks as leaves. At each internal node list its children in order. The graph for each child contains the union of the pairs of its marks. Assume (I) for every such list with uniform \(b,D\). A partition with only boundedly many children needs no test since we may increase \(b\).
+
+Order the marks by the resulting order of leaves. Let \(m\ge1\) be the number of marks and use the same \(F=C_{b,\eta}(1+\log m)^\eta\ge1\) throughout. The hypothesis at the start of Section~\hyperlink{vl-s-2}{2} holds with \[
+                        H=(2F)^s P,\qquad K=(2F)^s D .
+\] Indeed contract the children of the root to single times, keeping just the chosen occurrences and the events. By Section~\hyperlink{vl-s-1}{1} the sum of the numbers of distinct chosen edges in the children is at most \(F(P+DW)\). The original events have total size \(W\) over the children. By induction the total number of choices is at most \[
+             (2F)^{s-1}\big(F(P+DW)+DW\big)\le(2F)^s(P+DW).
+\] At a leaf the number of choices is at most the number of distinct pairs there. This also proves the statement on restricting to any subset of the marks or pairs.
+
+As \(m\le n^k\) for distinct marks on \(n\) labels, taking \(\eta\) sufficiently small yields, for fixed \(k,b,s\) and every \(\epsilon>0\), \[
+                m=O_{k,b,s,\epsilon}\big(PD^{k-2}(1+\log n)^\epsilon\big).     \tag{II}
+\] The case of no marks is immediate. The Lean proof takes a common bound for \(H/P\) and \(K\), sufficient here since all our density bounds are smaller than every positive power of \(1+\log n\). It uses the same \href{Voronoi/Exponent/Storage.lean}{recovery lemma} as the exponent proof.
+
+\href{Voronoi/Rounding/Recover.lean}{Reading a mark} · \href{Voronoi/Orders/Contract.lean}{Contraction} · \href{Voronoi/Orders/Join.lean}{Combining orders} · \href{Voronoi/Orders/Count.lean}{Counting marks}
+
+\section[4. Ordering a spatial set]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. Ordering a spatial set}\label{ordering-a-spatial-set}
+
+Here we need an order on points, chosen without knowing which pairs use them. The cells of Section~\href{EXPONENT.pdf\#vl-s-2.3}{2.3} of the main paper give one.
+
+\textbf{Lemma.} In fixed dimension, order any finite set of distinct points so that the following holds for every \(K>1\) and integer \(r\ge0\). Given sufficiently many disjoint nonempty intervals of the order, we can choose a point \(y\) of the set, a ball of positive radius about \(y\), and \(r\) concentric annuli. The ball and each annulus contain all the points of at least one of the given intervals. The inner radius of each annulus is at least \(K\) times the preceding outer radius, starting with the radius of the ball. The number of intervals required depends only on the dimension, \(K\) and \(r\).
+
+\textbf{Proof.} Order the points by traversing the nested nets of Section~\href{EXPONENT.pdf\#vl-s-2.3}{2.3} so that each cell occupies consecutive positions. Recall three facts. The finest cells are singletons. Scales double at each step. A cell of scale \(a\) lies within distance \(2a\) of its center, and the centers at this scale have mutual distances at least \(a\).
+
+We prove the assertion with \(y\) in the union of the given intervals and with all radii at most any prescribed positive bound \(R\) on the diameter of that union. For \(r=0\) take just one interval and use radius \(R\).
+
+Suppose \(m\ge2\) intervals suffice for \(r\). For \(r+1\), take the \textbf{first} scale with a cell containing \(m\) entire intervals. Write \(2a\) for this scale. Apply induction to the intervals in that cell, using the bound \(\min(R,8a)\) on their diameter. This supplies \(y\) and everything except the last annulus.
+
+At scale \(a\) a cell can meet at most \(m+1\) of the original intervals. It contains at most \(m-1\) completely, and only the first and last of the intervals meeting it can protrude. A cell at this scale that meets the ball of radius \(8Ka\) about \(y\) has center within \((8K+2)a\) of \(y\). By packing there are at most \(D\) such cells for a constant \(D\) depending only on \(K\) and the dimension. Starting with more than \(D(m+1)\) intervals therefore leaves an entire interval at distances at least \(8Ka\) from \(y\). Use this as the last interval, with outer radius \(R\).
+
+Notice that the points of an individual interval can be replaced by any nonempty subset of it. The proof uses only their order relative to the other intervals. In particular it works for the actual witnesses, even if some intermediate groups are empty after a restriction.
+
+\href{Voronoi/Orders/Space/Cells.lean}{Order of cells} · \href{Voronoi/Orders/Space/Append.lean}{Adding an annulus} · \href{Voronoi/Orders/Space/Choose.lean}{Choosing the scales} · \href{Voronoi/Orders/Spatial.lean}{Spatial stage}
+
+\section[5. Application in one chart]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-5}{}}5. Application in one chart}\label{application-in-one-chart}
+
+Use the coloring in \href{EXPONENT.md}{Section 2 of the main paper} to retain at least \(k^{-k}\) of the marks with fixed roles. We need only this retained family, and its number of different pairs is at most the original \(P\). The chart coordinate \(Y\) is invertible, so different marks give distinct points. Order them by the preceding lemma.
+
+To verify (I) fix the two roles of a pair and take any sufficiently large constant number of disjoint intervals. Choose enough of them in separated annuli for Section~\href{EXPONENT.pdf\#vl-s-5.4}{5.4} and \href{LOG.md}{Section F.4 of the supplement}. Every pair common to the original intervals has a mark in each chosen annulus. Use one such mark per pair and annulus. On the labels of these two roles the pair is a strict winner over all other labels. The annuli are centered at a chart point of norm at most \(C\). Hence the hypotheses for the common codes, choice of base, and the two local orders of those sections are satisfied.
+
+Specifically, split the pairs by the finite words of the direction, gradient and residual boxes of their chosen marks. The word length is constant, and a long enough word contains the required number of equal entries. In each class Section~\href{EXPONENT.pdf\#vl-s-5.4}{5.4} uses an actual innermost mark as a new base, with one of its other supporters if necessary, and reserves the outermost annulus. Section~\href{LOG.pdf\#vl-s-F.4}{F.4} bounds the remaining graph by a constant times the number of incident labels through the five-edge test. The tests still apply on restricting to any set of labels, keeping the original auxiliary data. Summing over the bounded number of words and roles proves (I) for constant \(D\). Formula (II) with \(s=1\) proves the stated theorem.
+
+\href{Voronoi/Short/Terminal.lean}{Terminal tests in Lean}
+
+\section[6. Diameters comparable to the radius, without a common chart]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-6}{}}6. Diameters comparable to the radius, without a common chart}\label{diameters-comparable-to-the-radius-without-a-common-chart}
+
+\textbf{Optional application.} This section can be skipped for the full diagram bound. Under the mark hypotheses of \href{EXPONENT.md}{Section 1 of the main paper}, suppose \(d_X\ge\tau r_X\) for a fixed \(\tau>0\) at all marks. Then \[
+             \#\text{marks}=O_{\tau,\epsilon}\big(P(1+\log n)^\epsilon\big)
+\] for every \(\epsilon>0\). There is no bound on the overall range of radii, and no common bounded region for the centers is needed.
+
+\textbf{Proof.} Color the labels as in Section~\hyperlink{vl-s-5}{5} above. Use the spatial order of Section~\hyperlink{vl-s-4}{4} on the actual centers \(X\). To verify (I) take a fixed pair of roles and enough disjoint intervals. Choose a long list in separated annuli about a mark \(Y\), writing \(l=|X-Y|\). Choose a witness for each common pair in each annulus. Use large constant gaps depending on \(\tau\) and on the fixed tests. All subsequent estimates remain true on restrictions.
+
+The distance to the nearest line is 1-Lipschitz. In particular \(|r_X-r_Y|\le l\). Discard at most one annulus meeting \([r_Y/2,2r_Y]\), since the gaps exceed four. Either sufficiently many inside annuli remain or sufficiently many outside ones do.
+
+\begin{itemize}
+\tightlist
+\item
+  For \(l<r_Y/2\), use \(Y\) as origin and \(r_Y\) as unit. Radii are between \(1/2\) and \(3/2\), centers are bounded, and diameters are at least \(\tau/2\). The argument of Section~\hyperlink{vl-s-5}{5} on these annuli applies directly.
+\item
+  For \(l>2r_Y\), record at every occurrence whether \(r_X<l/2\). In the other case record also a small mesh box for \((X-Y)/d_X\), of diameter less than \(1/16\). There are boundedly many choices since then \(\tau l/2\le d_X\le3l\). Partition by the word and take many steps with a common letter.
+\end{itemize}
+
+In the first outside case every foot has distance from \(Y\) between \(l/2\) and \(3l/2\). Thus \href{SLICES.md}{the moving pairs lemma} applies, giving density at most a fixed power of \(1+\log\log(4n)\) times a constant.
+
+In the other outside case every foot has distance from \(Y\) at most \(5l/2\). Between successive annuli of the common letter, the diameters increase by at least a factor two. By \href{EXPONENT.pdf\#vl-e-25}{(25)} in the main paper, \textbf{every} foot in the later annulus has norm relative to \(Y\) greater than one quarter of the diameter of any chosen mark in the earlier one. This comparison uses full supporting sets even if we only retain two roles. Use every other annulus. At an intervening annulus choose a single occurrence, possible if the graph is nonempty. One quarter of its diameter is at least \(\tau l/8\) in its own units, so it exceeds 100 times every earlier foot norm if the gaps are large enough. This again gives the moving pairs lemma.
+
+Thus (I) holds for a constant \(b\) and \(D=O_\tau((1+\log\log(4n))^C)\) after summing over the words and roles. Apply (II) with \(s=1\) and exponent \(\epsilon/2\). The factor \(D^{k-2}\) is \(O_{\tau,\epsilon}((1+\log n)^{\epsilon/2})\), proving the claim.
+
+The remaining case is \(d_X/r_X\) arbitrarily small. Then \(r_X\) comparable to \(l\) gives no positive lower bound on \(d_X/l\), and the mesh in the second outside case no longer has bounded size.
+
+\subsection[6.1. One diameter band, with arbitrary radii]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-6.1}{}}6.1. One diameter band, with arbitrary radii}\label{one-diameter-band-with-arbitrary-radii}
+
+\textbf{Theorem.} Take any family of different exact triples, or of different exact quartets, on pairwise skew lines. Suppose each set has some witness with contact diameter in \([D,2D]\), for the same \(D>0\). Then for every \(\epsilon>0\) the number of sets is \[
+                        O_\epsilon\big(P(1+\log n)^\epsilon\big).
+\] Here \(P\) counts the different pairs in those sets. One can sum the estimate using the actual pair counts of any collection of bands covering the witnesses. In particular a polynomial ratio of largest to smallest contact diameter costs at most one logarithm. The separate \href{TRANSVERSE.md}{argument for separated directions and contacts} removes the band hypothesis in that case.
+
+\textbf{Idea.} For a sphere with a small patch of contacts, put \(a=d/r\). The normal to its first contact locates the patch on the unit sphere, and \(a\) tells us how accurately we need to locate it. We store both pieces of information in a point of space by increasing the normal's length from \(1\) to \(1+a\). If two such points are well separated because of a change in direction we can use the angular test. If the separation is due to the radii, the \textbf{same} order gives the height test run backwards.
+
+\textbf{Proof.} Set \(D=1\) by scaling, color by roles and use the position groups of Section~\hyperlink{vl-s-6.1}{6.1} of the main paper. In \href{EXPONENT.pdf\#vl-e-23}{(23)} widths \(100d\) are now between \(100\) and \(200\). We need only constantly many classes. In the proof of \href{EXPONENT.pdf\#vl-e-23}{(23)} take \(s_x=200\) throughout, since \(|x-y|\le s_y/1000\) already implies \(|x-y|\le 2a_x\). The spatial order of Section~\hyperlink{vl-s-4}{4} on the representatives uses \href{SLICES.md}{moving pairs} whenever the groups are separated. On reaching one group translate the origin to its representative, giving \href{EXPONENT.pdf\#vl-e-24}{(24)}. For \(r\le H d\), with \(H\) a sufficiently large constant, we have \href{EXPONENT.pdf\#vl-e-22}{(22)} directly in the ordinary coordinates and can finish by Section~\hyperlink{vl-s-5}{5}.
+
+Write \(U_i\) for the unit residual of the first role at mark \(i\), \(a_i=d_i/r_i<1/H\), and set \[
+                              Z_i=(1+a_i)U_i .
+\] Keep the \(U_i\) in one small mesh box by a constant partition. Apply \href{EXPONENT.pdf\#vl-e-23}{(23)} at \(Z_i\) with width \(a_i\). Again we need only constantly many classes. This time \(s_i=a_i\) works because \(a_i=|Z_i|-1\) is 1-Lipschitz in \(Z_i\), and the representative has minimum width in its group. Thus both uses of \href{EXPONENT.pdf\#vl-e-23}{(23)} avoid the initial split by counts. Denote the representative index by \(g(i)\), and let \(V_i=Z_{g(i)}\). Then \[
+                 |U_i-V_i|\le 3a_i,\qquad |V_i|-1\le a_i .
+\]
+
+Order the distinct \(V_i\) by Section~\hyperlink{vl-s-4}{4}. In the separated annuli it supplies, write \(V_j\) for the common center, \(N=U_{g(j)}\) and \(t=|V_i-V_j|\). For \(t>0\), \href{EXPONENT.pdf\#vl-e-23}{(23)} gives \(a_i,a_j\le4t\). Hence after reserving the first annulus we can assume \(a_j\le t/100\). Choose a large constant \(M\), then take \(H\) large in terms of \(M\). Code each chosen occurrence by one of the following two cases. As usual take a long sublist on which the case is fixed for the entire graph, after partitioning by the words.
+
+\begin{itemize}
+\tightlist
+\item
+  For \(t>Ma_i\), every unit residual at \(i\) differs from \(U_i\) by at most \(a_i\), so its distance to \(N\) differs from \(t\) by at most \(4a_i+a_j\). Also \(|q|/r_i\le201a_i\) for every foot. These are precisely the estimates used for \href{EXPONENT.pdf\#vl-e-9}{(9)} in Section~\href{EXPONENT.pdf\#vl-s-6.3}{6.3} of the main paper. Choose \(M\) sufficiently large and the mesh sufficiently small for \href{ANGULAR.md}{the angular test}.
+\item
+  For \(t\le Ma_i\), the difference of the lengths of \(V_i,V_j\) is at most \(t\), whence \(|V_j-N|\le a_i+t\). Thus \(|U_i-N|\le 4a_i+2t\). With this vertical we have \href{EXPONENT.pdf\#vl-e-26}{(26)}, with constants depending on \(M\), by exactly the projection estimates there. Write \(z_i\) for height. Since \(1\le d_i\le2\), \(r_i/2\le z_i\le2r_i\) and \(a_i/4\le t\le Ma_i\), we have \[
+                               1/8\le t z_i\le4M .
+  \] Consequently the annuli in \textbf{reverse} order give separated height ranges. Section~\hyperlink{vl-s-7}{7} of the main paper and its short-arc test in \href{LOG.md}{Section F.4} give the density bound. The lower bound on heights needed there follows by taking \(H\) large enough.
+\end{itemize}
+
+Within a terminal group \(t=0\) we still have \(|U_i-N|\le4a_i\), so use the whole diameter-band argument of Section~\hyperlink{vl-s-7}{7} of the main paper, ordering by heights and then using one chart. Thus (I) holds at each of boundedly many stages with at most a fixed power of \(1+\log\log(4n)\) in the density. Formula (II) proves the theorem.
+
+\href{Voronoi/Exponent/Grouping.lean}{Widths and packing} · \href{Voronoi/Width/Thick.lean}{Radial displacement} · \href{Voronoi/Width/Altitude.lean}{Height ranges} · \href{Voronoi/Width/Annuli.lean}{Two cases} · \href{Voronoi/Width/Marks.lean}{Orders} · \href{Voronoi/Width.lean}{One or more bands}
+
+\section[7. A bound for the full diagram]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-7}{}}7. A bound for the full diagram}\label{a-bound-for-the-full-diagram}
+
+\textbf{Theorem.} For every \(\epsilon>0\), the number of connected features for \(n\) arbitrary lines is \[
+                       O_\epsilon(n^2(1+\log n)^{2+\epsilon}).
+\] For the sum including label memberships and closure incidences one can use \(3+\epsilon\) in place of \(2+\epsilon\). The two estimates are \href{Voronoi/Sharp.lean}{verified in Lean}. The \href{Verify.lean}{expanded statements} spell out the sets being counted.
+
+\textbf{Proof.} Throughout this section call a factor small if it is at most \(C(1+\log\log(4n))^C\) for an absolute \(C\). In (II) a small \(D\) gives \(O_\epsilon(P(1+\log n)^\epsilon)\), as in Section~\hyperlink{vl-s-6}{6} above. The two powers of the logarithm in the theorem come from the two uses of \href{EXPONENT.pdf\#vl-e-23}{(23)}. We check the hypothesis on disjoint intervals so that the rest of the counting can use (II).
+
+Use the coloring by roles of the main paper. Split into \(O((1+\log n)^2)\) classes as follows.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Form the position groups by \href{EXPONENT.pdf\#vl-e-23}{(23)} as in Section~\hyperlink{vl-s-6.1}{6.1} of the main paper, but do not yet count a tree on the groups. Record the class of the group.
+\item
+  Within each position group, put aside the marks with diameter at least a fixed small fraction of radius. For the rest, carry out the constant normal mesh and the grouping \href{EXPONENT.pdf\#vl-e-23}{(23)} of Section~\href{EXPONENT.pdf\#vl-s-6.3}{6.3}. Record the mesh and the class number in this second use of \href{EXPONENT.pdf\#vl-e-23}{(23)}. The numbers may be reused independently in different position groups. Keep all original representative points, including those of records that now belong to another class.
+\end{enumerate}
+
+There are at most \(n^4\) records to begin with. Fix one resulting class. Use a tree of \textbf{bounded depth}, each stage having as many children as needed. For a spatial stage use the order of Section~\hyperlink{vl-s-4}{4} above on its distinct representative points. For a scalar band stage use the order of the nonempty dyadic bands. From sufficiently many disjoint intervals of these bands we can take any fixed number with arbitrarily large constant gaps. Simply omit sufficiently many intervening intervals between successive choices. In a spatial stage use Section~\hyperlink{vl-s-4}{4} above instead. When a point or band represents a group the corresponding child contains all records of that group in the current class.
+
+At any such stage with sufficiently many disjoint intervals, work with the common graph of (I), on an arbitrary subset of labels and for a fixed pair of roles. Each edge has one actual occurrence in each selected interval. These are precisely the steps needed in the geometric arguments. Finite words of common step choices cost constants. Two bounds apply throughout.
+
+\begin{itemize}
+\tightlist
+\item
+  Whenever both feet advance in separated ranges, apply \href{SLICES.md}{the moving pairs lemma}, making the gaps at least 100. In the intermediate-block arguments one may always thin the steps further or increase the original gaps. If a positive lower bound on the next foot uses the least diameter of the preceding block, use at least one unused block between retained ones, with its least diameter larger than the preceding upper bound by the required fixed factor.
+\item
+  For \href{EXPONENT.pdf\#vl-e-9}{(9)} use the \href{ANGULAR.md}{angular proposition}. This removes the offset rank split. The common choices for any one set of at most five edges have bounded format as required there.
+\end{itemize}
+
+Here is the list of stages. Section numbers with decimals in the list refer to the main paper or the supplement.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Positions and normals.} First take one spatial stage on the position representatives and within each child one on the normal representatives for the marks with small diameter. The reference point supplied by the spatial lemma is itself a representative and is excluded from all the selected annuli. This is just what the two applications of \href{EXPONENT.pdf\#vl-e-23}{(23)} require. The positions give moving feet, the normals give \href{EXPONENT.pdf\#vl-e-9}{(9)}. At each resulting child \href{EXPONENT.pdf\#vl-e-26}{(26)} holds in one frame. Within a position group the marks put aside instead use the mesh and diameter order of Section~\href{EXPONENT.pdf\#vl-s-6.2}{6.2} of the main paper. This gives moving feet by \href{EXPONENT.pdf\#vl-e-25}{(25)} and a terminal test by \href{EXPONENT.pdf\#vl-e-22}{(22)}, with no normal stage.
+\item
+  \textbf{Diameter or height.} Use the constant partitions of Section~\href{EXPONENT.pdf\#vl-s-9}{9}, including the direction boxes and choice of near foot where required. Use one stage on the band order prescribed for each part. In Section~\href{EXPONENT.pdf\#vl-s-9.1}{9.1} the first case gives moving feet. The other case uses the test flags and \href{EXPONENT.pdf\#vl-e-40}{(40)}--\href{EXPONENT.pdf\#vl-e-41}{(41)}, giving either moving feet or \href{EXPONENT.pdf\#vl-e-9}{(9)}. In Section~\href{EXPONENT.pdf\#vl-s-9.2}{9.2} the two thresholds give moving feet, the same flag choice followed by \href{EXPONENT.pdf\#vl-e-43}{(43)}, or the mixed test of Section~\href{EXPONENT.pdf\#vl-s-10}{10}. For either flag argument compute the flags on a fixed preliminary list of separated blocks, before taking any sublist. Use a long list of successes with unused blocks between them, or a long consecutive run of failures, with the original preceding blocks available. In the mixed test the two levels of bounded tests of Section~\href{LOG.pdf\#vl-s-F.4}{F.4} give constant density. Its short arcs use ranges of actual occurrences and do not require any inner witnesses from a tree node.
+\item
+  \textbf{Within one diameter band.} Use the height bands in \href{EXPONENT.md}{Section 7 of the main paper}, with the other short-arc argument of F.4. Within the final double band use one spatial stage from \href{EXPONENT.pdf\#vl-e-22}{(22)} as in Section~\hyperlink{vl-s-5}{5} above.
+\item
+  \textbf{Within one height band with a near foot.} Use a spatial stage on the horizontal projections of Section~\href{EXPONENT.pdf\#vl-s-8.1}{8.1}. Here the arguments of Sections~\href{EXPONENT.pdf\#vl-s-8.2}{8.2}--\href{EXPONENT.pdf\#vl-s-8.4}{8.4} also need a set of inner witnesses. Take \(w_0\) to be the center supplied by the spatial lemma and \(d_*\) the radius of its innermost ball. Each tested edge has an inner witness within \(d_*\) of \(w_0\). This is all that the diameter bound for the storage node supplies to \href{EXPONENT.pdf\#vl-e-31}{(31)}--\href{EXPONENT.pdf\#vl-e-37}{(37)}. All further gaps can be made as large as required relative to \(d_*\). The small-size case gives moving feet or \href{EXPONENT.pdf\#vl-e-9}{(9)}, and the other cases use the local tests and the six-edge argument of F.4. Each label occurs in only boundedly many ordinary bands there.
+\end{itemize}
+
+The auxiliary points and other supporters used in these arguments can be retained when taking restrictions. Terminal spatial stages end at single marks, by the invertible chart or by the small tilt in Section~\href{EXPONENT.pdf\#vl-s-8.1}{8.1}. The finitely many constant partitions are allowed as extra stages in (II). This gives (I) at every stage with a fixed number of intervals and a small \(D\).
+
+Applying (II) and summing over the initial classes therefore gives \(O_\epsilon(P(1+\log n)^{2+\epsilon})\) marks. Section~\hyperlink{vl-s-1}{1} of the main paper now bounds the generic feature count. Apply \href{FEATURES.md}{the lossless transfer for features}, taking \(D=C_\epsilon(1+\log n)^{2+\epsilon}\) for all generic input sizes at most \(n\). The combined transfer of Section~\href{EXPONENT.pdf\#vl-s-12}{12} and Appendix~\href{EXPONENT.pdf\#vl-s-D}{D} gives the other estimate.
+
+\href{Voronoi/Short/Flags.lean}{Orders and flags} · \href{Voronoi/Short/Height.lean}{Height stage} · \href{Voronoi/Short/Normals.lean}{Localized normals} · \href{Voronoi/Short/All.lean}{Putting the stages together} · \href{Voronoi/Short/Support.lean}{Bound per pair} · \href{Voronoi/Short/Allowance.lean}{Generic allowance} · \href{Voronoi/Short/Diagrams.lean}{Arbitrary diagrams}
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}
