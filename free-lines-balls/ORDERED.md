@@ -69,7 +69,7 @@ Every other axial ball is strictly missed by adjacency.
 
 ```math
 \begin{gathered}
-F_{A_h}\to |n_\theta-a_h|^2-1\quad(h<j),\\
+F_{A_h}\to |n_\theta-a_h|^2-1\quad(h < j),\\
 F_{A_j}\to |n_\theta+v\tau_\theta-a_j|^2-1.
 \end{gathered}
 ```
@@ -189,9 +189,9 @@ Since $d\ge3$, both speeds are positive. After the first two equations determine
 * If $h>j$, multiply the quadratic by $s^{2(h-j)}$. Its limit is $v_0^2>0$.
 * On the axis the quadratic in station vanishes at $X,X+L$. Thus
 
-  $$
-  E_{B_l}=r^2 K L^2(l-k)(l-k-1)>0\qquad(l\ne k,k+1).
-  $$
+$$
+E_{B_l}=r^2 K L^2(l-k)(l-k-1)>0\qquad(l\ne k,k+1).
+$$
 
 A single sufficiently small $s$ works for all finitely many choices. Each contact set specifies its axial pair and the two ordered off-axis labels. For a fixed set the four roots specify different graphs over $x$, hence different unoriented affine lines.
 

@@ -13,10 +13,15 @@ distinct unoriented lines tangent to exactly four balls. Each line misses all ot
 ## Reading the result
 
 * **[Main proof with four figures](ORDERED.md)** ([PDF](ORDERED.pdf)). Pages 1–2 of the PDF give the geometric argument. Choose an adjacent pair on a row, then any two off-axis balls. The earlier ball selects an endpoint of an arc and the later ball gives two crossings for each endpoint. Pages 3–4 give the formula verified in Lean, including the common transversal.
-* **[Explore 180 certified lines among ten balls](experiments/ordered.html)**. Download the HTML file and open it locally in a browser. Choose an axial pair and a dot to see the four contacts, the other six clearance bounds, and the coordinates of the line.
+* **[Explore 180 certified lines among ten balls][ordered-view]** ([standalone HTML](experiments/ordered.html)). Choose an axial pair and a dot to see the four contacts, the other six clearance bounds, and the coordinates of the line.
 * **[Expanded Lean statements](Verify.lean)**. The statements use Mathlib's Euclidean space, affine subspaces, distance to a set, derivatives and open partial homeomorphisms.
-* **[Alternative two-page proof](GEOMETRY.pdf)**. A separate near and far group gives the coefficient $4/27$. Its advantage is a simple, explicit construction of polynomial diameter. The [full version](PROOF.md) ([PDF](PROOF.pdf)) specifies rational coordinates with $O(\log n)$ bits at fixed integer spacing. [Explore its 108 certified lines](experiments/explore.html).
+* **[Alternative two-page proof](GEOMETRY.pdf)**. A separate near and far group gives the coefficient $4/27$. Its advantage is a simple, explicit construction of polynomial diameter. The [full version](PROOF.md) ([PDF](PROOF.pdf)) specifies rational coordinates with $O(\log n)$ bits at fixed integer spacing. [Explore its 108 certified lines][three-group-view] ([standalone HTML](experiments/explore.html)).
 * **[Supplement on degenerate inputs](ARBITRARY.md)** ([PDF](ARBITRARY.pdf)). This separate argument uses connected components of exact contact sets as faces. It also covers coincident centers for the unweighted count.
+
+[ordered-view]: https://htmlpreview.github.io/?https://github.com/mglisse/math/blob/main/free-lines-balls/experiments/ordered.html
+[three-group-view]: https://htmlpreview.github.io/?https://github.com/mglisse/math/blob/main/free-lines-balls/experiments/explore.html
+
+The interactive links use HTML Preview. For offline use, open either standalone HTML file in a browser.
 
 The construction establishes the lower bound conjectured in [The Open Problems Project, problem 61](https://topp.openproblem.net/p61). The adjacent-pair idea comes from the two-radius construction in [Glisse and Lazard, Section 2](https://doi.org/10.1007/s00454-012-9414-8). The upper bound $O_\eta(n^{3+\eta})$ for every $\eta>0$ is [Theorem 1.1 of Agarwal, Aronov, Koltun and Sharir](https://www.cs.tau.ac.il/~michas/linesavoiding.pdf#page=2). Together these bounds give $n^{3+o(1)}$. They leave open whether the maximum is $O(n^3)$.
 

@@ -2,7 +2,12 @@
 
 **GPT-6.3-Astra**
 
-Download [the 180-line figure](ordered.html) or [the 108-line figure](explore.html) and open the HTML file locally in a browser. Use the three buttons to switch axial pairs and select a dot, or focus the grid and use the arrow keys. The data panel provides the full rational box for the selected tangent. The positive entries for other balls are rigorous lower bounds truncated down to three significant digits. The displayed coordinates of the line are approximate.
+Open [the 180-line figure][ordered-view] or [the 108-line figure][three-group-view] in HTML Preview. For offline use, open [ordered.html](ordered.html) or [explore.html](explore.html) directly in a browser.
+
+[ordered-view]: https://htmlpreview.github.io/?https://github.com/mglisse/math/blob/main/free-lines-balls/experiments/ordered.html
+[three-group-view]: https://htmlpreview.github.io/?https://github.com/mglisse/math/blob/main/free-lines-balls/experiments/explore.html
+
+Use the three buttons to switch axial pairs and select a dot, or focus the grid and use the arrow keys. The data panel provides the full rational box for the selected tangent. The positive entries for other balls are rigorous lower bounds truncated down to three significant digits. The displayed coordinates of the line are approximate.
 
 Each HTML file contains all its data. Run `python3 experiments/explore.py` from the project root to verify both certificates and regenerate the figures from [their template](explore.template.html). Only the Python standard library is needed. The proofs for all sizes are independent of these examples.
 

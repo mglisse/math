@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 import sys
+from textwrap import indent
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = Path(".lake/paper")
@@ -30,9 +31,12 @@ def latex(text):
     # Translate GitHub's protected math spans and fences to dollar math for it.
     text = re.sub(r"\$`([^`\n]+)`\$", r"$\1$", text)
     text = re.sub(r"^```math\n(.*?)\n```$", r"$$\n\1\n$$", text, flags=re.M | re.S)
-    # GitHub needs isolated displays. In print keep the surrounding prose
-    # in the same paragraph, respecting headings and the end of a list.
-    text = re.sub(r"\n\n(?= *\$\$\n)", "\n", text)
+    # GitHub skips a display nested in a list. Reattach it to its bullet
+    # only in print, leaving the following paragraph outside the list.
+    text = re.sub(r"^(\* [^\n]+)\n\n(\$\$\n.*?\n\$\$)$",
+                  lambda m: m[1] + "\n" + indent(m[2], "  "), text, flags=re.M | re.S)
+    # Rejoin the remaining displays to the surrounding prose in print.
+    text = text.replace("\n\n$$\n", "\n$$\n")
     text = re.sub(r"\n\$\$\n\n(?=\w)", "\n$$\n", text)
     return subprocess.run(
         ["pandoc", "-f", "markdown+tex_math_dollars", "-t", "latex", "--wrap=none"],

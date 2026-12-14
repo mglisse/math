@@ -4,7 +4,7 @@
 
 ## The upper bound without a general position assumption
 
-For a line $l$ let $f_i(l)=\operatorname{dist}(p_i,l)^2-1$, where $p_i$ is the center of the $i$-th unit ball. A line is free if every $f_i\ge0$. For a free line let $`T(l)=\{i:f_i(l)=0\}`$ and write
+For a line $l$ let $f_i(l)=\mathop{\mathrm{dist}}(p_i,l)^2-1$, where $p_i$ is the center of the $i$-th unit ball. A line is free if every $f_i\ge0$. For a free line let $`T(l)=\{i:f_i(l)=0\}`$ and write
 
 ```math
 X_S=\{l:\ l\text{ free},\ T(l)=S\}.

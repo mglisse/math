@@ -125,7 +125,7 @@ Fix \(A_i,B_k,B_{k+1},C_j\), with \(0\le k<b\). For \(s>0\), use the line chart 
 \ell(x)=(x,\ 1+s^2 u+s^3 wx,\ s t+s^2 vx),\qquad x\in\mathbb R.
 \] For a center \(P\) with first coordinate \(x\), write \(\ell(x)-P=(0,Y,Z)\) and define \[
 R_P=Y^2+Z^2+(s^2 vY-s^3 wZ)^2-(1+s^6w^2+s^4v^2).
-\] The cross product with \((1,s^3w,s^2v)\) gives \(R_P=(1+s^6w^2+s^4v^2)(\operatorname{dist}(P,\ell)^2-1)\). Thus zero means tangency and a positive sign means strict avoidance.
+\] The cross product with \((1,s^3w,s^2v)\) gives \(R_P=(1+s^6w^2+s^4v^2)(\mathop{\mathrm{dist}}(P,\ell)^2-1)\). Thus zero means tangency and a positive sign means strict avoidance.
 
 Write \(x_k=Lk\). Consider the four functions \[
 G_1=R_{B_k}/s^2,\qquad
@@ -173,7 +173,7 @@ Lean also checks the explicit scale below. The upper bound is the cited theorem.
 \subsection{Appendix B. A rational choice of scale}\label{appendix-b.-a-rational-choice-of-scale}
 
 The limit proof suffices for the theorem. Here is a quantitative version for generating examples. Suppose \(L\ge4\), put \(M=L\max(a,b,c)\), and take \[
-0<s\le \frac{1}{100 M^2}.
+0 < s \le \frac{1}{100 M^2}.
 \] In particular, for \(L=4\) and equality in this formula the centers have rational coordinates of \(O(\log n)\) bits and diameter \(O(n^4)\). The far station is at least \(10^4M^4>M+L\).
 
 Fix one choice of indices and signs \(\epsilon,\tau\in\{-1,1\}\). Use coordinates \(z=(A,B,C,E)\) centered at the limiting root, \[
@@ -183,8 +183,8 @@ u=(A-t^2)/2,\qquad w=MB/2-tv.
 (G_1,G_2/M,G_3/2,G_4)
   =(A,B,2\epsilon C+C^2,2\tau E+E^2)+\mathcal E(z),\qquad
 \|\mathcal E_i\|_*<.1,
-\] where \(\|f\|_*=\sup|f|+\tfrac34\operatorname{Lip}(f)\) on the closed cube \(\|z\|_\infty\le1/4\), using the maximum norm. Each coordinate has norm one. The bound \[
-\operatorname{Lip}(fg)\le \sup|f|\operatorname{Lip}(g)+\sup|g|\operatorname{Lip}(f)
+\] where \(\|f\|_*=\sup|f|+\tfrac34\mathop{\mathrm{Lip}}(f)\) on the closed cube \(\|z\|_\infty\le1/4\), using the maximum norm. Each coordinate has norm one. The bound \[
+\mathop{\mathrm{Lip}}(fg)\le \sup|f|\mathop{\mathrm{Lip}}(g)+\sup|g|\mathop{\mathrm{Lip}}(f)
 \] shows that this norm is submultiplicative.
 
 \textbf{Error bounds.} In this norm, \(t,v\) are bounded by \(2M\), and \(u,w\) by \(3M^2,5M^2\) respectively. For any axial or near center at \(x\), \(U,T\) above are bounded by \(6M^2,5M\), so \(Y\) is bounded by \(2\) and \(vY-s^2wT\) by \(5M\). Thus the entire term with prefactor \(s^2\) in \(R_P/s^2\) is bounded by \(90\delta^2\). In \(2\sigma U+T^2\), the change from scale zero is \[
@@ -194,7 +194,7 @@ sx(-MB+4v(t-p_h))+s^2v^2x^2\quad\text{at }A_h.
 \|\mathcal E_4\|_*\le 8\delta+40\delta^2+4\delta^4+754\delta^6.
 \] All four bounds are less than \(.1\).
 
-\textbf{Solving and checking.} Subtract the left side of the claimed system, multiplied by \(\operatorname{diag}(1,1,\epsilon/2,\tau/2)\), from \(z\). The image has maximum norm at most \(1/5\). On the cube, \(C^2\) and \(E^2\) have Lipschitz constant at most \(1/2\), so the map has Lipschitz constant at most \(1/4+2/15<1/2\). It has a unique fixed point in the interior. There the derivative of the map has norm less than one, giving a simple zero of the system. The four sign boxes are disjoint.
+\textbf{Solving and checking.} Subtract the left side of the claimed system, multiplied by \(\mathop{\mathrm{diag}}(1,1,\epsilon/2,\tau/2)\), from \(z\). The image has maximum norm at most \(1/5\). On the cube, \(C^2\) and \(E^2\) have Lipschitz constant at most \(1/2\), so the map has Lipschitz constant at most \(1/4+2/15<1/2\). It has a unique fixed point in the interior. There the derivative of the map has norm less than one, giving a simple zero of the system. The four sign boxes are disjoint.
 
 For \(A_h\) with \(h\ne i\), put \(d=|t-p_h|\ge 4-5/4\). The same expansion gives \[
 R_{A_h}/s^2\ge 2(d^2-1)-1/4-\delta(1+8d)-94\delta^2>0 .

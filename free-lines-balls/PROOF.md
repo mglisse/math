@@ -113,7 +113,7 @@ $$
 R_P=Y^2+Z^2+(s^2 vY-s^3 wZ)^2-(1+s^6w^2+s^4v^2).
 $$
 
-The cross product with $(1,s^3w,s^2v)$ gives $R_P=(1+s^6w^2+s^4v^2)(\operatorname{dist}(P,\ell)^2-1)$. Thus zero means tangency and a positive sign means strict avoidance.
+The cross product with $(1,s^3w,s^2v)$ gives $R_P=(1+s^6w^2+s^4v^2)(\mathop{\mathrm{dist}}(P,\ell)^2-1)$. Thus zero means tangency and a positive sign means strict avoidance.
 
 Write $x_k=Lk$. Consider the four functions
 
@@ -197,7 +197,7 @@ Lean also checks the explicit scale below. The upper bound is the cited theorem.
 The limit proof suffices for the theorem. Here is a quantitative version for generating examples. Suppose $L\ge4$, put $M=L\max(a,b,c)$, and take
 
 $$
-0<s\le \frac{1}{100 M^2}.
+0 < s \le \frac{1}{100 M^2}.
 $$
 
 In particular, for $L=4$ and equality in this formula the centers have rational coordinates of $O(\log n)$ bits and diameter $O(n^4)$. The far station is at least $10^4M^4>M+L$.
@@ -221,10 +221,10 @@ Write $\delta=s M^2\le .01$. We claim
 \end{gathered}
 ```
 
-where $`\|f\|_*=\sup|f|+\tfrac34\operatorname{Lip}(f)`$ on the closed cube $`\|z\|_\infty\le1/4`$, using the maximum norm. Each coordinate has norm one. The bound
+where $`\|f\|_*=\sup|f|+\tfrac34\mathop{\mathrm{Lip}}(f)`$ on the closed cube $`\|z\|_\infty\le1/4`$, using the maximum norm. Each coordinate has norm one. The bound
 
 $$
-\operatorname{Lip}(fg)\le \sup|f|\operatorname{Lip}(g)+\sup|g|\operatorname{Lip}(f)
+\mathop{\mathrm{Lip}}(fg)\le \sup|f|\mathop{\mathrm{Lip}}(g)+\sup|g|\mathop{\mathrm{Lip}}(f)
 $$
 
 shows that this norm is submultiplicative.
@@ -246,7 +246,7 @@ Consequently $`\|\mathcal E_1\|_*\le\delta+94\delta^2`$ and, using $`\|t-p_i\|_*
 
 All four bounds are less than $.1$.
 
-**Solving and checking.** Subtract the left side of the claimed system, multiplied by $\operatorname{diag}(1,1,\epsilon/2,\tau/2)$, from $z$. The image has maximum norm at most $1/5$. On the cube, $C^2$ and $E^2$ have Lipschitz constant at most $1/2$, so the map has Lipschitz constant at most $1/4+2/15<1/2$. It has a unique fixed point in the interior. There the derivative of the map has norm less than one, giving a simple zero of the system. The four sign boxes are disjoint.
+**Solving and checking.** Subtract the left side of the claimed system, multiplied by $\mathop{\mathrm{diag}}(1,1,\epsilon/2,\tau/2)$, from $z$. The image has maximum norm at most $1/5$. On the cube, $C^2$ and $E^2$ have Lipschitz constant at most $1/2$, so the map has Lipschitz constant at most $1/4+2/15<1/2$. It has a unique fixed point in the interior. There the derivative of the map has norm less than one, giving a simple zero of the system. The four sign boxes are disjoint.
 
 For $A_h$ with $h\ne i$, put $d=|t-p_h|\ge 4-5/4$. The same expansion gives
 
