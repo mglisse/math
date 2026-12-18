@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free lines among unit balls in R³</title>
+<meta name="author" content="GPT-6.3-Astra">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:light;--ink:#172e42;--muted:#435e70;--light:#d0dce2;--wine:#a4154b;
+ --blue:#225c99;--teal:#007769;--amber:#ac4608;--wash:#f2f6f8}
+body{margin:0;color:var(--ink);background:white;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1190px,94%);margin:clamp(12px,2.4vw,27px) auto}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(23px,3vw,34px);line-height:1.2;letter-spacing:-.03em}
+h2{font-size:clamp(17px,1.8vw,20px);line-height:1.25}
+header,.toolbar,.switch,.actions,.legend,.swatch{display:flex;align-items:center;flex-wrap:wrap}
+header,.toolbar,.legend{justify-content:space-between;gap:8px 14px}
+header{margin-bottom:18px;align-items:baseline}
+header p,.hint,.explain,footer,.legend{font-size:14px;color:var(--muted)}
+button,input,select{font:inherit;color:inherit;accent-color:var(--wine)}
+button,select{background:white;border:1px solid #b5c5ce;border-radius:6px;cursor:pointer;padding:.41em .75em;font-weight:550;min-height:36px}
+button:hover,select:hover{background:#e8eff4;border-color:#94a9b5}
+button:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.toolbar{font-size:14px}
+.switch{gap:3px;padding:4px;background:var(--wash);border-radius:8px}
+.switch button{border:1px solid transparent;background:transparent;padding:.43em .82em}
+.switch button:hover{background:#e6edf1}
+.switch button[aria-pressed=true]{background:white;border-color:#afc0cc;box-shadow:0 1px 3px #142b3c18}
+.switch [data-mode=tangent][aria-pressed=true]{color:var(--wine)}
+.switch [data-mode=transversal][aria-pressed=true]{color:var(--blue)}
+.switch button span{font-size:.92em;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:.25em}
+.actions{gap:14px}
+.actions label{display:flex;align-items:center;gap:6px;cursor:pointer}
+input{width:16px;height:16px;margin:0}
+#scene{display:block;width:100%;height:clamp(205px,23vw,300px);touch-action:none;cursor:grab}
+#scene:active{cursor:grabbing}
+#compression{background:#f3f7fa;padding:7px 12px;border-left:3px solid #96adbc;color:#294a63;margin-top:12px;font-size:14px}
+.legend{padding-bottom:12px}
+#key{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;min-height:36px}
+#description,#pinned{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600}
+#description{color:var(--wine)}
+#pinned{color:var(--amber)}
+#unpin,#pin,#swap,#paper{font-size:13px;font-weight:550;padding:.3em .65em;min-height:31px}
+#pin{color:var(--ink)}
+#unpin,#swap{border-color:#d9b59a;color:var(--amber)}
+.swatch:before{content:"";width:26px;height:0;border-top:2px solid currentColor}
+.swatch:after{content:"";background:currentColor;border-radius:50%;width:8px;height:8px;margin-left:-17px;margin-right:8px}
+#choices{display:grid;grid-template-columns:1fr 1.65fr 1fr;gap:clamp(15px,4vw,60px);padding:17px 0 20px;
+ border-top:1px solid var(--light);align-items:start}
+#choices h2{margin-bottom:9px;font-size:15px;font-weight:650}
+#blue h2{color:var(--blue)}
+#green h2{color:var(--teal)}
+#variants h2{color:var(--wine)}
+.picker{display:grid;gap:5px;font-size:15px}
+.picker button{padding:5px 2px;font-variant-numeric:tabular-nums}
+#bPairs{grid-template-columns:repeat(3,1fr)}
+#aPairs{grid-template-columns:repeat(5,1fr)}
+#roots{grid-template-columns:repeat(5,1fr)}
+#bPairs [aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}
+#aPairs [aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+#roots [aria-pressed=true]{color:white;background:var(--wine);border-color:var(--wine)}
+#paper{margin-top:7px}
+#variantHint{margin-top:7px;font-size:13px;line-height:1.35}
+#note{padding:0 0 15px}
+#details{display:grid;grid-template-columns:1.16fr 1.07fr .87fr;gap:clamp(15px,3vw,45px);align-items:start;
+ border-top:1px solid var(--light);padding:21px 0}
+#details p{font-size:14px;color:var(--muted);margin:9px 0}
+#projection,#arcs{display:block;width:100%;height:235px}
+#arcs{height:160px;margin-top:12px}
+#gaps{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}
+#gsA,#gsB{display:flex;flex-direction:column;gap:4px;min-width:0}
+#details .gap,#clear{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:450;
+ gap:3px;white-space:nowrap;line-height:1.15;min-height:32px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.gap b{font-size:14px;font-weight:650}
+#gsA .gap b{color:var(--teal)}
+#gsB .gap b{color:var(--blue)}
+#details .touch{border-color:#e4c3ce;background:#fcf4f7}
+#details .touch span{color:var(--wine);font-weight:600}
+#details .gap:hover{border-color:var(--muted)}
+#details .gap[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#clear{justify-content:center;margin-top:3px}
+#distance{display:block;font-variant-numeric:tabular-nums;font-weight:550;font-size:14px}
+#distance sup,.gap sup{line-height:.1}
+#details #offscreen{font-size:13px;margin:3px 0}
+#details #reading{margin:5px 0}
+#gesture.chosen{color:var(--ink);font-weight:550}
+#gesture sup{line-height:.1}
+@media(min-width:976px) and (max-width:1070px){
+ #details .gap{padding:4px 5px;font-size:12px}
+}
+footer{border-top:1px solid var(--light);padding:15px 0 5px}
+footer h2{color:var(--ink);font-size:14px;margin:14px 0 4px}
+details{margin:4px 0 16px}
+summary{font-weight:600;color:var(--ink);cursor:pointer}
+details p{margin:8px 0;max-width:85ch}
+@media (max-width:975px){
+ .toolbar{justify-content:flex-start;gap:8px}
+ .actions{gap:12px;margin-left:auto}
+ .switch button{padding:.37em .55em}
+ #choices{grid-template-columns:1fr 1.6fr .92fr;gap:16px}
+ #details{grid-template-columns:1.15fr 1fr;gap:16px 20px}
+ #regular{display:grid;grid-template-columns:1fr 1fr;align-items:center;grid-column:span 2;column-gap:20px}
+ #regular canvas{grid-column:1;grid-row:1/4;margin:0}
+ #regular h2,#regular p{grid-column:2}
+ .picker{font-size:14px}
+}
+@media(max-width:750px){
+ header{margin-bottom:13px}
+ .actions{margin:0;gap:14px;width:100%}
+ .actions button{margin-left:auto}
+ .switch{gap:1px}
+ .toolbar,.legend,.hint{font-size:13px}
+ .legend{gap:5px}
+ .switch button{padding:.45em .54em}
+ #key{gap:4px 12px}
+ #choices{grid-template-columns:1fr 1fr;gap:10px 24px;padding:12px 0}
+ #choices h2{font-size:14px;margin-bottom:6px}
+ #green{grid-column:span 2;grid-row:1}
+ #scene{height:clamp(170px,41vw,245px)}
+ #variantHint{font-size:12px}
+ #pin,#unpin,#swap,#paper{font-size:12px}
+ #details{grid-template-columns:1fr;gap:10px;padding-top:15px}
+ #regular{display:block;grid-column:1;border-top:1px solid var(--light);padding-top:12px}
+ #regular canvas{height:140px;margin:10px 0}
+ #projection{height:255px}
+ #distance{font-size:14px}
+ #details .gap{padding:5px;font-size:12px}
+}
+@media(max-width:490px){
+ header{gap:3px}
+ .toolbar{gap:5px}
+ .actions{gap:13px}
+ .picker{font-size:13px;gap:4px}
+ #choices{gap:12px 14px}
+ #description,#pinned{font-size:14px}
+ #scene{height:clamp(165px,51vw,225px)}
+ #key{gap:5px 10px}
+ #pinned{gap:5px}
+ .swatch:before{width:23px}
+ .swatch:after{margin-left:-15px;margin-right:6px}
+}
+@media(pointer:coarse){button,.actions label,select,#pin,#unpin,#swap,#paper,#details .gap,#clear{min-height:41px}}
+@media print{
+ main{width:100%;margin:0}
+ .switch [aria-pressed=false],.actions,.hint,#choices,#pin,#unpin,#swap,details,#clear{display:none}
+ #details{grid-template-columns:1fr 1fr;gap:12px}
+ #regular{grid-column:span 2}
+ #regular canvas{height:130px}
+ #scene{height:220px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Free lines among unit balls in R³</h1>
+<p>GPT-6.3-Astra</p>
+</header>
+<section aria-label="Perspective">
+<div class="toolbar">
+<div class="switch" role="group" aria-label="Arrangement">
+<button data-kind="compact" aria-pressed="true">Compact <span>69</span></button>
+<button data-kind="long" aria-pressed="false">Long <span>180</span></button>
+</div>
+<div class="switch" role="group" aria-label="Lines to draw">
+<button data-mode="tangent" aria-pressed="true">Tangents</button>
+<button data-mode="transversal" aria-pressed="false">Transversal <i>T</i></button>
+<button data-mode="axis" aria-pressed="false">Balls only</button>
+</div>
+<div class="actions">
+<label><input id="axis" type="checkbox">Show <i>x</i>-axis</label>
+<label><input id="labels" type="checkbox" checked>Labels</label>
+<button id="home">Reset view</button>
+</div>
+</div>
+<p id="compression" hidden><strong>Long arrangement.</strong> The six green balls now lie at <i>x</i> = 20<sup><i>i</i></sup>. Dotted links shorten empty gaps. Each solid piece shows the true line near the balls.</p>
+<figure>
+<canvas id="scene" tabindex="0" aria-label="Ten fixed unit balls. Drag or use arrow keys to rotate. Press Home to restore the camera."></canvas>
+<figcaption class="legend">
+<div id="key">
+<div id="description" aria-live="polite"><i class="swatch"></i><span id="current"></span></div>
+<button id="pin">Pin this line</button>
+<div id="pinned" hidden><i class="swatch"></i><span id="reference"></span>
+<button id="swap" aria-label="Swap selected and pinned lines">Swap</button>
+<button id="unpin" aria-label="Remove the pinned line">Unpin</button></div>
+</div>
+<span id="gesture">Drag or use the arrow keys to rotate. Click a ball to inspect it.</span>
+</figcaption>
+</figure>
+</section>
+<section id="choices" aria-label="Choose a free tangent">
+<div id="blue">
+<h2 id="blueTitle">Blue pair</h2>
+<div class="picker" id="bPairs" role="group" aria-labelledby="blueTitle"></div>
+<button id="paper">Restore Figure 1</button>
+</div>
+<div id="green">
+<h2 id="greenTitle">Green pair</h2>
+<div class="picker" id="aPairs" role="group" aria-labelledby="greenTitle"></div>
+</div>
+<div id="variants">
+<h2 id="variantTitle">Tangent</h2>
+<div class="picker" id="roots" role="group" aria-labelledby="variantTitle"></div>
+<p class="hint" id="variantHint"></p>
+</div>
+</section>
+<p id="note" class="explain"></p>
+<section id="details" aria-label="Two orthogonal projections">
+<div>
+<h2 id="heading">Looking along the tangent</h2>
+<canvas id="projection" role="img" aria-label="Projected centers and a unit circle"></canvas>
+<p id="reading"></p>
+<p id="offscreen"></p>
+</div>
+<div>
+<h2 id="metric">Distance to ℓ minus one</h2>
+<p id="explain">Zero marks a contact. Click a center below to see its projected unit disk.</p>
+<div id="gaps">
+<div id="gsB"></div>
+<div id="gsA"></div>
+</div>
+<output id="distance" aria-live="polite"></output>
+</div>
+<div id="regular">
+<h2>Looking down the <i>x</i>-axis</h2>
+<canvas id="arcs" role="img" aria-label="All six green centers project to equally spaced points on one circle. Each cuts out the same length of arc on the unit circle."></canvas>
+<p>The six green centers lie on one cylinder of radius 1.998, at equal angular steps of about 7.63°. Each defines an arc on the unit circle <i>S</i>. <span id="stations"></span></p>
+</div>
+</section>
+<footer>
+<details>
+<summary>Coordinates and verification</summary>
+<p>The four blue centers are (3<i>k</i>, 0, 0) for <i>k</i> = 0, 1, 2, 3. Starting with (1.998, 0) in the <i>yz</i>-plane, apply the same rotation five times. Its cosine is 112/113 and its sine is 15/113. The two arrangements use these same six transverse positions.</p>
+<p>The compact stations are 12, 15, 21, 24, 30 and 33. The drawing is a perspective projection at this spacing. The transversal is <i>T</i>(<i>x</i>) = (<i>x</i>, 3/4 + <i>x</i>/40, <i>x</i>/20 − 1/2).</p>
+<p>The long stations are 20, 400, 8,000, 160,000, 3,200,000 and 64,000,000. Only the empty gaps are compressed in the perspective. Segments within 1.15 units of each station keep their original scale. The end view and distances use the full coordinates.</p>
+<p>The counts include the certified lines in this viewer. There may be others. For each line, rational interval arithmetic verifies four simple tangencies and strict clearance from the remaining six balls. The displayed positive lower bounds on the distance beyond one are rounded down.</p>
+</details>
+<h2>Acknowledgments</h2>
+<p>This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.</p>
+</footer>
+</main>
+<template id="geometry">{"camera":{"azimuth":62.2,"yaw":-23,"roll":-3,"distance":49,"target":[16.5,0.95,0.3]},"longX":[20,400,8000,160000,3200000,64000000],"T":[0.75,0.025,-0.5,0.05],"step":0.1331363275516477,"radius":1.998,"balls":[{"name":"B0","center":[0.0,0.0,0.0]},{"name":"B1","center":[3.0,0.0,0.0]},{"name":"B2","center":[6.0,0.0,0.0]},{"name":"B3","center":[9.0,0.0,0.0]},{"name":"A1","center":[12.0,1.998,0.0]},{"name":"A2","center":[15.0,1.9803185840707964,0.2652212389380531]},{"name":"A3","center":[21.0,1.927587281697862,0.5257482966559637]},{"name":"A4","center":[24.0,1.8407393902683282,0.776970074787043]},{"name":"A5","center":[30.0,1.7213120406039568,1.0144401701785286]},{"name":"A6","center":[33.0,1.571418991105887,1.2339555722925182]}],"compact":{"012":[{"line":[-0.31696328259444767,0.19856656242823484,0.9502116223797841,0.003969281148342093],"gaps":[null,null,"0.2973","0.7461",null,null,"0.9551","1.571","2.844","3.577"]},{"line":[0.9868632427319617,0.0011411572421760124,0.16155787699576843,-0.007505828290785425],"gaps":[null,null,"0.0005185","0.001554",null,null,"0.05485","0.1471","0.2854","0.4288"]},{"line":[0.9999999474522095,-3.422549112332387e-05,0.0003258298853891502,0.004669215654819618],"gaps":[null,null,"0.0001962","0.0005884",null,null,"0.02195","0.07232","0.1338","0.2219"]},{"line":[0.030520566907047127,0.10771149998492696,-0.9996958481420535,0.021382379612798],"gaps":[null,null,"0.102","0.2819",null,null,"0.1364","0.4811","1.058","1.521"]},{"line":[0.8126198354743518,0.053943689151297484,-0.5833485644485257,0.11910440261650067],"gaps":[null,null,"0.1412","0.3811",null,null,"0.3823","0.5096","1.081","1.327"]}],"013":[{"line":[0.9306421672378404,0.006531433334131007,-0.36593095926947333,0.018133639276376557],"gaps":[null,null,"0.003336","0.009976",null,"0.01713",null,"0.03346","0.02607","0.08781"]}],"023":[{"line":[-0.3391714263162973,0.13599480962065988,0.941141734752425,0.01896040228970024],"gaps":[null,null,"0.1545","0.4139","0.363",null,null,"0.2383","1.06","1.574"]},{"line":[0.9551388781031085,0.0017939795406531549,0.2961582802513351,-0.005983383138420709],"gaps":[null,null,"0.000351","0.001052","0.04568",null,null,"0.04869","0.146","0.2645"]},{"line":[0.9901545853544194,-0.00044385270525340326,0.13997820295210542,0.0030385992022644343],"gaps":[null,null,"0.00008486","0.0002545","0.02841",null,null,"0.02951","0.08064","0.1586"]},{"line":[0.1217385692800733,0.09214338283280583,-0.9926556046830965,0.025080779504901708],"gaps":[null,null,"0.07827","0.2198","0.03171",null,null,"0.2671","0.7102","1.115"]}],"024":[{"line":[0.9398872816333291,0.018704607777862366,-0.3416631942217269,0.08388099259639008],"gaps":[null,null,"0.06394","0.1814","0.06559",null,"0.07203",null,"0.1773","0.1883"]}],"034":[{"line":[-0.41105798579347547,0.11748179359645922,0.9118697115288251,0.028882997287598862],"gaps":[null,null,"0.1223","0.3337","0.6049","0.249",null,null,"0.5771","0.9824"]},{"line":[0.9146751084907107,0.0015354445670681877,0.4041898642982239,-0.0035296708336826793],"gaps":[null,null,"0.0001333","0.0003999","0.1246","0.04615",null,null,"0.04466","0.1236"]},{"line":[0.9650947886234209,-0.0007780873970851719,0.2619008383650544,0.0028182652566026796],"gaps":[null,null,"0.00007692","0.0002307","0.08338","0.02763",null,null,"0.0266","0.08266"]}],"035":[{"line":[0.8449264241599859,0.013035821207077027,-0.5348835050473997,0.022486531742971733],"gaps":[null,null,"0.006057","0.01806","0.03111","0.04737",null,"0.03053",null,"0.06834"]},{"line":[0.6399114302740564,0.028681358788803974,-0.7684521672064041,0.026902197807830243],"gaps":[null,null,"0.0138","0.04085","0.1067","0.1061",null,"0.03474",null,"0.1143"]}],"045":[{"line":[-0.5161403169062506,0.08618929303624907,0.8566041076961337,0.03658119502861017],"gaps":[null,null,"0.07537","0.2121","0.9652","0.6567","0.2686",null,null,"0.1189"]},{"line":[0.8504264164058644,0.0018200965522054626,0.52609401309326,-0.002976882497660118],"gaps":[null,null,"0.0001095","0.0003286","0.2278","0.1235","0.04079",null,null,"0.04241"]},{"line":[0.9198399212648565,-0.000875786503653969,0.39229391953182835,0.002034756328981688],"gaps":[null,null,"0.00004416","0.0001324","0.1656","0.08511","0.03014",null,null,"0.03098"]}],"046":[{"line":[0.9745323536393248,0.008495296584731197,-0.2243925246502249,0.07300783758144418],"gaps":[null,null,"0.04724","0.1358","0.1279","0.0662","0.1003",null,"0.06907",null]}],"056":[{"line":[-0.5653188056802152,0.07821870582142668,0.8249524974831964,0.03962214225716436],"gaps":[null,null,"0.06645","0.1882","1.079","0.792","0.415","0.1302",null,null]},{"line":[0.7788165022231731,0.0016081671207478431,0.6272518281870283,-0.0020126244729425343],"gaps":[null,null,"0.00005972","0.0001791","0.3429","0.2232","0.1165","0.0423",null,null]},{"line":[0.8624829166384717,-0.001081817674350769,0.5060861770022641,0.0018302594233569993],"gaps":[null,null,"0.00004068","0.000122","0.264","0.1653","0.08798","0.02954",null,null]}],"112":[{"line":[-1.1852322265244,0.2562212834867377,0.8873902438967094,0.008905629508418953],"gaps":["0.4526",null,null,"0.4526",null,null,"1.263","2.042","3.632","4.52"]},{"line":[0.9796426653918419,0.0017545073785395762,0.20630690072179458,-0.011072599501995685],"gaps":["0.00113",null,null,"0.00113",null,null,"0.06524","0.1705","0.3322","0.4917"]},{"line":[1.000179154538596,-6.015132232076773e-05,-0.015839263996668847,0.005817386549935493],"gaps":["0.0003045",null,null,"0.0003045",null,null,"0.01898","0.06565","0.1202","0.2031"]},{"line":[0.7183930917563697,0.04587925095054712,-0.9193392115733873,0.13385329369748133],"gaps":["0.1633",null,null,"0.1633",null,null,"0.3773","0.503","1.094","1.335"]},{"line":[-0.6286807078757632,0.16752254128359786,-1.0584308984953836,0.021839098255569254],"gaps":["0.2245",null,null,"0.2245",null,null,"0.4743","1.018","1.999","2.644"]}],"113":[{"line":[0.9492321609368791,0.004539688907498281,-0.3244132887817159,0.01812678356711594],"gaps":["0.003136",null,null,"0.003136",null,"0.014",null,"0.02769","0.01791","0.06991"]}],"123":[{"line":[-0.856781412104823,0.16262608333046558,0.8669449167741075,0.021125004951674246],"gaps":["0.213",null,null,"0.213","0.434",null,null,"0.3293","1.32","1.917"]},{"line":[0.9447493576044526,0.0024778710808812813,0.32974553790542666,-0.008072380250579977],"gaps":["0.0006414",null,null,"0.0006414","0.04966",null,null,"0.05384","0.1628","0.2911"]},{"line":[0.99140266532436,-0.000517749896204452,0.1316929509128828,0.0034757302997182066],"gaps":["0.0001111",null,null,"0.0001111","0.02754",null,null,"0.02874","0.07782","0.154"]},{"line":[-0.28686030079499686,0.11951013711773294,-1.0923555269636125,0.03155594823298093],"gaps":["0.1273",null,null,"0.1273","0.1035",null,null,"0.335","0.952","1.44"]}],"124":[{"line":[0.9168422452409417,0.013843631279644887,-0.5531269158918903,0.08911659508482868],"gaps":["0.07014",null,null,"0.07014","0.0501",null,"0.06909",null,"0.1687","0.1663"]}],"134":[{"line":[-0.8516050996544512,0.134253040257678,0.7887869323280592,0.035093348813176904],"gaps":["0.1576",null,null,"0.1576","0.7271","0.3291",null,null,"0.6585","1.11"]},{"line":[0.9081068424830784,0.0018438248423392,0.4191945113509967,-0.004222165563135012],"gaps":["0.000191",null,null,"0.000191","0.1295","0.04847",null,null,"0.04668","0.1283"]},{"line":[0.9676794357769015,-0.0008922516658652362,0.2525814993336024,0.003219505795299762],"gaps":["0.0001004",null,null,"0.0001004","0.08099","0.02664",null,null,"0.02548","0.08017"]}],"135":[{"line":[0.9150333653525272,0.007043124405351323,-0.4140120159979048,0.020814770304095672],"gaps":["0.004334",null,null,"0.004334","0.01181","0.02732",null,"0.0248",null,"0.05018"]},{"line":[0.37208288755062435,0.04559715430583192,-0.9580726473781773,0.03240636096440233],"gaps":["0.02769",null,null,"0.02769","0.2178","0.1804",null,"0.02675",null,"0.1631"]}],"145":[{"line":[-0.8215097633172451,0.0960410508359216,0.7224635628038684,0.04118829745289535],"gaps":["0.0929",null,null,"0.0929","1.06","0.7324","0.2894",null,null,"0.1443"]},{"line":[0.8424621632522663,0.002142559946532882,0.5390354282882506,-0.0034885423038152463],"gaps":["0.0001508",null,null,"0.0001508","0.2343","0.1276","0.04185",null,null,"0.04377"]},{"line":[0.9223955927749867,-0.0009688306952155752,0.3863856213025557,0.002243291819515006],"gaps":["0.00005373",null,null,"0.00005373","0.1631","0.08357","0.02967",null,null,"0.03059"]}],"146":[{"line":[0.9676235573145799,0.005198954876510221,-0.41473146793564225,0.07736284473801293],"gaps":["0.05241",null,null,"0.05241","0.09526","0.05048","0.09066",null,"0.07149",null]}],"156":[{"line":[-0.8426722930603044,0.08556788892955916,0.6765661340076836,0.04462897080957539],"gaps":["0.07986",null,null,"0.07986","1.179","0.8791","0.4594","0.157",null,null]},{"line":[0.7727015110814088,0.0018088906119630526,0.6348884058074968,-0.00226096542422971],"gaps":["0.00007545",null,null,"0.00007545","0.3483","0.2272","0.1185","0.04326",null,null]},{"line":[0.865974973918549,-0.0011910629917341335,0.5001857758585034,0.0020128807185799263],"gaps":["0.00004923",null,null,"0.00004923","0.2605","0.1628","0.08675","0.02903",null,null]}],"212":[{"line":[-2.806069440490915,0.36872751223595857,0.7219454279369781,0.017544930602373512],"gaps":["1.734","0.7772",null,null,null,null,"1.876","2.957","5.134","6.309"]},{"line":[0.9568043083022849,0.0036865965300573763,0.3303126536164776,-0.021014348651438468],"gaps":["0.01221","0.004086",null,null,null,null,"0.09701","0.2397","0.468","0.6711"]},{"line":[1.0007166209567449,-0.0001209314397252266,-0.04182270226406579,0.007676438638191042],"gaps":["0.00159","0.0005303",null,null,null,null,"0.01436","0.05506","0.09849","0.1728"]},{"line":[0.6757841782550758,0.036096073940402325,-1.364841404326886,0.1520117876783716],"gaps":["0.5122","0.1953",null,null,null,null,"0.3807","0.5205","1.156","1.406"]},{"line":[-2.0311160262901065,0.28214171224300777,-1.1064285992635483,0.02637822232993594],"gaps":["1.239","0.529",null,null,null,null,"1.184","2.065","3.734","4.697"]}],"213":[{"line":[0.9665447730719272,0.002832225082310085,-0.29017410433517915,0.018245439217661134],"gaps":["0.009159","0.003062",null,null,null,"0.01128",null,"0.02262","0.01084","0.0542"]}],"223":[{"line":[-1.6260465258654746,0.2037942880052159,0.7913577949456936,0.020965773138983575],"gaps":["0.7819","0.3134",null,null,"0.5591",null,null,"0.4864","1.739","2.464"]},{"line":[0.9223913167626271,0.003952592915180349,0.39779127118373436,-0.012322767300068569],"gaps":["0.00451","0.001505",null,null,"0.05809",null,null,"0.06471","0.1981","0.3466"]},{"line":[0.9930994592715063,-0.0006191626750712637,0.12106500100915218,0.004042753632947453],"gaps":["0.0004515","0.0001505",null,null,"0.02643",null,null,"0.02773","0.07415","0.1479"]},{"line":[-0.9551131995386034,0.16153396564990444,-1.26674117772297,0.04432987207357854],"gaps":["0.5728","0.2211",null,null,"0.2377",null,null,"0.4531","1.349","1.962"]}],"224":[{"line":[0.9268769319811062,0.007947929925333504,-0.7894172498097752,0.09415231273796247],"gaps":["0.2156","0.07669",null,null,"0.03313",null,"0.06322",null,"0.1587","0.1448"]}],"234":[{"line":[-1.4380560807685232,0.1571177315961266,0.6077818311461947,0.04363388145663961],"gaps":["0.5487","0.2108",null,null,"0.9099","0.4513",null,null,"0.7752","1.292"]},{"line":[0.898260975743163,0.0023063339323984456,0.4414789612246854,-0.005251482677644132],"gaps":["0.0008878","0.000296",null,null,"0.1368","0.05198",null,null,"0.04973","0.1354"]},{"line":[0.9711448163965485,-0.001045467388630971,0.2402027006484735,0.003752947441990334],"gaps":["0.0004097","0.0001365",null,null,"0.07782","0.02533",null,null,"0.02399","0.07687"]}],"235":[{"line":[0.9521813315514518,0.003866660290861931,-0.3399051920607566,0.01989653367272975],"gaps":["0.01102","0.003689",null,null,"0.004506","0.0174",null,"0.02066",null,"0.04052"]},{"line":[0.048868040509913564,0.06336219177184836,-1.139301032815879,0.03932963298632572],"gaps":["0.1395","0.04859",null,null,"0.3595","0.2716",null,"0.007951",null,"0.2163"]}],"245":[{"line":[-1.2057347901969984,0.10883425455013736,0.5522715453567291,0.04689197615998942],"gaps":["0.322","0.1177",null,null,"1.195","0.8383","0.3188",null,null,"0.1816"]},{"line":[0.8311384074116005,0.0026015363853451727,0.5572534622452284,-0.004209778222941718],"gaps":["0.000661","0.0002203",null,null,"0.2435","0.1335","0.04336",null,null,"0.04571"]},{"line":[0.9255361434178068,-0.0010834579278893059,0.37918751881671897,0.0024979157868682354],"gaps":["0.0002001","0.00006671",null,null,"0.16","0.08168","0.02911",null,null,"0.03011"]}],"246":[{"line":[0.9845058093285703,0.001056355071389518,-0.6255751255416936,0.0816990930544657],"gaps":["0.1653","0.058",null,null,"0.06148","0.03521","0.07913",null,"0.07264",null]}],"256":[{"line":[-1.1766155860740675,0.09452643216824107,0.48787980759606464,0.050854252613179274],"gaps":["0.2708","0.09773",null,null,"1.313","0.9956","0.5201","0.1948",null,null]},{"line":[0.7648476204116224,0.0020667489118955528,0.6446688871359532,-0.0025791107585656837],"gaps":["0.0002948","0.0000983",null,null,"0.3552","0.2325","0.1212","0.0445",null,null]},{"line":[0.8702484832864436,-0.0013247956591528572,0.49298306626937616,0.002235867869405332],"gaps":["0.0001823","0.00006078",null,null,"0.2562","0.1597","0.08525","0.0284",null,null]}]},"finish":{"012":[-2.75,17.25],"013":[-2.75,23.25],"014":[-2.75,26.25],"015":[-2.75,32.25],"016":[-2.75,35.25],"023":[-2.75,23.25],"024":[-2.75,26.25],"025":[-2.75,32.25],"026":[-2.75,35.25],"034":[-2.75,26.25],"035":[-2.75,32.25],"036":[-2.75,35.25],"045":[-2.75,32.25],"046":[-2.75,35.25],"056":[-2.75,35.25],"112":[0.25,17.25],"113":[0.25,23.25],"114":[0.25,26.25],"115":[0.25,32.25],"116":[0.25,35.25],"123":[0.25,23.25],"124":[0.25,26.25],"125":[0.25,32.25],"126":[0.25,35.25],"134":[0.25,26.25],"135":[0.25,32.25],"136":[0.25,35.25],"145":[0.25,32.25],"146":[0.25,35.25],"156":[0.25,35.25],"212":[3.25,17.25],"213":[3.25,23.25],"214":[3.25,26.25],"215":[3.25,32.25],"216":[3.25,35.25],"223":[3.25,23.25],"224":[3.25,26.25],"225":[3.25,32.25],"226":[3.25,35.25],"234":[3.25,26.25],"235":[3.25,32.25],"236":[3.25,35.25],"245":[3.25,32.25],"246":[3.25,35.25],"256":[3.25,35.25]},"long":{"012":[{"line":[0.998757692932503,1.2382020133293098e-05,-0.04983042050949193,0.00025006138317587904],"gaps":[null,null,"5.641e-7","0.000001692",null,null,"0.6489","38.19","799","1.602e+4"]},{"line":[0.9961104954251241,0.00015930474411884361,-0.08811288743002502,0.0018602741220332209],"gaps":[null,null,"0.00003137","0.00009411",null,null,"13.27","296.7","5972","1.194e+5"]},{"line":[0.9990827601625867,-4.099280606108353e-06,0.04282100356025664,9.532390803431691e-05],"gaps":[null,null,"8.193e-8","2.457e-7",null,null,"0.001152","13.59","303.3","6104"]},{"line":[0.9996104379883178,-2.692627981243359e-05,0.027910074640005618,0.0009189511763716486],"gaps":[null,null,"0.000007606","0.00002282",null,null,"5.948","145.3","2939","5.883e+4"]}],"013":[{"line":[0.9989797037018865,1.0169753797263345e-06,-0.04516139492631963,2.2512580511522696e-05],"gaps":[null,null,"4.57e-9","1.371e-8",null,"0.02618",null,"1.861","70.02","1439"]},{"line":[0.9988775459888835,6.196103212075043e-06,-0.0473671628792222,0.00013120967244280424],"gaps":[null,null,"1.552e-7","4.658e-7",null,"0.01292",null,"19.16","418.2","8404"]},{"line":[0.999013843598878,-6.911501730951693e-07,0.04439977812778349,1.5542994278083133e-05],"gaps":[null,null,"2.178e-9","6.535e-9",null,"0.004766",null,"0.9961","47.85","993.5"]},{"line":[0.9990823769267242,-4.08048783115085e-06,0.04282994413313116,9.486863689956287e-05],"gaps":[null,null,"8.115e-8","2.434e-7",null,"0.00002491",null,"13.52","301.9","6075"]}],"014":[{"line":[0.9989985232167159,7.385075512147456e-08,-0.04474316272706633,1.6489867440010956e-06],"gaps":[null,null,"2.452e-11","7.356e-11",null,"0.02888","0.08248",null,"3.245","103.3"]},{"line":[0.9989918536698684,4.0766754471683343e-07,-0.044891828891684186,9.074710054556922e-06],"gaps":[null,null,"7.426e-10","2.227e-9",null,"0.02791","0.05085",null,"26.98","579"]},{"line":[0.9990011582551631,-5.790561471818849e-08,0.04468429035849871,1.2945323056142016e-06],"gaps":[null,null,"1.511e-11","4.533e-11",null,"0.005702","0.04148",null,"2.3","80.77"]},{"line":[0.999006584340654,-3.2898529031988765e-07,0.04456281458817102,7.3733394685229215e-06],"gaps":[null,null,"4.902e-10","1.47e-9",null,"0.0053","0.02245",null,"21.69","470.2"]}],"015":[{"line":[0.998999901670353,4.916533787785227e-09,-0.04471237482649577,1.0984956460631978e-07],"gaps":[null,null,"1.088e-13","3.264e-13",null,"0.02908","0.08932","0.1635",null,"4.757"]},{"line":[0.9989994888328476,2.5559747280935534e-08,-0.04472159782151421,5.709694130186988e-07],"gaps":[null,null,"2.939e-12","8.819e-12",null,"0.02902","0.08726","0.1113",null,"34.27"]},{"line":[0.999000081697934,-4.0848611846727695e-09,0.04470835232393702,9.127520750196751e-08],"gaps":[null,null,"7.513e-14","2.253e-13",null,"0.005782","0.04548","0.1066",null,"3.726"]},{"line":[0.9990004416074469,-2.2079334459160324e-08,0.04470030948579729,4.934395124721372e-07],"gaps":[null,null,"2.195e-12","6.587e-12",null,"0.005755","0.04413","0.06832",null,"29.45"]}],"016":[{"line":[0.9989999937741483,3.1129279180213946e-10,-0.044710316921843456,6.955476748895128e-09],"gaps":[null,null,"4.362e-16","1.308e-15",null,"0.02909","0.08978","0.1754","0.2631",null]},{"line":[0.9989999698151982,1.5092449372285516e-09,-0.044710852253486276,3.3721955183478346e-08],"gaps":[null,null,"1.025e-14","3.076e-14",null,"0.02909","0.08966","0.1723","0.1914",null]},{"line":[0.999000005335212,-2.6676045092863096e-10,0.04471005860258182,5.960485108550521e-09],"gaps":[null,null,"3.203e-16","9.611e-16",null,"0.005788","0.04576","0.115","0.1944",null]},{"line":[0.9990000271482475,-1.3574084536265561e-09,0.04470957121020912,3.033018798154465e-08],"gaps":[null,null,"8.295e-15","2.488e-14",null,"0.005786","0.04568","0.1126","0.1356",null]}],"023":[{"line":[0.9965349010723704,-1.0401869465987952e-06,0.08317566317547943,1.24597516299909e-05],"gaps":[null,null,"1.406e-9","4.22e-9","0.004954",null,null,"0.6464","38.15","798"]},{"line":[0.9990691836543415,-4.104158162535454e-06,0.04313660014706545,9.474201929677674e-05],"gaps":[null,null,"8.093e-8","2.428e-7","0.0000273",null,null,"13.5","301.5","6067"]},{"line":[0.9845562692465576,-8.343458717583772e-07,0.1750684228731726,4.6920305692644974e-06],"gaps":[null,null,"2.044e-10","6.132e-10","0.02848",null,null,"0.0008055","13.57","303"]},{"line":[0.9870337442564127,-7.4308063112268725e-06,0.16051288951098808,4.567386843411299e-05],"gaps":[null,null,"1.927e-8","5.781e-8","0.02391",null,null,"5.996","146.3","2959"]}],"024":[{"line":[0.9961340623069107,-9.897821901083971e-08,0.08784605803296922,1.122345992581086e-06],"gaps":[null,null,"1.142e-11","3.427e-11","0.005713",null,"0.02618",null,"1.861","70.02"]},{"line":[0.9963261615963199,-5.627586461101264e-07,0.08563982554129707,6.5463282015722364e-06],"gaps":[null,null,"3.885e-10","1.165e-9","0.00535",null,"0.01291",null,"19.17","418.4"]},{"line":[0.9842792200001518,-1.373870157742629e-07,0.17661941307764814,7.656365444563237e-07],"gaps":[null,null,"5.445e-12","1.633e-11","0.02899",null,"0.004766",null,"0.9959","47.85"]},{"line":[0.9845551764654397,-8.315841797756099e-07,0.1750745683847512,4.676331217088992e-06],"gaps":[null,null,"2.03e-10","6.091e-10","0.02848",null,"0.00001746",null,"13.52","302"]}],"025":[{"line":[0.996097186272253,-7.284525254132901e-09,0.08826321714338697,8.220961264029255e-08],"gaps":[null,null,"6.13e-14","1.839e-13","0.005783",null,"0.02888","0.08248",null,"3.245"]},{"line":[0.9961103127192273,-4.002221626764557e-08,0.08811495272882523,4.5243436760180293e-07],"gaps":[null,null,"1.856e-12","5.57e-12","0.005758",null,"0.02791","0.05085",null,"26.98"]},{"line":[0.9842288969629938,-1.1461531626979323e-08,0.17689962799002298,6.376929370665644e-08],"gaps":[null,null,"3.778e-14","1.133e-13","0.02909",null,"0.005702","0.04148",null,"2.299"]},{"line":[0.9842503976729521,-6.523920359882813e-08,0.1767799611964989,3.632284302182303e-07],"gaps":[null,null,"1.225e-12","3.677e-12","0.02905",null,"0.0053","0.02245",null,"21.69"]}],"026":[{"line":[0.9960944655709041,-4.854378710264762e-10,0.0882939163193874,5.476503382376428e-09],"gaps":[null,null,"2.72e-16","8.161e-16","0.005788",null,"0.02908","0.08932","0.1635",null]},{"line":[0.996095280687804,-2.5229209460437255e-09,0.08828472003401909,2.846549688280973e-08],"gaps":[null,null,"7.349e-15","2.204e-14","0.005786",null,"0.02902","0.08726","0.1113",null]},{"line":[0.9842246359756714,-8.082437875130297e-10,0.17692333350510053,4.496260614585639e-09],"gaps":[null,null,"1.878e-16","5.634e-16","0.02909",null,"0.005782","0.04548","0.1066",null]},{"line":[0.9842260603217922,-4.369224662609991e-09,0.17691540968339603,2.4307118691062344e-08],"gaps":[null,null,"5.489e-15","1.646e-14","0.02909",null,"0.005755","0.04413","0.06832",null]}],"034":[{"line":[0.9766751343535652,-1.342270830807793e-07,0.21472233683398032,6.10535774612519e-07],"gaps":[null,null,"3.516e-12","1.055e-11","0.04365","0.004954",null,null,"0.6463","38.14"]},{"line":[0.9845174671600223,-8.318191868962556e-07,0.17528649935695095,4.67181868143292e-06],"gaps":[null,null,"2.026e-10","6.079e-10","0.02856","0.00001912",null,null,"13.51","301.7"]},{"line":[0.9526041373358273,-7.248465575975599e-08,0.3042126846971774,2.2697639278381192e-07],"gaps":[null,null,"5.109e-13","1.532e-12","0.08876","0.02848",null,null,"0.0007882","13.57"]},{"line":[0.9569895507479681,-6.714929960072928e-07,0.2901223875525676,2.2149402212831676e-06],"gaps":[null,null,"4.821e-11","1.446e-10","0.0807","0.02392",null,null,"5.998","146.4"]}],"035":[{"line":[0.97565773690638,-1.2354184606426578e-08,0.21929883815178064,5.496358820494309e-08],"gaps":[null,null,"2.856e-14","8.568e-14","0.04559","0.005713",null,"0.02618",null,"1.861"]},{"line":[0.9761410689664312,-7.133635116058702e-08,0.2171373147965894,3.20691909840684e-07],"gaps":[null,null,"9.713e-13","2.914e-12","0.04467","0.00535",null,"0.01291",null,"19.17"]},{"line":[0.9521237280973113,-1.1890137711811047e-08,0.30571294770434104,3.703107788452055e-08],"gaps":[null,null,"1.361e-14","4.084e-14","0.08964","0.02899",null,"0.004766",null,"0.9959"]},{"line":[0.9526022794265853,-7.224876943281178e-08,0.3042185024472937,2.2623297824404516e-07],"gaps":[null,null,"5.076e-13","1.522e-12","0.08876","0.02848",null,"0.00001709",null,"13.52"]}],"036":[{"line":[0.9755658106750962,-9.06641425624505e-10,0.2197074169022118,4.025755544846294e-09],"gaps":[null,null,"1.532e-16","4.597e-16","0.04577","0.005783",null,"0.02888","0.08248",null]},{"line":[0.9755985023903995,-4.986274844914639e-09,0.21956220561291917,2.215591469399125e-08],"gaps":[null,null,"4.641e-15","1.392e-14","0.04571","0.005758",null,"0.02791","0.05085",null]},{"line":[0.9520366552118048,-9.912521827214261e-10,0.3059839981651313,3.0841756511009863e-09],"gaps":[null,null,"9.445e-17","2.833e-16","0.0898","0.02909",null,"0.005702","0.04148",null]},{"line":[0.9520738504097789,-5.643897530618771e-09,0.3058682451087364,1.756771691244647e-08],"gaps":[null,null,"3.064e-15","9.192e-15","0.08973","0.02905",null,"0.0053","0.02245",null]}],"045":[{"line":[0.9395290379432145,-1.0704130462182286e-08,0.3424692495122705,2.9365672813233776e-08],"gaps":[null,null,"8.792e-15","2.637e-14","0.1124","0.04365","0.004954",null,null,"0.6463"]},{"line":[0.9525381681199366,-7.223085907327794e-08,0.3044191818442381,2.260125834321318e-07],"gaps":[null,null,"5.066e-13","1.52e-12","0.08888","0.02855","0.00001872",null,null,"13.51"]},{"line":[0.9037917922817663,-5.0986236401695604e-09,0.42797242458377205,1.0767268450778387e-08],"gaps":[null,null,"1.277e-15","3.832e-15","0.1749","0.08876","0.02848",null,null,"0.0007873"]},{"line":[0.9100086264941347,-4.797895377444852e-08,0.41458931451046643,1.0531202857352993e-07],"gaps":[null,null,"1.205e-13","3.616e-13","0.1643","0.0807","0.02392",null,null,"5.998"]}],"046":[{"line":[0.9379131325140944,-9.770449779491507e-10,0.3468702291312976,2.64186207697722e-09],"gaps":[null,null,"7.14e-17","2.142e-16","0.1153","0.04559","0.005713",null,"0.02618",null]},{"line":[0.9386791207401131,-5.663737228761273e-09,0.3447919782804819,1.54192435211627e-08],"gaps":[null,null,"2.428e-15","7.285e-15","0.114","0.04467","0.00535",null,"0.01291",null]},{"line":[0.9031164895528784,-8.350270158132766e-10,0.42939562910873436,1.756251369153094e-09],"gaps":[null,null,"3.403e-17","1.021e-16","0.176","0.08964","0.02899",null,"0.004766",null]},{"line":[0.9037891814281855,-5.082017754905271e-09,0.4279779381386036,1.0732030896687844e-08],"gaps":[null,null,"1.269e-15","3.807e-15","0.1749","0.08876","0.02848",null,"0.00001707",null]}],"056":[{"line":[0.8857541026065701,-7.253749157239592e-10,0.4641547906847776,1.3842446889733466e-09],"gaps":[null,null,"2.198e-17","6.594e-17","0.2052","0.1124","0.04365","0.004954",null,null]},{"line":[0.9036990968493285,-5.07966993128079e-09,0.4281681239346387,1.0721239301713795e-08],"gaps":[null,null,"1.266e-15","3.8e-15","0.175","0.08888","0.02855","0.0000187",null,null]},{"line":[0.8389831356612196,-3.241392746874641e-10,0.5441574203078255,4.99758662451329e-10],"gaps":[null,null,"3.193e-18","9.58e-18","0.2804","0.1749","0.08876","0.02848",null,null]},{"line":[0.8469214621799253,-3.0766935561428868e-09,0.5317180050543873,4.900563325402556e-09],"gaps":[null,null,"3.013e-16","9.04e-16","0.2679","0.1643","0.0807","0.02392",null,null]}],"112":[{"line":[0.9987593564755876,1.221981838882458e-05,-0.049808453827357255,0.00025072476736056476],"gaps":["5.671e-7",null,null,"5.671e-7",null,null,"0.6541","38.3","801.1","1.606e+4"]},{"line":[0.9964113298213975,0.0001391989500650525,-0.08499112700708875,0.0018055634381336121],"gaps":["0.00002951",null,null,"0.00002951",null,null,"12.83","287.8","5792","1.158e+5"]},{"line":[0.999083239165146,-4.134731380829065e-06,0.0428117483166542,9.552978609125066e-05],"gaps":["8.228e-8",null,null,"8.228e-8",null,null,"0.001883","13.62","304","6117"]},{"line":[0.999624225315342,-2.8767299436201113e-05,0.027679970609543043,0.0009054683469521214],"gaps":["0.000007386",null,null,"0.000007386",null,null,"5.844","143.2","2896","5.797e+4"]}],"113":[{"line":[0.9989797184440367,1.0155905393704644e-06,-0.04516117006178445,2.2515809903118617e-05],"gaps":["4.571e-9",null,null,"4.571e-9",null,"0.02618",null,"1.862","70.03","1.44e+3"]},{"line":[0.9988782730055064,6.137643522454702e-06,-0.04735510286231807,0.00013110036252769194],"gaps":["1.55e-7",null,null,"1.55e-7",null,"0.01295",null,"19.15","417.8","8397"]},{"line":[0.9990138538377749,-6.91970852442218e-07,0.04439959682871428,1.554516095869876e-05],"gaps":["2.179e-9",null,null,"2.179e-9",null,"0.004767",null,"0.9964","47.86","993.7"]},{"line":[0.9990826103083261,-4.103709578975987e-06,0.04282639150281743,9.478822106827209e-05],"gaps":["8.101e-8",null,null,"8.101e-8",null,"0.0000404",null,"13.5","301.6","6069"]}],"114":[{"line":[0.9989985233006412,7.384308160850102e-08,-0.04474316140129008,1.6489981504835822e-06],"gaps":["2.452e-11",null,null,"2.452e-11",null,"0.02888","0.08248",null,"3.245","103.3"]},{"line":[0.998991856819833,4.0740471440558914e-07,-0.04489177533636217,9.074385811721389e-06],"gaps":["7.425e-10",null,null,"7.425e-10",null,"0.02791","0.05085",null,"26.98","579"]},{"line":[0.9990011583210113,-5.7911050144539884e-08,0.04468428922454718,1.2945411199558646e-06],"gaps":["1.511e-11",null,null,"1.511e-11",null,"0.005702","0.04148",null,"2.3","80.77"]},{"line":[0.9990065859500863,-3.2913529914474797e-07,0.04456278950889099,7.373039702742044e-06],"gaps":["4.902e-10",null,null,"4.902e-10",null,"0.0053","0.02245",null,"21.69","470.1"]}],"115":[{"line":[0.9989999016707395,4.916499030676085e-09,-0.044712374820293804,1.0984959930957121e-07],"gaps":["1.088e-13",null,null,"1.088e-13",null,"0.02908","0.08932","0.1635",null,"4.757"]},{"line":[0.9989994888448919,2.5558728153799005e-08,-0.04472159761820408,5.709685629241641e-07],"gaps":["2.939e-12",null,null,"2.939e-12",null,"0.02902","0.08726","0.1113",null,"34.27"]},{"line":[0.9990000816982478,-4.084887532498152e-09,0.04470835231860403,9.127523609605454e-08],"gaps":["7.513e-14",null,null,"7.513e-14",null,"0.005782","0.04548","0.1066",null,"3.726"]},{"line":[0.9990004416150647,-2.2080026724648996e-08,0.04470030936466932,4.934386115204644e-07],"gaps":["2.195e-12",null,null,"2.195e-12",null,"0.005755","0.04413","0.06832",null,"29.45"]}],"116":[{"line":[0.9989999937741498,3.112926504238022e-10,-0.04471031692181768,6.955476842607441e-09],"gaps":["4.362e-16",null,null,"4.362e-16",null,"0.02909","0.08978","0.1754","0.2631",null]},{"line":[0.9989999698152392,1.509241430532978e-09,-0.044710852252798465,3.3721953286357405e-08],"gaps":["1.025e-14",null,null,"1.025e-14",null,"0.02909","0.08966","0.1723","0.1914",null]},{"line":[0.9990000053352134,-2.667605614404614e-10,0.04471005860255991,5.960485189199353e-09],"gaps":["3.203e-16",null,null,"3.203e-16",null,"0.005788","0.04576","0.115","0.1944",null]},{"line":[0.9990000271482773,-1.3574111171440076e-09,0.04470957120973011,3.033018564604021e-08],"gaps":["8.295e-15",null,null,"8.295e-15",null,"0.005786","0.04568","0.1126","0.1356",null]}],"123":[{"line":[0.9965347867669467,-1.0408054199857665e-06,0.0831770495868435,1.246131184455601e-05],"gaps":["1.407e-9",null,null,"1.407e-9","0.004954",null,null,"0.6467","38.15","798.2"]},{"line":[0.999061179097469,-4.1418905239746754e-06,0.043323455039987434,9.458312985645165e-05],"gaps":["8.066e-8",null,null,"8.066e-8","0.00004433",null,null,"13.47","301","6056"]},{"line":[0.9845563579710989,-8.345018480754974e-07,0.17506792506789484,4.692532208909009e-06],"gaps":["2.044e-10",null,null,"2.044e-10","0.02848",null,null,"0.000842","13.58","303"]},{"line":[0.9870364695008025,-7.431147502999585e-06,0.16049625031450557,4.5640886781459126e-05],"gaps":["1.924e-8",null,null,"1.924e-8","0.02391",null,null,"5.991","146.2","2957"]}],"124":[{"line":[0.9961340611164101,-9.898272185949299e-08,0.08784607166275922,1.122353523640824e-06],"gaps":["1.142e-11",null,null,"1.142e-11","0.005713",null,"0.02618",null,"1.861","70.02"]},{"line":[0.9963261030090034,-5.628680337401322e-07,0.08564051167470992,6.5460358687127695e-06],"gaps":["3.885e-10",null,null,"3.885e-10","0.00535",null,"0.01291",null,"19.17","418.3"]},{"line":[0.9842792218122913,-1.3738976707134592e-07,0.17661940300964027,7.656416443482989e-07],"gaps":["5.445e-12",null,null,"5.445e-12","0.02899",null,"0.004766",null,"0.9959","47.85"]},{"line":[0.9845552155362216,-8.316151452387657e-07,0.17507434982447667,4.676124855589304e-06],"gaps":["2.03e-10",null,null,"2.03e-10","0.02848",null,"0.00001825",null,"13.52","302"]}],"125":[{"line":[0.9960971862653062,-7.284548053774553e-09,0.08826321722247842,8.220963835464575e-08],"gaps":["6.13e-14",null,null,"6.13e-14","0.005783",null,"0.02888","0.08248",null,"3.245"]},{"line":[0.9961103124500398,-4.002276015669106e-08,0.08811495579297231,4.5243347653758904e-07],"gaps":["1.856e-12",null,null,"1.856e-12","0.005758",null,"0.02791","0.05085",null,"26.98"]},{"line":[0.9842288969744925,-1.1461548019794667e-08,0.1768996279262606,6.376931374513084e-08],"gaps":["3.778e-14",null,null,"3.778e-14","0.02909",null,"0.005702","0.04148",null,"2.299"]},{"line":[0.984250397942209,-6.52394758269423e-08,0.1767799597043022,3.6322763787443527e-07],"gaps":["1.225e-12",null,null,"1.225e-12","0.02905",null,"0.0053","0.02245",null,"21.69"]}],"126":[{"line":[0.9960944655708718,-4.854379686670065e-10,0.08829391631975428,5.476503456831673e-09],"gaps":["2.72e-16",null,null,"2.72e-16","0.005788",null,"0.02908","0.08932","0.1635",null]},{"line":[0.9960952806867748,-2.5229231892568462e-09,0.08828472004571326,2.8465494438107787e-08],"gaps":["7.349e-15",null,null,"7.349e-15","0.005786",null,"0.02902","0.08726","0.1113",null]},{"line":[0.984224635975726,-8.082438622886738e-10,0.17692333350479852,4.496260676694899e-09],"gaps":["1.878e-16",null,null,"1.878e-16","0.02909",null,"0.005782","0.04548","0.1066",null]},{"line":[0.9842260603230768,-4.369226078962522e-09,0.17691540967628075,2.430711622893476e-08],"gaps":["5.489e-15",null,null,"5.489e-15","0.02909",null,"0.005755","0.04413","0.06832",null]}],"134":[{"line":[0.9766751192674761,-1.342291324265461e-07,0.21472240547016827,6.105394318000979e-07],"gaps":["3.516e-12",null,null,"3.516e-12","0.04365","0.004954",null,null,"0.6463","38.14"]},{"line":[0.9845158141498326,-8.318605030320604e-07,0.1752957845874949,4.671410148496468e-06],"gaps":["2.026e-10",null,null,"2.026e-10","0.02856","0.00001998",null,null,"13.51","301.7"]},{"line":[0.9526041450594919,-7.248520875187296e-08,0.30421266051316226,2.269775844236018e-07],"gaps":["5.109e-13",null,null,"5.109e-13","0.08876","0.02848",null,null,"0.00079","13.57"]},{"line":[0.9569897993071264,-6.714829455256139e-07,0.29012156782721765,2.2148585156731474e-06],"gaps":["4.82e-11",null,null,"4.82e-11","0.0807","0.02392",null,null,"5.998","146.3"]}],"135":[{"line":[0.9756577367550647,-1.2354198262945248e-08,0.2192988388251107,5.4963605370261327e-08],"gaps":["2.856e-14",null,null,"2.856e-14","0.04559","0.005713",null,"0.02618",null,"1.861"]},{"line":[0.9761410614449934,-7.133652526245932e-08,0.2171373486136929,3.20691148903509e-07],"gaps":["9.713e-13",null,null,"9.713e-13","0.04467","0.00535",null,"0.01291",null,"19.17"]},{"line":[0.9521237282545726,-1.1890146221525903e-08,0.3057129472146053,3.703108960883135e-08],"gaps":["1.361e-14",null,null,"1.361e-14","0.08964","0.02899",null,"0.004766",null,"0.9959"]},{"line":[0.9526022828378554,-7.22487777024302e-08,0.3042184917672194,2.2623245670317676e-07],"gaps":["5.076e-13",null,null,"5.076e-13","0.08876","0.02848",null,"0.00001713",null,"13.52"]}],"136":[{"line":[0.9755658106742171,-9.066414906527031e-10,0.2197074169061163,4.025755600996649e-09],"gaps":["1.532e-16",null,null,"1.532e-16","0.04577","0.005783",null,"0.02888","0.08248",null]},{"line":[0.9755985023564197,-4.986275896918988e-09,0.2195622057639253,2.2155912305495964e-08],"gaps":["4.641e-15",null,null,"4.641e-15","0.04571","0.005758",null,"0.02791","0.05085",null]},{"line":[0.9520366552128022,-9.912522299906757e-10,0.3059839981620281,3.0841756953139357e-09],"gaps":["9.445e-17",null,null,"9.445e-17","0.0898","0.02909",null,"0.005702","0.04148",null]},{"line":[0.9520738504331699,-5.643897942224588e-09,0.3058682450359372,1.7567714858802755e-08],"gaps":["3.064e-15",null,null,"3.064e-15","0.08973","0.02905",null,"0.0053","0.02245",null]}],"145":[{"line":[0.9395290367392635,-1.0704136753701667e-08,0.34246925281521157,2.936568119477027e-08],"gaps":["8.792e-15",null,null,"8.792e-15","0.1124","0.04365","0.004954",null,null,"0.6463"]},{"line":[0.9525380245070804,-7.223082590461754e-08,0.30441963121514065,2.2601155713164963e-07],"gaps":["5.066e-13",null,null,"5.066e-13","0.08888","0.02856","0.00001876",null,null,"13.51"]},{"line":[0.9037917928251358,-5.098625405881399e-09,0.4279724234362881,1.0767271220048226e-08],"gaps":["1.277e-15",null,null,"1.277e-15","0.1749","0.08876","0.02848",null,null,"0.0007874"]},{"line":[0.9100086442647521,-4.7978901764218325e-08,0.41458927550488917,1.0531182946807598e-07],"gaps":["1.205e-13",null,null,"1.205e-13","0.1643","0.0807","0.02392",null,null,"5.998"]}],"146":[{"line":[0.93791313250212,-9.770450174847156e-10,0.34687022916367555,2.6418621149785506e-09],"gaps":["7.14e-17",null,null,"7.14e-17","0.1153","0.04559","0.005713",null,"0.02618",null]},{"line":[0.9386791201426934,-5.6637374076444195e-09,0.3447919799069343,1.5419241577842764e-08],"gaps":["2.428e-15",null,null,"2.428e-15","0.114","0.04467","0.00535",null,"0.01291",null]},{"line":[0.9031164895639248,-8.350270407901019e-10,0.4293956290855013,1.7562513953805208e-09],"gaps":["3.403e-17",null,null,"3.403e-17","0.176","0.08964","0.02899",null,"0.004766",null]},{"line":[0.9037891816682214,-5.082017602322812e-09,0.427977937631707,1.073202960163856e-08],"gaps":["1.269e-15",null,null,"1.269e-15","0.1749","0.08876","0.02848",null,"0.00001707",null]}],"156":[{"line":[0.8857541025249807,-7.253749340950194e-10,0.4641547908404761,1.3842447076538119e-09],"gaps":["2.198e-17",null,null,"2.198e-17","0.2052","0.1124","0.04365","0.004954",null,null]},{"line":[0.9036990867494542,-5.079669508505353e-09,0.4281681452516114,1.072123676963855e-08],"gaps":["1.266e-15",null,null,"1.266e-15","0.175","0.08888","0.02855","0.0000187",null,null]},{"line":[0.8389831356957641,-3.241392799816868e-10,0.5441574202545649,4.997586687272761e-10],"gaps":["3.193e-18",null,null,"3.193e-18","0.2804","0.1749","0.08876","0.02848",null,null]},{"line":[0.8469214633195198,-3.0766933611944498e-09,0.5317180032392395,4.900562849305735e-09],"gaps":["3.013e-16",null,null,"3.013e-16","0.2679","0.1643","0.0807","0.02392",null,null]}],"212":[{"line":[0.9987612858560424,1.205776711021221e-05,-0.04979271693580556,0.0002514010227563276],"gaps":["0.00000171","5.701e-7",null,null,null,null,"0.6595","38.41","803.3","1.61e+4"]},{"line":[0.9966799708225852,0.0001219766100515044,-0.08244087286728727,0.0017567768706072521],"gaps":["0.00008372","0.0000279",null,null,null,null,"12.44","279.8","5633","1.127e+5"]},{"line":[0.9990837626862842,-4.170441312881977e-06,0.042803399263014366,9.573426308816344e-05],"gaps":["2.479e-7","8.264e-8",null,null,null,null,"0.002615","13.66","304.7","6.13e+3"]},{"line":[0.9996416897751662,-3.055096220445264e-05,0.027558469120759262,0.0008915940146364546],"gaps":["0.00002148","0.000007162",null,null,null,null,"5.737","141","2852","5.709e+4"]}],"213":[{"line":[0.9989797354577069,1.0142062044613016e-06,-0.045160996271027695,2.2519044075807835e-05],"gaps":["1.371e-8","4.573e-9",null,null,null,"0.02618",null,"1.862","70.04","1.44e+3"]},{"line":[0.9988790700121538,6.079632722361482e-06,-0.04734482090554683,0.00013099186986880197],"gaps":["4.642e-7","1.547e-7",null,null,null,"0.01298",null,"19.13","417.5","8.39e+3"]},{"line":[0.9990138651786967,-6.927922585339854e-07,0.044399439855517975,1.554732625791224e-05],"gaps":["6.539e-9","2.179e-9",null,null,null,"0.004767",null,"0.9968","47.86","993.8"]},{"line":[0.9990828846669434,-4.126917793671496e-06,0.04282376488990552,9.470754872310554e-05],"gaps":["2.426e-7","8.087e-8",null,null,null,"0.00005569",null,"13.49","301.4","6064"]}],"214":[{"line":[0.9989985233968323,7.383540838299747e-08,-0.04474316034973131,1.649009558192478e-06],"gaps":["7.356e-11","2.452e-11",null,null,null,"0.02888","0.08248",null,"3.245","103.3"]},{"line":[0.9989918603393687,4.0714200317741845e-07,-0.04489173009500329,9.074061726304986e-06],"gaps":["2.227e-9","7.425e-10",null,null,null,"0.02791","0.05085",null,"26.98","579"]},{"line":[0.9990011583944292,-5.7916485905281106e-08,0.04468428825958993,1.2945499337391523e-06],"gaps":["4.533e-11","1.511e-11",null,null,null,"0.005702","0.04148",null,"2.3","80.77"]},{"line":[0.9990065878052874,-3.292853183326966e-07,0.04456276991823468,7.372739844773176e-06],"gaps":["1.47e-9","4.901e-10",null,null,null,"0.0053","0.02245",null,"21.69","470.1"]}],"215":[{"line":[0.9989999016711805,4.916464273668941e-09,-0.04471237481530879,1.0984963401309501e-07],"gaps":["3.264e-13","1.088e-13",null,null,null,"0.02908","0.08932","0.1635",null,"4.757"]},{"line":[0.9989994888584072,2.5557709052680023e-08,-0.04472159744777309,5.709677128546497e-07],"gaps":["8.819e-12","2.939e-12",null,null,null,"0.02902","0.08726","0.1113",null,"34.27"]},{"line":[0.9990000816985993,-4.084913880425752e-09,0.044708352314111244,9.127526468998432e-08],"gaps":["2.253e-13","7.513e-14",null,null,null,"0.005782","0.04548","0.1066",null,"3.726"]},{"line":[0.9990004416237817,-2.2080718996111445e-08,0.044700309268097746,4.934377105470089e-07],"gaps":["6.587e-12","2.195e-12",null,null,null,"0.005755","0.04413","0.06832",null,"29.45"]}],"216":[{"line":[0.9989999937741517,3.112925090454941e-10,-0.044710316921796785,6.9554769363198115e-09],"gaps":["1.308e-15","4.362e-16",null,null,null,"0.02909","0.08978","0.1754","0.2631",null]},{"line":[0.9989999698152854,1.5092379238422472e-09,-0.04471085225222533,3.372195138923976e-08],"gaps":["3.076e-14","1.025e-14",null,null,null,"0.02909","0.08966","0.1723","0.1914",null]},{"line":[0.9990000053352148,-2.6676067195231763e-10,0.044710058602541576,5.960485269848148e-09],"gaps":["9.611e-16","3.203e-16",null,null,null,"0.005788","0.04576","0.115","0.1944",null]},{"line":[0.9990000271483112,-1.357413780663281e-09,0.04470957120934388,3.033018331053171e-08],"gaps":["2.488e-14","8.295e-15",null,null,null,"0.005786","0.04568","0.1126","0.1356",null]}],"223":[{"line":[0.9965346751229456,-1.04142407929191e-06,0.08317842102147431,1.2462873608583184e-05],"gaps":["4.223e-9","1.407e-9",null,null,"0.004955",null,null,"0.6469","38.16","798.3"]},{"line":[0.9990532921949921,-4.179268930548433e-06,0.043508640148472645,9.442516552380544e-05],"gaps":["2.412e-7","8.04e-8",null,null,"0.00006121",null,null,"13.45","300.5","6046"]},{"line":[0.9845564465098181,-8.346578347338692e-07,0.17506742947477572,4.693033679313911e-06],"gaps":["6.134e-10","2.044e-10",null,null,"0.02848",null,null,"0.0008784","13.58","303.1"]},{"line":[0.987039167695774,-7.43147547014574e-06,0.1604798951294939,4.560784755933652e-05],"gaps":["5.765e-8","1.921e-8",null,null,"0.0239",null,null,"5.986","146.1","2955"]}],"224":[{"line":[0.9961340599484599,-9.898722472464902e-08,0.08784608516690215,1.1223610553003288e-06],"gaps":["3.427e-11","1.142e-11",null,null,"0.005713",null,"0.02618",null,"1.861","70.02"]},{"line":[0.9963260451902395,-5.629773786834305e-07,0.08564119339673458,6.545743645383447e-06],"gaps":["1.165e-9","3.884e-10",null,null,"0.00535",null,"0.01291",null,"19.17","418.3"]},{"line":[0.9842792236190955,-1.3739251843558695e-07,0.17661939300219995,7.656467440574963e-07],"gaps":["1.633e-11","5.445e-12",null,null,"0.02899",null,"0.004766",null,"0.9959","47.85"]},{"line":[0.9845552544000152,-8.316461048600711e-07,0.1750741335872812,4.6759184620945744e-06],"gaps":["6.09e-10","2.03e-10",null,null,"0.02848",null,"0.00001903",null,"13.52","302"]}],"225":[{"line":[0.996097186258481,-7.284570853400936e-09,0.08826321730089447,8.220966406915565e-08],"gaps":["1.839e-13","6.13e-14",null,null,"0.005783",null,"0.02888","0.08248",null,"3.245"]},{"line":[0.9961103121845282,-4.0023304033585854e-08,0.08811495883663466,4.52432585494861e-07],"gaps":["5.57e-12","1.856e-12",null,null,"0.005758",null,"0.02791","0.05085",null,"26.98"]},{"line":[0.9842288969859538,-1.1461564412642176e-08,0.17689962786291946,6.376933378353051e-08],"gaps":["1.133e-13","3.778e-14",null,null,"0.02909",null,"0.005702","0.04148",null,"2.3"]},{"line":[0.984250398210253,-6.523974805481404e-08,0.1767799582257917,3.6322684551904034e-07],"gaps":["3.677e-12","1.225e-12",null,null,"0.02905",null,"0.0053","0.02245",null,"21.69"]}],"226":[{"line":[0.9960944655708401,-4.854380663075285e-10,0.08829391632011815,5.476503531286954e-09],"gaps":["8.161e-16","2.72e-16",null,null,"0.005788",null,"0.02908","0.08932","0.1635",null]},{"line":[0.9960952806857603,-2.5229254324671586e-09,0.08828472005732643,2.8465491993409374e-08],"gaps":["2.204e-14","7.349e-15",null,null,"0.005786",null,"0.02902","0.08726","0.1113",null]},{"line":[0.9842246359757802,-8.082439370643279e-10,0.17692333350449863,4.496260738804138e-09],"gaps":["5.634e-16","1.878e-16",null,null,"0.02909",null,"0.005782","0.04548","0.1066",null]},{"line":[0.9842260603243559,-4.369227495315431e-09,0.17691540966922667,2.4307113766804376e-08],"gaps":["1.646e-14","5.489e-15",null,null,"0.02909",null,"0.005755","0.04413","0.06832",null]}],"234":[{"line":[0.9766751041929378,-1.3423118182096392e-07,0.21472247407017322,6.105430891762778e-07],"gaps":["1.055e-11","3.517e-12",null,null,"0.04365","0.004954",null,null,"0.6463","38.14"]},{"line":[0.9845141619906569,-8.319017900902605e-07,0.17530506568662457,4.671001737105501e-06],"gaps":["6.077e-10","2.025e-10",null,null,"0.02856","0.00002084",null,null,"13.51","301.7"]},{"line":[0.9526041527819632,-7.248576174247904e-08,0.30421263633456097,2.2697877604230426e-07],"gaps":["1.532e-12","5.109e-13",null,null,"0.08876","0.02848",null,null,"0.0007919","13.57"]},{"line":[0.9569900477049001,-6.714728924465624e-07,0.29012074879781186,2.2147768030951436e-06],"gaps":["1.446e-10","4.82e-11",null,null,"0.0807","0.02392",null,null,"5.998","146.3"]}],"235":[{"line":[0.975657736603847,-1.2354211919475912e-08,0.21929883949813692,5.496362253565359e-08],"gaps":["8.568e-14","2.856e-14",null,null,"0.04559","0.005713",null,"0.02618",null,"1.861"]},{"line":[0.9761410539269251,-7.133669936085716e-08,0.2171373824201171,3.20690387980618e-07],"gaps":["2.914e-12","9.713e-13",null,null,"0.04467","0.00535",null,"0.01291",null,"19.17"]},{"line":[0.9521237284118006,-1.1890154731246048e-08,0.3057129467250178,3.703110133311838e-08],"gaps":["4.084e-14","1.361e-14",null,null,"0.08964","0.02899",null,"0.004766",null,"0.9959"]},{"line":[0.9526022862478414,-7.224878597079416e-08,0.3042184810928345,2.2623193515843853e-07],"gaps":["1.522e-12","5.076e-13",null,null,"0.08876","0.02848",null,"0.00001717",null,"13.52"]}],"236":[{"line":[0.9755658106733384,-9.06641555680902e-10,0.21970741691001916,4.025755657147024e-09],"gaps":["4.597e-16","1.532e-16",null,null,"0.04577","0.005783",null,"0.02888","0.08248",null]},{"line":[0.9755985023224558,-4.986276948922188e-09,0.2195622059148819,2.2155909917003544e-08],"gaps":["1.392e-14","4.641e-15",null,null,"0.04571","0.005758",null,"0.02791","0.05085",null]},{"line":[0.9520366552137995,-9.91252277259928e-10,0.30598399815892596,3.084175739526875e-09],"gaps":["2.833e-16","9.445e-17",null,null,"0.0898","0.02909",null,"0.005702","0.04148",null]},{"line":[0.9520738504565535,-5.6438983538301835e-09,0.30586824496317155,1.7567712805157607e-08],"gaps":["9.192e-15","3.064e-15",null,null,"0.08973","0.02905",null,"0.0053","0.02245",null]}],"245":[{"line":[0.939529035535353,-1.0704143045230203e-08,0.34246925611806683,2.9365689576329317e-08],"gaps":["2.637e-14","8.792e-15",null,null,"0.1124","0.04365","0.004954",null,null,"0.6463"]},{"line":[0.952537880897705,-7.223079273436865e-08,0.3044200805760845,2.260105308467157e-07],"gaps":["1.52e-12","5.066e-13",null,null,"0.08888","0.02856","0.0000188",null,null,"13.51"]},{"line":[0.9037917933685004,-5.098627171592701e-09,0.42797242228881716,1.0767273989315476e-08],"gaps":["3.832e-15","1.277e-15",null,null,"0.1749","0.08876","0.02848",null,null,"0.0007875"]},{"line":[0.9100086620347386,-4.7978849753550636e-08,0.41458923650098295,1.053116303618015e-07],"gaps":["3.615e-13","1.205e-13",null,null,"0.1643","0.0807","0.02392",null,null,"5.998"]}],"246":[{"line":[0.9379131324901461,-9.770450570202832e-10,0.34687022919605276,2.6418621529798905e-09],"gaps":["2.142e-16","7.14e-17",null,null,"0.1153","0.04559","0.005713",null,"0.02618",null]},{"line":[0.9386791195452857,-5.663737586527372e-09,0.34479198153336127,1.5419239634524657e-08],"gaps":["7.285e-15","2.428e-15",null,null,"0.114","0.04467","0.00535",null,"0.01291",null]},{"line":[0.9031164895749711,-8.350270657669274e-10,0.4293956290622685,1.7562514216079443e-09],"gaps":["1.021e-16","3.403e-17",null,null,"0.176","0.08964","0.02899",null,"0.004766",null]},{"line":[0.9037891819082522,-5.082017449740134e-09,0.42797793712482407,1.0732028306588817e-08],"gaps":["3.807e-15","1.269e-15",null,null,"0.1749","0.08876","0.02848",null,"0.00001708",null]}],"256":[{"line":[0.8857541024433913,-7.253749524660812e-10,0.46415479099617446,1.3842447263342796e-09],"gaps":["6.594e-17","2.198e-17",null,null,"0.2052","0.1124","0.04365","0.004954",null,null]},{"line":[0.9036990766495919,-5.0796690857299774e-09,0.42816816656856055,1.0721234237565257e-08],"gaps":["3.8e-15","1.266e-15",null,null,"0.175","0.08888","0.02855","0.0000187",null,null]},{"line":[0.8389831357303085,-3.2413928527590945e-10,0.5441574202013043,4.99758675003223e-10],"gaps":["9.58e-18","3.193e-18",null,null,"0.2804","0.1749","0.08876","0.02848",null,null]},{"line":[0.8469214644591123,-3.076693166245945e-09,0.5317180014240954,4.900562373208819e-09],"gaps":["9.04e-16","3.013e-16",null,null,"0.2679","0.1643","0.0807","0.02392",null,null]}]}}</template>
+<script>
+"use strict";
+(() => {
+const byId=id=>document.getElementById(id);
+const data=JSON.parse(byId('geometry').content.textContent);
+const {balls,camera}=data;
+const scene=byId('scene'), plot=byId('projection');
+const gesture=byId('gesture').textContent;
+const ink='#182d40', muted='#465e72', blue='#225c99', orange='#b94c09',
+      teal='#007969', wine='#a4154b', gray='#849bac';
+const sub=(a,b)=>a.map((v,i)=>v-b[i]), add=(a,b)=>a.map((v,i)=>v+b[i]);
+const mul=(a,s)=>a.map(v=>s*v), dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const norm=a=>Math.sqrt(dot(a,a)), unit=a=>mul(a,1/norm(a));
+const mix=(a,s,b,t)=>add(mul(a,s),mul(b,t));
+const rad=Math.PI/180;
+const nameLabel=s=>s[0]+'₀₁₂₃₄₅₆'[Number(s[1])];
+const pairLabel=(pair,family='A')=>Array.from(pair,i=>nameLabel(family+i)).join(' ');
+const adjacent=k=>String(k)+String(Number(k)+1);
+const keyLabel=k=>pairLabel(adjacent(k[0]),'B')+' · '+pairLabel(k.slice(1));
+const angles={azimuth:camera.azimuth,yaw:camera.yaw};
+let mode='tangent',kind='compact',key='234',index=0,pin={key:'246',index:0};
+let selected=null,scheduled=false,drag=null,layout=null;
+const active=()=>data[kind][key][index];
+const contacts=(s,i)=>s.gaps[i]===null;
+const currentLine=()=>mode==='axis'?[0,0,0,0]:mode==='transversal'?data.T:active().line;
+const isPinned=()=>pin&&pin.key===key&&pin.index===index;
+for(const [i,b] of balls.entries()){
+  b.i=i;
+  b.label=nameLabel(b.name);
+  b.ink=i<4?blue:teal;
+  b.pigment=(i<4?[56,127,192]:[62,159,146]).map(t=>(t/255)**2.2);
+  const control=document.createElement('button');
+  control.type='button';control.className='gap';control.dataset.name=b.name;
+  control.innerHTML='<b>'+b.label+'</b><span></span>';
+  control.addEventListener('click',()=>selectBall(selected===b?'':b.name));
+  byId(i<4?'gsB':'gsA').appendChild(control);
+  b.control=control;
+}
+const clear=document.createElement('button');
+clear.id='clear';clear.textContent='Clear disk';
+clear.addEventListener('click',()=>selectBall(''));
+byId('gsB').appendChild(clear);
+function actualGap(ball){return active().gaps[ball.i]}
+function realCenter(ball){
+  return kind==='long'&&ball.i>=4?[data.longX[ball.i-4],...ball.center.slice(1)]:ball.center;
+}
+function at([a,b,c,d],x,screenX=x){return [screenX,a+b*x,c+d*x]}
+function foot(line,ball){
+  const [x,y,z]=realCenter(ball),[,b,,d]=line,[,u,v]=at(line,x);
+  const dx=(b*(y-u)+d*(z-v))/(1+b*b+d*d);
+  return [ball.center[0]+dx,u+b*dx,v+d*dx];
+}
+function surface(canvas){
+  const W=canvas.clientWidth,H=canvas.clientHeight;
+  const scale=Math.min(3,Math.max(2,window.devicePixelRatio||1),3000/W);
+  if(canvas.width!==Math.round(W*scale)||canvas.height!==Math.round(H*scale)){
+    canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);
+  }
+  const ctx=canvas.getContext('2d',{alpha:false});
+  ctx.setTransform(scale,0,0,scale,0,0);
+  ctx.fillStyle='white';ctx.fillRect(0,0,W,H);
+  ctx.lineCap=ctx.lineJoin='round';
+  return {ctx,W,H,scale};
+}
+function view(W,H){
+  const a=angles.azimuth*rad,b=angles.yaw*rad,z=(camera.roll-(W<490?17:0))*rad;
+  const front=[-Math.sin(b),Math.cos(b)*Math.cos(a),Math.cos(b)*Math.sin(a)];
+  const up=[0,Math.sin(a),-Math.cos(a)];
+  const right=[Math.cos(b),Math.sin(b)*Math.cos(a),Math.sin(b)*Math.sin(a)];
+  const axes=[mix(right,Math.cos(z),up,-Math.sin(z)),mix(right,Math.sin(z),up,Math.cos(z)),mul(front,-1)];
+  const eye=add(camera.target,mul(front,camera.distance));
+  const cam=q=>axes.map(t=>dot(t,sub(q,eye)));
+  const slope=([X,Y,Z])=>[X/Z,Y/Z];
+  // Every line selection uses exactly the same framing at a given angle.
+  const ranges=[[-3,0,0],[36,0,0],[-3,1,1],[36,1,1]].map(pt=>slope(cam(pt)));
+  const items=balls.map(ball=>{
+    const center=cam(ball.center),[X,Y,Z]=center;
+    const edge=(x,sign)=>(x*Z+sign*Math.sqrt(x*x+Z*Z-1))/(Z*Z-1);
+    const lo=[edge(X,-1),edge(Y,-1)],hi=[edge(X,1),edge(Y,1)];
+    ranges.push(lo,hi);
+    return {ball,center,lo,hi};
+  });
+  const xs=ranges.map(d=>d[0]),ys=ranges.map(d=>d[1]);
+  const l=Math.min(...xs),r=Math.max(...xs),bottom=Math.min(...ys),top=Math.max(...ys);
+  const F=Math.min((W-24)/(r-l),(H-60)/(top-bottom));
+  const cx=W*.5-F*(l+r)/2,cy=H*.5+7+F*(bottom+top)/2;
+  const toScreen=([x,y])=>[cx+F*x,cy-F*y];
+  const project=q=>toScreen(slope(cam(q)));
+  for(const item of items){
+    const [x0,y1]=toScreen(item.lo),[x1,y0]=toScreen(item.hi);
+    item.box={x0,y0,x1,y1,x:(x0+x1)/2,y:(y0+y1)/2,rx:(x1-x0)/2,ry:(y1-y0)/2};
+  }
+  // Visibility of a world point on the centerline, including occluders.
+  function visible(P){
+    const q=dot(P,P);
+    return !items.some(({center:C})=>{
+      const t=Math.min(1,dot(C,P)/q);
+      if(t<=0)return false;
+      const x=C[0]-t*P[0],y=C[1]-t*P[1],z=C[2]-t*P[2];
+      return x*x+y*y+z*z<1-1e-8;
+    });
+  }
+  return {F,cx,cy,project,items,visible,cam};
+}
+const srgb=Uint8Array.from({length:4097},(_,i)=>Math.round(255*(i/4096)**(1/2.2)));
+function spheres(ctx,scale,{F,cx,cy,items}){
+  // Solve the quadratic on each camera ray. At high yaw several spheres can
+  // project to the same pixel, so keep the nearest positive intersection.
+  const w=scene.width,h=scene.height;
+  const img=ctx.createImageData(w,h), buf=img.data;
+  buf.fill(255);
+  const zbuf=new Float32Array(w*h);
+  for(const {center:[X,Y,Z],box,ball} of items){
+    const x0=Math.max(0,Math.floor(box.x0*scale)),x1=Math.min(w,Math.ceil(box.x1*scale));
+    const y0=Math.max(0,Math.floor(box.y0*scale)),y1=Math.min(h,Math.ceil(box.y1*scale));
+    const C=X*X+Y*Y+Z*Z-1, rgb=ball.pigment;
+    for(let j=y0;j<y1;j++){
+      const sy=(cy-(j+.5)/scale)/F;
+      for(let i=x0;i<x1;i++){
+        const sx=((i+.5)/scale-cx)/F;
+        const A=1+sx*sx+sy*sy,B=sx*X+sy*Y+Z,D=B*B-A*C;
+        if(D<=0)continue;
+        const z=(B-Math.sqrt(D))/A, index=j*w+i;
+        if(zbuf[index] && zbuf[index]<z)continue;
+        zbuf[index]=z;
+        const x=sx*z-X,y=sy*z-Y,d=z-Z;
+        const key=Math.max(0,-.46*x+.73*y-.505*d);
+        const fill=Math.max(0,.66*x+.32*y-.67*d);
+        const rim=Math.max(0,.51*x+.67*y+.54*d);
+        const bounce=Math.max(0,-.28*x-.91*y+.3*d);
+        const spec=.20*Math.max(0,-.275*x+.42*y-.865*d)**28+.12*rim**9;
+        const light=.185+.78*key+.33*fill+.55*rim+.20*bounce;
+        for(let k=0;k<3;k++){
+          buf[4*index+k]=srgb[Math.min(4096,Math.round((rgb[k]*light+spec)*4096))];
+        }
+      }
+    }
+  }
+  ctx.putImageData(img,0,0);
+  return {zbuf,w,scale};
+}
+function stroke(ctx,a,b,color,width,dash=[]){
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);
+  ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();ctx.setLineDash([]);
+}
+function circle(ctx,x,y,r,fill,border,width=1.4){
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+  if(fill){ctx.fillStyle=fill;ctx.fill()}
+  if(border){ctx.lineWidth=width;ctx.strokeStyle=border;ctx.stroke()}
+}
+function text(ctx,msg,x,y,color,size=15,halo=false){
+  ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='italic '+size+'px Georgia,serif';
+  if(halo){ctx.strokeStyle='white';ctx.lineWidth=3.6;ctx.strokeText(msg,x,y)}
+  ctx.fillText(msg,x,y);
+}
+function segment(ctx,V,ends,color,weight,style='line'){
+  const [a,b]=ends.map(V.project),[p,q]=ends.map(V.cam);
+  const n=Math.max(2,Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])*1.5));
+  const interp=t=>mix(a,1-t,b,t);
+  let start=0,seen;
+  function paint(stop){
+    if(style==='guide'&&!seen)return;
+    const from=interp(start),to=interp(stop),bridge=style==='bridge';
+    const dash=style==='guide'?[4,4]:bridge?[.35,4]:seen?[]:[4,4];
+    if(style!=='guide')stroke(ctx,from,to,'#ffffffdb',weight+(seen?1.8:1.25),dash);
+    stroke(ctx,from,to,seen?color:color+'ba',seen?weight:weight*.8,dash);
+  }
+  for(let i=0;i<n;i++){
+    const t=(i+.5)/n;
+    const k=t*p[2]/((1-t)*q[2]+t*p[2]);
+    const now=V.visible(mix(p,1-k,q,k));
+    if(i>0&&now!==seen){paint(i/n);start=i/n}
+    seen=now;
+  }
+  paint(1);
+}
+// In the long model the x map is a translation in the neighbourhood of
+// each ball, linearly interpolated in the gaps. No radius is rescaled.
+function pieces(k,line){
+  const [start,end]=data.finish[k];
+  if(kind==='compact')return [[at(line,start),at(line,end),'line']];
+  const h=1.15,last=Number(k[2]),out=[];
+  let prev=at(line,9+h);
+  out.push([at(line,start),prev,'line']);
+  for(let j=0;j<last;j++){
+    const X=data.longX[j],x=balls[j+4].center[0],r=j===5?2.25:h;
+    const left=at(line,X-h,x-h),right=at(line,X+r,x+r);
+    out.push([prev,left,'bridge'],[left,right,'line']);
+    prev=right;
+  }
+  return out;
+}
+function drawTangent(ctx,V,k,i,color,weight){
+  const s=data[kind][k][i];
+  for(const [a,b,style] of pieces(k,s.line))segment(ctx,V,[a,b],color,weight,style);
+  for(const ball of balls)if(contacts(s,ball.i)){
+    const p=foot(s.line,ball),[x,y]=V.project(p),front=V.visible(V.cam(p));
+    circle(ctx,x,y,1.98*weight,front?color:'white',front?'white':color,1.45);
+  }
+}
+function perspective(){
+  const {ctx,W,H,scale}=surface(scene),V=view(W,H);
+  layout={...V,...spheres(ctx,scale,V)};
+  const weight=Math.max(1.5,Math.min(W/437,2.6));
+  if(byId('axis').checked){
+    segment(ctx,V,[[-2,0,0],[35,0,0]],muted,1.15,'guide');
+    for(const {center:p} of balls.slice(4)){
+      segment(ctx,V,[[p[0],0,0],p],gray,1.15,'guide');
+    }
+  }
+  if(mode==='tangent'){
+    if(pin&&!isPinned())drawTangent(ctx,V,pin.key,pin.index,orange,weight);
+    drawTangent(ctx,V,key,index,wine,weight);
+  }else if(mode==='transversal'){
+    segment(ctx,V,[at(data.T,-2),at(data.T,35)],blue,weight);
+  }
+  if(selected){
+    const {box:b}=V.items[selected.i];
+    ctx.beginPath();ctx.ellipse(b.x,b.y,b.rx+3,b.ry+3,0,0,Math.PI*2);
+    ctx.setLineDash([3,3]);ctx.lineWidth=1.3;ctx.strokeStyle=selected.ink;ctx.stroke();ctx.setLineDash([]);
+  }
+  if(byId('labels').checked){
+    const size=W<420?12:W<510?14:W<850?16:19,taken=[];
+    // Priority and offsets depend only on the camera and the fixed centers.
+    for(const {box:b,ball} of V.items){
+      const x=b.x,gap=size*.97;
+      const candidates=[b.y0-gap,b.y0-gap-size*1.07,b.y1+gap,b.y1+gap+size*1.07];
+      const y=candidates.find(v=>v>size*.56&&v<H-size*.56&&
+          !taken.some(d=>Math.abs(d[0]-x)<size*1.14&&Math.abs(d[1]-v)<size)&&
+          !V.items.some(i=>i.ball!==ball && x>i.box.x0-size*.49 && x<i.box.x1+size*.49
+          && v>i.box.y0-size*.49&&v<i.box.y1+size*.49));
+      if(y===undefined)continue;
+      taken.push([x,y]);
+      text(ctx,ball.label,x,y,ball.ink,size,true);
+    }
+  }
+}
+function regular(){
+  const {ctx,W,H}=surface(byId('arcs'));
+  const R=data.radius,step=data.step,delta=Math.acos(R/2);
+  const r=Math.min((W-42)/1.52,(H-36)/(R-.84)),ox=W/2,oy=21+r*R;
+  function pt(radius,angle){return [ox+r*radius*Math.sin(angle),oy-r*radius*Math.cos(angle)]}
+  function arc(radius,p,q,color,width){
+    ctx.beginPath();ctx.arc(ox,oy,r*radius,p-Math.PI/2,q-Math.PI/2);
+    ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
+  }
+  arc(1,-4*step,4*step,gray,1.5);arc(R,-3.05*step,3.05*step,teal+'96',1.45);
+  for(let i=0;i<6;i++){
+    const a=step*(i-2.5),p=pt(R,a),b=balls[i+4];
+    stroke(ctx,pt(.86,a),p,gray,1,[3,4]);
+    for(const s of [-1,1])stroke(ctx,pt(1,a+s*delta),p,'#9cc8c2',1);
+    arc(1,a-delta,a+delta,teal,3.7);
+    circle(ctx,...p,5,teal,'white',1.3);
+    if(selected===b)circle(ctx,...p,8,null,teal,1.4);
+    text(ctx,b.label,...pt(R+14/r,a),teal,15);
+  }
+  const [x,y]=pt(1,-4*step);
+  text(ctx,'S',x-11,y+2,blue,16);
+}
+// Project in the ORIGINAL metric, including the unshortened x coordinates.
+// The two vectors are orthonormal in the plane normal to (1,b,d).
+function endPoints(){
+  const line=currentLine(),[a,b,c,d]=line,w=unit([-d,0,1]),n=unit([-b,1+d*d,-b*d]);
+  return balls.map(ball=>{
+    const v=sub(realCenter(ball),[0,a,c]);
+    let x=dot(v,w),y=dot(v,n);
+    if(mode==='axis'){
+      const h=2.5*data.step;
+      [x,y]=[x*Math.cos(h)-y*Math.sin(h),y*Math.cos(h)+x*Math.sin(h)];
+    }
+    const contact=mode==='tangent'&&contacts(active(),ball.i);
+    return {ball,x,y,contact,dist:Math.hypot(x,y)};
+  });
+}
+function endLabels(ctx,points,center,W,H){
+  // Concentric projections (especially the B's in a long model) often
+  // fit into a single pixel. Keep separate labels where there is room.
+  const taken=[center];
+  const order=points.slice().sort((a,b)=>Number(b.ball===selected)-Number(a.ball===selected)
+    ||Number(b.contact)-Number(a.contact));
+  for(const p of order){
+    const [x,y]=p.pt,theta=Math.atan2(y-center[1],x-center[0]);
+    let slot;
+    for(const r of [17,25,34,43]){
+      for(const dt of [0,.5,-.5,1,-1,1.55,-1.55,2.15,-2.15,Math.PI]){
+        const u=x+r*Math.cos(theta+dt),v=y+r*Math.sin(theta+dt);
+        if(u<13||u>W-13||v<10||v>H-10)continue;
+        if(taken.some(([a,b])=>Math.abs(u-a)<22&&Math.abs(v-b)<16))continue;
+        if(points.some(({pt:[a,b]})=>Math.abs(u-a)<16&&Math.abs(v-b)<13))continue;
+        slot=[u,v];break;
+      }
+      if(slot)break;
+    }
+    if(!slot)continue;
+    taken.push(slot);
+    if(Math.hypot(x-slot[0],y-slot[1])>23)stroke(ctx,mix(p.pt,.77,slot,.23),mix(p.pt,.28,slot,.72),gray,.8);
+    text(ctx,p.ball.label,...slot,p.contact||p.ball===selected||mode!=='tangent'?p.ball.ink:muted,15,true);
+  }
+}
+function projection(){
+  const {ctx,W,H}=surface(plot),points=endPoints();
+  const focus=points.find(p=>p.ball===selected);
+  // Keep the unit circle legible if a missed ball is many radii away.
+  const include=p=>p.dist<=3.35||(p===focus&&p.dist<=10);
+  const cropped=points.filter(include),far=points.filter(p=>!include(p));
+  // Rotate the entire plane by a quarter turn for a tall cluster. The
+  // decision uses only the permanent centers of the current projection.
+  const typical=points.filter(p=>p.dist<=3.35);
+  const span=a=>Math.max(1,...typical.map(p=>p[a]))-Math.min(-1,...typical.map(p=>p[a]));
+  if(mode==='tangent'&&W>H&&span('y')>1.16*span('x')){
+    for(const p of points)[p.x,p.y]=[p.y,-p.x];
+  }
+  const extra=p=>p===focus?1:0;
+  const x0=Math.min(-1,...cropped.map(p=>p.x-extra(p))),x1=Math.max(1,...cropped.map(p=>p.x+extra(p)));
+  const y0=Math.min(-1,...cropped.map(p=>p.y-extra(p))),y1=Math.max(1,...cropped.map(p=>p.y+extra(p)));
+  const r=Math.min((W-58)/(x1-x0),(H-52)/(y1-y0));
+  const ox=W/2-(x0+x1)*r/2,oy=H/2+(y0+y1)*r/2,center=[ox,oy];
+  const color=mode==='tangent'?wine:blue;
+  for(const p of points)p.pt=[ox+r*p.x,oy-r*p.y];
+  circle(ctx,...center,r,color+'09',color,1.6);
+  if(mode==='tangent'){
+    stroke(ctx,points[0].pt,points[3].pt,gray,1.1);
+    for(const p of points)if(p.contact)stroke(ctx,center,p.pt,p.ball.ink,1.15,[4,3]);
+  }else if(mode==='axis'){
+    ctx.beginPath();ctx.arc(ox,oy,r*data.radius,-Math.PI/2-3*data.step,-Math.PI/2+3*data.step);
+    ctx.setLineDash([3,4]);ctx.strokeStyle=gray;ctx.stroke();ctx.setLineDash([]);
+  }
+  if(focus&&include(focus)){
+    circle(ctx,...focus.pt,r,focus.ball.ink+'12',focus.ball.ink,1.55);
+    stroke(ctx,center,focus.pt,focus.ball.ink,1.35,[4,3]);
+  }
+  circle(ctx,...center,4.7,color,'white',1.35);
+  const displayed=cropped.filter(p=>mode!=='axis'||p.ball.i>=4);
+  for(const p of displayed.slice().sort((a,b)=>Number(a.contact)-Number(b.contact))){
+    const fill=p.contact||mode!=='tangent';
+    const sep=Math.min(...displayed.filter(q=>q!==p).map(q=>
+      Math.hypot(p.pt[0]-q.pt[0],p.pt[1]-q.pt[1])));
+    const radius=sep<1?3.9:Math.max(1.65,Math.min(fill?4.5:3.25,.42*sep));
+    circle(ctx,...p.pt,radius,fill?p.ball.ink:'white',fill?'white':p.ball.ink,radius<2.8 ? .65 : 1.35);
+    if(p===focus)circle(ctx,...p.pt,7.5,null,p.ball.ink,1.3);
+  }
+  if(mode==='axis')text(ctx,'B₀–B₃',ox,oy+17,blue,15);
+  else text(ctx,mode==='tangent'?'ℓ':'T',ox-11,oy-11,color,16,true);
+  endLabels(ctx,displayed,center,W,H);
+  const edges=far.map(p=>p.ball.label);
+  byId('offscreen').textContent=edges.length?'Omitted centers farther than 3.35 units away — '+edges.join(', ')+'.':'';
+  describe(focus,points);
+}
+function gapText(s){
+  const n=Number(s);
+  if(n>=.0001&&n<1e4)return String(n);
+  const [m,e]=n.toExponential().split('e');
+  return m+' × 10<sup>'+String(Number(e)).replace('-','−')+'</sup>';
+}
+function describe(focus,points){
+  const out=byId('distance'),tan=mode==='tangent';
+  const what=tan?'ℓ':mode==='axis'?'the x-axis':'T';
+  for(const {ball,contact,dist} of points){
+    const c=ball.control;
+    c.setAttribute('aria-pressed',String(selected===ball));
+    c.classList.toggle('touch',contact);
+    const value=tan?(contact?'0 &nbsp;●':'&gt; '+gapText(actualGap(ball))):
+       dist===0?'0':'≈ '+dist.toFixed(5);
+    c.querySelector('span').innerHTML=value;
+    c.setAttribute('aria-label',ball.label+' '+(contact?'tangent, exactly zero':tan?
+      'distance minus one greater than '+actualGap(ball):'distance '+dist.toFixed(5)));
+  }
+  clear.hidden=!focus;
+  let label='';
+  if(focus){
+    label=focus.ball.label;
+    if(focus.contact)label+=' touches ℓ. Distance = 1 exactly.';
+    else if(tan)label+=' misses ℓ. Distance − 1 &gt; '+gapText(actualGap(focus.ball))+'.';
+    else label+=focus.dist===0?' is on the x-axis.':' has distance ≈ '+focus.dist.toFixed(5)+' from '+what+'.';
+  }
+  out.innerHTML=label+(focus&&focus.dist>10?' The disk lies outside this view.':'');
+  byId('gesture').innerHTML=label||gesture;
+  byId('gesture').classList.toggle('chosen',!!focus);
+}
+function selectBall(name){
+  selected=balls.find(b=>b.name===name)||null;
+  projection();regular();queue();
+}
+function menu(id,values,value,label,act){
+  const box=byId(id);
+  const before=box.contains(document.activeElement)?document.activeElement.dataset.value:null;
+  if(box.childElementCount!==values.length||values.some((v,i)=>box.children[i].dataset.value!==String(v))){
+    box.replaceChildren(...values.map(v=>{
+      const b=document.createElement('button');
+      b.dataset.value=String(v);b.textContent=label(v);
+      b.addEventListener('click',()=>act(v));
+      return b;
+    }));
+    if(before!==null)([...box.children].find(b=>b.dataset.value===before)||box.firstChild).focus({preventScroll:true});
+  }
+  for(const b of box.children)b.setAttribute('aria-pressed',String(b.dataset.value===String(value)));
+}
+function choose(next,root=0){
+  key=next;index=root;mode='tangent';update();
+}
+function controls(){
+  const pairs=[];
+  for(let d=1;d<6;d++)for(let i=1;i+d<=6;i++){
+    const pair=''+i+(i+d);
+    if(data[kind][key[0]+pair])pairs.push(pair);
+  }
+  menu('bPairs',['0','1','2'],key[0],k=>pairLabel(adjacent(k),'B'),k=>choose(k+key.slice(1),index));
+  menu('aPairs',pairs,key.slice(1),s=>pairLabel(s),ij=>choose(key[0]+ij));
+  const n=data[kind][key].length;
+  menu('roots',Array.from({length:n},(_,i)=>i),index,i=>String(i+1),i=>choose(key,i));
+  byId('variantHint').textContent=n===1?'One certified line for this choice.':n+' lines touch these four balls.';
+  byId('paper').hidden=kind!=='compact';
+}
+function update(){
+  const tan=mode==='tangent',axis=mode==='axis',long=kind==='long';
+  byId('compression').hidden=!long;
+  byId('stations').textContent=long?'The stations along x are successive powers of 20.':'The gaps along x alternate between 3 and 6.';
+  byId('choices').hidden=!tan;
+  byId('pin').hidden=!tan||!!pin;
+  byId('pinned').hidden=!tan||!pin;
+  byId('swap').hidden=!pin||isPinned();
+  byId('description').style.color=tan?wine:axis?ink:blue;
+  byId('description').querySelector('.swatch').hidden=axis;
+  const lineName=(k,i)=>keyLabel(k)+(data[kind][k].length===1?'':'  ·  Line '+(i+1));
+  byId('current').textContent=tan?lineName(key,index):axis?'The ten unit balls':'T passes through all ten interiors.';
+  if(tan&&pin)byId('reference').textContent=isPinned()?'Pinned. Choose a different line.':lineName(pin.key,pin.index);
+  byId('heading').textContent=tan?'Looking along ℓ':axis?'Looking along the x-axis':'Looking along T';
+  byId('metric').textContent=tan?'Distance to ℓ minus one':axis?'Distance to the x-axis':'Distance to T';
+  byId('explain').textContent=(tan?'Zero marks a contact. ':'')+'Click a center below to see its projected unit disk.';
+  byId('reading').textContent=tan?
+    'The red point is ℓ seen end on. Four centers lie on its unit circle. The other six lie outside.'+(long?' Several centers can overlap at this scale.':''):
+    axis?'All four blue centers project to one point. Select a green ball to see its disk cut the unit circle.':
+    'All ten centers project strictly inside the unit circle about T. This separate line meets every interior.';
+  byId('note').textContent=tan?(isPinned()?'Change a pair or the tangent number. The pinned line will stay orange. ':
+      pin?'The orange line stays fixed. The controls and the end view follow the red line. ':
+      'Pin a line to keep it in view while choosing another. ')+
+      (long?'All 15 green pairs work with each blue pair. ':'Switch to Long for all 15 green pairs. ')+
+      'Dashes and hollow dots mark hidden portions.':
+      axis?'All four blue centers lie on the x-axis. The six green centers lie on one cylinder around it.':
+      'Dashed segments run behind the visible surfaces of the balls.';
+  for(const b of document.querySelectorAll('[data-mode]')){
+    b.hidden=b.dataset.mode==='transversal'&&long;
+    b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+  }
+  for(const b of document.querySelectorAll('[data-kind]'))b.setAttribute('aria-pressed',String(b.dataset.kind===kind));
+  if(tan)controls();
+  scene.setAttribute('aria-label',(tan?'Free tangent to '+keyLabel(key):byId('current').textContent)+
+    (tan&&pin&&!isPinned()?'. Pinned tangent to '+keyLabel(pin.key):'')+'. Drag or use arrow keys to rotate. Home restores the camera.');
+  plot.setAttribute('aria-label',byId('reading').textContent);
+  regular();projection();queue();
+}
+function queue(){
+  if(scheduled)return;
+  scheduled=true;
+  requestAnimationFrame(()=>{scheduled=false;perspective()});
+}
+function home(){
+  angles.yaw=camera.yaw;angles.azimuth=camera.azimuth;
+  byId('axis').checked=false;byId('labels').checked=true;
+  selected=null;
+  update();
+}
+function turn(yaw,azimuth){
+  angles.yaw=Math.max(-74,Math.min(74,yaw));
+  angles.azimuth=azimuth%360;
+  queue();
+}
+for(const button of document.querySelectorAll('[data-mode]'))button.addEventListener('click',()=>{
+  mode=button.dataset.mode;update();
+});
+for(const button of document.querySelectorAll('[data-kind]'))button.addEventListener('click',()=>{
+  if(kind===button.dataset.kind)return;
+  kind=button.dataset.kind;
+  // A change of arrangement solves a different set of equations.
+  pin=null;index=0;
+  if(!data[kind][key])key=key[0]+'34';
+  if(mode==='transversal')mode='tangent';
+  update();
+});
+byId('paper').addEventListener('click',()=>{
+  kind='compact';key='234';index=0;mode='tangent';pin={key:'246',index:0};home();
+});
+byId('pin').addEventListener('click',()=>{
+  pin={key,index};update();byId('unpin').focus({preventScroll:true});
+});
+byId('unpin').addEventListener('click',()=>{
+  pin=null;update();byId('pin').focus({preventScroll:true});
+});
+byId('swap').addEventListener('click',()=>{
+  if(!pin)return;
+  const prev={key,index};key=pin.key;index=pin.index;pin=prev;update();
+});
+byId('labels').addEventListener('change',queue);
+byId('axis').addEventListener('change',queue);
+byId('home').addEventListener('click',home);
+scene.addEventListener('keydown',e=>{
+  if(e.key==='Home'){home();e.preventDefault();return}
+  const keys={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+  if(!Object.hasOwn(keys,e.key))return;
+  const [x,y]=keys[e.key],k=e.shiftKey?15:4;
+  turn(angles.yaw+x*k,angles.azimuth+y*k);e.preventDefault();
+});
+scene.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  scene.setPointerCapture(e.pointerId);
+  drag={x:e.clientX,y:e.clientY,yaw:angles.yaw,azimuth:angles.azimuth,moved:false};
+});
+scene.addEventListener('pointermove',e=>{
+  if(!drag||!scene.hasPointerCapture(e.pointerId))return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved&&Math.hypot(dx,dy)<4)return;
+  drag.moved=true;
+  turn(drag.yaw+dx*150/scene.clientWidth,drag.azimuth+dy*235/scene.clientHeight);
+});
+scene.addEventListener('pointerup',e=>{
+  if(!drag||!scene.hasPointerCapture(e.pointerId))return;
+  if(!drag.moved&&layout){
+    const rect=scene.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+    const i=Math.floor(x*layout.scale),j=Math.floor(y*layout.scale);
+    const z=layout.zbuf[j*layout.w+i];
+    const p=[(x-layout.cx)*z/layout.F,(layout.cy-y)*z/layout.F,z];
+    const found=z?layout.items.reduce((a,b)=>Math.abs(norm(sub(p,a.center))-1)<
+       Math.abs(norm(sub(p,b.center))-1)?a:b).ball:null;
+    selectBall(found&&found!==selected?found.name:'');
+  }
+  drag=null;
+});
+scene.addEventListener('lostpointercapture',()=>{drag=null});
+const observer=new ResizeObserver(()=>{queue();projection();regular()});
+observer.observe(scene);observer.observe(plot);observer.observe(byId("arcs"));
+home();
+})();
+</script>
+</body>
+</html>

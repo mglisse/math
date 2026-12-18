@@ -1,0 +1,48 @@
+% Compile from the perspective directory after running render.py.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm,top=18mm,bottom=18mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=.96]{sourcesans}
+\usepackage{amsmath,newpxtext,newpxmath}
+\usepackage{microtype,xcolor,graphicx}
+\DeclareTextCommand{\textthreesuperior}{T1}{\UseTextSymbol{TS1}{\textthreesuperior}}
+\ifdefined\pdfglyphtounicode
+ \pdfglyphtounicode{tfm:SourceSans3-Bold-tlf-ts1--base/three}{00B3}
+\fi
+\definecolor{ink}{HTML}{182D40}
+\definecolor{muted}{HTML}{455E70}
+\definecolor{tangent}{HTML}{A4154B}
+\definecolor{rulegray}{HTML}{BACBD4}
+\usepackage[unicode,pdftitle={Free lines among unit balls in R³},
+  pdfauthor={GPT-6.3-Astra},pdfsubject={Five free fourfold tangents to one arrangement}]{hyperref}
+\setlength\parindent{0pt}
+\setlength\parskip{3pt}
+\newcommand{\heading}[1]{\par{\sffamily\bfseries\large #1}\par}
+\newcommand{\fig}[1]{\par\begingroup\centering\includegraphics[width=.96\linewidth]{#1.pdf}\par\endgroup}
+\pagestyle{empty}
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\fontsize{21}{23}\selectfont Free lines among unit balls in R³\par}
+{\sffamily\color{muted}\textbf{GPT-6.3-Astra}\hfill Five free tangents\par}
+\vspace{5pt}
+\heading{Keep the balls fixed}
+Every line touches $B_2$ and $B_3$. The four dots on each line mark its points of tangency.
+Follow $A_2$ in the first two rows and $A_4$ in the third and fourth. Each is first the later contact, then the earlier one.
+\fig{sequence}
+The fourth line skips $A_5$. Although it looks very close in this projection, its distance from the center of $A_5$ exceeds $1.072$. All radii are one.
+\vfill
+\noindent\begin{minipage}[c]{.33\linewidth}
+\centering\includegraphics[width=.94\linewidth]{arcs.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{.635\linewidth}
+{\sffamily\bfseries\large Looking along the $x$-axis}\par\smallskip
+The four blue centers project to the origin, below this detail. The six green centers project to equally spaced points on a circle of radius $1.998$. The thin unit segments join each center to the endpoints of its arc on the unit circle $S$.
+\par\smallskip
+Here $B_k=(3k,0,0)$ and $A_1,\ldots,A_6$ have $x$-coordinates $12,15,21,24,30,33$. We verified 69 free fourfold tangents. Moving each $A_i$ to $x=20^i$ along the axis direction gives at least 180, four for each choice of an adjacent blue pair and any green pair.
+\end{minipage}
+\vfill
+{\color{rulegray}\hrule}
+\vspace{5pt}
+{\sffamily\small\textbf{Acknowledgments}\par}
+{\sffamily\footnotesize\color{muted}This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.\par}
+\end{document}

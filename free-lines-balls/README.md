@@ -10,18 +10,27 @@ $$
 
 distinct unoriented lines tangent to exactly four balls. Each line misses all other closed balls and is a transverse vertex of the boundary of the free set. The centers can have arbitrarily large pairwise separation. We can even require one additional line to meet the interiors of *all* the balls.
 
+[![Two free tangents to B2 and B3. The rising line also touches A3 and A4. The falling line touches A4 and A6.](figures/tangents.png)][viewer-3d]
+
+**[Rotate the ten balls in 3D][viewer-3d]** · [Standalone HTML](same-balls/viewer.html) · [Compare five tangents](same-balls/comparison.pdf) · [Geometry and certificates](same-balls/README.md)
+
+Both lines touch $B_2,B_3$. The rising line touches $A_4$ after $A_3$, and the falling line touches $A_4$ before $A_6$. Pin one line and change either pair on the other while the balls stay fixed.
+
+The compact arrangement shown here has 69 certified free tangents. Moving each green ball $A_i$ parallel to the axis to $x=20^i$ gives an arrangement with 180 certified tangents, four for each choice of an adjacent blue pair and any green pair.
+
 ## Reading the result
 
 * **[Main proof with four figures](ORDERED.md)** ([PDF](ORDERED.pdf)). Pages 1–2 of the PDF give the geometric argument. Choose an adjacent pair on a row, then any two off-axis balls. The earlier ball selects an endpoint of an arc and the later ball gives two crossings for each endpoint. Pages 3–4 give the formula verified in Lean, including the common transversal.
-* **[Explore 180 certified lines among ten balls][ordered-view]** ([standalone HTML](experiments/ordered.html)). Choose an axial pair and a dot to see the four contacts, the other six clearance bounds, and the coordinates of the line.
+* **[Explore 180 lines in the shrinking-arc example][ordered-view]** ([standalone HTML](experiments/ordered.html)). Choose an axial pair and a dot to see the four contacts, the other six clearance bounds, and the coordinates of the line.
 * **[Expanded Lean statements](Verify.lean)**. The statements use Mathlib's Euclidean space, affine subspaces, distance to a set, derivatives and open partial homeomorphisms.
 * **[Alternative two-page proof](GEOMETRY.pdf)**. A separate near and far group gives the coefficient $4/27$. Its advantage is a simple, explicit construction of polynomial diameter. The [full version](PROOF.md) ([PDF](PROOF.pdf)) specifies rational coordinates with $O(\log n)$ bits at fixed integer spacing. [Explore its 108 certified lines][three-group-view] ([standalone HTML](experiments/explore.html)).
 * **[Supplement on degenerate inputs](ARBITRARY.md)** ([PDF](ARBITRARY.pdf)). This separate argument uses connected components of exact contact sets as faces. It also covers coincident centers for the unweighted count.
 
+[viewer-3d]: https://htmlpreview.github.io/?https://github.com/mglisse/math/blob/main/free-lines-balls/same-balls/viewer.html
 [ordered-view]: https://htmlpreview.github.io/?https://github.com/mglisse/math/blob/main/free-lines-balls/experiments/ordered.html
 [three-group-view]: https://htmlpreview.github.io/?https://github.com/mglisse/math/blob/main/free-lines-balls/experiments/explore.html
 
-The interactive links use HTML Preview. For offline use, open either standalone HTML file in a browser.
+The interactive links use HTML Preview. For offline use, open the standalone HTML files directly in a browser.
 
 The construction establishes the lower bound conjectured in [The Open Problems Project, problem 61](https://topp.openproblem.net/p61). The adjacent-pair idea comes from the two-radius construction in [Glisse and Lazard, Section 2](https://doi.org/10.1007/s00454-012-9414-8). The upper bound $O_\eta(n^{3+\eta})$ for every $\eta>0$ is [Theorem 1.1 of Agarwal, Aronov, Koltun and Sharir](https://www.cs.tau.ac.il/~michas/linesavoiding.pdf#page=2). Together these bounds give $n^{3+o(1)}$. They leave open whether the maximum is $O(n^3)$.
 
@@ -49,25 +58,29 @@ For a longer check that also replays the imported declarations in a fresh kernel
 
 Both the [Ordered](Ordered/) and [FreeLines](FreeLines/) modules use simple zeros at scale zero followed by perturbation. [Explicit](Explicit/) provides another proof for the alternative construction using a contraction on a cube at a fixed positive scale. Each specific formula includes a collinear row. An arbitrarily small perturbation can enforce general position while preserving the listed vertices.
 
-The geometric arguments use fixed arcs. Lean checks the versions with shrinking arcs by polynomial identities. In the ordered construction the parameter must be sufficiently small for the given group sizes. The ten-ball instance at $s=1/20$ has an independent rational interval certificate. The literature upper bound, the supplement, and the two finite examples are outside the Lean verification.
+The geometric arguments use fixed arcs. Lean checks the versions with shrinking arcs by polynomial identities. In the ordered construction the parameter must be sufficiently small for the given group sizes. The ten-ball instance at $s=1/20$ has an independent rational interval certificate. The literature upper bound, the supplement and the numerical examples are outside the Lean verification.
 
 ## Reproduce the examples and figures
 
-The examples use only Python's standard library. See [the certificate notes](experiments/README.md) for the exact interval argument.
+The checks and viewer generators use only Python’s standard library. See [the 3D examples](same-balls/README.md) and [the certificate notes](experiments/README.md) for the exact interval argument.
 
 ```sh
+python3 same-balls/model.py --check same-balls/boxes.json
+python3 same-balls/viewer.py
 python3 experiments/ordered.py --check experiments/ordered.json
 python3 experiments/certify.py --check experiments/ten-balls.json
 python3 experiments/explore.py
 ```
 
-The PDF and SVG figures are included. To typeset the main note directly, run `pdflatex paper/ORDERED.tex` **from the project root**. The editable sources are [ORDERED.md](ORDERED.md), [PROOF.md](PROOF.md), [ARBITRARY.md](ARBITRARY.md), and the [TikZ figures](figures/). To regenerate the figures, standalone TeX files and PDFs from those sources, run
+All figures are included. To typeset the main note directly, run `pdflatex paper/ORDERED.tex` **from the project root**. The editable sources are [ORDERED.md](ORDERED.md), [PROOF.md](PROOF.md), [ARBITRARY.md](ARBITRARY.md), the [TikZ figures](figures/) and the [3D renderer](same-balls/render.py). To rebuild the TikZ figures, standalone TeX files and PDFs using the supplied 3D image, run
 
 ```sh
 python3 paper/make.py --all --figures
 ```
 
 This last step uses Pandoc, pdfLaTeX with TikZ, standalone, newpx, Source Sans and Inconsolata, plus pdf2svg and pdftoppm. The generated TeX files in [paper](paper/) can also be edited separately.
+
+To regenerate the 3D figures as well, run `python3 same-balls/render.py --editable same-balls/editable` before the paper build. This adds POV-Ray 3.7 to the dependencies. The [gallery](same-balls/README.md#rebuilding-the-illustrations) describes the ray-traced background and the vector overlays.
 
 ## Acknowledgments
 

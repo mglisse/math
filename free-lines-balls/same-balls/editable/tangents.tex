@@ -1,0 +1,45 @@
+\documentclass[border=0pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=.96]{sourcesans}
+\usepackage{newpxtext,newpxmath,tikz}
+\ifdefined\pdfinfo
+\pdfinfo{/Author (GPT-6.3-Astra)}
+\fi
+\definecolor{axial}{HTML}{225C99}
+\definecolor{outer}{HTML}{007969}
+\definecolor{tangent}{HTML}{A4154B}
+\definecolor{muted}{HTML}{445C6F}
+\definecolor{axis}{HTML}{8296A6}
+\definecolor{ink}{HTML}{182D40}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt,line cap=round,line join=round,
+ every node/.style={inner sep=.3pt,font=\sffamily\small,text=ink}]
+\definecolor{second}{HTML}{B94C09}
+\begin{scope}[yshift=0.0000pt]
+\node[anchor=south west,inner sep=0pt] at (0,0)
+ {\includegraphics[width=460.0pt,height=81.99963806553447pt]{plate.png}};
+\node[text=axial,above=3.55pt] at (20.72892,49.39035) {$B_{0}$};
+\node[text=axial,above=3.55pt] at (48.93315,47.98411) {$B_{1}$};
+\node[text=axial,above=3.55pt] at (78.36824,46.51658) {$B_{2}$};
+\node[text=axial,above=3.55pt] at (109.11658,44.98367) {$B_{3}$};
+\node[text=outer,above=3.55pt] at (137.05548,65.84556) {$A_{1}$};
+\node[text=outer,above=3.55pt] at (169.88484,63.05422) {$A_{2}$};
+\node[text=outer,above=3.55pt] at (242.54092,58.30834) {$A_{3}$};
+\node[text=outer,above=3.55pt] at (281.55315,54.25367) {$A_{4}$};
+\node[text=outer,above=3.55pt] at (367.48287,47.81653) {$A_{5}$};
+\node[text=outer,above=3.55pt] at (414.16078,42.40080) {$A_{6}$};
+\draw[white,line width=1.88pt] (51.04230,48.38961)--(450.21971,10.08595);
+\draw[second,line width=.90pt] (51.04230,48.38961)--(450.21971,10.08595);
+\filldraw[fill=second,draw=white,line width=.66pt] (76.84770,45.91341) circle[radius=2.16pt];
+\filldraw[fill=second,draw=white,line width=.66pt] (106.11747,43.10479) circle[radius=2.16pt];
+\filldraw[fill=second,draw=white,line width=.66pt] (279.80295,26.43854) circle[radius=2.16pt];
+\filldraw[fill=second,draw=white,line width=.66pt] (411.76028,13.77638) circle[radius=2.16pt];
+\draw[white,line width=1.88pt] (49.09518,22.81817)--(309.16505,43.48244);
+\draw[tangent,line width=.90pt] (49.09518,22.81817)--(309.16505,43.48244);
+\filldraw[fill=tangent,draw=white,line width=.66pt] (74.71945,24.85419) circle[radius=2.16pt];
+\filldraw[fill=tangent,draw=white,line width=.66pt] (103.03146,27.10377) circle[radius=2.16pt];
+\filldraw[fill=tangent,draw=white,line width=.66pt] (238.04550,37.83152) circle[radius=2.16pt];
+\filldraw[fill=tangent,draw=white,line width=.66pt] (276.32324,40.87294) circle[radius=2.16pt];
+\end{scope}
+\end{tikzpicture}
+\end{document}

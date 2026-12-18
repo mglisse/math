@@ -47,7 +47,7 @@ def latex(text):
 def draw(match):
     name, title = match.groups()
     widths = {"layout": ".83", "transverse": ".96", "choices": ".9", "axial": ".76",
-              "reuse": ".92", "pairs": ".91", "speeds": ".70"}
+              "reuse": ".92", "tangents": ".97", "pairs": ".91", "speeds": ".70"}
     return r"\illustration{" + widths[name] + "}{" + name + "}{" + latex(title) + "}"
 
 
@@ -62,7 +62,10 @@ def typeset(stem, source):
     if stem == "GEOMETRY":
         source = source.split("## Appendix A.")[0]
     source = source.rstrip() + "\n\n## Acknowledgments\n" + acknowledgment
-    source = re.sub(r"^!\[.*?\]\(figures/(\w+)\.svg\)\n\n(\*\*Figure .*?)$",
+    # Keep the online viewer link in the PDF, with local files linked in Markdown.
+    source = source.replace(" ([offline HTML](same-balls/viewer.html))", "")
+    source = re.sub(r"\[([^\]\n]+)\]\(same-balls/[^)\n]+\)", r"\1", source)
+    source = re.sub(r"^!\[.*?\]\(figures/(\w+)\.(?:svg|png)\)\n\n(\*\*Figure .*?)$",
                     draw, source, flags=re.M)
     source = re.sub(r"^(## (?:From planar crossings|Appendix|Adding the next ball|A single parameter|The four roots))",
                     lambda m: "\\newpage\n\n" + m[1], source, flags=re.M)
@@ -103,7 +106,7 @@ def typeset(stem, source):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--figures", action="store_true", help="regenerate TikZ figures too")
+    parser.add_argument("--figures", action="store_true", help="regenerate the TikZ figures too")
     parser.add_argument("--arbitrary", action="store_true", help="only rebuild the supplement")
     parser.add_argument("--ordered", action="store_true", help="only rebuild the ordered construction")
     parser.add_argument("--all", action="store_true", help="rebuild all documents")

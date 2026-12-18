@@ -1,5 +1,8 @@
 \documentclass[border=2pt]{standalone}
 \input{common.tex}
+\definecolor{wine}{HTML}{A4154B}
+\definecolor{rust}{HTML}{B94C09}
+\pdfinfo{/Author (GPT-6.3-Astra)}
 \begin{document}
 \begin{tikzpicture}
 \begin{scope}[x=1.34cm,y=1.34cm]
@@ -51,8 +54,10 @@
     \node[small,text=leftgroup,below] at (\j-1.5,-.06) {$A_{\stop}$};
     \foreach \i in {1,...,\stop}{
       \def\tone{gridline}\def\shade{19}\def\markclr{muted}
-      \ifnum\j=5\ifnum\i=2
-         \def\tone{tangent}\def\shade{16}\def\markclr{tangent}\fi\fi
+      \ifnum\j=4\ifnum\i=3
+         \def\tone{wine}\def\shade{13}\def\markclr{wine}\fi\fi
+      \ifnum\j=6\ifnum\i=4
+         \def\tone{rust}\def\shade{13}\def\markclr{rust}\fi\fi
       \draw[\tone,fill=\tone!\shade] (\i-.96,\j-1.96) rectangle ++(.92,.92);
       \foreach \u in {-.15,.15}{\foreach \v in {-.15,.15}{
         \fill[\markclr] (\i-.5+\u,\j-1.5+\v) circle[radius=.072];}}}}

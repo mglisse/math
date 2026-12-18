@@ -11,6 +11,10 @@ Use the three buttons to switch axial pairs and select a dot, or focus the grid 
 
 Each HTML file contains all its data. Run `python3 experiments/explore.py` from the project root to verify both certificates and regenerate the figures from [their template](explore.template.html). Only the Python standard library is needed. The proofs for all sizes are independent of these examples.
 
+The [rotatable 3D viewer][viewer-3d] ([standalone HTML](../same-balls/viewer.html)) illustrates the first proof with fixed arcs. Its [two arrangements](../same-balls/README.md) have their own certificates. The 180-line example below uses the second proof with shrinking arcs.
+
+[viewer-3d]: https://htmlpreview.github.io/?https://github.com/mglisse/math/blob/main/free-lines-balls/same-balls/viewer.html
+
 ## All pairs contribute
 
 The [ordered configuration](../ORDERED.md) uses $b=3,m=6,L=4,s=1/20$. The four axial centers are at $0,4,8,12$, and the other six stations are $20^i$ for $1\le i\le 6$. The angular scale is $\lambda=20^{-7}$. Run the following to replay [the certificate](ordered.json) without Newton iteration.

@@ -18,15 +18,15 @@ The geometric proof of the count needs no transversal. The second proof, verifie
 
 Put $b+1$ centers $B_k=(Lk,0,0)$, $0\le k\le b$, on the $x$-axis, with $L>D$. Write the other centers as $A_i=(H_i,a_i)$, with $a_i$ in the transverse $yz$-plane. Choose the stations $H_1,\ldots,H_m$ successively, each sufficiently far beyond the preceding ones.
 
-![A row of four axial balls and six off-axis balls, with one adjacent pair and two off-axis contacts marked.](figures/reuse.svg)
+![Two free tangents touch the same adjacent blue pair. They touch different points on the green ball A4.](figures/tangents.png)
 
-**Figure 1.** The gaps along $x$ are shortened. The off-axis centers are shown at their limiting height in the one-parameter version. Here we use $B_1,B_2,A_2,A_5$. In other choices $A_2$ can be the later ball and $A_5$ the earlier one.
+**Figure 1.** Both free lines touch $B_2,B_3$. The rising line also touches $A_3,A_4$ and the falling line touches $A_4,A_6$. Dots mark the contacts. Here $L=3$ and $(H_i)=(12,15,21,24,30,33)$. The $a_i$ lie at equal angular steps $2\arctan(1/15)$ on the circle of radius $1.998$ about the origin. [Rotate in 3D](https://htmlpreview.github.io/?https://github.com/mglisse/math/blob/main/free-lines-balls/same-balls/viewer.html) ([offline HTML](same-balls/viewer.html)).
 
 **The transverse disks.** On the unit circle $S$ centered at the origin choose $m$ disjoint closed arcs of positive length, in increasing angular order, all inside an arc shorter than a quarter circle. If $u_i^-,u_i^+$ are the endpoints of arc $i$, set $a_i=u_i^-+u_i^+$. The unit disk about $a_i$ cuts out precisely this arc on $S$. Its boundary passes through the endpoints, crosses $S$ transversely there, and encloses the arc midpoint.
 
-![The ray at an endpoint of arc i crosses disk j twice. A triangular grid counts all pairs.](figures/pairs.svg)
+![A ray crosses the later disk twice. The count highlights A3,A4 and A4,A6, with A4 playing both roles.](figures/pairs.svg)
 
-**Figure 2.** Left, the two crossings with the later disk. The disks may overlap in projection. Right, the four sign choices for each $i<j$ and one fixed axial pair. Three axial pairs give 180 lines.
+**Figure 2.** Left, two crossings from one endpoint. Right, the highlighted cells track the two pairs in Figure 1. Changing just the stations to $H_i=20^i$ gives $3\cdot15\cdot4=180$ [certified free tangents](same-balls/README.md#checking-the-tangencies).
 
 ## Adding the next ball
 
@@ -199,7 +199,7 @@ A single sufficiently small $s$ works for all finitely many choices. Each contac
 
 For any fixed subset of labels the joint excess map in lines and centers has surjective differential at each zero, by moving each center separately normal to the line. Apply Sard's theorem to projection of this zero locus onto the center tuples. At a regular value the derivative in the line variables is onto. Intersect the full-measure conditions for every subset of at most five labels. This gives transversality and excludes all fivefold tangents. Hence a generic choice is available in our open set.
 
-**Verification.** The [Lean proof](Ordered.lean) checks the [coordinates](Verify.lean) and uses algebraic independence for general position. For $b=3,m=6,L=4,s=1/20$, [rational intervals](experiments/README.md) independently certify 180 vertices and the strict transversal.
+**Verification.** The [Lean proof](Ordered.lean) checks the [coordinates](Verify.lean) and uses algebraic independence for general position. The example $b=3,m=6,L=4,s=1/20$ uses this second formula. [Rational intervals](experiments/README.md) certify 180 vertices and the strict transversal.
 
 Combined with [Agarwal, Aronov, Koltun and Sharir, Theorem 1.1](https://www.cs.tau.ac.il/~michas/linesavoiding.pdf#page=2), the lower bound gives maximum complexity $n^{3+o(1)}$. The upper estimate is $O_\eta(n^{3+\eta})$ for each $\eta>0$.
 
