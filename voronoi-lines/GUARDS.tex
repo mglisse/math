@@ -1,0 +1,254 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={One transverse pair suffices at all scales},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.0}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 14 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 One transverse pair suffices at all scales\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+\textbf{Theorem.} Take \(n\ge1\) pairwise skew lines in \(\mathbb R^3\). Take any collection of distinct sets of three or four lines, each realized as the exact set of nearest lines to some point. Assume that in \textbf{each set} at least two of the lines have unit directions with \[
+                          |u_i\cdot u_j|\le 1-\tau
+\] for a fixed \(\tau>0\). Write \(P\) for the number of different unordered pairs used by the collection. Then the collection has size at most \[
+                         C_\tau P(1+\log(1+\log n))^{k_\tau}.
+\] There are no restrictions on the distances between contacts or the radii of the witnessing balls.
+\vspace{0.9em}
+
+{\small \textbf{The idea.} When two marks of very different contact diameters get in the way of a geometric ordering, they shield a contact from large empty balls. This gives a way to join marks across scales. We can then count within each group using a different order at each line. \href{Voronoi/Guards.lean}{Lean theorem}
+
+This removes the remaining factor \(1+\log n\) in \href{NEARBY.pdf}{the earlier transverse estimate}. The \href{TRANSVERSE.pdf}{separated case} already had this saving when all distances between contacts were comparable. Here two pairs of contacts can form two very tight clusters at opposite ends of a single four-line set. The \href{ANCHORS.pdf}{general theorem} still has one more logarithm when the direction condition is dropped.\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+\clearpage
+\section[1. Why group whole ranges of diameters?]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Why group whole ranges of diameters?}\label{why-group-whole-ranges-of-diameters}
+
+Choose one witnessing center \(X\) for each set, called a mark. Write \(r_X\) for its distance to the nearest line, \(q_i(X)\) for its orthogonal projection on a nearest line \(i\), and \(d_X\) for the diameter of all these projections. The projections are the \textbf{contacts} of the empty ball centered at \(X\). The unit vector from a contact to the center is its inward normal.
+
+A factor bounded by a constant times a fixed power of \(1+\log(1+\log n)\) will be called small. The constants, including the exponent, can depend on \(\tau\). We want to spend only a small factor per pair. By \href{INTERVALS.pdf}{the interval argument} and \href{REPETITIONS.pdf}{the repetition theorem} we may keep sets of one cardinality at a time and color the lines into distinct roles in a mark, retaining a constant fraction. On any two roles, a marked pair wins strictly over all other lines of those roles. We may partition the collection into a bounded number of classes at any time.
+
+Here is the obstruction. At many successive scales of \(d_X\), two contacts can stay extremely close to the same point while the center moves almost directly away from that point. The height of the center need not change much even though the diameter varies greatly. We already have a \href{ENDPOINTS.pdf}{count in a single radius band} that handles this problem, using a different order at each line. But if we simply sum that count, a pair may have to be paid for in many different bands.
+
+We will detect places where it is safe to combine the diameter scales. Imagine looking for a mark with much larger radius touching a small neighborhood of one of the contacts at \(X\). If none exists, call this contact \textbf{protected}. The key observation is that the obstruction just described \textbf{forces protection}. The transverse pair in a smaller patch prevents a much larger sphere from coming in from the side.
+
+We join nearby marks of similar radius at protected contacts. This may gather marks on arbitrarily many diameter scales, and connections can run through different contacts at a single mark. The proof needs two properties of this grouping.
+
+\begin{itemize}
+\tightlist
+\item
+  Across groups, use the order obtained by sorting positions and diameters together. Protection keeps the groups sufficiently localized for this order to work.
+\item
+  Within a group, use the counting method for a single radius band. Section~\hyperlink{vl-s-2}{2} shows how to combine that method with an outer order shared by all the lines.
+\end{itemize}
+
+The proof of the first property occupies Sections~\hyperlink{vl-s-3}{3}--\hyperlink{vl-s-6}{6}. For the geometry alone, one can take the rule in Section~\hyperlink{vl-s-2}{2} as a black box.
+
+\section[2. A common order followed by local orders]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. A common order followed by local orders}\label{a-common-order-followed-by-local-orders}
+
+Use an ordered list of groups, with radii in \([R,2R]\) in each group for some \(R>0\) depending on the group. For every fixed pair of roles require condition (I) from \href{REPETITIONS.pdf}{the repetition theorem}.
+
+\begin{quote}
+In any sufficiently large constant number of disjoint intervals of groups take the pairs with a mark in every interval. On any subset of labels this graph has at most a small factor times as many edges as labels in the subset.
+\end{quote}
+
+\textbf{Composition rule.} Under these conditions the number of marks is at most \(P\) times a small factor. If the single-band count in each group uses a different order at each label, the same conclusion still holds.
+
+\clearpage
+\textbf{Proof.} We use the \href{ENDPOINTS.pdf\#vl-s-2}{paired-order theorem}. Give group \(G\) its integer index \(g\) in the order. Scale the geometry in \(G\) by \(1/R\) and use as local data at a winning label \(i\) the pair \[
+               p_i(X)=\left(q_i(X)/R,\ (X-q_i(X))/r_X\right).
+\] Use the maximum metric on the two coordinates. Multiply all these data by a common small positive factor so their norms are at most \(1/100\). The final data consist of the index \(g\) and these rescaled local data, again in the maximum metric. These data are injective at each label by Section~\hyperlink{vl-s-1}{1} of the paired-order proof. At two marks of a common pair, distances between the data at the two ends are comparable by (E1) in one group, and equal to the difference of indices in distinct groups.
+
+Recall the test of Section~\hyperlink{vl-s-2}{2} there. Each vertex is a copy of a label with a reference point, with only boundedly many neighbors of each original label. Each edge has one core mark within \(s\) of both endpoint references, then marks whose two distances to the references lie in common intervals \([L,U]\), increasing with large constant gaps starting above a large multiple of \(s\). We need a small density bound for this graph. We can use actual data as references, as in the proof by event cells. Equivalently, recenter at the data of one incident core mark at each vertex, doubling \(s\) and enlarging each interval to \([L/2,2U]\).
+
+At most one interval meets \([1/4,4]\). If many intervals lie below this range, the core and all these observations on any one edge lie in the same group as both reference points. Split the graph by groups and apply the single-band graph test in \href{ENDPOINTS.pdf\#vl-s-7}{Sections 7--9 of the paired-order proof}. This test is invariant under the common rescaling.
+
+Otherwise take many intervals with \(L>4\). Their distances are differences of indices. Partition edges by the block of length \(s\) containing the first reference index on the edge. Core marks imply that the two reference indices differ by at most \(2s\). Each vertex is thus used in boundedly many blocks, even when \(s\) is smaller than one. Within a block replace the first reference index by the left endpoint \(a\) of the block. The observations have indices with \(|g-a|\) in \([L/2,2U]\). For each interval record the sign. Edges with the same word of signs use the same disjoint intervals of indices. There are only boundedly many words. Use (I) on the original labels.
+
+To justify the last step with copies, an original graph of hereditary density \(D\) admits an orientation of outdegree at most \(2D\), by successively removing a vertex of degree at most \(2D\). Orient every edge between copies by this orientation. The outdegree increases by at most the allowed multiplicity per neighbor. Thus the copy graph also has small density. This proves the test and hence the rule. \href{Voronoi/Banded/Inside.lean}{Inner ranges} · \href{Voronoi/Banded/Outer.lean}{Outer ranges} · \href{Voronoi/Banded/Compose.lean}{Composition}
+
+\section[3. Protection at a contact]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Protection at a contact}\label{protection-at-a-contact}
+
+We may discard marks where \(d_X/r_X\) is above a prescribed small positive constant. Their number is bounded by the results for large contact diameters in \href{INTERVALS.pdf\#vl-s-6}{Section 6 of the interval proof} and \href{REPETITIONS.pdf\#vl-s-6}{Section 6 of the repetition proof}. Partition by a fine mesh of the normal at one specified role. Since the normals at one mark differ by at most \(d_X/r_X\), all the normals in the class are in a cap of diameter \(1/4\). Work within one class. \href{Voronoi/Guard/Large.lean}{Large diameters} · \href{Voronoi/Guard/Cap.lean}{Normal cap}
+
+Call a contact \(Q\) of \(X\) \textbf{protected} if \[
+           |S-Q|\le \eta d_X
+           \quad\Longrightarrow\quad r_Z\le 8r_X                       \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-G1}{}}G1}
+\] for every contact \(S\) of every mark \(Z\) in the class. The small constant \(\eta>0\) will depend only on \(\tau\) and a fixed height gap. Protection is decided before any further subdivision.
+
+Here we may choose any origin. For a mark \(X\) put \(L_X=|X|\) and \(U_X=X/L_X\) when \(L_X>0\). If its contacts are within \(201d_X\) of the origin we have \(|L_X-r_X|\le201d_X\). In particular \(L_X\) is within a factor two of \(r_X\) and \(U_X\) is close to the common cap if the cutoff on \(d_X/r_X\) is sufficiently small.
+
+\clearpage
+\textbf{Protection lemma.} Fix \(J\ge1\). Suppose the contacts of \(X,W\) are within \(201d_X,201d_W\) respectively of the origin, and \[
+  L_X/J\le L_W\le J L_X,\qquad d_W\le \eta d_X,\qquad
+                  |U_X-U_W|\le\eta d_X/L_X .                          \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-G2}{}}G2}
+\] For \(\eta\) sufficiently small depending on \(J,\tau\), every contact \(Q\) at \(X\) of norm at most \(\eta d_X\) is protected.
+
+\textbf{Proof.} Suppose instead we have \(Z,S\) with \(|S-Q|\le\eta d_X\) and \(r_Z>8r_X\). Thus \(|S|\le2\eta d_X\), \(L_Z\ge2L_X\) and \(U_Z\) is close to the common cap, using just the one contact \(S\). In particular \(|U_W-U_Z|\le1\).
+
+Write \(D=\eta d_X/L_X\). We first show \[
+                         |U_W-U_Z|\lesssim_{J,\tau}D .                 \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-G3}{}}G3}
+\] For each line \(i\) at \(W\) put \(p_i\) for the point on it closest to the origin and use its unit direction \(u_i\). Then \[
+   |p_i|\le |q_i(W)|\le 201D L_X,\qquad
+                  |u_i\cdot U_W|\le201J D .
+\] Let \(j\) give the contact \(S\) at \(Z\). Use the two score comparisons of \href{TRANSVERSE.pdf}{the transverse lemma} at \(W,Z\). For clarity, one of them reads \[
+  2(p_j-p_i)\cdot U_W+ L_W|u_j\cdot U_W|^2
+                      \le (|q_i(W)|^2+|p_j|^2)/L_W.
+\] Use the analogous one with the two lines and centers interchanged. Adding, dropping the nonnegative square displayed above and dividing by \(L_Z\) gives \[
+              |u_i\cdot U_Z|^2\lesssim_J D^2+D|U_W-U_Z|.
+\] This holds for both members of the transverse pair \textbf{at \(W\)}. Their four absolute dot products bound \(|U_W-U_Z|\) up to a constant depending on \(\tau\), by the orthonormal frame argument of \href{TRANSVERSE.pdf\#vl-s-1}{Section 1 of the transverse proof}. This proves \hyperlink{vl-e-G3}{(G3)} by solving the quadratic inequality. \href{Voronoi/Nearby/Compare.lean}{Score comparison} · \href{Voronoi/Guard/Intrusion.lean}{Change of view}
+
+Take a contact \(T\) of \(X\) with \(|T|\ge d_X/2\). The empty balls at \(X,Z\) compare the two fixed physical points \(T,S\). As in \href{EXPONENT.pdf\#vl-e-39}{(39)} of \href{EXPONENT.pdf}{the main paper}, this gives \[
+      (U_X-U_Z)\cdot(T-S)
+                 \ge \tfrac12(1/L_X-1/L_Z)(|T|^2-|S|^2).
+\] Divide by \(|T|+|S|\). For \(\eta\le1/100\) we get \(|U_X-U_Z|\ge d_X/(10L_X)\). But \hyperlink{vl-e-G2}{(G2)} and \hyperlink{vl-e-G3}{(G3)} bound the left hand side by a constant times \(\eta d_X/L_X\). Choosing \(\eta\) small proves the lemma. \href{Voronoi/Guard/Pressure.lean}{Lower estimate} · \href{Voronoi/Guard/Protect.lean}{Protection}
+
+\section[4. A partition into radius bands]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. A partition into radius bands}\label{a-partition-into-radius-bands}
+
+Make a separate class of marks without a protected contact. For now suppose every mark has at least one. Use the dyadic bands \(2^l\le r_X<2^{l+1}\) and partition by \(l\) modulo a fixed integer so any two different bands in a class have a ratio greater than both \(8\) and \(4J\). Thus a radius comparison within either factor forces agreement of bands.
+
+Choose one protected contact \(z_X\) per mark. Use the augmented point \[
+                        P_X=(z_X,d_X)
+\] in the maximum metric on \(\mathbb R^3\times\mathbb R\). For a protected contact \(Q\) also use the point \((Q,0)\). The last coordinate distinguishes a whole patch lying near a point from a much larger patch with only one contact near that point.
+
+\clearpage
+\subsection{A spatial tree}\label{a-spatial-tree}
+
+Use the finite collection of trees in \href{ANCHORS.pdf\#vl-s-2}{Section 2 of the common origin proof} on the augmented points and the contacts at height zero. Cells at scale \(a\) have radius at most \(2a\), their centers are \(a\)-separated, the scales increase by factors of 16, and the leaves are individual points. For each mark choose a tree in which all data within distance \(2d_X\) of \(P_X\) are together in a cell at scale at most \(512d_X\). The set has diameter at most \(4d_X\), so the construction there applies. Partition by the chosen tree. In the rest of the proof all comparisons refer to a single tree.
+
+Set \(\alpha=\eta/100\). The \textbf{window} at \(X\) contains each augmented point within distance \(\alpha d_X\) of \((Q,0)\) for any protected contact \(Q\) of \(X\). Include also the points of every cell of scale at most \(\alpha d_X\) meeting that neighborhood. Thus if \(P_Y\) lies in the window, then \[
+                 |z_Y-Q|\le5\alpha d_X,\qquad d_Y\le5\alpha d_X .
+\] In particular \(r_Y\le8r_X\). If \(P_Y\) belongs to this window, so does its entire cell at any scale at most \(\alpha d_X\), by nesting. The neighborhood test can include contacts at height zero too.
+
+\subsection{Joining marks}\label{joining-marks}
+
+Join marks in the \textbf{same radius band} when either one's window contains the other's augmented point. Also join marks of the same band if \[
+                 \operatorname{dist}(P_X,P_Y)
+                            \le\alpha\max(d_X,d_Y) .                  \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-G4}{}}G4}
+\] Use the connected components as groups. Two facts will be important.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  For marks in different groups \hyperlink{vl-e-G4}{(G4)} is false. Indeed if it holds, the diameters are within a factor two, so \hyperlink{vl-e-G1}{(G1)} at \(z_X,z_Y\) places them in the same band.
+\item
+  Suppose \(X,W\) satisfy \hyperlink{vl-e-G2}{(G2)} with the stronger bound \(201d_W\le\alpha d_X/4\), and \(X\) has a contact of norm at most \(\alpha d_X/4\). Then the contact is protected by Section~\hyperlink{vl-s-3}{3} and \(P_W\) is in its window. The radii are comparable within \(4J\), so \(W,X\) are in the same group.
+\end{enumerate}
+
+The second fact uses every protected contact when forming windows. It makes no demand on the choice of \(z_X\) among those contacts. \href{Voronoi/GuardGrid/Setup.lean}{Windows} · \href{Voronoi/Guard/Merge.lean}{Joining marks}
+
+\subsection{How many groups can cross a cell boundary?}\label{how-many-groups-can-cross-a-cell-boundary}
+
+\textbf{Lemma.} Only boundedly many groups have augmented points both in and outside a given cell.
+
+\textbf{Proof.} Write \(a\) for its scale and \(y\) for its center. Any such group has a link crossing the boundary. Name its ends \(X\) inside and \(Y\) outside and let \(d=\max(d_X,d_Y)\). The augmented points have distance at most \(2d\). By the choice of tree for the larger mark, \(a\le512d\).
+
+First take links with \(d\le 4a/\alpha\). For each such group the larger mark lies within distance \(2a+8a/\alpha\) of \(y\), and has diameter at least \(a/512\). Fact 1 separates the chosen points by at least \(\alpha a/512\). Packing gives a constant.
+
+It remains to consider \(d>4a/\alpha\). If \(d_X\ge a/512\), use all the inside points \(P_X\) of this kind and apply the same packing argument within distance \(2a\) of \(y\). Otherwise the outer mark \(Y\) has the large diameter. The link can only mean that \(P_X\) lies in the window at \(Y\). As \(a\le\alpha d_Y\), this window contains the \textbf{whole} cell.
+
+Two groups of the last kind would give two links \(X,Y\) and \(X',Y'\). The window at \(Y\) contains \(P_{X'}\), so \(r_{X'}\le8r_Y\). Similarly \(r_X\le8r_{Y'}\). As each link joins marks of the same band and distinct bands have a gap greater than eight, both links must have the same band. But then \(Y\) and \(X'\) are joined. This proves the lemma. \href{Voronoi/GuardGrid/Boundary.lean}{Crossing links} · \href{Voronoi/GuardGrid/Pack.lean}{Packing and uniqueness}
+
+\clearpage
+\section[5. The outer order]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-5}{}}5. The outer order}\label{the-outer-order}
+
+Choose one \(P_X\) in each group as representative. Order the groups by these representatives in a traversal in which every cell is consecutive. A different group cannot use the same point by fact 1.
+
+\textbf{Selecting annuli.} Given sufficiently many disjoint intervals of groups, we can select a marked point \(P_0=(z_0,d_0)\), and a prescribed constant number of intervals whose augmented points lie in successive annuli about \(P_0\), with arbitrarily large constant gaps. We may work with just the actual witnesses for the common pairs and omit unused groups.
+
+Here are the details of the spatial order argument. If a cell contains all the witnesses from fewer than \(l\) intervals, it meets the witnesses of at most \(l+2+C\) intervals, where \(C\) is the crossing bound from Section~\hyperlink{vl-s-4}{4}. Set aside the intervals with a group crossing the cell boundary, at most \(C\) of them. Of the rest, the groups are inside exactly when their representatives are inside, leaving at most two partial intervals.
+
+Induct on the desired number of annuli, starting with one interval for an inner ball. Take the first scale \(16a\) at which some cell contains the witnesses of \(l\) whole intervals, for \(l\ge2\) large enough for the inner selection. This cannot be a singleton cell by fact 1. The inner selection has diameter at most \(64a\). By packing, a ball of radius \(64Ka\) about its chosen center meets only boundedly many cells of scale \(a\), for the desired gap \(K\). Each meets at most \(l+2+C\) intervals. Starting with enough intervals leaves an entire one outside this ball. This adds the required annulus. \href{Voronoi/Anchors/Cells.lean}{Partial intervals} · \href{Voronoi/GuardGrid/Select.lean}{Selection}
+
+\textbf{From annuli to diameters.} Take \(P_0\) from a witness in the inner selection. An outer interval cannot contain its group. If it did, that interval would be the one from which we took \(P_0\), and would have a witness at distance zero. For the same reason a group cannot occur in two selected intervals, since the nonempty witness sets would have to lie in two disjoint annuli. Put \(t=\operatorname{dist}(P_X,P_0)\). By fact 1 we have \(d_X,d_0\le t/\alpha\). Reserve one annulus, so \(d_0\le t/10\) at all later steps.
+
+\begin{itemize}
+\tightlist
+\item
+  If \(t>100d_X\), then \(|z_X-z_0|=t\), and all contacts at \(X\) are at distances between \(t/2\) and \(2t\) from \(z_0\). The \href{SLICES.pdf}{moving pairs test} applies.
+\item
+  Otherwise \(t/100\le d_X\le t/\alpha\), and all contacts are within \(101d_X\) of \(z_0\). With large enough gaps the annuli give separated ranges of diameters. Section~\hyperlink{vl-s-6}{6} handles these ranges.
+\end{itemize}
+
+As in the earlier tests, one witness per common pair and step suffices. Color each pair by the word of alternatives at the successive steps and choose a long sublist with a common alternative. All numbers of steps and gaps are fixed, so the cost is bounded. \href{Voronoi/Guard/Distant.lean}{Moving contacts} · \href{Voronoi/Guard/Local.lean}{Diameter steps}
+
+\textbf{Marks with no protected contact.} Use the diameter grouping and augmented spatial order of \href{TRANSVERSE.pdf\#vl-s-2}{Section 2 of the separated argument}, choosing any contact as \(z_X\). That grouping uses neither direction nor contact separation. It gives a single diameter band at each terminal group and, between groups, either the moving pairs test or separated diameter steps with all contacts within \(201d_X\) of one origin. Fact 2 is automatic as its hypotheses would give a protected contact. At a terminal diameter band we use \href{INTERVALS.pdf\#vl-s-6.1}{Section 6.1 of the interval argument}. Thus this class uses only ordinary successive orders. \href{Voronoi/Transverse/Plan.lean}{Spatial reduction} · \href{Voronoi/Guard/Exposed.lean}{Marks without protection}
+
+\clearpage
+\section[6. Separated diameters across different groups]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-6}{}}6. Separated diameters across different groups}\label{separated-diameters-across-different-groups}
+
+We finish the test of (I). Use the common origin just obtained, and assume each contact has norm at most \(201d_X\). We have sufficiently many steps in increasing ranges of \(d_X\), with large constant gaps. Different steps involve disjoint groups.
+
+Use the \href{TRANSVERSE.pdf}{transverse comparison} to choose one vertical axis \(N\) for the witnesses. To recall why this works, reserve the first step. Each tested line has won there, so its distance from the origin is bounded by \(201\) times the largest diameter of that step. This is small compared with every remaining diameter. Thus (T1) of the transverse proof applies to any two remaining witnesses, with \(a_X=d_X/L_X\). It uses just one transverse pair in the nearer mark and a tested line in the farther mark. Choose as \(N\) the unit view \(U\) of a witness of smallest \(a\). Then \(|U_X-N|\lesssim_\tau a_X\). This gives \href{EXPONENT.pdf\#vl-e-26}{(26)} of the \href{EXPONENT.pdf}{main proof}. Write \(X=w_X+z_X'N\), with \(w_X\) horizontal. The prime distinguishes height from the representative contact \(z_X\).
+
+The rest is a direct use of \href{NEARBY.pdf\#vl-s-4}{the isolated case}. We give the details to make clear why isolation is only needed across steps.
+
+\begin{itemize}
+\tightlist
+\item
+  When every contact at the witness is of norm at least \(\gamma d_X\), for a small fixed \(\gamma>0\), use moving pairs.
+\item
+  When \(|w_X|\ge\delta d_X\), for another small fixed \(\delta>0\), use the off-axis diameter test of Sections~\href{EXPONENT.pdf\#vl-s-9.2}{9.2} and \href{EXPONENT.pdf\#vl-s-10}{10} of the main proof.
+\item
+  We are left with \(|w_X|\le\delta d_X\) and at least one contact of norm at most \(\gamma d_X\).
+\end{itemize}
+
+These alternatives again use words of fixed length. In the last case let \(K\ge2\) be the height gap needed for the near-axis height test of Section~\href{EXPONENT.pdf\#vl-s-9.1}{9.1}. This gap can be fixed uniformly before decreasing \(\delta\), as in \href{NEARBY.pdf\#vl-s-1}{Section 1 of the nearby-patch argument}. Use \(J=4K\) in Section~\hyperlink{vl-s-3}{3} and take \(\gamma,\delta\le\min(1/100,\alpha/4,\eta/4)\) sufficiently small.
+
+Let \(W\) be in an earlier step than \(X\). We claim \[
+                               z_X'>K z_W' .                          \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-G5}{}}G5}
+\] Indeed \(z_W'\ge2z_X'\) is impossible by (N2) of the nearby-patch argument with factor two, since \(d_W\) is much smaller than \(d_X\). If \hyperlink{vl-e-G5}{(G5)} fails we therefore have \(L_X/J\le L_W\le J L_X\), using \(z'\le L\le 2z'\). Our diameter gaps ensure \(201d_W\le\alpha d_X/4\) and \(d_W/L_W\le d_X/L_X\). Consequently \[
+                  |U_X-U_W|\le2\delta(a_X+a_W)\le\eta a_X .
+\] This is \hyperlink{vl-e-G2}{(G2)}. The small contact at \(X\) is protected, and fact 2 places the marks in the \textbf{same} group. This contradiction proves \hyperlink{vl-e-G5}{(G5)}.
+
+Now use the near-axis height test. All cases give the required small density on the common pairs, on every restriction. This proves (I). The composition rule of Section~\hyperlink{vl-s-2}{2} proves the theorem. \href{Voronoi/Guard/Height.lean}{Height test} · \href{Voronoi/Guard/Steps.lean}{Diameter test} · \href{Voronoi/Guard/Order.lean}{Group order} · \href{Voronoi/Guard/All.lean}{Final count}
+
+\textbf{What remains without the angle assumption?} The transverse pair in the smaller patch forces both components of the change of view in \hyperlink{vl-e-G3}{(G3)} to be small. For nearly parallel lines the estimate leaves one direction uncontrolled. The same issue arises in the initial choice of a vertical axis in Section~\hyperlink{vl-s-6}{6}.
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

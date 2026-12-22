@@ -10,12 +10,13 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
 variable {α β ι κ : Type} {n m k b q : ℕ}
-variable {f g : ℕ → ℕ} {S : Sample R3} {G : TestGraph S q} {N : R3}
+variable {f g : ℕ → ℕ} {S : Sample R3 χ} {G : TestGraph S q} {N : R3}
 variable {K H ξ C c η δ M R : ℝ} {D : ℕ}
 variable {τ ε B D₀ : ℝ} {u v X Y U V : R3} {i j : Finset S.label} {x y : S.label}
 variable {A J c₁ c₂ ρ ζ γ θ : ℝ} {a s l : Finset S.label}
-variable {P : Angles} {F : Finset (Finset S.label)}
+variable {P : Angles χ} {F : Finset (Finset S.label)}
 
 def stepSize (K M : ℝ) := max (2*K) (2*M)
 
@@ -30,7 +31,7 @@ theorem advance (t : Tracked A H γ ρ c S) (hi : i ∈ S.M) (hj : j ∈ S.M)
     (le_max_right _ _) (t.1.good _ hi).length.le).trans gap.le)
 
 theorem later {E : S.label → S.label → Prop}
-    (test : HeightTest (spanC B) H K γ n f)
+    (test : HeightTest (χ:=χ) (spanC B) H K γ n f)
     (t : Tracked A H γ ρ c S) (D : Series S (centerLength S) b (stepSize K M))
     (many : n+2 ≤ b) (recurs : ∀ ⦃x y⦄, E x y → D.record x y)
     (tiny : ∀ ⦃x y⦄, E x y → Tiny S ρ x ∨ Tiny S ρ y) :
@@ -60,7 +61,7 @@ theorem later {E : S.label → S.label → Prop}
       (W.gaps (Fin.castSucc_lt_castSucc_iff.mpr lt) i hi j hj)⟩
   exact (test q T v.1.sm v.1.foot N c z near p.tiny Z).mono fun _ _ g u => r g u.castSucc
 
-theorem repeated (V : Motion) (test : HeightTest (spanC B) H K γ n f)
+theorem repeated (V : Motion χ) (test : HeightTest (χ:=χ) (spanC B) H K γ n f)
     (t : Tracked A H γ ρ c S) (a : Classified ρ S)
     (D : Series S (centerLength S) (V.need+(n+2)) (stepSize K M)) :
     Sparse univ D.record q (V.price V.need (levels S.n) + f (levels S.n)) := by
@@ -89,9 +90,9 @@ theorem repeated (V : Motion) (test : HeightTest (spanC B) H K γ n f)
   · exact .inr ⟨.inr k,g⟩
   exact .inl ⟨⟨h,k⟩,g⟩
 
-theorem tracked (V : Motion)
-    (leaf : Feasible (χ:=none) 0 (fun _ => HeightBand (spanC B) H c γ)) :
-    Feasible 0 (fun _ => Tracked A H γ ρ c) := by
+theorem tracked (V : Motion χ)
+    (leaf : Feasible (χ:=χ) 0 (fun _ => HeightBand (spanC B) H c γ)) :
+    Feasible (χ:=χ) 0 (fun _ => Tracked A H γ ρ c) := by
   obtain ⟨n,f,slow,test⟩ := p.height V
   refine Feasible.classify ρ ?_ (fun _ _ t _ h => t.sub h)
   refine (p.single_range leaf).bands (stepSize K M) (V.need+(n+2))

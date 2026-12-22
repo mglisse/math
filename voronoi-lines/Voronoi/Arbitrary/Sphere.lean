@@ -99,7 +99,7 @@ theorem Slice.sub (s : Slice L x t) (m : dist y x = t) : winners L y ⊆ winners
   exact (s.outside y m i hi j g).not_ge ((exact_winners _ _).win hj i)
 
 omit [Nonempty α] in
-theorem slices (c : Allowance (Fintype.card α) d G) (lines : Distinct L) (x : R3) :
+theorem slices (c : Allowance L d G) (lines : Distinct L) (x : R3) :
     ∀ᶠ t in 𝓝[>] (0:ℝ), Slice L x t := by
   obtain ⟨A,e,_⟩ := listed c lines
   have g : ∀ᶠ t in 𝓝[>] (0:ℝ), ∀ C : Cell L, x ∈ closure C.part → x ∉ C.part →

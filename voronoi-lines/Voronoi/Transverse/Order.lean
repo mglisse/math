@@ -10,12 +10,13 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
 variable {α β γ ι κ : Type} {n m k b q : ℕ}
-variable {f g l : ℕ → ℕ} {S : Sample R3} {G : TestGraph S q} {N : R3}
+variable {f g l : ℕ → ℕ} {S : Sample R3 χ} {G : TestGraph S q} {N : R3}
 variable {K H ξ C c η δ M R : ℝ} {D : ℕ}
 variable {τ ε B D₀ : ℝ} {u v X Y U V : R3} {i j : Finset S.label} {x y : S.label}
 
-structure Setup (V : Motion) (τ K η ε B : ℝ) (t : Log.Arc.Family R3 (C₀ K B) (c₀ η) η)
+structure Setup (V : Motion χ) (τ K η ε B : ℝ) (t : Log.Arc.Family R3 (C₀ K B) (c₀ η) η χ)
     (R δ : ℝ) (b : ℕ) : Prop where
   plan : Parameters τ K η ε B
   demand : Demand K η ε B R
@@ -28,11 +29,11 @@ structure Setup (V : Motion) (τ K η ε B : ℝ) (t : Log.Arc.Family R3 (C₀ K
   enough : 2*V.need ≤ b
   many : t.b+2 ≤ b
 
-variable {V₀ : Motion} {t : Log.Arc.Family R3 (C₀ K B) (c₀ η) η}
+variable {V₀ : Motion χ} {t : Log.Arc.Family R3 (C₀ K B) (c₀ η) η χ}
   {F : S.label → S.label → Prop} {r s : Fin (S.k+2)}
 
-theorem setting (V : Motion) (p : Parameters τ K η ε B)
-    (t : Log.Arc.Family R3 (C₀ K B) (c₀ η) η) :
+theorem setting (V : Motion χ) (p : Parameters τ K η ε B)
+    (t : Log.Arc.Family R3 (C₀ K B) (c₀ η) η χ) :
     ∃ R δ b, Setup V τ K η ε B t R δ b := by
   let δ := min t.δ (η/4)
   have pd : 0 < δ := lt_min t.pos (by linarith only [p.toRatios.pe])
@@ -79,16 +80,16 @@ theorem Setup.one {u : R3 → α} {v : R3 → β}
 
 /-- The gap and the number of blocks are fixed independently of the size
 of the input and of the density parameter. -/
-theorem diameters (V : Motion) (pt : 0 < τ) :
+theorem diameters (V : Motion χ) (pt : 0 < τ) :
     ∃ (R : ℝ) (b : ℕ) (f : ℕ → ℕ), 1 ≤ R ∧ Slow f ∧
-      ∀ (q : ℕ) (S : Sample R3), Positioned S → Separated τ S →
+      ∀ (q : ℕ) (S : Sample R3 χ), Positioned S → Separated τ S →
         ∀ A : Series S S.d b R, Sparse univ A.record q (f (levels S.n)) := by
   obtain ⟨K,η,ε,B,p⟩ := parameters pt
-  obtain ⟨_,_,cuts⟩ := RealAlgebra.Context.mixed 0
+  letI := Exposure.geometry χ
   have large : 201 ≤ C₀ K B := by unfold C₀; linarith only [span_pos p.toRatios]
   have pc : 0 < c₀ η := by unfold c₀; linarith only [p.toRatios.pe]
   have sc : c₀ η ≤ 1/100 := by unfold c₀; linarith only [p.small_angle]
-  obtain ⟨t⟩ := Log.Arc.stages Frame.euclidean cuts large pc sc p.toRatios.pe p.small_angle
+  obtain ⟨t⟩ := Geometry.mixed (χ:=χ) large pc sc p.toRatios.pe p.small_angle
   obtain ⟨R,δ,b,a⟩ := setting V p t
   obtain ⟨m,u,i⟩ := Exponent.mesh R3 (H₀ K B+201) (by norm_num : (0:ℝ) < 1/16)
   obtain ⟨n,v,j⟩ := Exponent.mesh R3 1 one_pos

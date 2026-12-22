@@ -36,7 +36,7 @@ theorem card_copies : (copies D F).card = ∑ a ∈ D, (F a).card := by
 
 end Copies
 
-variable (c : Allowance (Fintype.card α) d G) (h : Ends L P A)
+variable (c : Allowance L d G) (h : Ends L P A)
   (rich : ∀ a ∈ A, Enough L a)
 
 include c h rich in

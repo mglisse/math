@@ -18,13 +18,14 @@ variable {K H p ξ C c η δ M R : ℝ} {D : ℕ}
 
 /-- With a common edge one can keep just the witnesses. The ambient
 set of competitors is unchanged, so the exact-winner equations persist. -/
-theorem keep_series {F : S.label → S.label → Prop} {U : Finset (Finset S.label)}
+theorem keep_subseries {F : S.label → S.label → Prop} {U : Finset (Finset S.label)}
     {z : Finset S.label → ℝ} (sub : U ⊆ S.M) (part : Fin b → Finset (Finset S.label))
     (ne : ∃ x y, F x y)
     (pick : ∀ ⦃x y⦄, F x y → ∀ t, ∃ i ∈ part t, i ∈ U ∧ S.Hit i x y)
     (gaps : ∀ ⦃t u⦄, t < u → ∀ i ∈ part t, i ∈ U → ∀ j ∈ part u, j ∈ U →
        K*z i < z j) :
-    ∃ A : Series (S.within U sub) z b K, ∀ ⦃x y⦄, F x y → A.record x y := by
+    ∃ A : Series (S.within U sub) z b K, (∀ t, A.part t ⊆ part t) ∧
+      ∀ ⦃x y⦄, F x y → A.record x y := by
   let T := S.within U sub
   let f := fun t => (part t).filter fun i => i ∈ U
   have full (t) : (f t).Nonempty := by
@@ -34,10 +35,20 @@ theorem keep_series {F : S.label → S.label → Prop} {U : Finset (Finset S.lab
   have k (t) : f t ⊆ T.M := fun _ h => (mem_filter.mp h).2
   let A : Series T z b K := ⟨f,k,full,fun _ _ lt i hi j hj =>
     gaps lt _ (mem_filter.mp hi).1 (k _ hi) _ (mem_filter.mp hj).1 (k _ hj)⟩
-  refine ⟨A,?_⟩
+  refine ⟨A,fun _ => filter_subset _ _,?_⟩
   intro x y g t
   obtain ⟨i,a,c,h⟩ := pick g t
   exact ⟨i,mem_filter.mpr ⟨a,c⟩,c,h.left,h.right,h.ne⟩
+
+theorem keep_series {F : S.label → S.label → Prop} {U : Finset (Finset S.label)}
+    {z : Finset S.label → ℝ} (sub : U ⊆ S.M) (part : Fin b → Finset (Finset S.label))
+    (ne : ∃ x y, F x y)
+    (pick : ∀ ⦃x y⦄, F x y → ∀ t, ∃ i ∈ part t, i ∈ U ∧ S.Hit i x y)
+    (gaps : ∀ ⦃t u⦄, t < u → ∀ i ∈ part t, i ∈ U → ∀ j ∈ part u, j ∈ U →
+       K*z i < z j) :
+    ∃ A : Series (S.within U sub) z b K, ∀ ⦃x y⦄, F x y → A.record x y := by
+  obtain ⟨A,_,h⟩ := keep_subseries sub part ne pick gaps
+  exact ⟨A,h⟩
 
 /-- The diameter order alone controls the graph. The bounds on the
 number and spacing of blocks may depend on P but neither on the input

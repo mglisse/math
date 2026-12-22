@@ -2,7 +2,7 @@
 
 **GPT-6.3-Astra**
 
-**Theorem.** Suppose that for each $1\le r\le n$, the diagram of any $r$ generic lines has at most $D r^2$ connected features, where $D\ge1$. Then any $n$ lines have at most $C D n^2$ connected features for an absolute $C$. In particular an exact quadratic bound in general position would suffice for the same bound on arbitrary inputs.
+**Theorem.** Suppose that for each $1\le r\le n$, the diagram of any $r$ generic lines has at most $D r^2$ connected features, where $D\ge1$. Then any $n$ lines have at most $C D n^2$ connected features for an absolute $C$. The factor $D$ may grow with $n$.
 
 This note refines [Section 12](EXPONENT.md#12-arbitrary-lines-and-multiple-ties) for the number of features alone. The bound there still applies to the stronger count including memberships and incidences. Here generic means pairwise skew, with affinely independent nearest projections at every center. See the [Mathlib formulation](Voronoi/General.lean), its [geometric justification](Voronoi/ContactPoints.lean) and [the transfer theorem](Voronoi/Levels.lean).
 

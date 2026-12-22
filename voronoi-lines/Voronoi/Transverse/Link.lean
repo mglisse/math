@@ -10,8 +10,9 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
 variable {α β γ ι κ : Type} {s t r d n m k b q a L : ℕ}
-variable {f g l : ℕ → ℕ} {S : Sample R3} {G : TestGraph S q} {N : R3}
+variable {f g l : ℕ → ℕ} {S : Sample R3 χ} {G : TestGraph S q} {N : R3}
 variable {K H p ξ C c η δ M R : ℝ} {D : ℕ}
 variable {τ ε B D₀ : ℝ} {u v X Y U V : R3} {i j : Finset S.label} {x y : S.label}
 
@@ -29,7 +30,7 @@ theorem sum_square (h : Pose S i) (k : Pose S j)
   rw [← neg_sub,inner_neg_left] at a
   linarith only [a,b,drift _ _ (view S i) (view S j) mx mz]
 
-structure Link (S : Sample R3) (i j : Finset S.label) (x y w z : S.label)
+structure Link (S : Sample R3 χ) (i j : Finset S.label) (x y w z : S.label)
     (K η ε B : ℝ) : Prop where
   plan : Ratios K η ε B
   first : Reading S i x y K η ε

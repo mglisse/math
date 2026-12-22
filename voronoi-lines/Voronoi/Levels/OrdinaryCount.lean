@@ -16,14 +16,14 @@ variable {C : Cell L} {A : Finset (Cell L)}
 
 open Draw
 variable [Fintype α] [Nonempty α]
-  (c : Allowance (Fintype.card α) d G) (lines : Distinct L) (few : FewMin d)
+  (c : Allowance L d G) (lines : Distinct L) (few : FewMin d)
 
 include c few lines in
 theorem retained (h : ∀ C ∈ A, Ordinary o C ∧ (active o C).card < 2*b ∧
     (V ∩ active o C).card = 3) : A.card ≤ (2*d^10*G) * b * V.card^2 := by
   let f (C : Cell L) := V ∩ active o C
   have g : (A.image f).card ≤ G*V.card^2 := by
-    refine GenericCost.triples (L:=L) c.generic (card_le_univ V) ?_
+    refine NearCost.triples c.generic (V:=V) ?_
     intro U m
     obtain ⟨C,mc,rfl⟩ := mem_image.mp m
     have e : Exact L (active o C) (base o C) := exact_winners _ _

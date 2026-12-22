@@ -10,12 +10,15 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse
 open scoped Classical
 noncomputable section
 
+attribute [local instance] Exposure.geometry
+
+variable {χ : Option ℕ}
 variable {α β ι κ : Type} {n m k b q : ℕ}
-variable {f g : ℕ → ℕ} {S : Sample R3} {G : TestGraph S q} {N : R3}
+variable {f g : ℕ → ℕ} {S : Sample R3 χ} {G : TestGraph S q} {N : R3}
 variable {K H ξ C c η δ M R : ℝ} {D : ℕ}
 variable {τ ε B D₀ : ℝ} {u v X Y U V : R3} {i j : Finset S.label} {x y : S.label}
 variable {A J c₁ c₂ ρ ζ γ θ : ℝ} {a s l : Finset S.label}
-variable {P : Angles} {F : Finset (Finset S.label)}
+variable {P : Angles χ} {F : Finset (Finset S.label)}
 
 theorem Isolated.sub (w : Isolated A H γ K ρ S) (h : F ⊆ S.M) :
     Isolated A H γ K ρ (S.within F h) := ⟨w.1.sub h,w.2.sub h⟩
@@ -26,8 +29,8 @@ include p
 
 /-- The axis is common to all the edges of the graph. Partition
 marks according to it after reserving the first block. -/
-theorem chart_test (V : Motion) :
-    Repeated (fun S => Isolated A H γ K ρ S ∧ Along (spanC B) H S) := by
+theorem chart_test (V : Motion χ) :
+    Repeated (χ:=χ) (fun S => Isolated A H γ K ρ S ∧ Along (spanC B) H S) := by
   let δ := min (1/100) (ρ/4)
   have pd : 0 < δ := by have h := p.pos; unfold δ; positivity
   have tiny : δ ≤ 1/100 := min_le_left _ _
@@ -62,7 +65,7 @@ theorem chart (w : Window A H S) (ne : S.M.Nonempty)
   exact ⟨w.sm,N,scene w p.pb p.wide unit (fun i hi => (t i hi).trans
     (mul_le_mul_of_nonneg_right (by linarith only [p.enclose]) (w.good _ hi).ap.le))⟩
 
-theorem isolated_test (V : Motion) : Repeated (Isolated A H γ K ρ) := by
+theorem isolated_test (V : Motion χ) : Repeated (χ:=χ) (Isolated A H γ K ρ) := by
   obtain ⟨R,b,f,slow,test⟩ := p.chart_test V
   refine ⟨max 1 R,b+2,f,slow,?_⟩
   intro q S h D
@@ -77,7 +80,7 @@ theorem isolated_test (V : Motion) : Repeated (Isolated A H γ K ρ) := by
   have t := test q _ ⟨z,c⟩ (W.take (Nat.le_succ _) (le_max_right _ _))
   exact t.mono fun _ _ g => (r g).take _ _
 
-theorem isolated (V : Motion) : Feasible 0 (fun _ => Isolated A H γ K ρ) :=
+theorem isolated (V : Motion χ) : Feasible (χ:=χ) 0 (fun _ => Isolated A H γ K ρ) :=
   (p.isolated_test V).count ((Width.band_count V P).mono fun _ _ h => h.2)
     (fun _ w _ h => w.sub h)
 

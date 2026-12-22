@@ -44,7 +44,7 @@ theorem cover {α β : Type} {S : Set β} {A : Finset α} {n : ℕ} (f : α → 
   refine ⟨p.subset h,((Set.ncard_le_ncard h p).trans (Set.ncard_image_le A.finite_toSet)).trans ?_⟩
   rwa [Set.ncard_coe_finset]
 
-variable [Nonempty ↥L] (c : Allowance (Fintype.card ↥L) d G)
+variable [Nonempty ↥L] (c : Allowance F d G)
 
 variable {Y : ℕ} (pay : Payment F d G Y)
 
@@ -106,7 +106,8 @@ theorem combined_transfer :
   choose F g using fun i : L => realization (h i.val i.property)
   have a : 1 ≤ Fintype.card ↥L := by simpa using Finset.card_pos.mpr ne
   haveI : Nonempty ↥L := Fintype.card_pos_iff.mp a
-  have c := use one (show GenericCost (Fintype.card ↥L) G by rw [Fintype.card_coe]; exact generic)
+  have h₀ : GenericCost (Fintype.card ↥L) G := by rw [Fintype.card_coe]; exact generic
+  have c := use one (h₀.near F)
   have v := combined_with g c (payment c (distinct g))
   rwa [Fintype.card_coe] at v
 

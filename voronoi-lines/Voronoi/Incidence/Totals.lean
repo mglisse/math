@@ -14,7 +14,7 @@ variable {i j k l : α} {x y z p v : R3} {t r s : ℝ} {a b d m n G : ℕ}
 
 
 variable [Fintype α] [Nonempty α]
-variable (c : Allowance (Fintype.card α) d G) (lines : Distinct L)
+variable (c : Allowance L d G) (lines : Distinct L)
 variable {Y : ℕ} (pay : Payment L d G Y)
 
 include c lines pay in

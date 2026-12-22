@@ -31,7 +31,7 @@ theorem Kept.test (h : Kept C) (b : ℕ) : Test C.support 0 (passed (b:=b) C) :=
   exact ⟨n,sub⟩
 
 variable [Nonempty α] {β : Type} {E : β → Cell L} {B : Finset β}
-variable (c : Allowance (Fintype.card α) d G) (pay : AtTop E B d)
+variable (c : Allowance L d G) (pay : AtTop E B d)
 
 include c pay in
 theorem retained_bound
@@ -39,7 +39,7 @@ theorem retained_bound
     B.card ≤ (2*d^10*G) * b * V.card^2 := by
   let f (i) := V ∩ (E i).support
   have g : (B.image f).card ≤ G*V.card^2 := by
-    refine GenericCost.triples (L:=L) c.generic (card_le_univ V) ?_
+    refine NearCost.triples c.generic (V:=V) ?_
     intro U m
     obtain ⟨i,hi,rfl⟩ := mem_image.mp m
     have q := (h i hi).2.2

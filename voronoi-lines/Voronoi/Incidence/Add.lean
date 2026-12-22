@@ -17,7 +17,7 @@ namespace Cell
 
 variable [Fintype α] [Nonempty α]
 variable {A : Finset (Cell L × Cell L)}
-variable (c : Allowance (Fintype.card α) d G) (lines : Distinct L)
+variable (c : Allowance L d G) (lines : Distinct L)
 variable {Y : ℕ} (pay : Payment L d G Y)
 
 omit [Fintype α] [Nonempty α] in

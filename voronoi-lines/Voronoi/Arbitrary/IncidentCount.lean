@@ -36,7 +36,7 @@ theorem large_count (e : (Y : Set R3) = {y | High L x t K y})
   · exact fun _ _ _ _ _ _ h g => Cell.common h g
 
 variable [Nonempty α]
-variable (link : Link L x t Z) (c : Allowance (Fintype.card α) d G)
+variable (link : Link L x t Z) (c : Allowance L d G)
 
 include link c in
 theorem Link.free_pairs (f : ∀ C ∈ A, Located C x t K)

@@ -115,7 +115,7 @@ As before, choose the alternative on a long common sublist. Finally, within one 
 
 [Grouping](Voronoi/Transverse/Places.lean) · [Distance bounds](Voronoi/Transverse/Distance.lean) · [Annuli](Voronoi/Transverse/Annuli.lean) · [Assembly](Voronoi/Transverse/Plan.lean)
 
-The two hypotheses have distinct uses. A short chord could leave both feet small in the diameter test. If all directions were nearly parallel, a whole family of possible axes could remain in (T1). The [argument for arbitrarily close contacts](NEARBY.md) keeps the direction condition and saves one logarithm by choosing between two orders.
+The two hypotheses have distinct uses. A short chord could leave both feet small in the diameter test. If all directions were nearly parallel, a whole family of possible axes could remain in (T1). [Nearby patches](NEARBY.md) retain the direction condition alone and save one logarithm. [Protected contacts](GUARDS.md) save both. In the other direction, [the proof using copies](CHORDS.md) saves both logarithms under contact separation alone.
 
 ## Acknowledgments
 

@@ -1,7 +1,7 @@
 import Voronoi.Anchors.Ranks
 
 /-!
-# Only one extra interval can straddle the boundary of a cell
+# Counting intervals that meet the boundary of a cell
 -/
 
 namespace Voronoi.Anchors
@@ -14,33 +14,34 @@ open Voronoi.Orders.Space
 
 variable {E ι : Type} [MetricSpace E] [LinearOrder ι]
 variable {S : Finset E} {T U : Finset ι} {V W : ι → Finset E}
-variable {f : Grid S} {r : E → ℕ} {a b k n t u D : ℕ} {K R : ℝ}
+variable {f : Grid S} {r : E → ℕ} {a b k n t u D cap : ℕ} {K R : ℝ}
 
 def splitRow (f : Grid S) (V W : ι → Finset E) (t : ℕ) (z : E) (i : ι) :=
   ∃ x ∈ V i, ∀ y ∈ W i, ¬(f.point t x = z ↔ f.point t y = z)
 
-/-- The representatives W are ordered. For any one cell, the contacts V
-agree with them except possibly in one interval. -/
-structure Rows (f : Grid S) (r : E → ℕ) (T : Finset ι) (V W : ι → Finset E) : Prop where
+def allIn (f : Grid S) (T : Finset ι) (V : ι → Finset E) (t : ℕ) (z : E) :=
+  T.filter fun i => ∀ x ∈ V i, f.point t x = z
+
+/-- The representatives W are ordered. For any cell, at most cap intervals
+have a witness whose membership in the cell disagrees with that of every
+representative. The single-contact grouping uses cap = 1. -/
+structure Rows (f : Grid S) (r : E → ℕ) (T : Finset ι) (V W : ι → Finset E) (cap : ℕ) : Prop where
   reps : Intervals S r T W
   full : ∀ i ∈ T, (V i).Nonempty
   inside : ∀ i ∈ T, V i ⊆ S
-  positive : ∀ i ∈ T, 0 < width (V i)
-  one : ∀ t z, (T.filter (splitRow f V W t z)).card ≤ 1
+  single : ∀ z, (allIn f T V 0 z).card ≤ 1
+  across : ∀ t z, (T.filter (splitRow f V W t z)).card ≤ cap
 
-theorem Rows.sub (v : Rows f r T V W) (s : U ⊆ T) : Rows f r U V W :=
+theorem Rows.sub (v : Rows f r T V W cap) (s : U ⊆ T) : Rows f r U V W cap :=
   ⟨v.reps.sub s,fun _ h => v.full _ (s h),fun _ h => v.inside _ (s h),
-    fun _ h => v.positive _ (s h),fun t z => (card_le_card
-      (filter_subset_filter _ s)).trans (v.one t z)⟩
-
-def allIn (f : Grid S) (T : Finset ι) (V : ι → Finset E) (t : ℕ) (z : E) :=
-  T.filter fun i => ∀ x ∈ V i, f.point t x = z
+    fun z => (card_le_card (filter_subset_filter _ s)).trans (v.single z),
+    fun t z => (card_le_card (filter_subset_filter _ s)).trans (v.across t z)⟩
 
 def hitCell (f : Grid S) (T : Finset ι) (V : ι → Finset E) (t : ℕ) (z : E) :=
   T.filter fun i => ∃ x ∈ V i, f.point t x = z
 
-theorem fringe (h : Ranks f 0 r) (v : Rows f r T V W) (t : ℕ) (z : E) :
-    (hitCell f T V t z).card ≤ (allIn f T V t z).card + 3 := by
+theorem fringe (h : Ranks f 0 r) (v : Rows f r T V W cap) (t : ℕ) (z : E) :
+    (hitCell f T V t z).card ≤ (allIn f T V t z).card + 2 + cap := by
   let C := T.filter (splitRow f V W t z)
   let A := hitCell f T V t z \ C
   have good (i) (hi : i ∈ A) : i ∈ T ∧
@@ -61,7 +62,7 @@ theorem fringe (h : Ranks f 0 r) (v : Rows f r T V W) (t : ℕ) (z : E) :
       by_cases m : i ∈ C
       · exact mem_union_right _ m
       exact mem_union_left _ (mem_sdiff.mpr ⟨hi,m⟩)
-    have eq := Nat.add_le_add this (v.one t z)
+    have eq := Nat.add_le_add this (v.across t z)
     exact (card_le_card s).trans ((card_union_le _ _).trans eq)
   rcases A.eq_empty_or_nonempty with e|ne
   · rw [e]; simp

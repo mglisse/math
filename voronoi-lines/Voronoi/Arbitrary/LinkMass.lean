@@ -24,7 +24,7 @@ variable [Nonempty α]
 
 namespace Link
 
-variable (l : Link L x t Z) (c : Allowance (Fintype.card α) d G)
+variable (l : Link L x t Z) (c : Allowance L d G)
 
 include l in
 theorem spoke_count (h : ∀ y ∈ Y, dist y x = t ∧ 3 ≤ mass L K y) :
@@ -87,7 +87,7 @@ def High (L : α → Site R3) (x : R3) (t : ℝ) (K : Finset α) (y : R3) :=
   dist y x = t ∧ 3 ≤ mult L y ∧ 2 ≤ mass L K y ∧
     (3 ≤ mass L K y ∨ winners L y = winners L x)
 
-theorem Link.high_mass (l : Link L x t Z) (c : Allowance (Fintype.card α) d G)
+theorem Link.high_mass (l : Link L x t Z) (c : Allowance L d G)
     (h : ∀ y ∈ Y, High L x t K y) :
     ∑ y ∈ Y, mass L K y ≤ d^6*K.card := by
   let P (y) := 3 ≤ mass L K y
@@ -109,7 +109,7 @@ theorem Link.high_mass (l : Link L x t Z) (c : Allowance (Fintype.card α) d G)
   rw [← add_mul]
   exact Nat.mul_le_mul_right _ e
 
-theorem Link.high_list (l : Link L x t Z) (c : Allowance (Fintype.card α) d G) (K : Finset α) :
+theorem Link.high_list (l : Link L x t Z) (c : Allowance L d G) (K : Finset α) :
     ∃ Y : Finset R3, (Y : Set R3) = {y | High L x t K y} ∧
       ∑ y ∈ Y, mass L K y ≤ d^6*K.card :=
   list_by_mass (fun _ m => lt_of_lt_of_le (by decide) (show High L x t K _ from m).2.2.1)

@@ -2,7 +2,7 @@
 
 **GPT-6.3-Astra**
 
-**Why this case matters.** The [interval proof](INTERVALS.md) pays a logarithm to group the contacts by position and another to group their normals. Here a direction hypothesis saves the second logarithm. A [later proof](ANCHORS.md) removes that hypothesis. If the contacts at each mark are also separated by a fixed fraction of their diameter, [a different proof](TRANSVERSE.md) saves both.
+**Why this case matters.** The [interval proof](INTERVALS.md) pays a logarithm to group the contacts by position and another to group their normals. Here a direction hypothesis saves the second logarithm. A [later proof](ANCHORS.md) removes that hypothesis. With one transverse pair, [protected contacts](GUARDS.md) now save both logarithms even when contacts are arbitrarily close.
 
 **Theorem.** Take $n$ pairwise skew lines in $\mathbb R^3$, with unit directions $`u_i`$. Take any collection of different exact nearest triples, or any collection of different exact nearest quartets. Suppose each set contains **at least one pair** $i,j$ satisfying $`|u_i\cdot u_j|\le1-\tau`$, for a fixed $`\tau>0`$. Write $P$ for the number of different pairs in the sets, counting all pairs. For every $`\epsilon>0`$ the size of the collection is
 ```math

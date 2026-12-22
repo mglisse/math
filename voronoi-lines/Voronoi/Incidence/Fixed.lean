@@ -16,7 +16,7 @@ variable {i j k l : α} {x y z p v : R3} {t r s : ℝ} {a b d m n G : ℕ}
 namespace Cell
 
 variable [Fintype α] [Nonempty α] {C : Cell L} {A : Finset (Cell L)}
-variable (c : Allowance (Fintype.card α) d G) (lines : Distinct L)
+variable (c : Allowance L d G) (lines : Distinct L)
 
 include c lines in
 theorem special_count (q : Listed L x) (f : ∀ C ∈ A, C.Special x) :

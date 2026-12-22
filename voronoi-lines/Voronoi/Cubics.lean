@@ -1,11 +1,11 @@
 import Voronoi.Cubics.Affine
 
 /-!
-# A necessary condition for an exact quadratic bound
+# From cubic envelopes to many connected features
 
-This is a separate reduction. It is not used in the proof of the exponent.
 A strict sequence of successive cubic minimizers gives many connected
-three-label features even on generic lines. See `CUBICS.md`.
+three-label features even on generic lines. `Lower.lean` applies this
+reduction to a superlinear sequence. See `CUBICS.md`.
 -/
 
 namespace Voronoi

@@ -57,7 +57,8 @@ def Pays (L B : α → Site R3) (P : Finset R3) (V : Finset α)
     (e : (R3 × R3) × α) (C : Cell (sample B V)) :=
   C.labels.card = 4 ∧ ∃ R ∈ C.labels.powersetCard 3, Record L B P V e C R
 
-theorem Ends.paid (h : Ends L P A) (c : GenericCost (Fintype.card α) G)
+theorem Ends.paid (h : Ends L P A)
+    (c : V.Nonempty → Inside (sample B V) (extent P) (G * V.card^2))
     (g : Generic (sample B V)) (sub : ∀ e ∈ E, e.1 ∈ A)
     (hit : ∀ e ∈ E, Backup L B P V e) : E.card ≤ (4*G)*V.card^2 := by
   by_cases ne : E.Nonempty
@@ -68,16 +69,18 @@ theorem Ends.paid (h : Ends L P A) (c : GenericCost (Fintype.card α) G)
       have a := Finset.card_le_card m
       rw [q.card] at a
       omega
-    let W := (Finset.univ : Finset (Cell (sample B V)))
+    let W := vertices (sample B V) (extent P)
     have bound : W.card ≤ G * V.card^2 := by
-      simpa only [W,card_univ,Fintype.card_coe] using
-        c pos (by simpa only [Fintype.card_coe] using card_le_univ V) _ g
+      exact (c (card_pos.mp (by simpa only [Fintype.card_coe] using pos))).four
     let Q := Pays L B P V
     refine le_trans (b:=W.card*4) ?_ ((Nat.mul_le_mul_right 4 bound).trans_eq (by ring))
     refine pay_flat (P:=Q) ?_ ?_
     · intro a ha
       obtain ⟨C,p⟩ := (hit a ha).has g
-      exact ⟨C,mem_univ _,p⟩
+      refine ⟨C,mem_filter.mpr ⟨mem_univ _,p.1,?_⟩,p⟩
+      obtain ⟨_,_,_,z⟩ := p.2
+      obtain ⟨x,m,u⟩ := z.1
+      exact ⟨x,m,u.1.trans (extent_le (h.point _ (sub a ha)).center)⟩
     intro C _
     by_cases four : C.labels.card = 4
     · have r : (C.labels.powersetCard 3).card = 4 := by rw [card_powersetCard,four]; decide
@@ -90,7 +93,7 @@ theorem Ends.paid (h : Ends L P A) (c : GenericCost (Fintype.card α) G)
       exact Finset.eq_empty_iff_forall_notMem.mpr fun _ m => four (mem_filter.mp m).2.1
   · simp [Finset.not_nonempty_iff_eq_empty.mp ne]
 
-theorem Ends.successes (h : Ends L P A) (c : GenericCost (Fintype.card α) G)
+theorem Ends.successes (h : Ends L P A) (c : NearCost L G)
     (sub : ∀ e ∈ E, e.1 ∈ A) (f : α → Color b) (hit : ∀ e ∈ E, Success L P e f) :
     E.card ≤ (4*G)*(kept Finset.univ f).card^2 := by
   let V := kept Finset.univ f
@@ -102,8 +105,7 @@ theorem Ends.successes (h : Ends L P A) (c : GenericCost (Fintype.card α) G)
     filter_upwards [p] with t b
     filter_upwards [b] with B v
     exact ⟨a,U,q,u,r,v⟩
-  obtain ⟨_,joint⟩ := joint.exists
-  obtain ⟨_,g,w⟩ := sample_generic V joint
-  exact h.paid c g sub w
+  obtain ⟨_,g,w,b⟩ := c.after V (extent P) joint
+  exact h.paid b g sub w
 
 end Voronoi.Levels

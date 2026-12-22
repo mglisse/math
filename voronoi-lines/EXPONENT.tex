@@ -40,7 +40,7 @@
 \begin{document}
 \thispagestyle{empty}
 \hypertarget{contents}{}
-{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 14 DECEMBER 2026\par}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 21 DECEMBER 2026\par}
 \vspace*{1.2em}
 {\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
  \hyphenpenalty=10000 \exhyphenpenalty=10000 The exponent of the nearest-line Voronoi diagram in three dimensions\par}
@@ -49,10 +49,10 @@
 \vspace{1.2em}
 \textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
 \vspace{0.6em}
-\textbf{Abstract.} We count connected components of the regions with specified nearest lines in three-dimensional Euclidean space. We obtain an upper bound of \(O_\epsilon(n^{2+\epsilon})\) for every \(\epsilon>0\). The known quadratic lower bound gives the matching exponent. The key estimate bounds the number of different exact winning triples or quartets by \(O_\epsilon(n^\epsilon)\) times the number of pairs they contain. We store a pair when it has witnesses at many separated scales. The resulting graphs admit orientations of small outdegree because they exclude bounded subdivisions of the complete bipartite graph \(K_{3,3}\). The geometric tests use a common level of lifted chords, an order on the directions of the lines and a flow on a two-line bisector. A perturbation argument covers multiple ties and intersecting lines. Separate refinements bound features, memberships and incidences together by \(O(n^2 H(1+\log H)^k)\) for \(H=1+\log n\) and an absolute integer \(k\).
+\textbf{Abstract.} We count connected components of the regions with specified nearest lines in three-dimensional Euclidean space. We obtain an upper bound of \(O_\epsilon(n^{2+\epsilon})\) for every \(\epsilon>0\). A separate construction gives a lower bound of order \(n^2\alpha(n)\) with \(\alpha\) the inverse Ackermann function. The key estimate bounds the number of different exact winning triples or quartets by \(O_\epsilon(n^\epsilon)\) times the number of pairs they contain. We store a pair when it has witnesses at many separated scales. The resulting graphs admit orientations of small outdegree because they exclude bounded subdivisions of the complete bipartite graph \(K_{3,3}\). The geometric tests use a common level of lifted chords, an order on the directions of the lines and a flow on a two-line bisector. A perturbation argument covers multiple ties and intersecting lines. Separate refinements bound features, memberships and incidences together by \(O(n^2 H(1+\log H)^k)\) for \(H=1+\log n\) and an absolute integer \(k\).
 \vspace{0.9em}
 
-{\small \textbf{Research manuscript, 14 December 2026.} For a first reading see the \href{GUIDE.pdf}{illustrated guide}. The \href{Statement.lean}{formal statement} uses Euclidean distance to affine subspaces and connected components. Lean verifies \href{Voronoi/Lines.lean}{theorem (1)}, \href{Voronoi/Exponent/ExactSets.lean}{estimate (3)} and the \href{Voronoi/Anchors.lean}{stronger bounds} in the notes on \href{INTERVALS.pdf}{intervals}, \href{EXCEPTIONS.pdf}{large ties}, \href{REPETITIONS.pdf}{repetitions} and \href{ANCHORS.pdf}{a common origin}.\par}
+{\small \textbf{Research manuscript, revised 21 December 2026.} For a first reading see the \href{GUIDE.pdf}{illustrated guide}. The \href{Statement.lean}{formal statement} uses Euclidean distance to affine subspaces and connected components. Lean verifies \href{Voronoi/Lines.lean}{theorem (1)}, \href{Voronoi/Exponent/ExactSets.lean}{estimate (3)} and the \href{Voronoi/Anchors.lean}{stronger bounds} in the notes on \href{INTERVALS.pdf}{intervals}, \href{EXCEPTIONS.pdf}{large ties}, \href{REPETITIONS.pdf}{repetitions} and \href{ANCHORS.pdf}{a common origin}.\par}
 \vspace{0.5em}
 \enlargethispage{1.2\baselineskip}
 {\renewcommand{\baselinestretch}{0.89}\small
@@ -67,7 +67,7 @@ For a finite set \(L\) of infinite straight lines in \(\mathbb R^3\), let \[
 
 \textbf{Theorem.} For every \(\epsilon>0\) there is a constant \(C_\epsilon\) such that \[
              C(n)\le C_\epsilon n^{2+\epsilon}\qquad(n\ge1).           \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-1}{}}1}
-\] Together with the standard quadratic lower bound this gives \(C(n)=n^{2+o(1)}\). For the lower bound see Everett, Lazard, Lazard and Safey El Din, \href{https://perso.lip6.fr/Mohab.Safey/Articles/Voronoi.pdf\#page=1}{\emph{The Voronoi diagram of three lines}, p.~1}.
+\] Together with the \href{https://perso.lip6.fr/Mohab.Safey/Articles/Voronoi.pdf\#page=1}{classical quadratic lower bound} this gives \(C(n)=n^{2+o(1)}\). In fact \(C(n)/n^2\) tends to infinity. The \href{CUBICS.pdf}{separate lower-bound proof} repeats a cubic envelope on many nearly parallel bisectors and gives \(C(n)\ge n^2\alpha(n)/30\) for all sufficiently large \(n\). It uses the \href{https://doi.org/10.5281/zenodo.25240628}{cubic theorem of Maley and ChatGPT 6.3}.
 
 First consider generic inputs. We require pairwise skew lines, at most four winners at every point, and independent gradients of the three squared-distance differences at every four-site win. Features with one, two, three and four winners are respectively the three-dimensional cells, faces, edges and vertices, as the local coordinates below show. We bound their number by counting the different sets of three and of four nearest labels, even if a given set occurs many times. Sections~\hyperlink{vl-s-2}{2}--\hyperlink{vl-s-11}{11} prove that count. Section~\hyperlink{vl-s-12}{12} then removes every genericity hypothesis, with the same definition of feature even at a singular tie. Appendix~\hyperlink{vl-s-D}{D} obtains the same exponent for incidences between features and for the sum of their numbers of nearest labels. Appendix~\hyperlink{vl-s-E}{E} gives a quantitative bound on all three counts together. The \href{LOG.pdf}{supplement} and \href{INTERVALS.pdf}{time interval argument} sharpen that bound and can be read without Appendix~\hyperlink{vl-s-E}{E}.
 

@@ -72,7 +72,7 @@ theorem Ends.few (h : Ends L P A) (lines : Distinct L)
     simp only [V,card_univ]
     ring))
 
-theorem Ends.total (h : Ends L P A) (c : Allowance (Fintype.card α) d G)
+theorem Ends.total (h : Ends L P A) (c : Allowance L d G)
     (lines : Distinct L) :
     ∑ a ∈ A, mult L a.2 ≤ d^2 * (G * (Fintype.card α)^2) := by
   rw [← Finset.sum_filter_add_sum_filter_not A (Enough L)]

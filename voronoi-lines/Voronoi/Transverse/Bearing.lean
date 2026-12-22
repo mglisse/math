@@ -10,8 +10,9 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
 variable {α β γ ι κ : Type} {n m k b q : ℕ}
-variable {f g l : ℕ → ℕ} {S : Sample R3} {G : TestGraph S q} {N : R3}
+variable {f g l : ℕ → ℕ} {S : Sample R3 χ} {G : TestGraph S q} {N : R3}
 variable {K H ξ C c η δ M R : ℝ} {D : ℕ}
 variable {τ ε B D₀ : ℝ} {u v X Y U V : R3} {i j : Finset S.label} {x y : S.label}
 
@@ -92,7 +93,7 @@ theorem solve (pk : 0 < K) (pa : 0 < M) (h : R^2 ≤
 
 /-- One pair of separated directions suffices at this mark. The two
 labels are free to differ from both of the labels in the graph test. -/
-def Broad (S : Sample R3) (i : Finset S.label) (K : ℝ) :=
+def Broad (S : Sample R3 χ) (i : Finset S.label) (K : ℝ) :=
   ∃ A, 0 < A ∧ K = cone A ∧ ∃ x ∈ i, ∃ y ∈ i, Across A (S.L x).u (S.L y).u
 
 theorem Broad.angle {w : S.label} (b : Broad S i K) (h : Pose S i) (k : Pose S j)

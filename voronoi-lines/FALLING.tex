@@ -1,0 +1,237 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Decreasing transverse widths},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.06}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 16 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Decreasing transverse widths\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+\textbf{The idea.} Leave a gap between the pressure scales of one group and the diameters of the next. Then ordinary distances suffice for the path. To read the sign of a turn, use the contact on the line shared by two observations. The choice of line can change. A later observation of the same pair tells us when we may change ends.
+\vspace{0.9em}
+
+{\small \textbf{The problem.} A larger configuration of contact points can be much thinner than a smaller one. In the \href{PATHS.pdf}{path argument}, that makes it expensive to cross even one of the smaller configurations. Here we allow the transverse width to decrease arbitrarily fast with diameter. \href{Voronoi/Falling.lean}{Lean theorem} · \href{Verify.lean}{Expanded statement}\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+\clearpage
+\section[1. Statement]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Statement}\label{statement}
+
+Consider distinct exact nearest triples and quartets on \(n\ge1\) pairwise skew lines, with one witnessing center \(X\) chosen per set. Call these centers marks. The contacts \(q_i(X)\) are the orthogonal projections of \(X\) on the winning lines \(i\). They lie on an empty sphere of radius \(r_X\). Write \[
+ d_X=\max_{i,j}|q_i(X)-q_j(X)|,\qquad
+ h_X=\max_{i,j}\mathrm{dist}(q_i(X),j),\qquad t_X=d_X^2/h_X,
+\] with the maxima over the winners. These are the diameter, transverse width and pressure scale. We have \(0<h_X\le d_X\le t_X\le 2r_X\).
+
+\textbf{Theorem.} Fix \(K\ge 2\). Suppose for every two marks \[
+                    Kd_X\le d_Y\quad\Longrightarrow\quad h_Y\le K h_X .
+\] If \(P\) distinct unordered pairs occur, the number of marks is at most \[
+                      C P (1+\log(1+\log n))^k
+\] for constants depending only on \(K\).
+
+In particular this covers \(h_X/d_X\) within fixed factors of \(A d_X^\alpha\) for \(\alpha<-1\), uniformly in \(A>0\). Together with \href{WINDOWS.pdf}{bounded decreases of both lengths} and \href{TRAVEL.pdf}{the common threshold argument}, this gives the estimate for \textbf{every} fixed real exponent in that model. The hypotheses here also allow plateaus, abrupt drops and arbitrary behavior within one diameter band, subject to the comparisons with other bands.
+
+We use the \href{BREADTH.pdf\#vl-s-1}{counting rule} and the \href{PATHS.pdf\#vl-s-2}{cap and band reductions}. Thus labels have consistent roles, the ratios \(h_X/d_X\) are as small as needed, and the oriented line directions and the inward unit normals \(n_i(X)=(X-q_i(X))/r_X\) each lie in a small cap. Distinct dyadic radius bands have large constant gaps. Call a factor small if it is at most a constant times a fixed power of \(1+\log(1+\log n)\).
+
+\section[2. A gap between different lengths]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. A gap between different lengths}\label{a-gap-between-different-lengths}
+
+Let \(L\) be a positive integer of order \(1+\log n\) with \(2^L\) larger than the number of marks. Fix a sufficiently large constant \(F\). As in \href{PLATEAUS.pdf\#vl-s-2}{the plateau proof}, record the dyadic exponents of \(d,h\) modulo an integer of order \(1+\log L\) so that values in different bands of a measurement differ by factors larger than \(FL\). This costs a small factor. Work in a single color. Call the diameter bands rows and the width bands columns. As we go to a later row the column cannot increase, and \(t\) increases strictly.
+
+\textbf{Grouping.} We need two different properties. Within a group a single length should separate all the diameters from all the pressures. Between groups we want the reverse separation, with a large gap. Overlapping intervals give the first property and a few skipped groups give the second.
+
+Fix \(\rho>0\) small enough for \href{TRAVEL.pdf\#vl-s-4}{the normal order}. Let \(D_X\) be the lower endpoint of the diameter band of \(X\). Associate to \(X\) the interval \[
+                             [D_X/\rho,t_X).
+\] It is nonempty since we can take \(d/t=h/d<\rho\). Take the minimum pressure \(T\) of the marks still present and remove as one group all intervals starting before \(T\). Repeat until empty. Whole rows are removed together, starting with the first. Each group has \[
+                          \max d\le 2\rho T,\qquad T\le\min t .
+\] Keep every third group, working separately with the three choices. Across groups we can now require, for any fixed large \(B\) chosen before \(F\), \[
+                BLt_X\le d_Y \quad\text{if the group of }X
+                      \text{ precedes that of }Y .                  \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-F1}{}}F1}
+\] Indeed the minimum pressure in the first skipped group exceeds \(t_X\). Every diameter in the second skipped group exceeds \(\rho t_X\). The gap to the next row gives \hyperlink{vl-e-F1}{(F1)} if \(F\rho>B\).
+
+Equivalently, the group number, starting at zero, is the largest number of disjoint intervals we can put before the given interval. Each earlier group contributes the interval that ends first. Conversely, disjoint intervals must lie in distinct groups. \href{Voronoi/Paths/Levels.lean}{Interval ranks} · \href{Voronoi/Falling/Intervals.lean}{Gap after two skipped groups}
+
+\textbf{Paths.} Choose an unprocessed mark \(A\) of largest diameter \(D=d_A\). Allow only \(A\) and unprocessed marks in strictly earlier groups in its radius band. Join two allowed marks if on some common winning line the contacts and normals satisfy \[
+             |q-q'|\le\lambda D/L,\qquad r_A|n-n'|\le\lambda D/L
+\] with \(\lambda>0\) sufficiently small. As in \href{PATHS.pdf\#vl-s-3}{growing a ball}, keep the ball about \(A\) just before the first failure to double, discard the next layer and repeat. We keep at least half the marks. Call \(A\) a root and the other marks in the ball borrowers. The \textbf{assigned group} of each kept mark is the group of its root.
+
+For each contact \(S\) of a borrower \(X\) there is a contact \(Q\) of its root with \[
+                  |S-Q|,\ r_A|m_S-m_Q|\le \gamma D ,                \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-F2}{}}F2}
+\] where \(m\) denotes the inward normal. Indeed there are fewer than \(L\) edges. Each change of contact within a mark after the root costs at most \(D/(BL)\) in position and \(2D/(BL)\) in normal times \(r_A\), by \hyperlink{vl-e-F1}{(F1)}. We can make \(\gamma\) as small as needed. This estimate uses ordinary distances even across the lines. \href{Voronoi/Falling/Distance.lean}{Path estimate}
+
+If \(X,Y\) have roots \(A,A'\) in strictly increasing groups and the radius bands agree, then on every common winning line \[
+         |q_X-q_Y|\ge Jd_A\qquad\text{or}\qquad
+              r_X|n_X-n_Y|\ge Jt_A                                  \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-F3}{}}F3}
+\] for any fixed large \(J\) chosen before \(B\). The ball of \(A'\) was grown earlier. At that time \(X\) was eligible and could not be adjacent to \(Y\). Apply \hyperlink{vl-e-F1}{(F1)} to \(A,A'\) and use \(r_{A'}\le2r_X\). \href{Voronoi/Plateaus/Selection.lean}{Selection} · \href{Voronoi/Falling/Kept.lean}{Separation}
+
+\section[3. The two graph tests]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. The two graph tests}\label{the-two-graph-tests}
+
+Count roots and borrowers separately, using a reported size \(w\) constant in each assigned group. For roots use its largest diameter. For borrowers we specify \(w\) in Section~\hyperlink{vl-s-5}{5}. In both cases the sizes dominate the actual diameters and increase by large factors between assigned groups.
+
+Apply \href{BREADTH.pdf\#vl-s-5}{the spatial order}. We recall what it leaves to prove. All graph tests are on two fixed roles, with a mark per edge in each step, witnessing a strict pair win against the other tested labels. We must bound edges per vertex by a small factor on every restriction. We may choose as many steps as needed, a fixed constant. By the word rule any bounded list of colors on observations can be made constant on the edges of a class through a long sublist.
+
+\begin{itemize}
+\tightlist
+\item
+  In the outer test the steps are in increasing ranges of \(w\) with arbitrarily large constant gaps. After \href{PLATEAUS.pdf\#vl-s-4}{moving pairs and the block argument}, in a common frame every tested line has offset at most \(s\) and every witness has a tested contact of norm at most \(s\). We call it the pinned contact. Its role can be fixed. Here \(s\) is as small a fraction as needed of every \(w\).
+\item
+  Within one terminal spatial group there is just one assigned group. For roots use \href{TRAVEL.pdf\#vl-s-4}{the normal order}, since all contacts are within \(2w\) of one origin and \(w\le2\rho T\le2\rho t_X\). For borrowers we will have \(d_X\ll w\). Divide into a bounded number of boxes by one contact so that all contacts in each box lie within \(s\) of a common origin, with \(s\) as small a fixed fraction of \(w\) as needed. Order by radius band. The inner graph test is now in increasing ranges of radii with large gaps.
+\end{itemize}
+
+\textbf{What suffices in these tests.} Write \(n_X\) for the normal at the pinned contact. Give each observation a length \(p_X\ge w_X\) with large gaps in increasing order across outer steps. Suppose on incident edges, for \(X\) earlier than \(Y\), we have the following comparisons for a common unit vector \(V\) and \(\Delta=|n_X-n_Y|\). \[
+ \begin{gathered}
+    r_Y\gg r_X\quad\text{or}\quad
+               \Delta\gg p_X/\min(r_X,r_Y)\\
+    \Longrightarrow\quad
+      p_X\le C r_X\Delta,\qquad V\cdot(n_X-n_Y)\ge c\Delta .           \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-F4}{}}F4}
+ \end{gathered}
+\] Here \(\gg\) requires a sufficiently large constant ratio, \(C\) is fixed and \(c>0\) fixed. In the outer test require the comparison also in reverse for a large radius decrease. For observations on the same edge in one radius band require \(r_X\Delta\ge J p_X\), with \(J\) sufficiently large.
+
+Then the \href{PATHS.pdf\#vl-s-5}{intermediate step argument} gives the \href{SYNCHRONY.pdf\#vl-s-3}{local angular test}. Indeed a radius decrease across bands would give \hyperlink{vl-e-F4}{(F4)} backwards, forcing a turn large enough to apply it forwards with the opposite sign. For an increase we already have \hyperlink{vl-e-F4}{(F4)}. Within one band take an intermediate observation on the later edge. It has the same radius band. By separation the first normal differs from at least one of the two others by enough for \hyperlink{vl-e-F4}{(F4)}. Add the signed inequalities if necessary. Thus after keeping every second step the local test applies. In the inner test we only use the increase case.
+
+\section[4. Roots]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. Roots}\label{roots}
+
+In the outer test for roots discard one extra first step of a failing block as in \href{PLATEAUS.pdf\#vl-s-4}{the plateau proof}. Its reported sizes are much smaller than every subsequent \textbf{actual} diameter by \hyperlink{vl-e-F1}{(F1)}. Thus \(s\ll d_X\) throughout. Use \(p_X=t_X\). The required gaps and the single-edge separation follow from \hyperlink{vl-e-F1}{(F1)} and \hyperlink{vl-e-F3}{(F3)}.
+
+The columns cannot increase between steps. Take two consecutive blocks of the required length, then one last step. Either every column used on the last step is lower than every column of the first block, or the second block lies entirely in one column. Indeed in the latter case some column in the first block equals one in the last step and traps the second block between them. \href{Voronoi/Falling/RootSteps.lean}{Choice of block}
+
+Let \(S,S'\) be the pinned contacts at two observations on edges sharing a label of direction \(v\). We claim that \(Z=S'-S\) has projection perpendicular to \(v\) as small as we like compared with \textbf{both} widths.
+
+\begin{itemize}
+\tightlist
+\item
+  In one column, use \href{WIDTH.pdf\#vl-s-4}{the residual colors}. Each pinned contact records the vector from its projection on each winning line, rounded to accuracy a small fraction of the column width. Read the common entry.
+\item
+  In the other case use the first block with the last step in reserve. On either edge, let \(Y\) be its reserved witness and let \(i\) be its pinned label. The pinned contact \(S\) at an earlier step is within \(2s\le d_Y\) of \(q_i(Y)\). Translating along the common line of direction \(v\) through the same signed distance as on \(i\) gives \[
+       \mathrm{dist}(S,\text{shared line})\le h_Y+2s\,|u_i-v|\le9h_Y .
+  \] Here \(u_i\) is the direction of \(i\) and we used \href{ASPECT.pdf\#vl-s-2}{the direction bound} at \(Y\). The estimate also holds if \(i\) itself is shared. Both reserved widths are negligible in either comparison. \href{Voronoi/FixedWidth/Later.lean}{Translation lemma}
+\end{itemize}
+
+Since \(|Z|\le 2s\), the same small transverse bound holds for the direction of the pinned line at either observation, at a further cost at most \(16s h_X/d_X\) at \(X\). Apply \href{PATHS.pdf\#vl-s-4}{the comparison at a single mark} with no path. It gives \hyperlink{vl-e-F4}{(F4)} in both directions after putting its unit vectors in one small box. This finishes the roots. \href{Voronoi/Falling/RootRules.lean}{Comparison} · \href{Voronoi/Falling/Roots.lean}{Count}
+
+\section[5. How much a borrower can report]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-5}{}}5. How much a borrower can report}\label{how-much-a-borrower-can-report}
+
+Suppose \(X\) borrows from a root \(A\) of diameter \(D\). We shall use \(p_X=D/1000\). This gives us a large turn, but offers no preferred direction for it. To find the sign of the turn we will use \(X\)'s own contacts. This is why the reported size \(w_X\) must satisfy a further constraint in terms of \(h_X\).
+
+We want the same reported size throughout the assigned group \(G\) of \(X\). Put \[
+        D_-=\max_{Z\text{ in earlier groups}}d_Z,\qquad
+        w_X=A_0D_- .
+\] The maximum concerns the original groups, before assigning roots. The set includes \(X\) itself. Choose \(A_0\) large and then \(B\) in \hyperlink{vl-e-F1}{(F1)} sufficiently large compared with \(A_0^2\). Both \(w\) and \(p\) increase with large gaps between assigned groups by \hyperlink{vl-e-F1}{(F1)}. We have \[
+                  d_X\ll w_X\ll p_X,\qquad
+                  w_X^2\ll h_X p_X .                                 \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-F5}{}}F5}
+\]
+
+For the last inequality let \(Z\) attain \(D_-\). There are two possibilities.
+
+\begin{itemize}
+\tightlist
+\item
+  If \(Z\) is in a later row, \(h_Z\le2h_X\) by the column order. Thus \(D_-^2=h_Zt_Z\le2h_X D/(BL)\).
+\item
+  If the rows agree, \(D_-^2\le4d_X^2=4h_Xt_X\le4h_X D/(BL)\).
+\end{itemize}
+
+This is the only place where we need to compare the width of the borrower to the diameter reported by the whole group. \href{Voronoi/Falling/Budget.lean}{Width estimate} · \href{Voronoi/Falling/Reported.lean}{Choosing the maximum}
+
+Separation on a single edge follows from \hyperlink{vl-e-F3}{(F3)} at its pinned label. We still need the turn comparison. We give first the estimate for contacts chosen as needed on the two edges, before going back to the pinned contacts.
+
+\textbf{Magnitude.} Let \(S\) be any contact of \(X\) with normal \(m\), and \(S'\) any contact of \(Y\) with normal \(n\). Suppose \(|S'-S|\le w_X\) and \(r_Y\gg r_X\). Then \[
+                              r_X|m-n|\ge c_0 D                      \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-F6}{}}F6}
+\] with \(c_0=1/200\). Indeed use \(Q\) from \hyperlink{vl-e-F2}{(F2)}, and take a contact \(Q+U\) of \(A\) with \(|U|\ge D/2\). We have \(|S'-Q|\le 2\gamma D\) for sufficiently large \(B\). The point \(S'\) avoids the open ball at \(A\), and \(Q+U\) avoids that at \(Y\). Thus \[
+ \begin{aligned}
+    D^2/(8r_A)&\le m_Q\cdot U\\
+       &\le |S'-Q|^2/(2r_A)+|Q+U-S'|^2/(2r_Y)
+                             + |Q+U-S'|\,|m_Q-n|.
+ \end{aligned}
+\] For example take \(\gamma\le 1/1000\) and \(r_Y\ge2000r_X\). Since \(r_A/2\le r_X\le2r_A\) and \(|Q+U-S'|\le2D\), the first two terms together are at most \(D^2/(100r_A)\). Thus \(r_A|m_Q-n|\ge D/20\). Subtract the cost in \hyperlink{vl-e-F2}{(F2)} and use \(r_X\ge r_A/2\) to get \hyperlink{vl-e-F6}{(F6)}. \href{Voronoi/FixedWidth/Magnitude.lean}{Magnitude estimate}
+
+\textbf{Sign.} Write \(\Pi_v\) for projection perpendicular to the unit vector \(v\). For a small absolute \(\xi>0\), suppose \[
+                |S'-S|\le \xi w_X,\qquad
+                |\Pi_v(S'-S)|\le \xi h_X                             \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-F7}{}}F7}
+\] for the direction \(v\) of some winner at \(X\). If \(r_Y\gg r_X\) or \(|m-n|\gg p_X/\min(r_X,r_Y)\), then \[
+                  h_X|m-n|\ge w_X^2/\min(r_X,r_Y)
+\] by \hyperlink{vl-e-F5}{(F5)} and \hyperlink{vl-e-F6}{(F6)}. Thus \href{WIDTH.pdf\#vl-s-2}{the large turn lemma} applies at \(S\) with \(H=h_X\) and \(e=w_X\).
+
+We record the sign as a choice between \textbf{two} vectors \(V_0,-V_0\), the same two throughout. Choose \(V_0\) perpendicular to the direction and normal of one contact in our caps. In the proof of the large turn lemma the unit vector \((m-n)/|m-n|\) has components at most \(6\xi\) and \(|m-n|/2\) in absolute value along the direction at \(S\) and along \(m\). In particular it lies within \(1/20\) of one of \(\pm V_0\) by the small caps. The unit vector specified by that lemma from \(X,S\) alone has dot product at least \(1/4\) with it. Choose the sign of \(V_0\) giving nonnegative dot product with this specified vector. This fixes a sign for every contact in advance. With this choice the signed dot product with \(m-n\) is at least \(|m-n|/2\).
+
+\textbf{Changing the normal.} We will use \hyperlink{vl-e-F7}{(F7)} with \(S\) an arbitrary tested contact of \(X\). At \(Y\) we either keep the pinned contact or use a tested contact when \(d_Y\le \xi w_X/4\). We claim that the resulting \hyperlink{vl-e-F4}{(F4)} uses the \textbf{pinned normals} and the sign fixed at \(S\). Indeed the normal changes cost at most \[
+                        d_X/r_X+\xi w_X/(4r_Y).
+\] In the large-turn alternative for the pinned normals this is negligible in comparison with \(\Delta\) by \hyperlink{vl-e-F5}{(F5)}. In the large-radius alternative it is negligible compared with \(|m-n|\) by \hyperlink{vl-e-F6}{(F6)}. So a large turn still qualifies in the sign argument, decreasing the threshold there by a factor two if needed, and both conclusions of \hyperlink{vl-e-F4}{(F4)} transfer.
+
+\section[6. Changing ends of the same pair]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-6}{}}6. Changing ends of the same pair}\label{changing-ends-of-the-same-pair}
+
+Use the word rule to keep the signs at \textbf{both} tested roles constant through all selected observations. Also record from the pinned contact its residual to each winning line, as in Section~\hyperlink{vl-s-4}{4}, using the lower endpoint of its own width band as the unit. This still uses a bounded number of colors. Let \(X\) be earlier than \(Y\) on incident edges, sharing a line \(j\) of direction \(v\).
+
+In the outer test there are two ways to obtain the forward comparison. In either case we also give the reverse comparison when \(r_X\gg r_Y\).
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  If \(d_Y\le \xi w_X/4\), use \(q_j(X),q_j(Y)\) in \hyperlink{vl-e-F7}{(F7)}. Both differ from their pinned contacts by at most their respective diameters. Their separation along \(j\) is at most \(d_X+2s+d_Y\le \xi w_X\). This gives the sign of the \textbf{shared} role. For the reverse comparison use the same contacts. Indeed \(w_Y\gg w_X\).
+\item
+  Suppose \(d_Y>\xi w_X/4\). This puts \(Y\) in a strictly later actual row than \(X\) by \hyperlink{vl-e-F5}{(F5)}. If its column is strictly lower, use \(q_j(X)\) and the pinned contact of \(Y\). Their distance is at most \(d_X+2s\). The transverse distance to \(j\) at \(Y\) is at most \(h_Y\ll h_X\). Thus \hyperlink{vl-e-F7}{(F7)} again gives the sign of the shared role. For the reverse comparison use \(q_j(Y),q_j(X)\), since both diameters and \(2s\) are tiny compared with \(w_Y\). If the columns agree, use the two pinned contacts in both comparisons. The residual color gives \hyperlink{vl-e-F7}{(F7)} with direction \(v\). These comparisons use the sign of the \textbf{pinned} role.
+\end{enumerate}
+
+The reverse comparisons only need the large-radius alternative. The replacement of the target normal in reverse is always allowed since \(d_X\ll w_Y\). In every case the forward and reverse signs agree, by the colors. The contradiction in Section~\hyperlink{vl-s-3}{3} therefore excludes a decrease of radius band, whether the signs of the two roles coincide or not.
+
+\textbf{Agreement or one column.} If the two signs agree we have \hyperlink{vl-e-F4}{(F4)} with one common vector, as required. Suppose they differ. Compare two steps on the \textbf{same edge}. The hypothesis for \hyperlink{vl-e-F4}{(F4)} holds, by a radius increase or by \hyperlink{vl-e-F3}{(F3)} within one band. Whenever the shared-role comparison above works, we may use \textbf{either} label as the shared one. This would give opposite strict signs on the same difference of pinned normals. Consequently for every earlier and later observation of one edge, \[
+                 d_Y>\xi w_X/4,\qquad
+                         X,Y\text{ have the same column}.             \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-F8}{}}F8}
+\]
+
+Reserve the last two steps. The actual diameter on the last step of \textbf{every} edge exceeds twice the actual diameter on \textbf{any} step before those two, even on another edge. Indeed apply \hyperlink{vl-e-F8}{(F8)} to the last two steps and use the reported size gap before the penultimate one. Hence the last column of each edge is at most every earlier column before those two. But it equals that edge's own earlier column. Interchanging the edges proves equality everywhere. This is the promised single column. \href{Voronoi/Falling/Agreement.lean}{The same edge} · \href{Voronoi/Falling/Test.lean}{The common column} Use the two pinned contacts and the residual color for all comparisons, giving \hyperlink{vl-e-F4}{(F4)} with the pinned sign.
+
+\textbf{Inner test.} Here all \(w\) agree, all actual diameters are tiny in these units and the radii increase. Use the first comparison with either shared label. The same-edge argument forces agreement of the signs immediately.
+
+This proves both graph tests. \href{Voronoi/Falling/Orders.lean}{Counting borrowers} · \href{Voronoi/Falling/Join.lean}{Combining the counts} · \href{Voronoi/Falling/Layers.lean}{Restoring the colors}
+
+\href{RIBBONS.pdf\#vl-s-2}{Concatenating the orders}, restoring the discarded half and summing the small color costs proves the theorem.
+
+\textbf{Remaining question.} A sequence in which \(h\) has unbounded increases as well as decreases may violate the last inequality of \hyperlink{vl-e-F5}{(F5)}. A later row can set a large reported diameter while the borrower has tiny width. Can we localize that maximum, or use a different mark to obtain the sign? The proof does not give the bound for arbitrary inputs.
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

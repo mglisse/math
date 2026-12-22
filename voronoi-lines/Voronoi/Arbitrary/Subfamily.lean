@@ -75,55 +75,95 @@ theorem outside_joint [Fintype α] (h : Exact L T x) :
 
 theorem triple_survives [Fintype α] (h : Exact L T x) (q : Triple L U x)
     (eq : V ∩ T = U) :
-    ∀ᶠ B in 𝓝 L, ∃ y, Exact (sample B V) (inside V U) y := by
+    ∀ᶠ B in 𝓝 L, ∃ y, ‖y‖ ≤ ‖x‖+1 ∧ Exact (sample B V) (inside V U) y := by
   obtain ⟨c⟩ := q.curve
-  obtain ⟨r,p,g⟩ := c.near (P:=fun B y => Outside B T y) (outside_joint h)
+  have l : ∀ᶠ z : (α → Site R3) × R3 in 𝓝 (L,x), ‖z.2‖ ≤ ‖x‖+1 :=
+    (continuous_snd.norm.continuousAt.eventually_lt continuousAt_const
+      (lt_add_one ‖x‖)).mono fun _ e => e.le
+  obtain ⟨r,p,g⟩ := c.near (P:=fun B y => Outside B T y ∧ ‖y‖ ≤ ‖x‖+1) ((outside_joint h).and l)
   filter_upwards [g] with B m
   have f := m 0 ⟨(neg_neg_of_pos p).le,p.le⟩
-  exact ⟨_,sample_exact (Finset.card_pos.mp (by rw [q.card]; decide)) eq f.1 f.2.1⟩
+  exact ⟨_,f.2.1.2,sample_exact (Finset.card_pos.mp (by rw [q.card]; decide)) eq f.1 f.2.1.1⟩
 
 /-- The generic upper bound for use in sampling. -/
 def GenericCost (n d : ℕ) :=
   ∀ {α : Type} [Fintype α], 1 ≤ Fintype.card α → Fintype.card α ≤ n →
     ∀ B : α → Site R3, Generic B → Fintype.card (Cell B) ≤ d * (Fintype.card α)^2
 
-theorem GenericCost.pay {β : Type} {A : Finset β} (c : GenericCost n d)
-    (l : V.card ≤ n) (p : V.Nonempty) (g : Generic (sample B V))
-    {P : β → Cell (sample B V) → Prop}
-    (has : ∀ a ∈ A, ∃ C, P a C) (inj : ∀ i ∈ A, ∀ j ∈ A, ∀ C, P i C → P j C → i = j) :
-    A.card ≤ d * V.card^2 := by
-  choose f h using fun i : A => has i i.property
-  have b : Function.Injective f := by
-    intro i j e
-    exact Subtype.ext (inj i i.property j j.property _ (h i) (e.symm ▸ h j))
-  have s := c (α:=↥V) (by simpa using card_pos.mpr p) (by simpa) _ g
-  simpa using (Fintype.card_le_of_injective f b).trans s
+/-- A radius large enough for a neighborhood of each of finitely many
+centers. This set of centers is fixed before the perturbation. -/
+noncomputable def extent (A : Finset R3) := (∑ x ∈ A, ‖x‖) + 1
 
-theorem GenericCost.triples [Fintype α] {A : Finset (Finset α)}
-    (c : GenericCost n d) (l : V.card ≤ n)
+theorem extent_le {A : Finset R3} (m : x ∈ A) : ‖x‖+1 ≤ extent A :=
+  add_le_add_left (Finset.single_le_sum (f:=fun a => ‖a‖) (fun _ _ => norm_nonneg _) m) _
+
+/-- Count four-way vertices in a fixed ball, one connected feature per vertex. -/
+noncomputable def vertices [Fintype α] (L : α → Site R3) (R : ℝ) :=
+  Finset.univ.filter fun C : Cell L => C.labels.card = 4 ∧ ∃ x ∈ C.part, ‖x‖ ≤ R
+
+/-- Triple *sets* and four-way *features* are the only two generic inputs.
+Their witnesses need only lie in an arbitrarily large fixed ball. -/
+structure Inside [Fintype α] (L : α → Site R3) (R : ℝ) (D : ℕ) : Prop where
+  three : ∀ M : Finset (Finset α),
+    (∀ S ∈ M, S.card = 3 ∧ ∃ x, ‖x‖ ≤ R ∧ Exact L S x) → M.card ≤ D
+  four : (vertices L R).card ≤ D
+
+theorem Inside.of_cells [Fintype α] (R : ℝ) (c : Fintype.card (Cell L) ≤ d) :
+    Inside L R d := by
+  refine ⟨?_,(card_le_univ _).trans c⟩
+  intro M h
+  have sub : M ⊆ (Finset.univ : Finset (Cell L)).image Cell.labels := by
+    intro S m
+    obtain ⟨_,_,_,e⟩ := h _ m
+    exact mem_image.mpr ⟨Cell.of_win e,mem_univ _,rfl⟩
+  exact (Finset.card_le_card sub).trans (card_image_le.trans (card_univ.trans_le c))
+
+/-- Fix the subset and the radius before choosing a neighborhood. -/
+def NearCost (L : α → Site R3) (d : ℕ) :=
+  ∀ {ι : Type} [Fintype ι] (f : ι ↪ α) (R : ℝ), ∀ᶠ B in 𝓝 L,
+    1 ≤ Fintype.card ι → Generic (B ∘ f) →
+      Inside (B ∘ f) R (d * (Fintype.card ι)^2)
+
+theorem GenericCost.near [Fintype α] (c : GenericCost (Fintype.card α) d) (L : α → Site R3) :
+    NearCost L d :=
+  fun {_} [_] f R => Eventually.of_forall fun _ p g =>
+    Inside.of_cells R (c p (Fintype.card_le_of_injective f f.injective) _ g)
+
+/-- Select the perturbation in the neighborhood where the estimate holds. -/
+theorem NearCost.select (c : NearCost L d) (V : Finset α) (R : ℝ)
+    {P : (α → Site R3) → Prop} (h : ∀ᶠ B in 𝓝 L, P B) :
+    ∃ B, Generic (sample B V) ∧ P B ∧
+      (V.Nonempty → Inside (sample B V) R (d * V.card^2)) := by
+  have a := c (ι:=↥V) ⟨Subtype.val,Subtype.val_injective⟩ R
+  obtain ⟨B,g,b,z⟩ := sample_generic V (h.and a)
+  refine ⟨B,g,b,fun p => ?_⟩
+  simpa only [Fintype.card_coe] using z (by simpa using card_pos.mpr p) g
+
+theorem NearCost.triples [Fintype α] {A : Finset (Finset α)}
+    (c : NearCost L d)
     (h : ∀ U ∈ A, ∃ T x, Exact L T x ∧ Triple L U x ∧ V ∩ T = U) :
     A.card ≤ d * V.card^2 := by
-  have w : ∀ᶠ B in 𝓝 L, ∀ U ∈ A, ∃ y, Exact (sample B V) (inside V U) y := by
+  choose! T X e q f using h
+  let R := extent (A.image X)
+  have w : ∀ᶠ B in 𝓝 L, ∀ U ∈ A, ∃ y, ‖y‖ ≤ R ∧ Exact (sample B V) (inside V U) y := by
     refine A.eventually_all.mpr ?_
     intro U m
-    obtain ⟨_,_,e,q,f⟩ := h U m
-    exact triple_survives e q f
-  obtain ⟨B,g,e⟩ := sample_generic V w
-  have sub (U) (m : U ∈ A) : U ⊆ V := by
-    obtain ⟨_,_,_,_,f⟩ := h U m
-    rw [← f]
-    exact inter_subset_left
+    filter_upwards [triple_survives (e U m) (q U m) (f U m)] with B p
+    obtain ⟨y,r,z⟩ := p
+    exact ⟨y,r.trans (extent_le (mem_image_of_mem X m)),z⟩
+  obtain ⟨B,_,u,v⟩ := c.select V R w
+  have sub (U) (m : U ∈ A) : U ⊆ V := f _ m ▸ inter_subset_left
   by_cases a : A.Nonempty
   · obtain ⟨U,hu⟩ := a
-    obtain ⟨_,_,_,q,_⟩ := h U hu
     have ne : V.Nonempty :=
-      (card_pos.mp (show 0 < U.card by rw [q.card]; decide)).mono (sub U hu)
-    apply c.pay l ne g (P:=fun S C => C.labels = inside V S)
-    · intro S m
-      obtain ⟨_,k⟩ := e S m
-      exact ⟨Cell.of_win k,rfl⟩
-    · intro S m T t _ p r
-      exact inside_inj (sub S m) (sub T t) (p.symm.trans r)
+      (card_pos.mp (show 0 < U.card by rw [(q U hu).card]; decide)).mono (sub U hu)
+    have inj : Set.InjOn (inside V) (A : Set (Finset α)) :=
+      fun S m T t => inside_inj (sub S m) (sub T t)
+    rw [← card_image_of_injOn inj]
+    apply (v ne).three
+    intro S m
+    obtain ⟨W,t,rfl⟩ := mem_image.mp m
+    exact ⟨(inside_card (sub W t)).trans (q W t).card,u W t⟩
   · simp [Finset.not_nonempty_iff_eq_empty.mp a]
 
 end Voronoi.Arbitrary

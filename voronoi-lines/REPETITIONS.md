@@ -145,8 +145,8 @@ Each grouping costs $O(h)$. Use the same estimate for every sample of size at mo
 The same substitution works in three [per-pair bounds](Voronoi/Repetition/Special.lean) for exact triples or quartets of skew lines. Let $P$ now count the different pairs in the sets under consideration. The exponent $k$ below may depend on the fixed separation constants.
 
 * In one band of contact diameters as in [Section 6.1](INTERVALS.md#61-one-diameter-band-with-arbitrary-radii), the bound becomes $O(P(1+\log H)^k)$.
-* For [separated contacts with one transverse pair](TRANSVERSE.md) it is also $O(P(1+\log H)^k)$, across all scales.
-* With [one transverse pair and no contact separation](NEARBY.md), the position grouping remains. The bound is $O(PH(1+\log H)^k)$.
+* For [separated contacts with one transverse pair](TRANSVERSE.md) it is also $O(P(1+\log H)^k)$, across all scales. [Copies of labels](CHORDS.md) remove the angle condition.
+* With [one transverse pair and no contact separation](NEARBY.md), the earlier proof gives $O(PH(1+\log H)^k)$. [Protected contacts](GUARDS.md) remove the factor $H$.
 
 [Products of costs](Voronoi/Short/Slow.lean) · [Integer bound](Voronoi/Repetition/Growth.lean) · [Natural logarithms](Voronoi/Repetition/Logarithms.lean) · [Combined estimate](Voronoi/Repetition/Combined.lean) · [Theorem](Voronoi/Repetition.lean)
 

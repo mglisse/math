@@ -23,13 +23,13 @@ structure Payment (L : α → Site R3) [Fintype α] (d G Y : ℕ) : Prop where
     ∑ x ∈ W, weight L x ≤ d^2 * Y
 
 omit [Nonempty α] in
-theorem payment (c : Allowance (Fintype.card α) d G) (dist : Distinct L) :
+theorem payment (c : Allowance L d G) (dist : Distinct L) :
     Payment L d G (transferCost (Fintype.card α) G) :=
   ⟨cost_le _ _,listed c dist⟩
 
 variable {Y : ℕ}
 
-theorem charged_count (c : Allowance (Fintype.card α) d G) (dist : Distinct L)
+theorem charged_count (c : Allowance L d G) (dist : Distinct L)
     (pay : Payment L d G Y) (f : ∀ C ∈ A, ∃ x, C.Charged x) :
     A.card ≤ d^12 * Y := by
   obtain ⟨W,e,p⟩ := pay.points
@@ -43,7 +43,7 @@ theorem charged_count (c : Allowance (Fintype.card α) d G) (dist : Distinct L)
   rw [← mul_sum] at g
   exact (g.trans (Nat.mul_le_mul_left _ p)).trans_eq (by ring)
 
-theorem reduce_with (c : Allowance (Fintype.card α) d G) (dist : Distinct L)
+theorem reduce_with (c : Allowance L d G) (dist : Distinct L)
     (pay : Payment L d G Y) : Fintype.card (Cell L) ≤ d^13 * Y := by
   let W := Y
   have sq : (Fintype.card α)^2 ≤ Y := (Nat.le_mul_of_pos_left _ c.one).trans pay.low
@@ -66,7 +66,7 @@ theorem reduce_with (c : Allowance (Fintype.card α) d G) (dist : Distinct L)
   exact g.trans ((le_of_eq (by ring : W + (d*W + (d^12*W + d^12*W)) =
     (1 + (d + (d^12 + d^12)))*W)).trans (Nat.mul_le_mul_right _ a))
 
-theorem reduce (c : Allowance (Fintype.card α) d G) (dist : Distinct L) :
+theorem reduce (c : Allowance L d G) (dist : Distinct L) :
     Fintype.card (Cell L) ≤ d^13 * transferCost (Fintype.card α) G :=
   reduce_with c dist (payment c dist)
 

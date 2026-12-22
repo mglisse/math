@@ -10,14 +10,15 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
 variable {α β ι κ : Type} {n m k b q : ℕ}
-variable {f g : ℕ → ℕ} {S : Sample R3} {G : TestGraph S q} {N : R3}
+variable {f g : ℕ → ℕ} {S : Sample R3 χ} {G : TestGraph S q} {N : R3}
 variable {K H ξ C c η δ M R : ℝ} {D : ℕ}
 variable {τ ε B D₀ : ℝ} {u v X Y U V : R3} {i j : Finset S.label} {x y : S.label}
 variable {A J c₁ c₂ ρ ζ γ θ : ℝ} {a s l : Finset S.label}
-variable {P : Angles} {F : Finset (Finset S.label)}
+variable {P : Angles χ} {F : Finset (Finset S.label)}
 
-def Tracked (A H γ ρ c : ℝ) (S : Sample R3) :=
+def Tracked (A H γ ρ c : ℝ) (S : Sample R3 χ) :=
   Cluster A H γ S ∧ Tracks ρ (c/2) S
 
 theorem Tracked.sub (t : Tracked A H γ ρ c S) (f : F ⊆ S.M) :
@@ -61,12 +62,12 @@ theorem band_close (t : Tracked A H γ ρ c S) (band : OneBand S.M (centerLength
 /-- The factor four is harmless. There cannot be two nonempty
 height blocks separated by more than four. -/
 theorem single_range
-    (leaf : Feasible (χ:=none) 0 (fun _ => HeightBand (spanC B) H c γ)) :
-    Feasible 0 (fun _ S => Tracked A H γ ρ c S ∧ OneBand S.M (centerLength S)) := by
-  have empty : Feasible (χ:=none) 0 (fun _ S => S.M = ∅) := by
+    (leaf : Feasible (χ:=χ) 0 (fun _ => HeightBand (spanC B) H c γ)) :
+    Feasible (χ:=χ) 0 (fun _ S => Tracked A H γ ρ c S ∧ OneBand S.M (centerLength S)) := by
+  have empty : Feasible (χ:=χ) 0 (fun _ S => S.M = ∅) := by
     refine Feasible.single fun _ _ e _ h => ?_
     simp [e] at h
-  have full : Feasible 0 (fun _ S => Tracked A H γ ρ c S ∧ OneBand S.M (centerLength S) ∧ S.M.Nonempty) := by
+  have full : Feasible (χ:=χ) 0 (fun _ S => Tracked A H γ ρ c S ∧ OneBand S.M (centerLength S) ∧ S.M.Nonempty) := by
     refine leaf.bands 4 2 (Slow.const 1) ?_
     rintro q S ⟨t,band,ne⟩
     obtain ⟨N,z,near⟩ := p.axis t.1.toWindow ne (p.band_close t band)

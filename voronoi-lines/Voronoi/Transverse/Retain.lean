@@ -11,8 +11,9 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
 variable {α β γ ι κ : Type} {n m k b q : ℕ}
-variable {f g l : ℕ → ℕ} {S : Sample R3} {G : TestGraph S q} {N : R3}
+variable {f g l : ℕ → ℕ} {S : Sample R3 χ} {G : TestGraph S q} {N : R3}
 variable {K H p ξ C c η δ M R : ℝ} {D : ℕ}
 variable {τ ε B D₀ : ℝ} {u v X Y U V : R3} {i j : Finset S.label} {x y : S.label}
 
@@ -42,7 +43,7 @@ def quality (L : α → Site R3) (τ : ℝ) (i : Finset α) (X : R3) (d : ℝ) :
   (∃ x ∈ i, ∃ y ∈ i, |inner ℝ (L x).u (L y).u| ≤ 1-τ) ∧
   ∀ x ∈ i, ∀ y ∈ i, x ≠ y → τ*d ≤ dist ((L x).foot X) ((L y).foot X)
 
-def Separated (τ : ℝ) (S : Sample R3) : Prop :=
+def Separated (τ : ℝ) (S : Sample R3 χ) : Prop :=
   ∀ i ∈ S.M, quality S.L τ i (S.X i) (S.d i)
 
 theorem Separated.sub (h : Separated τ S) (u : U ⊆ S.M) : Separated τ (S.within U u) :=

@@ -10,24 +10,25 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
 variable {α β ι κ : Type} {n m k b q : ℕ}
-variable {f g : ℕ → ℕ} {S : Sample R3} {G : TestGraph S q} {N : R3}
+variable {f g : ℕ → ℕ} {S : Sample R3 χ} {G : TestGraph S q} {N : R3}
 variable {K H ξ C c η δ M R : ℝ} {D : ℕ}
 variable {τ ε B D₀ : ℝ} {u v X Y U V : R3} {i j : Finset S.label} {x y : S.label}
 variable {A J c₁ c₂ ρ ζ γ θ : ℝ} {a s l : Finset S.label}
-variable {P : Angles} {F : Finset (Finset S.label)}
+variable {P : Angles χ} {F : Finset (Finset S.label)}
 
-def centerLength (S : Sample R3) (i : Finset S.label) := ‖S.X i‖
+def centerLength (S : Sample R3 χ) (i : Finset S.label) := ‖S.X i‖
 
 /-- After the split all records have a short projection. -/
-structure Cluster (A H γ : ℝ) (S : Sample R3) : Prop extends Window A H S where
+structure Cluster (A H γ : ℝ) (S : Sample R3 χ) : Prop extends Window A H S where
   foot : SomeSmall S γ
 
 theorem Cluster.sub (h : Cluster A H γ S) (f : F ⊆ S.M) : Cluster A H γ (S.within F f) :=
   ⟨h.toWindow.sub f,h.foot.sub f⟩
 
 /-- A common center at the angular precision required by the near-axis test. -/
-def CloseViews (c : ℝ) (S : Sample R3) :=
+def CloseViews (c : ℝ) (S : Sample R3 χ) :=
   ∀ i ∈ S.M, ∀ j ∈ S.M, ‖view S i-view S j‖ ≤ c/2*(aperture S i+aperture S j)
 
 namespace Tuning

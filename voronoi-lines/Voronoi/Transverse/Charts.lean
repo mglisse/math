@@ -10,8 +10,9 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
 variable {α β γ ι κ : Type} {n m k b q : ℕ}
-variable {f g l : ℕ → ℕ} {S : Sample R3} {G : TestGraph S q} {N : R3}
+variable {f g l : ℕ → ℕ} {S : Sample R3 χ} {G : TestGraph S q} {N : R3}
 variable {K H ξ C c η δ M R : ℝ} {D : ℕ}
 variable {τ ε B D₀ : ℝ} {u v X Y U V : R3} {i j : Finset S.label} {x y : S.label}
 
@@ -26,7 +27,7 @@ theorem distant (h : Positioned S) (hi : i ∈ S.M) (hH : 201 ≤ H)
   linarith only [norm_sub_le (S.X i) (S.Q i x),h i hi x hx,r,ht,
     mul_le_mul_of_nonneg_right hH (S.positive_d i hi).le]
 
-def tag (S : Sample R3) (H δ : ℝ) (u : R3 → α) (v : R3 → β)
+def tag (S : Sample R3 χ) (H δ : ℝ) (u : R3 → α) (v : R3 → β)
     (i : Finset S.label) (x y : S.label) :=
   (decide (S.r i ≤ H*S.d i),u (LargeDiameter.view S i),v (view S i),flag S δ i x,flag S δ i y)
 

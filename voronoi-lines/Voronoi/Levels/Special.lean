@@ -31,7 +31,7 @@ theorem cheap_or_rich (h : Listed L x) : Cheap L x ∨ Rich L (winners L x) x �
       exact .inl (.inl ⟨m,m.poor s⟩)
   · exact .inl (.inr ⟨h,lt_of_not_ge a⟩)
 
-theorem bad_count (c : Allowance (Fintype.card α) d G) (h : ∀ x ∈ W, Bad L x) :
+theorem bad_count (c : Allowance L d G) (h : ∀ x ∈ W, Bad L x) :
     W.card ≤ 2 * (d * (G * (Fintype.card α)^2)) := by
   have g (x) (m : x ∈ W) : 0 < mult L x ∧ mult L x ≤ Fintype.card α :=
     ⟨lt_of_lt_of_le (by decide) (h x m).1.three,mult_bound _ _⟩
@@ -41,7 +41,7 @@ theorem bad_count (c : Allowance (Fintype.card α) d G) (h : ∀ x ∈ W, Bad L 
   rw [sum_const,smul_eq_mul] at a
   exact a.trans (bad_bin c p l (fun x m => h _ (sub m)) f)
 
-theorem listed_count (c : Allowance (Fintype.card α) d G) (lines : Distinct L)
+theorem listed_count (c : Allowance L d G) (lines : Distinct L)
     (h : ∀ x ∈ P, Listed L x) :
     P.card ≤ d^2 * (G * (Fintype.card α)^2) := by
   have q : P.card ≤ 2 * (d * (G * (Fintype.card α)^2)) + 3 * (Fintype.card α)^2 := by
@@ -55,7 +55,7 @@ theorem listed_count (c : Allowance (Fintype.card α) d G) (lines : Distinct L)
     ((le_of_eq (by ring : _ = (2*d+3)*(G * (Fintype.card α)^2))).trans
       (Nat.mul_le_mul_right _ u)))
 
-theorem cheap_weight (c : Allowance (Fintype.card α) d G) (lines : Distinct L)
+theorem cheap_weight (c : Allowance L d G) (lines : Distinct L)
     (h : ∀ x ∈ W, Cheap L x) : ∑ x ∈ W, mult L x ≤ d^3 * (G * (Fintype.card α)^2) := by
   let E := W.filter (Mark L)
   have u := mark_weight (A:=E) lines (fun _ m => (mem_filter.mp m).2)

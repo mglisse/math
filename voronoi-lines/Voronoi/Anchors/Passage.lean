@@ -40,7 +40,7 @@ theorem limit (V : Motion χ) (pack : Spatial.Packing R3 (64*200+2) D)
     (tiles : Tiles f S.M (feet S) S.d) (layer : Layer f S.M (feet S) S.d g)
     {w : R3 → ℕ} (rank : Ranks f 0 w) :
     Timeline.Limit univ (Timeline.contract (w ∘ g) (occurrences S.M))
-      (amount D V.need) (density (V.price V.need (levels S.n))) := by
+      (amount 1 D V.need) (density (V.price V.need (levels S.n))) := by
   rintro E _ ⟨r,m,p⟩
   rcases E.eq_empty_or_nonempty with rfl|ne
   · intro l; simp
@@ -73,7 +73,7 @@ theorem limit (V : Motion χ) (pack : Spatial.Packing R3 (64*200+2) D)
 theorem on_layer (V : Motion χ) (next : Feasible (χ:=χ) 0 (fun _ => Root)) :
     Feasible (χ:=χ) 0 (fun _ => Packed) := by
   obtain ⟨D,s⟩ := Spatial.packing R3 (64*200+2)
-  refine next.step (amount D V.need) (V.slow V.need).density ?_
+  refine next.step (amount 1 D V.need) (V.slow V.need).density ?_
   rintro q S e ⟨A,f,g,tiles,layer⟩
   obtain ⟨w,rank⟩ := order f
   subst q

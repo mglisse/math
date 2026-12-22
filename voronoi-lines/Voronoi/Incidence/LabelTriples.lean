@@ -29,7 +29,7 @@ def Large (a : Entry L) := a.snd ∈ a.fst.labels ∧ 3 ≤ a.fst.labels.card �
 
 /-- A feature with at least three labels contains the common maximum.
 There is just one such feature through that point. -/
-theorem kept_size (c : Allowance (Fintype.card α) d G) (h : ∀ a ∈ A, Large a) :
+theorem kept_size (c : Allowance L d G) (h : ∀ a ∈ A, Large a) :
     A.card ≤ d^12 * (G * (Fintype.card α)^2) := by
   refine Cell.kept_count c (E:=Sigma.fst) ?_ (fun a m => (h a m).2.2)
   intro T x Y sub top

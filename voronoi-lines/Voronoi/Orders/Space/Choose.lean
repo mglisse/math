@@ -19,7 +19,7 @@ def need (D : ℕ) : ℕ → ℕ
   | k+1 => let m := need D k + 2
            m + D*2*(m+2)
 
-theorem choose (h : Compatible f 0 r) (v : Intervals S r T V)
+theorem choose (h : Compatible (roundCells f) 0 r) (v : Intervals S r T V)
     (p : 0 < K) (pack : Packing E (8*K+2) D)
     (b : need D k ≤ T.card) (pos : 0 < R) (size : width (T.biUnion V) ≤ R) :
     Selected T V k K R := by
@@ -37,8 +37,8 @@ theorem choose (h : Compatible f 0 r) (v : Intervals S r T V)
     let m := need D k + 2
     change m + D*2*(m+2) ≤ _ at b
     have pm : 1 < m := by unfold m; omega
-    obtain ⟨t,z,many,sm⟩ := scale_exists f v pm (by omega)
-    let U := entire f T V (t+1) z
+    obtain ⟨t,z,many,sm⟩ := scale_exists (roundCells f) v pm (by omega)
+    let U := entire (roundCells f) T V (t+1) z
     have sub : U ⊆ T := filter_subset _ _
     have small : U.biUnion V ⊆ f.cell S (t+1) z := by
       intro x hx

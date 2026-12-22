@@ -28,7 +28,7 @@ theorem group_win : group L K y ⊆ winners L y := inter_subset_right
 variable [Nonempty α]
 
 theorem Link.pairs {A : Finset (Finset α)} (l : Link L x t Z)
-    (c : Allowance (Fintype.card α) d G)
+    (c : Allowance L d G)
     (h : ∀ S ∈ A, S ⊆ K ∧ Visible L x t S) : A.card ≤ 2*d*K.card := by
   choose! f g using fun S m => (h S m).2.2
   have pick : Selected L x t (A.image f) (winners L) := by
@@ -47,7 +47,7 @@ theorem Link.pairs {A : Finset (Finset α)} (l : Link L x t Z)
 
 /-- Select three winners per point. The drawing counts the possible triples
 and the plane obstruction bounds their multiplicities. -/
-theorem Link.triples (l : Link L x t Z) (c : Allowance (Fintype.card α) d G)
+theorem Link.triples (l : Link L x t Z) (c : Allowance L d G)
     (h : ∀ y ∈ Y, dist y x = t ∧ 3 ≤ (group L K y).card) : Y.card ≤ 32*d^2*K.card := by
   choose! F sub n using fun y (m : y ∈ Y) => exists_subset_card_eq (h y m).2
   have pick : Selected L x t Y F := by

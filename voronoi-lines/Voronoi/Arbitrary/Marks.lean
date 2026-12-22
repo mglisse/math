@@ -83,7 +83,7 @@ theorem Listed.positive (h : Listed L x) : 0 < weight L x := by
   · exact lt_of_lt_of_le (by decide) b.1.three
   · exact (h.resolve_left b).positive
 
-theorem listed_weight (c : Allowance (Fintype.card α) d G) (dist : Distinct L)
+theorem listed_weight (c : Allowance L d G) (dist : Distinct L)
     (h : ∀ x ∈ A, Listed L x) : ∑ x ∈ A, weight L x ≤ d^2 * transferCost (Fintype.card α) G := by
   let B := A.filter (Bad L)
   let M := A.filter fun x => ¬ Bad L x
@@ -102,7 +102,7 @@ theorem listed_weight (c : Allowance (Fintype.card α) d G) (dist : Distinct L)
   have l : d + 3 ≤ d^2 := by nlinarith only [c.base]
   exact Nat.mul_le_mul_right _ l
 
-theorem listed (c : Allowance (Fintype.card α) d G) (dist : Distinct L) :
+theorem listed (c : Allowance L d G) (dist : Distinct L) :
     ∃ A : Finset R3, (A : Set R3) = {x | Listed L x} ∧
       ∑ x ∈ A, weight L x ≤ d^2 * transferCost (Fintype.card α) G :=
   list_by_mass (fun _ h => (show Listed L _ from h).positive)

@@ -95,7 +95,7 @@ theorem Link.drawing [Nonempty α] (l : Link L x t Z) (Y : Finset R3) :
     have wv := f.stereo_inj s.1 s.2 r.1 r.2 (Complex.equivRealProdCLM.symm.injective q)
     exact Set.disjoint_left.mp (a.apart l b n u) hv (wv ▸ hw)
 
-theorem links (c : Allowance (Fintype.card α) d G) (lines : Distinct L) (x : R3) :
+theorem links (c : Allowance L d G) (lines : Distinct L) (x : R3) :
     ∃ t Z, Link L x t Z := by
   obtain ⟨t,u,Z,v⟩ := ((slices c lines x).and (aims (exact_winners L x).tied lines)).exists
   exact ⟨t,Z,u,v⟩

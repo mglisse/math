@@ -10,14 +10,15 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
 variable {α β γ ι κ : Type} {n m k b q : ℕ}
-variable {f g l : ℕ → ℕ} {S : Sample R3} {G : TestGraph S q} {N : R3}
+variable {f g l : ℕ → ℕ} {S : Sample R3 χ} {G : TestGraph S q} {N : R3}
 variable {K H ξ C c η δ M R : ℝ} {D : ℕ}
 variable {τ ε B D₀ : ℝ} {u v X Y U V : R3} {i j : Finset S.label} {x y : S.label}
 
 open Height
 
-def aligned (S : Sample R3) (N : R3) (C c : ℝ) (i : Finset S.label) :=
+def aligned (S : Sample R3 χ) (N : R3) (C c : ℝ) (i : Finset S.label) :=
   (∀ l ∈ i, Localized N (S.X i) (S.L l) (S.d i) (S.r i) C) ∧ c*S.d i ≤ ‖S.W N i‖
 
 theorem Cap.interior (a : Cap τ K B S) (p : Parameters τ K η ε B)
@@ -37,7 +38,7 @@ theorem Cap.interior (a : Cap τ K B S) (p : Parameters τ K η ε B)
   exact ⟨i,hi,h,link.localize (a.short.2 i h.mem).le,link.away step⟩
 
 theorem Cap.special (a : Cap τ K B S) (p : Parameters τ K η ε B)
-    (d : Demand K η ε B R) (t : Log.Arc.Family R3 (C₀ K B) (c₀ η) η)
+    (d : Demand K η ε B R) (t : Log.Arc.Family R3 (C₀ K B) (c₀ η) η χ)
     (le : t.K ≤ R) (small : δ ≤ η/4) (tiny : δ ≤ t.δ)
     (A : Series S S.d (t.b+2) R) :
     Sparse univ (mixed A δ η) q t.l := by

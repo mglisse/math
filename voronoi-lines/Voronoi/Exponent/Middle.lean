@@ -1,4 +1,4 @@
-import Voronoi.Exponent.Angular
+import Voronoi.Exponent.NormalView
 import Voronoi.Exponent.NormalRay
 
 /-!
@@ -105,32 +105,12 @@ theorem foot : ‖c.foot (ρ • f.V t x)‖ ≤ ρ*t/1000 := by
   unfold η at a
   linarith only [a,h.station,mul_pos h.pr h.positive]
 
-theorem height :
-    9*ρ/10 ≤ inner ℝ (c.residual (ρ • f.V t x)) f.N ∧
-    inner ℝ (c.residual (ρ • f.V t x)) f.N ≤ 11*ρ/10 := by
-  have a := abs_real_inner_le_norm (c.foot (ρ • f.V t x)) f.N
-  rw [f.normN,mul_one] at a
-  have b := abs_le.mp (a.trans h.foot)
-  rw [Site.residual,inner_sub_left,real_inner_smul_left,f.VN,mul_one]
-  constructor <;> linarith only [b.1,b.2,mul_le_mul_of_nonneg_left h.upper h.pr.le,h.pr]
-
-theorem npos : 0 < inner ℝ (c.residual (ρ • f.V t x)) f.N := by
-  linarith only [h.height.1,h.pr]
-
-theorem ratio :
-    3*t/4 ≤ f.slope (c.residual (ρ • f.V t x)) ∧
-    f.slope (c.residual (ρ • f.V t x)) ≤ 5*t/4 := by
-  have a := abs_real_inner_le_norm (c.foot (ρ • f.V t x)) f.T
-  rw [f.normT,mul_one] at a
-  have b := abs_le.mp (a.trans h.foot)
-  have tt : ρ*t - inner ℝ (c.foot (ρ • f.V t x)) f.T =
-      inner ℝ (c.residual (ρ • f.V t x)) f.T := by
-    rw [Site.residual,inner_sub_left,real_inner_smul_left,f.VT]
-  unfold Frame.slope
-  rw [le_div_iff₀ h.npos,div_le_iff₀ h.npos]
-  constructor <;> linarith only [b.1,b.2,tt,
-    mul_le_mul_of_nonneg_left h.height.1 h.positive.le,
-    mul_le_mul_of_nonneg_left h.height.2 h.positive.le,mul_pos h.pr h.positive]
+theorem aim : Aim f c ρ t (ρ • f.V t x) := by
+  refine ⟨h.positive,h.upper,h.pr,by simp [real_inner_smul_left],by simp [real_inner_smul_left],?_⟩
+  intro w unit _
+  have a := abs_real_inner_le_norm (c.foot (ρ • f.V t x)) w
+  rw [unit,mul_one] at a
+  exact a.trans h.foot
 
 end Selected
 
@@ -146,22 +126,6 @@ theorem match_normal (h : Selected f c θ r θ y)
     (large : ∀ t ∈ Icc (θ/2) (2*θ), 4*r ≤ R t) :
     ∃ t ∈ Icc (θ/2) (2*θ), ∃ k : ℝ, 1 ≤ k ∧
       c.residual (R t • f.V t (W t)) = k • c.residual (r • f.V θ y) := by
-  let X := r • f.V θ y
-  let g (t : ℝ) := c.residual (R t • f.V t (W t))
-  have hg : ContinuousOn g (Icc (θ/2) (2*θ)) := by
-    unfold g Site.residual Site.foot Site.atStation Site.station Frame.V
-    fun_prop
-  have hc : ContinuousOn (fun t => f.slope (g t)) (Icc (θ/2) (2*θ)) := by
-    unfold Frame.slope
-    exact ContinuousOn.div (by fun_prop) (by fun_prop) (fun t ht => (sel t ht).npos.ne')
-  have ord : θ/2 ≤ 2*θ := by linarith only [h.pt]
-  have low : f.slope (g (θ/2)) ≤ f.slope (c.residual X) := by
-    unfold g X
-    linarith only [(sel (θ/2) ⟨le_rfl,ord⟩).ratio.2,h.ratio.1,h.pt]
-  have high : f.slope (c.residual X) ≤ f.slope (g (2*θ)) := by
-    unfold g X
-    linarith only [(sel (2*θ) ⟨ord,le_rfl⟩).ratio.1,h.ratio.2,h.pt]
-  obtain ⟨t,ht,eq⟩ := intermediate_value_Icc ord hc ⟨low,high⟩
   have he : inner ℝ c.u f.e ≠ 0 := by
     have d := norm_sub_sq_real c.u f.e
     rw [c.unit,f.norme] at d
@@ -169,11 +133,9 @@ theorem match_normal (h : Selected f c θ r θ y)
     unfold η at e
     intro hz
     nlinarith only [e,d,hz,norm_nonneg (c.u-f.e)]
-  have k := f.proportional he (c.residual_orth X)
-    (c.residual_orth (R t • f.V t (W t))) h.npos (sel t ht).npos eq.symm
-  refine ⟨t,ht,_,?_,k⟩
-  apply (le_div_iff₀ h.npos).mpr
-  linarith only [h.height.2,(sel t ht).height.1,large t ht,h.pr]
+  let Y := fun t => R t • f.V t (W t)
+  have hc : ContinuousOn Y (Icc (θ/2) (2*θ)) := by unfold Y Frame.V; fun_prop
+  exact h.aim.match_normal he R Y hc (fun t ht => (sel t ht).aim) large
 
 /-- Every point of the short station segment remains in the angular
 window. The last inequality retains the scale of the offset bounds. -/

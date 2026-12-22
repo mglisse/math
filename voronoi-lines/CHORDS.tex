@@ -1,0 +1,356 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Separated contacts at arbitrary angles},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.0}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 14 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Separated contacts at arbitrary angles\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+We count distinct exact nearest triples and quartets on skew lines in three dimensions. If every pair of contacts is separated by a fixed fraction of the contact diameter, the bound per pair is polynomial in the double logarithm of the number of lines. This saves the remaining logarithm in \href{ANCHORS.pdf}{the general estimate}, even for nearly parallel lines at unrelated angular scales.
+\vspace{0.9em}
+
+{\small \textbf{The idea.} Give a line several copies so that a pair of lines can remember what happened to the \textbf{other} contacts of the same sphere. We store two quantities independent of the sphere. One is a direction gap. The other is a volume, useful even when we choose an origin much later. Each pair pays for only boundedly many copies. \href{Voronoi/Chords.lean}{Theorem in Lean} and \href{Verify.lean}{expanded statement}.\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+\clearpage
+\section[1. Why make copies?]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Why make copies?}\label{why-make-copies}
+
+\textbf{Theorem.} Take \(n\ge1\) pairwise skew lines in three dimensions and a family of distinct sets of three or four lines, each the exact set of nearest lines at some chosen point \(X\). The contacts \(q_i(X)\) are the orthogonal projections of \(X\) on its nearest lines. Write \(d_X\) for their diameter. Fix \(\tau>0\). Suppose \[
+           |q_i(X)-q_j(X)|\ge \tau d_X                         \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C1}{}}C1}
+\] for each pair of different winners at \(X\). If the sets use \(P\) different unordered pairs, the size of the family is at most \[
+                       C_\tau P(1+\log(1+\log n))^{k_\tau}.
+\] There are no restrictions on the directions or radii.
+
+Call the chosen points marks. We choose just one witness for each exact set. Two lines that are nearly parallel may still have well separated contacts on the sphere. The \href{BUNDLES.pdf}{earlier proof} needed comparable angles and a second separation condition after stretching the picture across the lines. We remove both hypotheses. Here is how the extra information about other winners enters.
+
+We can assume \(0<\tau\le1\). Write \(u_i\) for a unit vector along line \(i\). Define \[
+ \sigma_{ij}=\min(|u_i-u_j|,|u_i+u_j|), \qquad
+ \kappa_{ij}=|\det(u_i,u_j,Q_i-Q_j)|,                              \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C2}{}}C2}
+\] where \(Q_i,Q_j\) are \textbf{any} points of the two lines. Both numbers are positive because the lines are skew. The volume is independent of the points and the signs. It is the product of the distance between the lines and the sine of the angle between them.
+
+\textbf{Marking a scale on a label.} Fix a sufficiently large constant \(B\). For either number in \hyperlink{vl-e-C2}{(C2)}, look at its values on pairs from a given label in the mark. If they fit an interval \([r,Br]\) with \(r>0\), choose such an interval and put the dyadic index \(\lfloor\log_2 r\rfloor\) on the label. Otherwise leave this field blank. Use as labels the copies consisting of the original and the two fields.
+
+There are two reasons to do this.
+
+\begin{itemize}
+\tightlist
+\item
+  If the field is populated at one occurrence of a copy, it fixes the value on \textbf{every} pair incident with that copy up to a factor \(2B\). The field also records when we have no such information.
+\item
+  A fixed pair can acquire only boundedly many different pairs of copies. Indeed each nonblank \(r\) at either endpoint lies between the value on that very pair divided by \(B\) and the value itself.
+\end{itemize}
+
+In fact we can partition the marks into boundedly many classes so each original pair has \textbf{just one} pair of copies in each class. Work separately with triples and quartets. Color the original lines independently with as many colors as there are winners, retaining marks with distinct colors on all winners. By averaging we can keep a constant fraction. Call these colors roles.
+
+For each role and each field record whether it is blank and, if populated, the dyadic index modulo \(J+1\), where \(2^J\ge B\). Among marks of one class using the same pair, the two lower ends \(r,r'\) of the intervals at one endpoint are within factor \(B\). Different dyadic indices with the same residue would require a ratio greater than \(2^J\). This proves uniqueness. At most \(n^2\) copies suffice within a class since every copy occurs on a pair. \href{Voronoi/Copies/Field.lean}{Fields}, \href{Voronoi/Copies/Shades.lean}{partition}, \href{Voronoi/Copies/Encode.lean}{encoding}.
+
+\textbf{Why the blank matters.} A line can have partners at arbitrarily many scales. We cannot attach one scale to the line once and for all, and we do not want to choose a favorite partner at each mark. The test only has to find \textbf{one} occurrence of a copy where all its partners have comparable values. The recorded field then compares even two edges that never occur together. We will force such an occurrence by looking at what the other winners of one sphere can do at two later centers. \href{Voronoi/Copies/Information.lean}{Formal version}.
+
+\clearpage
+\textbf{The count we need.} Call a factor small if it is bounded by a constant times a fixed power of \(1+\log(1+\log n)\). Constants can depend on \(\tau\). Use \href{INTERVALS.pdf}{the interval count} and \href{REPETITIONS.pdf}{the repetition theorem} on the sets of copies. These sets are still distinct. For the geometric tests we keep the \textbf{original lines} as competitors. Copies are used only for counting. The number of labels can go up to \(n^2\) without changing the meaning of small. The number of pairs within a class stays at most \(P\).
+
+We explain the reduction to a graph problem. We can reuse the position and diameter order of \href{TRANSVERSE.pdf\#vl-s-2}{the separated proof}. Its terminal groups have diameters in one band, handled by \href{INTERVALS.pdf\#vl-s-6.1}{Section 6.1 of the interval proof}. Two observations justify doing this on copies.
+
+\begin{itemize}
+\tightlist
+\item
+  \href{Voronoi/Copies/Order.lean}{For the orders}, keep the same order of marks. In the repetition argument we are given events at the vertices. Between successive selected occurrences of the same edge there must be an event at each endpoint, counting the two times themselves. Given such events on copies, take their union for each original label. This only decreases their total number. Separation persists because a pair determines its copies.
+\item
+  \href{Voronoi/Copies/Price.lean}{For the geometric tests}, project edges to the original graph. Edges remain distinct and the number of incident vertices can only decrease. This also works with nonnegative vertex weights and the minimum of the two weights on each edge. Sum the weights over the copies of a label. This preserves the total vertex weight and can only increase the weight of each edge.
+\end{itemize}
+
+\href{Voronoi/Copies/Information.lean}{The resulting reduction} leaves the following task.
+
+\begin{quote}
+Take a graph on the copies with a witness for each edge in each of a sufficiently large constant number of steps. A witness is a mark using both copies. Within a step all the diameters belong to one interval. Every diameter in a later step is at least a large fixed multiple of every diameter in an earlier step. In a common coordinate system all contacts at each witness have norm at most \(201d_X\). Prove that the number of edges is at most a small factor times the number of vertices.
+\end{quote}
+
+We can work with just one pair of roles. Edges are oriented from one fixed role to the other. Each edge has a strict pair witness against the other tested labels in the original problem, by the distinct roles and exactness of the marked set. Every assertion must hold on every restriction of the graph. The task has this property built in. We may make a bounded choice at each occurrence, split the edges by the word of choices, and take a long sublist on which the common word has one letter.
+
+\textbf{Two elementary tests.} We will use \href{SLICES.pdf}{moving pairs} when \textbf{both} tested contact norms lie in successive ranges with large gaps. We will use \href{ANGULAR.pdf}{the angular test} with an axis \(N\) when the views \(U_X=X/|X|\) satisfy \[
+      b_X=|U_X-N|\ \text{in successive separated ranges},\qquad
+                       d_X/|X|\ll b_X\ll1.                           \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C3}{}}C3}
+\] Indeed the slope from \href{EXPONENT.pdf\#vl-e-9}{(9)} of \href{EXPONENT.pdf}{the exponent proof} is comparable to \(b_X\), and the horizontal length of \(X\) is comparable to \(|X| b_X\). Either order of the ranges works. We use \(\lesssim\) for a bound up to a constant and \(\ll\) when we can require a sufficiently small fixed ratio.
+
+\textbf{What must agree at an endpoint?} For an edge repeated as in the task, put \(h\) equal to the distance between the two points of its lines nearest the origin. At a mixed pair one tested contact has very small norm, the other has norm comparable to \(d_X\). There are two possibilities on a long list.
+
+\begin{itemize}
+\tightlist
+\item
+  For \(h\ll\sigma_{ij}d_X\) we want the direction gaps to be comparable on edges meeting at a vertex. The angular test will run backwards.
+\item
+  For \(\sigma_{ij}d_X\ll h\) we want the \(h\)'s to be comparable there. The angular test will run forwards. Here the volume in \hyperlink{vl-e-C2}{(C2)} is useful even though \(h\) is measured from an origin chosen \textbf{after} making the copies.
+\end{itemize}
+
+Sections~\hyperlink{vl-s-2}{2} and \hyperlink{vl-s-3}{3} explain the two tests with comparable parameters. Section~\hyperlink{vl-s-4}{4} handles both comparisons at the large contact. Sections~\hyperlink{vl-s-5}{5} and \hyperlink{vl-s-6}{6} give the comparisons at the small contact, with one exception. In that exception the gaps between diameters improve on their own, enough to finish in Section~\hyperlink{vl-s-7}{7}.
+
+\clearpage
+\section[2. Comparisons at a repeated edge]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. Comparisons at a repeated edge}\label{comparisons-at-a-repeated-edge}
+
+Before making copies we can retain only marks with all direction gaps below any fixed positive threshold, by \href{GUARDS.pdf}{the proof with one transverse pair}. A bounded partition and consistent choice of signs then put all the winning directions in a small common cap, so \(\sigma_{ij}=|u_i-u_j|\). To do this, pick one of the winning directions at each mark, group these choices by small boxes on the unit sphere, and orient each line towards a representative of its box of marks. \href{Voronoi/Chords/Caps.lean}{Reduction to a cap}. We can also assume that the radius of the empty ball at \(X\) is larger than \(201d_X\), by \href{INTERVALS.pdf\#vl-s-6}{the large diameter estimate}. In the task, put \[
+  L_X=|X|,\qquad U_X=X/L_X,\qquad a_X=d_X/L_X,\qquad m_X=d_X a_X .
+\] The ratio \(a_X\) measures the angular size of the contacts seen from the center. The mass \(m_X=d_X^2/L_X\) measures how far a patch of diameter \(d_X\) on the sphere departs from its tangent plane. We use these quantities at mixed pairs, where a small contact guarantees that \(L_X\) is comparable to the radius. Use words to keep all the views \(U_X\) in a small common cap. We use the notation \(p_i\) for the point on line \(i\) nearest the origin. Reserve an initial step. All tested labels have \(|p_i|\le E\) for \(E\) at most a sufficiently small constant times \textbf{every} subsequent diameter, since each tested label had a contact on that first step.
+
+Use moving pairs if both tested contact norms are bounded below by a small fixed fraction of \(d_X\). In the other case we can name the small endpoint \(i\), the large one \(j\), with \[
+        |q_i(X)|\le\delta d_X,\qquad |q_j(X)|\ge (\tau/2)d_X
+\] by \hyperlink{vl-e-C1}{(C1)}. Take \(\delta\) sufficiently small. We may assume \(E\le\delta d_X\). The choice of which endpoint is small is fixed by words. \href{Voronoi/Chords/Schedule.lean}{Selecting the witnesses}, \href{Voronoi/Chords/Geometry.lean}{passing to mixed pairs}.
+
+Write \(s_k(X)=u_k\cdot U_X\), so the contact on a winning line is \(p_k+L_X s_k(X)u_k\). In particular \[
+    |s_i(X)|\le\delta a_X,\quad |s_j(X)|\asymp a_X,\quad
+    |s_i(X)-s_j(X)|\asymp a_X,\quad
+                (p_i-p_j)\cdot U_X\asymp m_X.                         \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C4}{}}C4}
+\] For the last assertion and all subsequent comparisons, if \(k\) wins at \(X\) then \[
+   2(p_l-p_k)\cdot U_X+L_X s_l(X)^2
+                  \le L_X s_k(X)^2+(|p_l|^2-|p_k|^2)/L_X             \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C5}{}}C5}
+\] for any \(l\), with equality if \(l\) wins. Indeed subtract the two squared distances to the lines and divide by \(L_X\). The common term \(|X|^2\) cancels, leaving the difference of the \href{EXPONENT.pdf\#vl-s-1}{two scores}. Constants in \hyperlink{vl-e-C4}{(C4)} can be fixed in terms of \(\tau\) alone.
+
+Set \(\Delta=|U_X-U_Y|\). Two elementary estimates from \href{BUNDLES.pdf}{the two spatial orders} will recur. For tested winners \(k\) at \(X\), \(l\) at \(Y\), add the two comparisons \hyperlink{vl-e-C5}{(C5)} to get \[
+   L_Y s_k(Y)^2
+      \lesssim m_X+m_Y+|p_k-p_l|\Delta .                              \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C6}{}}C6}
+\] Also, for two unit directions \(u,v\) in a small cap, the \href{TRANSVERSE.pdf\#vl-s-1}{common normal estimate} gives \[
+    |u-v|\Delta\lesssim
+      |u\cdot U_X|+|v\cdot U_X|+|u\cdot U_Y|+|v\cdot U_Y|.             \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C7}{}}C7}
+\] Indeed use the two transverse vectors \(u,(u-v)/|u-v|\). For offset comparisons we use the original common normal estimate. For unit \(u,v\) with \(|u\cdot v|\le 1/2\), \[
+ \Delta\lesssim |u\cdot U_X|+|u\cdot U_Y|+|v\cdot U_X|+|v\cdot U_Y|.
+                                                                         \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C8}{}}C8}
+\] If we know \(v\cdot U_X\), we can use a bound on \(v\cdot(U_X-U_Y)\) to handle the last term. An especially useful form takes two normals \(v,v'\) with \(|v-v'|\le\xi\). Suppose we know both diagonal terms \(v\cdot U_X,v'\cdot U_Y\), and have only upper bounds on \(v\cdot U_Y,v'\cdot U_X\). Then \[
+ v\cdot U_Y\ge v\cdot U_X+v'\cdot U_Y-v'\cdot U_X-\xi\Delta.
+\] Together the two upper bounds give the needed absolute value bound, up to \(O(\xi\Delta)\) which can be absorbed. \href{Voronoi/Chords/Directions.lean}{Lean proof}.
+
+\subsection{A pair in two different steps}\label{a-pair-in-two-different-steps}
+
+For one fixed edge write \(\sigma=\sigma_{ij}\), \(h=|p_i-p_j|\). Split the edges according as \(h/\sigma\) lies below or above a middle gap of the diameter list, using its upper or lower half, respectively. Reserving extra steps at the ends allows us to assume one of \[
+      h\le\epsilon\sigma d_X\quad\text{for all steps},\qquad
+      \sigma d_X\le\epsilon h\quad\text{for all steps},                \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C9}{}}C9}
+\] for arbitrarily small fixed \(\epsilon>0\). Call these cases I and II. \href{Voronoi/Chords/Split.lean}{Splitting the list}. When comparing different edges, we can also use the inequalities of \hyperlink{vl-e-C9}{(C9)} with an arbitrary diameter of the remaining list by reserving the first and last steps.
+
+Take two occurrences \(X,Y\) of the edge, with \(d_X\ll d_Y\).
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{I.} By \hyperlink{vl-e-C7}{(C7)}, \(\sigma\Delta\lesssim a_X+a_Y\). The last quantity in \hyperlink{vl-e-C4}{(C4)} changes by at most \(h\Delta\lesssim\epsilon(m_X+m_Y)\). Hence \(m_X\asymp m_Y\). The third quantity in \hyperlink{vl-e-C4}{(C4)} now gives the reverse bound on the turn, \[
+                    \Delta\asymp a_X/\sigma .                         \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C10}{}}C10}
+  \]
+\item
+  \textbf{II.} Put \(v=(p_i-p_j)/h\). Then \(|v\cdot u_i|\le\sigma E/h\) by orthogonality of the offsets to their lines. Also \(|v\cdot U_X|\lesssim m_X/h\lesssim \sigma d_X/h\) by \hyperlink{vl-e-C4}{(C4)}. Hence \hyperlink{vl-e-C8}{(C8)} gives \(h\Delta\lesssim m_X+m_Y\), using \(h\le 2E\). Now the third quantity in \hyperlink{vl-e-C4}{(C4)} changes by at most \(\sigma\Delta\lesssim\epsilon(a_X+a_Y)\). Consequently \(a_X\asymp a_Y\), and the last part of \hyperlink{vl-e-C4}{(C4)} gives \[
+                    \Delta\asymp m_Y/h .                              \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C11}{}}C11}
+  \]
+\end{itemize}
+
+Both comparisons use the same origin throughout. \href{Voronoi/Chords/Large.lean}{Decreasing angles}, \href{Voronoi/Chords/Speed.lean}{increasing angles}.
+
+\section[3. Sufficient consistency at the vertices]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Sufficient consistency at the vertices}\label{sufficient-consistency-at-the-vertices}
+
+Suppose first that \(\sigma\) in case I, or \(h\) in case II, varies by only a fixed factor among edges at each vertex. The factor must be independent of any further tightening of \(\epsilon,\delta\) and of the diameter gaps. We explain why the task is then solved. Group the edges by dyadic ranges of the relevant number. A vertex pays for boundedly many groups. The \href{Voronoi/Chords/Bands.lean}{Lean proof} groups the logarithms in intervals of length \(\log 2\) by a packing argument. We use a common comparison for both forms of case I, and \href{BUNDLES.pdf\#vl-s-5}{the increasing-angle argument} for case II.
+
+\textbf{Case I.} Fix a group \(\theta/2\le\sigma\le\theta\). Put the small endpoints' offsets into cubes of side \(\epsilon\theta d_0\), where \(d_0\) is the smallest diameter in the list. The opposite endpoint is at distance at most this side by \hyperlink{vl-e-C9}{(C9)}, so each vertex is in boundedly many classes. Within a class translate by one of the offsets. All tested offsets now have length \(O(\epsilon\theta d_0)\), and the translation is at most \(E\). In fact if the new origin is \(O\), the new offset is the projection of \(p_i-O\) onto the plane perpendicular to \(u_i\). The contact coordinates change by at most \(E\), and each view changes by \(O(E/L_X)\). We choose the initial reservation long enough to keep the bounds in Section~\hyperlink{vl-s-2}{2}, with room in the constants.
+
+The comparison in Section~\hyperlink{vl-s-7}{7}, with the fixed parameter \(\mu=1/2\), gives \(m_X\asymp M\) outside the last step. Looking from a last view, we have \(b_X\asymp M/(\theta d_X)\). This gives \hyperlink{vl-e-C3}{(C3)} in reverse order for sufficiently small absolute direction gaps. Only the two directions \textbf{within each edge} have to be compared. \href{Voronoi/Chords/Descent.lean}{Lean proof}.
+
+\textbf{Case II.} Fix a group \(H/2\le h\le H\). Use cubes of side \(\xi H\) separately for both offsets, costing a bounded factor at each endpoint by the upper bound. Translate by a tested small endpoint's offset. All tested offsets are now \(O(H)\) and each difference still has length comparable to \(H\), since the change of a difference is at most \(2\sigma E\). Put \(\theta\) equal to the largest gap on an edge in this group. Reserving a last step ensures \(\theta d_X\le\epsilon H\) throughout. The hypotheses of \href{BUNDLES.pdf\#vl-s-5}{the increasing-angle argument} now hold for the tested pairs. In that proof the bound on line directions compares only the two ends of the same edge. Thus \(a_X\) is comparable to one number \(A\) and from a first view \(b_X\asymp d_X A/H\), after reserving the end steps. Since \(H\le4E\ll d_X\), we have \hyperlink{vl-e-C3}{(C3)}.
+
+For either argument, we may use the angular test on the original labels inside each class. Passing from individual copies to a single choice of witness per original edge loses nothing by injectivity of the edge projection. \href{Voronoi/Chords/Reserve.lean}{Translation}, \href{Voronoi/Chords/Offsets.lean}{clustering}, \href{Voronoi/Chords/Ascent.lean}{the increasing case}.
+
+\section[4. At the large endpoint]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. At the large endpoint}\label{at-the-large-endpoint}
+
+In this section \(X,Y\) use the same large endpoint \(j\) and different small endpoints \(i,k\), respectively. Use subscripts on \(\sigma,h\) to specify the edges.
+
+\subsection{Case I}\label{case-i}
+
+Take \(X\) early, \(Y\) late, with \(d_X\ll d_Y\). Assume \(\sigma_X\le\sigma_Y\), choosing which edge to put on which step accordingly. We claim \(\sigma_Y\lesssim\sigma_X\).
+
+Use \hyperlink{vl-e-C4}{(C4)} at \(Y\) and \hyperlink{vl-e-C5}{(C5)} at \(X\), comparing \(k\) against \(j\). This gives \[
+  m_Y+L_X s_k(X)^2\lesssim m_X+h_Y\Delta,\qquad
+  \sigma_Y\Delta\lesssim a_X+a_Y+|s_k(X)|,
+\] the second inequality by \hyperlink{vl-e-C7}{(C7)} on \(j,k\). Since \(h_Y\le\epsilon\sigma_Y\min(d_X,d_Y)\), we can absorb the term \(h_Y\Delta\) using \(2d_X|s_k(X)|\le m_X+L_Xs_k(X)^2\). Thus \(m_Y\lesssim m_X\) and \(|s_k(X)|\lesssim a_X\).
+
+The argument so far is symmetric in the two diameters. In particular \(|s_i(Y)|\lesssim a_Y\) as well. Now \(a_Y\ll a_X\) because \(d_X\ll d_Y\). Comparing \(s_i-s_j\) between views gives \(\sigma_X\Delta\gtrsim a_X\), while \(\sigma_Y\Delta\lesssim a_X\) above. This proves the claim. \href{Voronoi/Chords/Flux.lean}{Score estimates}, \href{Voronoi/Chords/Large.lean}{comparison}.
+
+\subsection{Case II}\label{case-ii}
+
+Partition the edges by boxes of small diameter \(\xi\) for the unit vector from the large offset to the small one. Take \(d_Y\ll d_X\), now with the larger \(h\) at the \textbf{earlier} step. Suppose \(h_X\ll h_Y\). Put \(v=(p_i-p_j)/h_X\), \(v'=(p_k-p_j)/h_Y\), \(D=U_X-U_Y\). We have \[
+  v'\cdot D\le (C m_X-c m_Y)/h_Y                                  \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C12}{}}C12}
+\] by \hyperlink{vl-e-C4}{(C4)} and \hyperlink{vl-e-C5}{(C5)}, for \(c>0\). In the other direction we have a more useful bound than simply interchanging the marks. At \(Y\), \[
+ \begin{split}
+   2h_X v\cdot U_Y
+    &\le L_Y(s_j(Y)^2-s_i(Y)^2)+2E h_X/L_Y\\
+    &\lesssim d_Y(a_X+\sigma_X\Delta)+ E h_X/L_Y .
+ \end{split}
+\] Indeed \(s_j^2-s_i^2\le2|s_j||s_i-s_j|\), and we can estimate the difference from its value at \(X\). Subtracting from \hyperlink{vl-e-C4}{(C4)} at \(X\) gives \[
+    v\cdot D\ge c m_X/h_X -
+           C\big(d_Y a_X/h_X+\epsilon\Delta+E/L_Y\big).              \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C13}{}}C13}
+\] Here and below the positive constants \(c,C\) can change from line to line.
+
+Write \(F=m_X/h_X+m_Y/h_Y\). Both \(d_Y a_X/h_X\) and \(E/L_Y\) are arbitrarily small compared with \(F\), the latter because \(E h_Y\ll d_Y^2\). Since \(|v-v'|\le\xi\), \hyperlink{vl-e-C12}{(C12)} and \hyperlink{vl-e-C13}{(C13)} bound \(|v\cdot D|\) by \(C F+(\xi+C\epsilon)\Delta\). As in \hyperlink{vl-e-C11}{(C11)}, \hyperlink{vl-e-C8}{(C8)} now gives \(\Delta\lesssim F\), using \(j\) as the common direction. But subtracting \hyperlink{vl-e-C12}{(C12)} from \hyperlink{vl-e-C13}{(C13)} gives \[
+             \xi\Delta\ge (c/2)F-C\epsilon\Delta
+\] for a sufficiently large ratio \(h_Y/h_X\). This is impossible for small \(\xi,\epsilon\). This proves the required consistency at the large endpoint. \href{Voronoi/Chords/Loss.lean}{Sharper comparison}, \href{Voronoi/Chords/Fork.lean}{contradiction}.
+
+\section[5. What can another winner do?]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-5}{}}5. What can another winner do?}\label{what-can-another-winner-do}
+
+Fix a repeated edge with small endpoint \(i\). Keep the same origin and views. For any partner \(l\) of \(i\) at \(X\), project \(p_i\) to line \(l\), then subtract \(p_i\). The resulting vector \[
+  p=p_l-p_i+t u_l,\qquad t=u_l\cdot p_i,\qquad
+  g=|p|,\qquad \rho=|u_i-u_l|
+\] is perpendicular to \(u_l\). We have \(g\le202d_X\), \(|t|\le |p_i|\) and \(|p_l|\le g+|p_i|\). At any other occurrence \(Y\) we have \[
+  |p\cdot U_X|\lesssim m_X,\qquad
+  L_Y s_l(Y)^2+4p\cdot U_Y\le 10\delta^2 m_Y+4g^2/L_Y.              \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C14}{}}C14}
+\] The first bound follows from the tie in \hyperlink{vl-e-C5}{(C5)}, since the extra term \(t s_l(X)\) is \(O(m_X)\). For the second, double \hyperlink{vl-e-C5}{(C5)} at \(Y\) with \(i\) winning. Use \(|p_l|^2\le 2g^2+2|p_i|^2\), \(4t\,L_Ys_l(Y)\le4t^2+L_Y^2s_l(Y)^2\) and \(|p_i|,L_Y|s_i(Y)|\le\delta d_Y\). These estimates also hold for \(l=j\). \href{Voronoi/Chords/Relative.lean}{Projection}, \href{Voronoi/Chords/Score.lean}{score comparison}.
+
+\subsection{Two large offsets}\label{two-large-offsets}
+
+Suppose \(X,Y\) have further winners with offsets \(p,p'\) of lengths \(g,g'\). Assume \(p/g,p'/g'\) are in a common box of sufficiently small diameter \(\xi\). The unit vector \(p/g\) has small scalar product with \(u_i\) since it is perpendicular to \(u_l\). Then \[
+   \Delta\lesssim a_X+a_Y+\frac{m_X+m_Y}{\min(g,g')}
+                                +g/L_Y+g'/L_X .                       \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C15}{}}C15}
+\] Indeed \hyperlink{vl-e-C14}{(C14)} bounds \((p/g)\cdot U_Y\) from above. Its counterpart with \(p'\) gives the other upper bound for use in \hyperlink{vl-e-C8}{(C8)}, together with the two bounds in absolute value at the respective marks. \href{Voronoi/Chords/Long.lean}{Lean proof}.
+
+Assume \(d_X\ll d_Y\). Take a sufficiently large constant \(B_0\) depending only on \(\tau\).
+
+\begin{itemize}
+\tightlist
+\item
+  In \textbf{case I}, suppose \(g\ge B_0\sigma d_X,\ g'\ge B_0\sigma d_Y\). We have \(m_X\lesssim \sigma d_X\) by \hyperlink{vl-e-C4}{(C4)}. In \hyperlink{vl-e-C15}{(C15)}, \hyperlink{vl-e-C10}{(C10)} bounds the left side below by a constant times \(a_X/\sigma\). We have \(m_Y\asymp m_X\) and \(a_Y\ll a_X\). Thus the first two terms on the right are \(O(a_X)\), the fraction is \(O(a_X/(B_0\sigma))\) and \(g/L_Y\le 202d_X/L_Y\le 202a_Y\). All can be absorbed for a small enough absolute direction gap and large \(B_0\). The only possible contribution left is \(g'/L_X\). Consequently \[
+                        d_Y\gtrsim d_X/\sigma .                       \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C16}{}}C16}
+  \] This follows from \(g'\le202d_Y\) and \(a_X L_X=d_X\).
+\item
+  In \textbf{case II}, suppose both \(g,g'\ge B_0 h\). Now \(m_X\lesssim\sigma d_X\ll h\). Multiply \hyperlink{vl-e-C15}{(C15)} by \(h\). The left side is at least \(c m_Y\) by \hyperlink{vl-e-C11}{(C11)}. We have \(a_X\asymp a_Y\), so \(hg'/L_X\lesssim(h/d_X)m_Y\), and similarly \(hg/L_Y\lesssim(h/d_Y)m_Y\). All terms are absorbed by \(h\le 2E\ll d_X\) and the large choice of \(B_0\). This case is impossible.
+\end{itemize}
+
+For each step record whether there is such a large offset and, if so, the box for one of them. These are bounded choices. Thus in case I we either have \hyperlink{vl-e-C16}{(C16)} throughout a long sublist or all the offsets on this edge are bounded by \(B_0\sigma d_X\) at the selected occurrences. In case II they are all bounded by \(B_0 h\). These decisions can be made by words simultaneously for all edges. \href{Voronoi/Chords/Escapes.lean}{Estimates in both cases}, \href{Voronoi/Chords/LongArms.lean}{selection by words}.
+
+\subsection{When the offsets are bounded in case I}\label{when-the-offsets-are-bounded-in-case-i}
+
+Take \(X\) before \(Y\) on this same edge. At \(X\) we now have \(g\le B_0\sigma d_X\ll\tau d_X\) for every \(l\ne i\). By \hyperlink{vl-e-C1}{(C1)}, \(q_l(X)\) has length at least \((\tau-\delta)d_X\), whereas \(|p_l|\le g+|p_i|\ll\tau d_X\). So the station on \(l\) accounts for most of this length and \(|s_l(X)|\gtrsim a_X\).
+
+At \(Y\) the same line need no longer win. It still competes there. In \hyperlink{vl-e-C14}{(C14)}, \(|p\cdot U_Y|\le |p\cdot U_X|+g\Delta\lesssim m_X\) by \hyperlink{vl-e-C10}{(C10)}. Since \(m_X\asymp m_Y\), we have \(|s_l(Y)|\lesssim a_Y\). Hence \[
+    a_X\lesssim \rho\Delta\lesssim a_X.
+\] The lower bound follows by subtracting \(s_l-s_i\) between views, since \(a_Y\ll a_X\). The upper bound follows from \hyperlink{vl-e-C7}{(C7)}. Thus \hyperlink{vl-e-C10}{(C10)} gives \(\rho\asymp\sigma\) for \textbf{every} partner. The first field of the copy at \(i\) is populated for sufficiently large \(B\). The value on that copy therefore fixes the direction gap up to a constant on all its incident edges. With Section~\hyperlink{vl-s-4}{4} this finishes case I by Section~\hyperlink{vl-s-3}{3}, subject only to the alternative \hyperlink{vl-e-C16}{(C16)}. \href{Voronoi/Chords/Inclination.lean}{Comparison of the gaps}.
+
+\clearpage
+\section[6. The volume at the small endpoint in case II]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-6}{}}6. The volume at the small endpoint in case II}\label{the-volume-at-the-small-endpoint-in-case-ii}
+
+Take three occurrences \(X,Y,Z\) in order, and any partner \(l\) of \(i\) at \(X\). We know \(g\le B_0h\). Put \(a=a_X\), comparable to \(a_Y,a_Z\). From \hyperlink{vl-e-C14}{(C14)} and \hyperlink{vl-e-C11}{(C11)}, \[
+         |s_l(Y)|^2\lesssim
+               a^2\big(\delta^2+d_X/d_Y+g/h\big),                   \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C17}{}}C17}
+\] and likewise for \(Z\). In fact \(g^2/L_Y\le C d_X^2/L_Y\), and the change in \(p\cdot U\) costs at most \(C g m_Y/h\). Applying \hyperlink{vl-e-C7}{(C7)} at \(Y,Z\) to \(u_i,u_l\) and then \hyperlink{vl-e-C11}{(C11)} gives \[
+                            \rho\lesssim h/d_Z.                      \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C18}{}}C18}
+\] Here the constant can depend on \(B_0\).
+
+\textbf{All transverse lengths at \(i\) are comparable.} Since \(g\le B_0h\ll\tau d_X\), we have \(|s_l(X)|\gtrsim a\) by ordinary separation. The quantity \(s_l-s_i\) changes from \(X\) to \(Y\) by at most \(C(h/d_Z)m_Y/h\ll a\), by \hyperlink{vl-e-C18}{(C18)}. Thus \(|s_l(Y)|\gtrsim a\) too. In \hyperlink{vl-e-C17}{(C17)} this requires \(g\gtrsim h\). Using two later occurrences was essential here. A single one could put the direction of \(l\) almost exactly perpendicular to its view.
+
+\textbf{Evaluating the invariant.} We claim \[
+            \kappa_{il}=g\,|\det(u_i,p/g,u_l)|\asymp h a.            \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C19}{}}C19}
+\] Intuitively \(U_X\) is almost normal to the plane of \(u_i\) and \(p\). We want to estimate the component of \(u_l\) along this normal. Errors of order \(m_X/h\) could overwhelm the answer. The saving comes from applying them only to the \textbf{difference} of the two line directions, of size \(\rho\).
+
+Here are the details. Set \(v=p/g\), \(n=u_i\times v\), \(\alpha=u_i\cdot v\). We have \(|\alpha|\le\rho\), \(|v\cdot U_X|\lesssim m_X/h\) and \(|u_i\cdot U_X|\le\delta a\). By \hyperlink{vl-e-C18}{(C18)}, \[
+             \rho |v\cdot U_X|\lesssim (d_X/d_Z)a\ll a.
+\] Also \(a\lesssim \rho\) by ordinary separation and the station comparison at \(X\), so \(|v\cdot U_X|\ll1\). This gives \(|n\cdot U_X|\asymp1\) as both \(u_i\) and \(v\) are nearly perpendicular to \(U_X\) and to one another. The scalar product identity for cross products, using \(v\cdot u_l=0\), gives \[
+ (n\cdot u_l)(n\cdot U_X)
+   =(1-\alpha^2)s_l(X)-
+             (u_i\cdot u_l)(s_i(X)-\alpha\,v\cdot U_X).
+\] The last term is small compared with \(a\), whereas \(|s_l(X)|\asymp a\). This proves \hyperlink{vl-e-C19}{(C19)}. \href{Voronoi/Chords/Second.lean}{Two later steps}, \href{Voronoi/Chords/Arm.lean}{length at the early step}, \href{Voronoi/Chords/Volume.lean}{triple product identity}, \href{Voronoi/Chords/Key.lean}{volume comparison}.
+
+The volume field of the copy at \(i\) is therefore populated. In particular at edges sharing this small copy the products \(h a_X\) are comparable, at any selected occurrences. We have kept the same \(h=|p_i-p_j|\) and the same view \(U_X\) throughout.
+
+\textbf{From product to length.} As in Section~\hyperlink{vl-s-4}{4}, split by small boxes for the unit direction of \(p_i-p_j\) on an edge. At the small endpoint \(i\), let \(X\) be an early occurrence of an edge with smaller \(h\) and \(Y\) a late occurrence of one with larger \(h\). Thus \(h_X\le h_Y\) and \(d_X\ll d_Y\). For these two different edges, \[
+                        h_X\Delta\lesssim m_X+m_Y .                  \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C20}{}}C20}
+\] Indeed use \hyperlink{vl-e-C5}{(C5)} at \(Y\) against the large line of \(X\), with \(i\) winning, and subtract the tie at \(X\). The scalar product of \((p_i-p_j)/h_X\) with \(U_X-U_Y\) is bounded on one side by \(C(m_X+m_Y)/h_X\). Compare the other large line in reverse, with denominator \(h_Y\), to get the other bound up to \(\xi\Delta\). The cost of the squared offsets is absorbed since both are at most \(E\). Now use \hyperlink{vl-e-C8}{(C8)} with \(u_i\) and absorb the box error.
+
+At \(Y\), \hyperlink{vl-e-C6}{(C6)} and \hyperlink{vl-e-C20}{(C20)} give \(L_Y s_j(Y)^2\lesssim m_X+m_Y\) for the large line \(j\) of \(X\). Comparing \(s_j-s_i\) between views, \[
+           a_X\lesssim a_Y+\sqrt{(m_X+m_Y)/L_Y}+\sigma_X\Delta
+                \lesssim a_Y+\sqrt{a_X a_Y+a_Y^2}+
+                                           \epsilon(a_X+a_Y).
+\] Here \(\sigma_X d_Y\le\epsilon h_X\) by reservation in \hyperlink{vl-e-C9}{(C9)}. Absorb and solve the quadratic inequality to obtain \(a_X\lesssim a_Y\). Since \(h_Xa_X\asymp h_Ya_Y\), this proves \(h_Y\lesssim h_X\). Section~\hyperlink{vl-s-3}{3} now finishes case II. \href{Voronoi/Chords/Shared.lean}{Aperture bound}.
+
+\clearpage
+\section[7. The exceptionally large gaps in case I]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-7}{}}7. The exceptionally large gaps in case I}\label{the-exceptionally-large-gaps-in-case-i}
+
+Here we show why one very small direction gap need not cost many dyadic classes. Suppose \hyperlink{vl-e-C16}{(C16)} holds on every retained edge. Let \(\mu>0\) be the smallest gap among these edges. For any prescribed constant \(K\) we may assume \[
+                 K\mu^{-8}d_X\le d_Y                               \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C21}{}}C21}
+\] between steps, \textbf{even on different edges}. Indeed keep every tenth step. From the first retained step pass to the edge attaining \(\mu\) on the next step, make eight jumps on this edge, and pass back to an arbitrary edge on the next retained step. The two outside gaps can absorb any fixed factors in \hyperlink{vl-e-C16}{(C16)} as well as \(K\). \href{Voronoi/Chords/Skip.lean}{Amplification}.
+
+\subsection{One comparison for both forms of case I}\label{one-comparison-for-both-forms-of-case-i}
+
+Suppose \(\mu\theta\le\sigma\le\theta\le1\) on all edges and assume \hyperlink{vl-e-C21}{(C21)}. For the exceptional case take \(\theta=1\) and reserve one more initial step, giving \(|p_k|\le E\le \mu^4\theta d_X/K\) on tested lines. For a regular class in Section~\hyperlink{vl-s-3}{3} take \(\mu=1/2\) and use the translated offsets there. By choosing \(\epsilon\) small we again have this bound on \(E\). In both cases the original fixed gaps can be chosen to give the required \(K\).
+
+Use words again, comparing the small contact to \(\eta\mu d_X\), where \(\eta>0\) is a sufficiently small constant fixed before \(K\). When it is larger, \hyperlink{vl-e-C21}{(C21)} puts both contact norms in separated ranges and moving pairs apply. In the remaining case we have \[
+                  |s_i(X)|\le \eta\mu a_X
+\] on every tested edge, with \(i\) its small endpoint. We will compare all the \(m_X\)'s with losses of fixed powers of \(1/\mu\). No partition into a number of classes depending on \(\mu\) is used.
+
+\textbf{Two arbitrary witnesses.} We first have \[
+  \mu\theta\Delta\lesssim a_X+a_Y,\qquad L_Y s_l(Y)^2\lesssim m_X+m_Y        \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C22}{}}C22}
+\] for each tested winner \(l\) at \(X\). To see this suppose \(L_X\le L_Y\), interchanging the centers if needed. Divide \hyperlink{vl-e-C6}{(C6)} by \(L_Y\). Since \(E\le\mu\theta d_Y\), the two squared scalar products at \(Y\) of the tested winners at \(X\) are bounded by \(C(A^2+A\mu\theta\Delta)\), where \(A=a_X+a_Y\). Use \hyperlink{vl-e-C7}{(C7)} on these two directions and solve the quadratic inequality for \(\mu\theta\Delta\). Then \(E\Delta\lesssim\mu^3(m_X+m_Y)/K\), so \hyperlink{vl-e-C6}{(C6)} gives the second part in both directions.
+
+\textbf{Comparing the masses.} We claim that for \(X\) in an earlier step than \(Y\), \[
+                           \mu^2 m_X\lesssim m_Y .                    \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-C23}{}}C23}
+\] Suppose \(m_Y\le c_0\mu^2 m_X\) for sufficiently small \(c_0\). Then \(a_Y\ll\mu a_X\). Moreover the two winners at \(X\) have very small scalar products with \(U_Y\), by \hyperlink{vl-e-C22}{(C22)} and \(1/L_Y=m_Y/d_Y^2\). The difference \(s_j-s_i\) at \(X\) is large by \hyperlink{vl-e-C4}{(C4)}, so \(\sigma_X\Delta\gtrsim a_X\).
+
+But \(\sigma_Y\ge\mu\sigma_X\). By \hyperlink{vl-e-C7}{(C7)} on the two directions at \(Y\), at least one of its tested winners \(l\) must satisfy \(|s_l(X)|\gtrsim\mu a_X\). Compare this winner to the small winner \(i\) at \(X\). Adding the two inequalities \hyperlink{vl-e-C5}{(C5)}, this time keeping the small station term, gives \[
+  L_Xs_l(X)^2\lesssim \eta^2\mu^2 m_X+m_Y+ E\Delta+
+                                   E^2(1/L_X+1/L_Y).
+\] The right hand side is arbitrarily small compared with \(\mu^2 m_X\) by the choice of \(\eta,c_0\) and then \(K\). This contradicts the lower bound and proves \hyperlink{vl-e-C23}{(C23)}. \href{Voronoi/Chords/LongJump.lean}{The comparison}.
+
+\clearpage
+\textbf{A single axis.} The mass comparison goes in only one direction. We need the reverse inequality as well, and we need to allow two witnesses in the same step. This is where we use the fact that \textbf{every edge crosses the entire list}.
+
+By the one-edge comparison of Section~\hyperlink{vl-s-2}{2}, the masses on each edge are comparable with constants independent of \(\mu\). To compare two witnesses before the last step, use \hyperlink{vl-e-C23}{(C23)} from the first witness to the last occurrence of the second edge. Thus, for the minimum mass \(M>0\) before the last step, \[
+                        M\le m_X\lesssim M/\mu^2 .
+\] The upper bound applies also on the last step. Take \(N=U_Y\) at any last witness. For \(X\) on an earlier step, \hyperlink{vl-e-C22}{(C22)} gives \(|s_i(Y)|,|s_j(Y)|\lesssim M/(\mu^2 d_Y)\ll a_X\). Therefore \[
+   \frac{a_X}{\sigma_{ij}}\lesssim b_X=|U_X-N|
+                 \lesssim \frac{M}{\mu^3\theta d_X}.
+\] The lower bound follows from \hyperlink{vl-e-C4}{(C4)}, the upper from \hyperlink{vl-e-C22}{(C22)}. In particular \hyperlink{vl-e-C21}{(C21)} gives the required separated ranges in reverse order, using \(a_X/\sigma_{ij}\ge M/(\theta d_X)\). Since all direction gaps are sufficiently small, \hyperlink{vl-e-C3}{(C3)} holds. This finishes the task. \href{Voronoi/Chords/Varying.lean}{Angular test}, \href{Voronoi/Chords/Margin.lean}{choice of powers}, \href{Voronoi/Chords/Fast.lean}{moving or angular}. The eighth power leaves room for using coarser estimates in Lean.
+
+\textbf{Order of choices.} The constants for comparability along one edge in Section~\hyperlink{vl-s-2}{2} depend just on \(\tau\). Choose \(B_0\) using \hyperlink{vl-e-C15}{(C15)} and those constants. The comparisons at the two endpoints then give fixed bounds on the factors in the nonblank fields, so \(B\) can be fixed. The resulting factors in Section~\hyperlink{vl-s-3}{3} are fixed as well. Choose the absolute direction cutoff, \(\epsilon,\delta\), box sizes and the inverse of the diameter gap sufficiently small for these bounds and the two angular arguments. Finally choose the number of steps for the words, reservations and fixed repetitions of \hyperlink{vl-e-C16}{(C16)}. Nothing depends on \(\mu\) except the thresholds within the last test. This proves the theorem. \href{Voronoi/Chords/Branches.lean}{Combining the cases}, \href{Voronoi/Chords/Plan.lean}{using the two fields}, \href{Voronoi/Chords/Constants.lean}{choosing constants}, \href{Voronoi/Chords.lean}{counting both sizes}.
+
+\textbf{Where the logarithm went.} Grouping all the directions or all the offset lengths by scale would incur a cost depending on the input. We grouped only after proving bounded variation at the vertices. In the exceptional case we allowed the variation, but then the smallest angle itself forced enough space between steps. These arguments establish the graph test of Section~\hyperlink{vl-s-1}{1} with constants independent of the family. For the two set sizes, each costs at most a small factor times its own number of pairs. Their sum costs at most twice that factor times the size of the union.
+
+\textbf{Limitation.} With a very short chord, both tested contacts can be small compared with the diameter. Even if the tested pair is long, a further winner very close to the small contact can invalidate the lower bound on its station. These are precisely the two places where \hyperlink{vl-e-C1}{(C1)} entered.
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

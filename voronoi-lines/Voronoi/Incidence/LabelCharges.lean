@@ -29,7 +29,7 @@ theorem one_point (g : ∀ a ∈ A, x ∈ a.fst.part ∧ a.snd ∈ K) : A.card �
   exact fun _ h _ k e => Sigma.ext (Cell.common (g _ h).1 (g _ k).1) (heq_of_eq e)
 
 variable [Fintype α] [Nonempty α]
-variable (c : Allowance (Fintype.card α) d G) (lines : Distinct L)
+variable (c : Allowance L d G) (lines : Distinct L)
 
 include c lines in
 theorem over_link (q : Listed L x)

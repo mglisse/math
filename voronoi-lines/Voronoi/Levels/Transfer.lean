@@ -14,19 +14,19 @@ variable {α : Type} {L B : α → Site R3} {S T U V : Finset α}
 variable {i j k l : α} {x y z p v o : R3} {t r s : ℝ} {a b d m n G : ℕ}
 
 theorem combined_allowance : ∃ d : ℕ, 0 < d ∧ FewMin d ∧
-    ∀ {n G : ℕ}, 1 ≤ G → GenericCost n G → Allowance n d G := by
+    ∀ {α : Type} {L : α → Site R3} {G : ℕ}, 1 ≤ G → NearCost L G → Allowance L d G := by
   obtain ⟨a,p,f⟩ := fixed_allowance
   obtain ⟨k,_,u⟩ := few_min
   refine ⟨a+k,by omega,?_,?_⟩
   · intro α ne L T n o A h
     exact (u L T n o A h).trans (Nat.le_add_left _ _)
-  · intro n G q g
+  · intro α L G q g
     have e := f q g
     have l := Nat.le_add_right a k
     exact ⟨e.base.trans l,e.colors.trans l,e.tags.mono l,e.sphere.trans l,q,g⟩
 
 theorem distinct_bound [Fintype α] [Nonempty α]
-    (c : Allowance (Fintype.card α) d G) (lines : Distinct L) (few : FewMin d) :
+    (c : Allowance L d G) (lines : Distinct L) (few : FewMin d) :
     Fintype.card (Cell L) ≤ d^13 * (G * (Fintype.card α)^2) := by
   obtain ⟨P,e,_⟩ := listed c lines
   obtain ⟨o,w⟩ := ready L P
@@ -72,7 +72,7 @@ theorem transfer : ∃ K : ℕ, 0 < K ∧
   obtain ⟨ι,f,p,u,B,dist,size⟩ := collapse L
   haveI : Nonempty ι := Fintype.card_pos_iff.mp p
   have g : GenericCost (Fintype.card ι) G := fun n m => generic n (m.trans u)
-  have z := size.trans (distinct_bound (use one g) dist few)
+  have z := size.trans (distinct_bound (use one (g.near B)) dist few)
   refine ⟨finite_features L,?_⟩
   rw [card_features]
   exact z.trans (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left u _)))

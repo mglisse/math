@@ -10,9 +10,9 @@ open Finset Exponent Exponent.Count Exponent.Spatial Log
 open scoped Classical
 noncomputable section
 
-variable {E ι : Type} [MetricSpace E] [LinearOrder ι]
+variable {E Z ι : Type} [LinearOrder ι]
 variable {S : Finset E} {T U : Finset ι} {V : ι → Finset E}
-variable {f : NetTree S} {r : E → ℕ} {a b k n t u D : ℕ} {K R : ℝ}
+variable {f : Partitions S Z} {r : E → ℕ} {a b k n t u D : ℕ} {K R : ℝ}
 
 /-- The selected sets can have holes. We need only strict ordering
 between different sets. -/
@@ -21,18 +21,17 @@ structure Intervals (S : Finset E) (r : E → ℕ) (T : Finset ι) (V : ι → F
   inside : ∀ i ∈ T, V i ⊆ S
   sorted : ∀ i ∈ T, ∀ j ∈ T, i < j → ∀ x ∈ V i, ∀ y ∈ V j, r x < r y
 
-omit [MetricSpace E] in
 theorem Intervals.sub (v : Intervals S r T V) (s : U ⊆ T) : Intervals S r U V :=
   ⟨fun i a => v.full i (s a),fun i a => v.inside i (s a),
     fun i a j b => v.sorted i (s a) j (s b)⟩
 
-def entire (f : NetTree S) (T : Finset ι) (V : ι → Finset E) (t : ℕ) (z : E) :=
+def entire (f : Partitions S Z) (T : Finset ι) (V : ι → Finset E) (t : ℕ) (z : Z) :=
   T.filter fun i => ∀ x ∈ V i, f.point t x = z
 
-def meet (f : NetTree S) (T : Finset ι) (V : ι → Finset E) (t : ℕ) (z : E) :=
+def meet (f : Partitions S Z) (T : Finset ι) (V : ι → Finset E) (t : ℕ) (z : Z) :=
   T.filter fun i => ∃ x ∈ V i, f.point t x = z
 
-theorem boundary (h : Compatible f 0 r) (v : Intervals S r T V) (t : ℕ) (z : E) :
+theorem boundary (h : Compatible f 0 r) (v : Intervals S r T V) (t : ℕ) (z : Z) :
     (meet f T V t z).card ≤ (entire f T V t z).card + 2 := by
   let W := meet f T V t z
   rcases W.eq_empty_or_nonempty with e|ne
@@ -57,7 +56,7 @@ theorem boundary (h : Compatible f 0 r) (v : Intervals S r T V) (t : ℕ) (z : E
   exact (card_le_card sub).trans ((card_insert_le _ _).trans
     (Nat.add_le_add_right (card_insert_le _ _) 1))
 
-theorem singles (v : Intervals S r T V) (f : NetTree S) (z : E) :
+theorem singles (v : Intervals S r T V) (f : Partitions S Z) (z : Z) :
     (entire f T V 0 z).card ≤ 1 := by
   apply card_le_one.mpr
   have no {i j : ι} (hi : i ∈ entire f T V 0 z) (hj : j ∈ entire f T V 0 z)
@@ -67,11 +66,12 @@ theorem singles (v : Intervals S r T V) (f : NetTree S) (z : E) :
     obtain ⟨x,hx⟩ := v.full _ a
     obtain ⟨y,hy⟩ := v.full _ b
     have g := v.sorted _ a _ b lt _ hx _ hy
-    have e : x = y := by simpa only [f.first] using (p _ hx).trans (q _ hy).symm
+    have e : x = y := f.first (v.inside _ a hx) (v.inside _ b hy)
+      ((p _ hx).trans (q _ hy).symm)
     exact (congrArg r e).not_lt g
   exact fun _ a _ b => le_antisymm (le_of_not_gt (no b a)) (le_of_not_gt (no a b))
 
-theorem scale_exists (f : NetTree S) (v : Intervals S r T V) (big : 1 < a) (l : a ≤ T.card) :
+theorem scale_exists (f : Partitions S Z) (v : Intervals S r T V) (big : 1 < a) (l : a ≤ T.card) :
     ∃ t z, a ≤ (entire f T V (t+1) z).card ∧
       ∀ w, (entire f T V t w).card < a := by
   let P (t : ℕ) := ∃ z, a ≤ (entire f T V t z).card
@@ -92,25 +92,37 @@ theorem scale_exists (f : NetTree S) (v : Intervals S r T V) (big : 1 < a) (l : 
   exact ⟨t,z,hz,fun w => lt_of_not_ge (fun q =>
     Nat.find_min someScale (show t < Nat.find someScale by omega) ⟨w,q⟩)⟩
 
-theorem far (h : Compatible f 0 r) (v : Intervals S r T V)
-    (pack : Packing E (8*K+2) D) (sm : ∀ w, (entire f T V t w).card < a)
-    (big : D*2*(a+2) < T.card) (y : E) :
-    ∃ i ∈ T, ∀ x ∈ V i, K*(8*f.scale t) ≤ dist x y := by
-  let L := (S.image (f.point t)).filter fun z => dist z y ≤ (8*K+2)*f.scale t
-  have l : L.card ≤ D*2 :=
-    f.local_count pack L y (filter_subset _ _) (fun _ m => (mem_filter.mp m).2)
+/-- A set meeting few cells misses an entire interval. -/
+theorem outside (h : Compatible f 0 r) (v : Intervals S r T V)
+    (sm : ∀ w, (entire f T V t w).card < a) (big : D*(a+2) < T.card)
+    (U : Finset E) (l : (U.image (f.point t)).card ≤ D) :
+    ∃ i ∈ T, ∀ x ∈ V i, x ∉ U := by
   by_contra! p
-  have sub : T ⊆ L.biUnion (meet f T V t) := by
+  have sub : T ⊆ (U.image (f.point t)).biUnion (meet f T V t) := by
     intro i hi
     obtain ⟨x,m,g⟩ := p i hi
-    have q := v.inside _ hi m
-    refine mem_biUnion.mpr ⟨f.point t x,mem_filter.mpr
-      ⟨mem_image_of_mem _ q,?_⟩,mem_filter.mpr ⟨hi,x,m,rfl⟩⟩
-    linarith only [dist_triangle (f.point t x) x y,g,f.near t x q]
-  have pay (z) (_ : z ∈ L) : (meet f T V t z).card ≤ a+2 :=
+    exact mem_biUnion.mpr ⟨f.point t x,mem_image_of_mem _ g,mem_filter.mpr ⟨hi,x,m,rfl⟩⟩
+  have pay (z) (_ : z ∈ U.image (f.point t)) : (meet f T V t z).card ≤ a+2 :=
     (boundary h v t z).trans (Nat.add_le_add_right (sm z).le _)
   exact big.not_ge ((card_le_card sub).trans
     ((Storage.union_card_le _ _ pay).trans (Nat.mul_le_mul_right _ l)))
+
+variable [MetricSpace E] {G : NetTree S}
+
+theorem far (h : Compatible (roundCells G) 0 r) (v : Intervals S r T V)
+    (pack : Packing E (8*K+2) D) (sm : ∀ w, (entire (roundCells G) T V t w).card < a)
+    (big : D*2*(a+2) < T.card) (y : E) :
+    ∃ i ∈ T, ∀ x ∈ V i, K*(8*G.scale t) ≤ dist x y := by
+  let U := S.filter fun x => dist x y < K*(8*G.scale t)
+  have l : (U.image (G.point t)).card ≤ D*2 := by
+    refine G.local_count pack _ y (image_mono (G.point t) (filter_subset _ _)) ?_
+    intro z hz
+    obtain ⟨x,hx,rfl⟩ := mem_image.mp hz
+    obtain ⟨m,g⟩ := mem_filter.mp hx
+    linarith only [dist_triangle (G.point t x) x y,g,G.near t x m]
+  obtain ⟨i,hi,u⟩ := outside h v sm big U l
+  exact ⟨i,hi,fun x m => le_of_not_gt fun g =>
+    u x m (mem_filter.mpr ⟨v.inside _ hi m,g⟩)⟩
 
 end
 end Voronoi.Orders.Space

@@ -38,9 +38,8 @@ theorem appearances [Nonempty α] (h : ∀ x ∈ A, ListAt L V x (F x)) :
   have g := ((h _ r).data W (b ▸ j)).basic
   exact ⟨sub_ties (exact_winners _ _).tied g.2.2.1,g.2.2.2.2⟩
 
-omit [Fintype α] in
-theorem TestCost.lists (t : TestCost n G) : ListCost n (256*limit*G) := by
-  intro α _ l L lines V A F h
+theorem Records.lists (t : Records L G) : ListCost L (256*limit*G) := by
+  intro lines V A F h
   let D := A.biUnion F
   have e (W : Finset α) (m : W ∈ D) : W ⊆ V ∧ W.card = 4 := by
     obtain ⟨x,a,b⟩ := mem_biUnion.mp m
@@ -68,8 +67,8 @@ theorem TestCost.lists (t : TestCost n G) : ListCost n (256*limit*G) := by
     letI : LinearOrder V := LinearOrder.lift' (Fintype.equivFin V) (Fintype.equivFin V).injective
     have f : Distinct (sample L V) :=
       fun i j d => lines i j (fun e => d (Subtype.ext e))
-    have z := t (by rwa [Fintype.card_coe] : 1 ≤ Fintype.card V)
-      (by rw [Fintype.card_coe]; exact (card_le_univ V).trans l) _ f _ _ _ a
+    have z := t (β:=↥V) ⟨Subtype.val,Subtype.val_injective⟩
+      (by rwa [Fintype.card_coe] : 1 ≤ Fintype.card V) f _ _ _ a
     rw [Fintype.card_coe] at z
     refine (appearances h).trans ?_
     change D.card * limit ≤ _

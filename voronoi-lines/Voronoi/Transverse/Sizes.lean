@@ -10,17 +10,18 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
 variable {α β γ ι κ : Type} {n m k b q : ℕ}
-variable {f g l : ℕ → ℕ} {S : Sample R3} {G : TestGraph S q} {N : R3}
+variable {f g l : ℕ → ℕ} {S : Sample R3 χ} {G : TestGraph S q} {N : R3}
 variable {K H ξ C c η δ M R : ℝ} {D : ℕ}
 variable {τ ε B D₀ : ℝ} {u v X Y U V : R3} {i j : Finset S.label} {x y : S.label}
 
 variable {F : S.label → S.label → Prop} {r s : Fin (S.k+2)} {e f₀ : Bool}
 
-def flag (S : Sample R3) (δ : ℝ) (i : Finset S.label) (x : S.label) :=
+def flag (S : Sample R3 χ) (δ : ℝ) (i : Finset S.label) (x : S.label) :=
   decide (‖S.Q i x‖ ≤ δ*S.d i)
 
-structure Fixed (S : Sample R3) (δ : ℝ) (F : S.label → S.label → Prop)
+structure Fixed (S : Sample R3 χ) (δ : ℝ) (F : S.label → S.label → Prop)
     (e f : Bool) : Prop where
   has : ∀ i ∈ S.M, ∃ x y, F x y ∧ S.Hit i x y ∧ flag S δ i x = e ∧ flag S δ i y = f
   roles : ∃ r s, RoleGraph S F r s
@@ -66,9 +67,9 @@ theorem other (g : F x y) (a : f₀ = true)
 end Fixed
 
 theorem Cap.estimate (a : Cap τ K B S) (p : Parameters τ K η ε B)
-    (d : Demand K η ε B R) (t : Log.Arc.Family R3 (C₀ K B) (c₀ η) η)
+    (d : Demand K η ε B R) (t : Log.Arc.Family R3 (C₀ K B) (c₀ η) η χ)
     (le : t.K ≤ R) (small : δ ≤ η/4) (tiny : δ ≤ t.δ)
-    (V : Motion) (pd : 0 < δ) (gr : 100*201 ≤ δ*R)
+    (V : Motion χ) (pd : 0 < δ) (gr : 100*201 ≤ δ*R)
     (m : V.need ≤ b) (l : t.b+2 ≤ b) (A : Series S S.d b R)
     (h : ∀ ⦃x y⦄, F x y → A.record x y) (w : Fixed S δ F e f₀) :
     Sparse univ F q (V.price V.need (levels S.n)+t.l) := by

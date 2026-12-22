@@ -78,7 +78,7 @@ theorem drawn (V : Finset (Rep α)) : Nonempty (GraphImage (Edge L x Y F) V ℂ)
     · exact Set.disjoint_left.mp (split b d hb hd eb ed bd) r v
 
 include pick in
-theorem orient [Nonempty α] (c : Allowance (Fintype.card α) d G) (l : Link L x t Z) :
+theorem orient [Nonempty α] (c : Allowance L d G) (l : Link L x t Z) :
     ∃ out : Rep α → Finset (Rep α), (∀ a, (out a).card ≤ d) ∧
       ∀ y ∈ Y, ∀ i ∈ F y, ∀ j ∈ F y, i ≠ j →
         key L x y j ∈ out (key L x y i) ∨ key L x y i ∈ out (key L x y j) := by

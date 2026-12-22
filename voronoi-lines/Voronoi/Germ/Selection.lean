@@ -39,6 +39,15 @@ def TestCost (n G : ℕ) :=
   ∀ {α : Type} [Fintype α] [LinearOrder α], 1 ≤ Fintype.card α → Fintype.card α ≤ n →
     ∀ L : α → Site R3, Distinct L → ∀ M X c, Tested L M X c → M.card ≤ G*(Fintype.card α)^2
 
+/-- For a fixed input only its own subfamilies need the bound. -/
+def Records (L : α → Site R3) (G : ℕ) :=
+  ∀ {β : Type} [Fintype β] [LinearOrder β] (e : β ↪ α), 1 ≤ Fintype.card β →
+    Distinct (L ∘ e) → ∀ M X c, Tested (L ∘ e) M X c → M.card ≤ G*(Fintype.card β)^2
+
+theorem TestCost.records [Fintype α] (t : TestCost (Fintype.card α) G) (L : α → Site R3) :
+    Records L G :=
+  fun {_} [_] [_] e p => t p (Fintype.card_le_of_injective e e.injective) _
+
 variable [Fintype α] {A : Finset R3} {F : R3 → Finset (Finset α)}
 variable {M : Finset (Finset V)} {X : Finset V → R3} {c : V → Fin 4}
 

@@ -1,0 +1,271 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Repeated pairs with one contact near the origin},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.0}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 16 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Repeated pairs with one contact near the origin\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+\textbf{The idea.} At the end that stays near the origin we will already know how to order the normals. To get an order at the other end, compare two lines there at the \textbf{same signed distance} along each. Their difference is affine in that distance. If both lines fail, then in every trial range one of two scalar projections of this affine function must change sign, unless its two terms nearly cancel. Four separated ranges suffice to rule this out.
+\vspace{0.9em}
+
+{\small \textbf{The problem.} A repeated pair has two contacts on an empty sphere. If both move out through the same separated ranges of distances, \href{SLICES.pdf}{a slice argument} bounds the density of the graph of such pairs. What if only one moves out and the other stays near the origin?\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+\clearpage
+\section[1. Statement]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Statement}\label{statement}
+
+Consider a family of distinct exact nearest triples and quartets on \(n\ge1\) pairwise skew lines, with one witnessing center \(X\) chosen per set. Call these centers marks. The contacts \(q_i(X)\) are the orthogonal projections of \(X\) onto its winning lines \(i\). They lie on an empty sphere of radius \(r_X\). Write \[
+ d_X=\max_{i,j}|q_i(X)-q_j(X)|,\qquad
+ h_X=\max_{i,j}\mathrm{dist}(q_i(X),j),\qquad t_X=d_X^2/h_X,
+\] with the maxima over winners. These are the diameter, transverse width and pressure scale. We have \(0<h_X\le d_X\le t_X\le 2r_X\).
+
+\textbf{\href{Voronoi/Stations.lean}{Theorem}.} Fix \(K\ge 2\). Suppose for every two marks \[
+                    Kd_X\le d_Y\quad\Longrightarrow\quad t_X\le K t_Y .
+\] If \(P\) distinct unordered pairs occur, there are at most \[
+                      C P (1+\log(1+\log n))^k
+\] marks, with \(C,k\) depending only on \(K\).
+
+In particular the transverse width can both increase and decrease by unbounded factors. The \href{WINDOWS.pdf}{earlier result} with the same restriction on pressure also required bounded decreases of width. The \href{FALLING.pdf}{argument for decreasing width} used the width of the small mark to predict the sign of a turn. Here we can use \textbf{only the larger mark}. This gives a comparison along one shared line when the two contacts on it are close. Section~\hyperlink{vl-s-2}{2} shows how to use comparisons at only one end when the contacts at the other end are far apart.
+
+We use the \href{BREADTH.pdf\#vl-s-1}{counting rule} and \href{PATHS.pdf\#vl-s-2}{cap and band reductions}. A small factor means at most a constant times a fixed power of \(1+\log(1+\log n)\). The constants can depend on fixed thresholds in the proofs. We take all line directions in a small cap, after orientation. Likewise all contact normals, pointing toward the centers, are in a small cap. We can make both diameters at most \(10^{-8}\), and \(d_X/t_X=h_X/d_X\) as small as needed. Distinct radius bands have large constant gaps.
+
+\section[2. Passing from one end to the other]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. Passing from one end to the other}\label{passing-from-one-end-to-the-other}
+
+This section concerns a simple bipartite graph. Its vertices are lines, each in just one role. At each step each edge \(ab\) has a strict pair witness \(X\) against the other tested labels. Take a common origin, write \(u_i\) for the unit direction of a line \(i\) and \(p_i\) for its point closest to the origin. Put \[
+ A=q_a(X),\qquad B=q_b(X)=p_b+T_X u_b,\qquad m_X=(X-A)/r_X .
+\] The first role \(a\) stays near the origin. We have \(|A|,|p_b|\le s\), and \(T_X\ge 100s\) is positive. All \(T_X\) on each step belong to a common interval, the intervals increasing with gaps by factors greater than \(10^6\). We can reverse all orientations to get this sign if necessary.
+
+Choose perpendicular unit vectors \(U,N_0\) from one line and its contact normal in the caps, and a unit vector \(V\) perpendicular to both. Take either sign for \(V\) and fix it. Write \(\tau_X=V\cdot m_X\). Assume for observations \(X,Y\) on earlier and later steps at the \textbf{same first label} \(a\) that \[
+      \tau_X-\tau_Y\ge \tfrac12|m_X-m_Y|,
+      \qquad \tau_X-\tau_Y\ge 10^6 T_X/r_X .                        \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-S1}{}}S1}
+\]
+
+\textbf{Lemma.} On a block of eight steps discard at most one edge per first label. Then at each second label, the value of \(\tau\) on every remaining incident edge at step 1 is at least the value on every such edge at step 8.
+
+\textbf{Suppose two edges fail.} Call \(ab\) bad if some edge \(a'b\) at step 1 has value below that on \(ab\) at step 8. If \(ab,ac\) are both bad choose such edges \(a'b,a''c\). Put \(N=m_Z\) at step 6 on \(ab\). At each of steps 2 through 5, we have two observations above \(V\cdot N\), on \(ab,ac\), and two below it, on \(a'b,a''c\). This follows from \hyperlink{vl-e-S1}{(S1)} on the first role, including each edge with itself.
+
+\textbf{Direction of the change.} At any of the four observations \(X\) on these steps put \(Z_X=m_X-N\) and \(z_X=V\cdot Z_X\). We claim \[
+ \frac{T_X}{r_X}\le 10^{-4}|z_X|,\qquad
+          |U\cdot Z_X|\le 10^{-3}|Z_X|.                           \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-S2}{}}S2}
+\] For a high observation use \hyperlink{vl-e-S1}{(S1)} with step 6. Both normals are perpendicular to \(u_a\).
+
+For a low observation, say on \(a'b\), use its predecessor \(W\) on that edge at step 1. We have \[
+ \begin{aligned}
+  (T_X-s)/r_X
+    &\le |u_b\cdot m_X|\\
+    &\le (T_W+s)/r_W+|u_b-u_{a'}|\,|m_X-m_W|
+     \le 2\cdot 10^{-6}(\tau_W-\tau_X).
+ \end{aligned}
+\] Here the first two bounds on scalar products follow by projecting the center onto \(b\), and \(u_{a'}\) annihilates both normals. Moreover \(\tau_W<V\cdot N\). For \(N\) use step 7 on \(ab\), with observation \(Y\). We get \[
+   |u_b\cdot N|\le (T_Y+s)/r_Y+|u_b-u_a|\,|m_Y-N|
+            \le 2\cdot10^{-6}(V\cdot N-\tau_W),
+\] using step 8 on \(ab\) for the first term. Indeed step 8 lies strictly above \(\tau_W\). For \(a''c\) use steps 7 and 8 on \(ac\) in exactly the same way, keeping \(N\) from \(ab\). Replacing \(u_b\) or \(u_c\) by \(U\) now gives \hyperlink{vl-e-S2}{(S2)}.
+
+Since \(Z_X\) is perpendicular to \(m_X+N\), we also have \(|N_0\cdot Z_X|\le10^{-8}|Z_X|\). Thus the component on \(V\) has the sign of \(z_X\) and magnitude at least \(0.99 |Z_X|\).
+
+\textbf{Compare two lines.} Form the vector \[
+              D(T)=p_c-p_b+T(u_c-u_b).
+\] At an observation on \(b\) the point \(B+D(T_X)\) avoids the open ball. Consequently \[
+   m_X\cdot D(T_X)\le
+      \frac{|D(T_X)|}{r_X}\left(|B-A|+\frac{|D(T_X)|}{2}\right)
+                 \le 4\cdot10^{-4}|D(T_X)|\,|Z_X|.                 \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-S3}{}}S3}
+\] We used \(|B-A|\le T_X+2s\), \(|D(T_X)|\le 2s+10^{-8} T_X\) and \hyperlink{vl-e-S2}{(S2)}. At an observation on \(c\) we have \hyperlink{vl-e-S3}{(S3)} with \(-D\).
+
+\textbf{Choose one of the four trial steps.} We want three properties throughout its station range.
+
+\begin{itemize}
+\tightlist
+\item
+  One of \(|p_c-p_b|\) and \(T|u_c-u_b|\) is at least twice the other at each station.
+\item
+  \(N\cdot D(T)\) has a fixed weak sign.
+\item
+  \(V\cdot D(T)\) has a fixed weak sign.
+\end{itemize}
+
+Each condition fails on at most one step. The first can fail only in a range with endpoint ratio four. The other two follow from affinity. \href{Voronoi/Stations/Trials.lean}{This selection} only needs gaps by factors greater than ten.
+
+On this step \(T|u_c-u_b|\le2|D(T)|\). Since \(p_i\perp u_i\) and \(u_b,u_c\) are unit vectors, \[
+ |u_b\cdot D(T)|\le \left(s+\tfrac12 T|u_c-u_b|\right)|u_c-u_b|.
+\] Hence \(|U\cdot D(T)|\le |D(T)|/10\). Interchanging \(b,c\) if needed, suppose \(N\cdot D(T)\ge0\). Use \textbf{only the two observations on \(b\)}. At either one, \hyperlink{vl-e-S3}{(S3)} and the normal cap give \(|N_0\cdot D(T)|\le |D(T)|/10\). Thus \(|V\cdot D(T)|\ge 0.8|D(T)|\). Because \(D(T)\ne0\) by skewness, its third component has the same strict sign at both stations.
+
+Choose the high or low observation so \(z_X\) has this sign. Then \(Z_X\cdot D(T_X)\ge |Z_X|\,|D(T_X)|/2\) by \hyperlink{vl-e-S2}{(S2)} and the component bounds. Adding \(N\cdot D(T_X)\ge0\) contradicts \hyperlink{vl-e-S3}{(S3)}. This proves the lemma. The Lean proof runs from \href{Voronoi/Stations/Facing.lean}{the one-sided estimate} to \href{Voronoi/Stations/Failures.lean}{the eight steps}.
+
+\section[3. Obtaining the angular test]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Obtaining the angular test}\label{obtaining-the-angular-test}
+
+Here is the form we need. Let \(D_X^*\) be a length at least \(d_X\). Suppose \(|A|,|p_b|\le s\le \epsilon D_X^*\) for \(\epsilon\) as small as needed. Suppose the radii do not fall by more than a factor two between any earlier and later observations of \textbf{the same edge}. Fix a positive constant \(\kappa\).
+
+For observations \(X,Y\) on earlier and later steps at the same first label suppose \[
+  V\cdot(m_X-m_Y)\ge \max\{\tfrac34 |m_X-m_Y|,\ \kappa D_X^*/r_X\}.
+                                                                  \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-S4}{}}S4}
+\] Assume one of two conditions.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  This bound holds also on edges sharing their second label.
+\item
+  The stations \(T_X\) satisfy the separation hypotheses of Section~\hyperlink{vl-s-2}{2} and \(\kappa D_X^*\ge2\cdot10^6 T_X\).
+\end{enumerate}
+
+\textbf{Claim.} With sufficiently many steps, the graph has small density, also after restriction to any subset of labels.
+
+In the second case split the steps into blocks of nine. Use Section~\hyperlink{vl-s-2}{2} on the last eight steps of each block, since \hyperlink{vl-e-S4}{(S4)} gives \hyperlink{vl-e-S1}{(S1)}. The discarded edges cost constant density in total. Keep just the first step of each block. At the second label compare an observation \(X\) on \(ab\) and a later one \(Y\) on \(a'b\). Let \(W,Z\) be the observations at the second and ninth steps of the block of \(X\), on \(ab,a'b\) respectively. Then \[
+       \tau_X>\tau_W\ge\tau_Z>\tau_Y .
+\] The first advance gives the margin \(\kappa D_X^*/r_X\). Also \(|u_b\cdot m_X|\le2\cdot10^{-6}(\tau_X-\tau_W)\) by \hyperlink{vl-e-S1}{(S1)}. Applying the predecessor estimate in Section~\hyperlink{vl-s-2}{2} to \(Z,Y\) gives \(|u_b\cdot m_Y|\le2\cdot10^{-6}(\tau_Z-\tau_Y)\). Thus \(m_X-m_Y\) has tiny components on \(U,N_0\) and positive component on \(V\). This \href{Voronoi/Stations/Transfer.lean}{restores (S4)} at the second label. In the first case it already holds.
+
+Choose a fixed finite set of unit directions \(w\) that sees every vector \(Z\) in the sense that some \(w\cdot Z\ge |Z|/2\). Consider \(v=V\) and all \(v=V-w/20\). Use \href{SYNCHRONY.pdf\#vl-s-2}{simultaneous comparison} with the coordinates \(-v\cdot m_X\), extending the one for \(V\) to the right by \(\kappa D_X^*/(2r_X)\). Condition \hyperlink{vl-e-S4}{(S4)} ensures order on incident edges. At the cost of a small factor in density it suffices to handle a graph in which the inequalities hold between arbitrary earlier and later steps, keeping the margin for \(V\). Thus on the whole graph \[
+   V\cdot(m_X-m_Y)\ge
+           \max\{|m_X-m_Y|/40,\ \kappa D_X^*/(2r_X)\}.
+\]
+
+Now use \href{BREADTH.pdf\#vl-s-4}{the common direction argument}. We spell out why no comparison of radii on different edges is needed. The scalar coordinates \(V\cdot m_X\) are ordered by step. Select a core of two steps and enough annuli with large gaps around a value on the second core step. Use the corresponding normal \(N\) as axis. The annuli are selected for the scalar coordinates. They still have large gaps in \(b_X=|m_X-N|\), by the factor 40. They are far from the core compared with its span \(w\).
+
+At any selected observation \(X\) use the observation \(Y\) of \textbf{its own edge} on the first step of the core. Then \(|m_Y-N|\le40w\) and \(D_Y^*/r_Y\le 2w/\kappa\). Thus both line directions have small scalar product with \(N\), at most \((40+2/\kappa)w\). Subtracting these directions at \(X\) gives (B8), since one annihilates \(m_X\). Hence both scalar products with \(m_X\) are small compared with \(b_X\), using a sufficiently small direction cap and sufficiently large gaps. Also \(s\ll r_X b_X\). Before the core this follows from \(s\le\epsilon D_X^*\) and the margin at \(X\). After the core it follows from \(s\le\epsilon D_Y^*\) and \(r_Y\le2r_X\). Both feet are therefore small compared with \(r_X b_X\), and the \href{ANGULAR.pdf}{angular test} applies as in the linked argument.
+
+\clearpage
+\section[4. A comparison using the lines at a larger sphere]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. A comparison using the lines at a larger sphere}\label{a-comparison-using-the-lines-at-a-larger-sphere}
+
+Return to the marks. We now explain how to obtain \hyperlink{vl-e-S4}{(S4)}. Use a root \(A\) of diameter \(D=d_A\), width \(h_A\) and pressure \(t_A=D^2/h_A\). Let \(S\) be a contact of \(X\) on line \(i\), with inward unit normal \(m\). Let \(Q\) be a contact of \(A\) with normal \(m_Q\). Suppose \[
+ r_A/2\le r_X\le2r_A,\qquad
+ |Q-S|\le\gamma D,\qquad r_A|m_Q-m|\le\gamma D                       \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-S5}{}}S5}
+\] with \(\gamma\le 10^{-8}\). This includes \(A=X\), \(Q=S\). The line \(i\) need not win at \(A\).
+
+Let \(S'\) be another contact on \(i\) at a mark \(Y\), with normal \(n\), \(|S'-S|\le D/10\). Put \(r=r_X\), \(R=r_Y\) and \(\Delta=|m-n|\).
+
+\textbf{Comparison.} A sign \(\sigma=\pm1\) can be chosen from \(A,X,Q,S\) alone. If \(R\ge10^6r\) or \[
+              \min(r,R)\Delta\ge 10^9 t_A ,
+\] then \[
+     \sigma V\cdot(m-n)\ge 0.9\Delta,\qquad
+       r\Delta\ge D/100 .                                          \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-S6}{}}S6}
+\] When \(X=A\) and \(S=Q\) we also have \(r\Delta\ge t_A/100\).
+
+\textbf{Obstacles.} At every contact \(T\) of \(A\) consider the points \(P\) on its line with \(|P-T|\le\beta D\), where \(\beta=10^{-3}\). They all avoid every open ball. We have \[
+  |P-S|\le2D,\qquad
+  -10^{-5}D^2/r\le m\cdot(P-S)\le 2D^2/r .                         \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-S7}{}}S7}
+\] The upper bound follows from the ball at \(X\). For the lower bound Pythagoras at \(T\) gives the particularly useful identity \[
+    2r_A m_Q\cdot(P-Q)=|P-Q|^2-|P-T|^2\ge-\beta^2D^2 .
+\] Also \(2r_A m_Q\cdot(Q-S)\ge-|Q-S|^2\) since \(S\) avoids the open ball at \(A\). Changing normals costs at most \(2\gamma D^2/r_A\). This proves \hyperlink{vl-e-S7}{(S7)}. At some actual contact \(T_0\) we have \(|T_0-Q|\ge D/2\) and hence \(m\cdot(T_0-S)\ge D^2/(20r)\).
+
+\textbf{Three candidates.} We need a point \(P\) far enough from line \(i\). Choose two winning contacts \(T,B\) at \(A\) so \(B\) has distance \(h_A\) from the line of \(T\), and let \(F\) be the projection of \(B\) onto that line. The segment \(BF\) is nearly perpendicular to \(i\) by the direction cap. At least one of \(B,F\) therefore has distance at least \(h_A/4\) from \(i\).
+
+If we chose \(F\), move only a little way toward it. Use \(T'=T+\beta(F-T)\) instead. Since \(|F-T|\le|B-T|\le D\), this is an allowed obstacle. Moreover \(F=1000T'-999T\), so either \(T\) or \(T'\) has distance from \(i\) at least one two-thousandth of that of \(F\). Thus we have an obstacle at distance at least \(h_A/8000\) from \(i\). The case of \(B\) needs just \(B\).
+
+Compare that obstacle with \(T_0\) and take the one farther from \(i\). With \(\Pi\) the orthogonal projection perpendicular to \(i\), put \(M=|\Pi(P-S)|\). Then \[
+ h_A/8000\le M\le 2D,\qquad |\Pi(T_0-S)|\le M .
+\] If \(S=Q\) and \(X=A\), then \(M\le2h_A\). Indeed every contact is within \(h_A\) of \(i\), and \(F\) is within \(h_A\) of \(B\). Here are the Lean proofs of \href{Voronoi/Stations/Probe.lean}{the choice} and \href{Voronoi/Stations/Link.lean}{the obstacle estimates}.
+
+If \(R\ge10^6r\), then \(n\cdot(P-S)\le 3D^2/R\) for every \(P\), since \(n\cdot(S'-S)=0\). Subtract at the far contact to get \(M\Delta\ge D^2/(25r)\). In the large-turn case we have the stronger bound \(M\Delta\ge10^5D^2/\min(r,R)\) by the lower bound on \(M\). This gives the two magnitude estimates.
+
+For the chosen point \(P\) write \(W=\Pi(P-S)/M\) and \(Z=(m-n)/\Delta\). They are unit vectors perpendicular to \(i\). By \hyperlink{vl-e-S7}{(S7)} and the upper bound for \(n\) we have \[
+    W\cdot Z\ge-\frac{10^{-5}D^2/r+3D^2/R}{M\Delta}\ge-1/10 .
+\] Also \(|W\cdot m|\le50\Delta\) and \(|Z\cdot m|=\Delta/2\). In our caps both vectors are thus within \(1/100\) of one of \(\pm V\). The last display rules out opposite choices. Choose the sign according to \(W\), which is fixed before seeing \(Y\). This proves \href{Voronoi/Stations/Comparison.lean}{(S6)}. The crucial point is to translate by a \textbf{small} fraction of \(D\). This costs only the square of that fraction in the lower bound of \hyperlink{vl-e-S7}{(S7)}.
+
+\section[5. Leaving gaps and assigning roots]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-5}{}}5. Leaving gaps and assigning roots}\label{leaving-gaps-and-assigning-roots}
+
+Set \(L\) to a positive integer of order \(1+\log n\) with \(2^L\) larger than the number of marks. Color the dyadic exponents of \(d\) modulo an integer of order \(1+\log L\) so that distinct bands have gaps by factors greater than \(FL\), where \(F>K\) is a sufficiently large constant. Work in a single color. Call the diameter bands rows. No subdivision by pressure is needed.
+
+We use \href{FALLING.pdf\#vl-s-2}{the interval grouping}. Let \(D_X^0\) be the lower endpoint of the row of \(X\). Associate to \(X\) the interval \[
+                         [D_X^0/\rho,t_X)
+\] for sufficiently small fixed \(\rho\), nonempty by thinness. Remove as one group all intervals starting before the smallest remaining right endpoint. Repeat. Each group consists of whole rows. Keep every third group, working separately with the three choices. Each group \(G\) has \[
+           l_G=\min_{X\in G}d_X,\qquad
+           D_G=\max_{X\in G}d_X\le 2\rho\min_{X\in G}t_X .
+\] Moreover if \(X,Y\) lie in strictly increasing retained groups, then \(BLt_X\le d_Y\) for any large constant \(B\) chosen before \(F\). Indeed every mark in the first skipped group is in a later row than \(X\), so its pressure is at least \(t_X/K\) by hypothesis. All diameters in the second skipped group are then at least \(\rho t_X/K\). The gap to the next row suffices if \(F\rho>BK\). This is the \textbf{only} use of the pressure hypothesis. \href{Voronoi/Paths/Levels.lean}{Interval ranks} · \href{Voronoi/Falling/Intervals.lean}{Gap after two skipped groups}
+
+Use the \href{FALLING.pdf\#vl-s-2}{same paths} in ordinary distances. In decreasing order of diameter, grow a ball about an unprocessed root \(A\) using marks in strictly earlier groups of the same radius band. Keep the ball just before its first failure to double, discard the next layer and repeat. Keep at least half the marks. All that was used in (F2) and (F3) was the gap \(BLt_X\le d_Y\) across groups. Thus we have \hyperlink{vl-e-S5}{(S5)} for each contact of each kept mark with its assigned root. Also, if \(X,Y\) have roots \(A,A'\) in strictly increasing groups and the radius bands agree, on any shared line \[
+  |q_X-q_Y|\ge J D \quad\text{or}\quad
+            r_X |n_X-n_Y|\ge J t_A                                  \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-S8}{}}S8}
+\] for any sufficiently large fixed \(J\) chosen before \(B\). Here \(D=d_A\), and \(q,n\) refer to that line. \href{Voronoi/Falling/Ordinary.lean}{Path estimates} · \href{Voronoi/Stations/Kept.lean}{Contacts near a root}
+
+Count \href{Voronoi/Stations/Pieces.lean}{roots and borrowers} separately. If the assigned root \(A\) is in group \(G\) use the following reported sizes and lengths in Section~\hyperlink{vl-s-3}{3}. \[
+ \begin{array}{c|cc}
+     &w_X&D_X^*\\ \hline
+   X=A    &D_G&t_A\\
+   X\ne A &l_G&D
+ \end{array}
+\] In both cases \(d_X\le w_X\le D_X^*\le t_A\), and \(d_X/D_X^*\) can be taken as small as needed. For borrowers we even have \(d_X\ll w_X\). This last inequality follows from the gap because the original group of \(X\) precedes \(G\).
+
+\section[6. The graph tests]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-6}{}}6. The graph tests}\label{the-graph-tests}
+
+Use \href{BREADTH.pdf\#vl-s-5}{the spatial order and block argument} with \(w_X\). In the outer test there are as many steps as needed in increasing ranges of \(w\) with arbitrarily large constant gaps. After handling moving pairs as in that argument, each observation has a tested contact of norm at most \(s\), the pinned contact, and both line offsets are at most \(s\). We can fix the role \(a\) of the pin on a long sublist by the word rule. Here \(s\ll w_X\) for every observation. The groups of the roots are strictly increasing.
+
+Inside one terminal spatial group all reported sizes come from the same assigned group. For roots use \href{TRAVEL.pdf\#vl-s-4}{the normal order} with the common threshold \(\min_{X\in G}t_X\) as in \href{WINDOWS.pdf\#vl-s-4}{the proof with two lengths}. For borrowers use a bounded number of boxes by position and then order by radius band. As in \href{FALLING.pdf\#vl-s-3}{the width argument}, all contacts are within \(s\) of a common origin, where \(s\ll l_G\). The inner graph test is in increasing ranges of radii with large gaps.
+
+\clearpage
+\textbf{One close role.} Call a tested role close if all its contacts are within \(s'\) of the origin with \(s'\ll d_A\) for every observation. In the inner test both roles are close. In the outer test we will reserve the first step of each block to make sure that the pinned role is close. By the word rule fix the sign of \hyperlink{vl-e-S6}{(S6)} at each close role, choosing the same role signs across the whole graph. For a close role use the normal \(m_X\) at this role. For any two observations \(X,Y\) ordered by step and sharing the label in that role, we claim, with its sign \(\sigma\), \[
+ r_X\le2r_Y,\qquad
+  \sigma V\cdot(m_X-m_Y)\ge
+       \max\{0.85|m_X-m_Y|,\ D_X^*/(150r_X)\}.                     \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-S9}{}}S9}
+\]
+
+For a radius band increase these are \hyperlink{vl-e-S6}{(S6)}. In the outer test we must exclude a decrease. If it occurred, \hyperlink{vl-e-S6}{(S6)} in reverse would give \(r_Y|m_Y-m_X|\ge d_{A'}/100\) for the later root \(A'\). By the group gap this exceeds \(10^9 t_A\), so \hyperlink{vl-e-S6}{(S6)} applies forwards too with the opposite conclusion.
+
+If the radius band is unchanged, \hyperlink{vl-e-S8}{(S8)} applies. The two contacts are too close for its first alternative. Thus \(r_X|m_X-m_Y|\ge J t_A\). Since \(r_X\le 2r_Y\), the large-turn case of \hyperlink{vl-e-S6}{(S6)} applies directly. This proves \href{Voronoi/Stations/Band.lean}{(S9)}.
+
+\textbf{Two close roles.} If both are close we obtain \hyperlink{vl-e-S4}{(S4)} at both roles for the normals at \(a\). Indeed changing roles at \(X,Y\) costs at most \(2s'/r_X+2s'/r_Y\le6s'/r_X\), arbitrarily small compared with the lower bound in \hyperlink{vl-e-S9}{(S9)}. The signs necessarily agree by applying both estimates to repetitions of the same edge. We can therefore use Section~\hyperlink{vl-s-3}{3} with the sign included in \(V\), for instance with \(\kappa=1/200\). This handles the \href{Voronoi/Stations/Rows.lean}{inner test}.
+
+\textbf{One far role.} In the outer test divide the steps into a sufficiently large constant number of consecutive blocks, each long enough for the case of two close roles. \href{Voronoi/Stations/Blocks.lean}{Reserve the first step} of each block. Take any observation on the reserved step and set \(s'\) equal to the pressure of its root. We have \(s\ll s'\) since \(w_X\le t_A\). On the remaining steps of that block \(s'\ll d_A\), by the gap between groups. The same gap makes \(s'\) much larger than \textbf{all} the root diameters in earlier blocks.
+
+\begin{itemize}
+\tightlist
+\item
+  For edges having a block in which all remaining second contacts have norm at most \(s'\), split by one such block and use the case of two close roles.
+\item
+  Every remaining edge has a second contact of norm above \(s'\) on some unreserved step of each block. Split by the word of these choices and signed stations. Keep enough blocks with a common sign, reversing all line orientations if needed. The second stations then lie between \(s'/2\) and \(2d_X\), since the offset and first contact have norm at most \(s\). Their ranges have the gaps of Section~\hyperlink{vl-s-2}{2} by the gap between root groups. The upper bound and \(d_X\ll D_X^*\) give \(\kappa D_X^*\ge2\cdot10^6 T_X\). Apply \hyperlink{vl-e-S9}{(S9)} at the pinned label, then the second case of Section~\hyperlink{vl-s-3}{3}.
+\end{itemize}
+
+Thus \href{Voronoi/Stations/Orders.lean}{both graph tests} give small density. \href{RIBBONS.pdf\#vl-s-2}{Concatenation} gives the count. Restoring the discarded half, the colors and the caps costs only a small factor. This \href{Voronoi/Stations/Intervals.lean}{proves the theorem}.
+
+\textbf{Remaining question.} A large decrease in pressure can defeat the grouping argument of Section~\hyperlink{vl-s-5}{5}. Sections~\hyperlink{vl-s-2}{2} through 4 make no assumption on how the width or the pressure varies with diameter.
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

@@ -96,14 +96,25 @@ theorem proj_close (h : Pair f b c L U δ α t) (hr : L ≤ ρ) (hx : |x| ≤ 10
   rw [Flow.field,Site.residual,Site.residual,inner_add_left,inner_sub_left,inner_sub_left,abs_le]
   constructor <;> linarith only [a.1,a.2,z.1,z.2,hb,hc]
 
-theorem velocity (flow : Flow.Solves b c p) {s : ℝ}
-    (h : Pair f b c L U δ α (time f p s)) (hr : L ≤ H f p s)
-    (ht : time f p s ≤ 2*θ) (hx : |width f p s| ≤ 100*α*time f p s) :
+theorem Alternating.corridor {r : ℝ} (h : Alternating f a b c d L U δ α t r) :
+    Corridor f a b c d L U δ α α t r := by
+  refine ⟨h.bc,h.height,?_,?_,h.boundary,h.ba.up,h.ca.up,h.bc.up,h.db.up,h.dc.up,
+    h.acute_low,h.acute_high,fun {_ _} hr hx {_} unit _ => proj_close h.bc hr hx unit⟩
+  · obtain ⟨u,hu,rest⟩ := h.left
+    exact ⟨u,h.bc.width hu,rest⟩
+  · obtain ⟨s,hs,v,hv,rest⟩ := h.right
+    exact ⟨s,hs,v,h.bc.width hv,rest⟩
+
+variable {β : ℝ}
+theorem velocity {r : ℝ} (flow : Flow.Solves b c p) {s : ℝ}
+    (g : Corridor f a b c d L U δ α β (time f p s) r) (hr : L ≤ H f p s)
+    (ht : time f p s ≤ 2*θ) (hx : |width f p s| ≤ 100*β*time f p s) :
     DifferentiableAt ℝ (time f p) s ∧ DifferentiableAt ℝ (H f p) s ∧
     |deriv (time f p) s| ≤ 3200*α*θ ∧ L ≤ deriv (H f p) s := by
+  let h := g.bc
   have pr := h.low.trans_le hr
-  have hp := proj_close h hr hx f.normN
-  have tp := proj_close h hr hx f.normT
+  have hp := g.projection hr hx f.normN f.eN
+  have tp := g.projection hr hx f.normT f.eT
   rw [← point pr] at hp tp
   change |inner ℝ (Flow.field b c (p s)) f.N - 2*H f p s| ≤ _ at hp
   change |inner ℝ (Flow.field b c (p s)) f.T - 2*T f p s| ≤ _ at tp
@@ -133,19 +144,19 @@ variable {R : ℝ → ℝ}
 /-- The domain of the integral curve really is a strip in the sense
 of the scalar passage lemma. Middle ties prevent a width exit. -/
 theorem strip (flow : Flow.Solves b c p) (tie : b.score (p 0) = c.score (p 0))
-    (start : 0 ∈ domain f p L U θ α) (init : time f p 0 = θ)
-    (test : ∀ t ∈ Icc (θ/2) (2*θ), Alternating f a b c d L U δ α t (R t))
+    (start : 0 ∈ domain f p L U θ β) (init : time f p 0 = θ)
+    (test : ∀ t ∈ Icc (θ/2) (2*θ), Corridor f a b c d L U δ α β t (R t))
     (pt : 0 < θ) :
-    Passage.Strip (domain f p L U θ α) (time f p) (H f p) (θ/2) L U (3200*α*θ) L := by
+    Passage.Strip (domain f p L U θ β) (time f p) (H f p) (θ/2) L U (3200*α*θ) L := by
   have g := (test θ ⟨by linarith, by linarith⟩).bc.toScales
   have cp : Continuous p := continuous_iff_continuousAt.mpr fun s => (flow s).continuousAt
-  have r {s : ℝ} (hs : s ∈ closure (domain f p L U θ α)) :=
+  have r {s : ℝ} (hs : s ∈ closure (domain f p L U θ β)) :=
     domain_closure cp hs g.low
-  have rat {s : ℝ} (hs : s ∈ closure (domain f p L U θ α)) :
+  have rat {s : ℝ} (hs : s ∈ closure (domain f p L U θ β)) :
       time f p s ∈ Icc (θ/2) (2*θ) := by
     obtain ⟨l,u⟩ := abs_le.mp (r hs).2.1
     exact ⟨by linarith,by linarith⟩
-  refine ⟨domain_open f L U θ α cp,start,start.1,?_,?_,?_,?_,?_,g.low,?_⟩
+  refine ⟨domain_open f L U θ β cp,start,start.1,?_,?_,?_,?_,?_,g.low,?_⟩
   · intro s hs
     rw [init]
     exact ⟨(r hs).2.1,(r hs).1⟩
@@ -163,7 +174,7 @@ theorem strip (flow : Flow.Solves b c p) (tie : b.score (p 0) = c.score (p 0))
     fun_prop
   · intro s hs
     have hc := subset_closure hs
-    exact velocity flow (test _ (rat hc)).bc (r hc).1.1 (rat hc).2 (r hc).2.2
+    exact velocity flow (test _ (rat hc)) (r hc).1.1 (rat hc).2 (r hc).2.2
   · linarith only [mul_le_mul_of_nonneg_right g.budget pt.le,mul_pos pt g.low,
       mul_pos (mul_pos g.ap pt) g.low]
 
@@ -188,8 +199,8 @@ theorem nonparallel (h : Pair f b c L U δ α t) :
 
 /-- At comparable heights, alternating angular edges are impossible.
 Continuity is needed only for the first height function. -/
-theorem no_alternation (pt : 0 < θ)
-    (test : ∀ t ∈ Icc (θ/2) (2*θ), Alternating f a b c d L U δ α t (R t))
+theorem Corridor.impossible (pt : 0 < θ)
+    (test : ∀ t ∈ Icc (θ/2) (2*θ), Corridor f a b c d L U δ α β t (R t))
     (continuous : ContinuousOn R (Icc (θ/2) (2*θ))) : False := by
   have h := test θ ⟨by linarith, by linarith⟩
   obtain ⟨r,hr,v,hv,eq,lo,hi⟩ := h.second
@@ -201,15 +212,15 @@ theorem no_alternation (pt : 0 < θ)
   have hh : H f p 0 = r := by simp [H,hp,real_inner_smul_left]
   have hw : width f p 0 = v := by
     simp [width,B,hh,hp,real_inner_smul_left,mul_div_cancel_left₀ _ pr.ne']
-  have start : 0 ∈ domain f p L U θ α := by
+  have start : 0 ∈ domain f p L U θ β := by
     rw [domain_iff h.bc.low,ht,hh,hw,sub_self,abs_zero]
     exact ⟨hr,half_pos pt,hv⟩
   have tie : b.score (p 0) = c.score (p 0) := by rw [hp]; exact eq
   have st := strip flow tie start ht test pt
   have cp : Continuous p := continuous_iff_continuousAt.mpr fun s => (flow s).continuousAt
-  have rng {s : ℝ} (hs : s ∈ closure (domain f p L U θ α)) :=
+  have rng {s : ℝ} (hs : s ∈ closure (domain f p L U θ β)) :=
     domain_closure cp hs h.bc.low
-  have tmem {s : ℝ} (hs : s ∈ closure (domain f p L U θ α)) :
+  have tmem {s : ℝ} (hs : s ∈ closure (domain f p L U θ β)) :
       time f p s ∈ Icc (θ/2) (2*θ) := by
     obtain ⟨low,high⟩ := abs_le.mp (rng hs).2.1
     exact ⟨by linarith,by linarith⟩
@@ -235,5 +246,12 @@ theorem no_alternation (pt : 0 < θ)
   · intro s hs bc db
     rw [point (h.bc.low.trans_le (rng hs).1.1)] at bc db ⊢
     exact (test _ (tmem hs)).acute_high (rng hs).1.1 (rng hs).2.2 bc db
+
+/-- At comparable heights, alternating angular edges are impossible.
+Continuity is needed only for the first height function. -/
+theorem no_alternation (pt : 0 < θ)
+    (test : ∀ t ∈ Icc (θ/2) (2*θ), Alternating f a b c d L U δ α t (R t))
+    (continuous : ContinuousOn R (Icc (θ/2) (2*θ))) : False :=
+  Corridor.impossible pt (fun t ht => (test t ht).corridor) continuous
 
 end Voronoi.Exponent.Angular

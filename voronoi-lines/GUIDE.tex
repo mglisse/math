@@ -72,7 +72,7 @@ Why pairs suffice to count the\\ Voronoi diagram of lines\par}
 
 Place $n$ straight lines in space. At a point $X$, list \emph{all} lines nearest to it. Color space by this list, giving each different list a different color. A feature is a connected component of a single color. In general position these are the usual cells, faces, edges and vertices.
 
-\takeaway{For every $\epsilon>0$ the number of features is at most $C_\epsilon n^{2+\epsilon}$. The exponent is two by the known quadratic lower bound. The upper bound holds even if some lines meet, some are parallel, or arbitrarily many tie.}
+\takeaway{For every $\epsilon>0$ the number of features is at most $C_\epsilon n^{2+\epsilon}$. The exponent is two. A separate construction in \texttt{CUBICS.pdf} gives $\Omega(n^2\alpha(n))$, with $\alpha$ the inverse Ackermann function. The upper bound holds even if some lines meet, some are parallel, or arbitrarily many tie.}
 
 \key{Why is the problem hard?}
 On a generic edge three lines tie. Even if every triple contributed only one edge there would still be $\binom{n}{3}$ possibilities. And a fixed pair of lines can share nearest-line ties with many different third lines in very different places. An estimate based on allowing each pair its worst behavior leaves the same problem.

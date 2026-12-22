@@ -52,14 +52,14 @@ theorem Bad.test (h : Bad L x) (b : ℕ) (A : Finset R3) :
     rw [shift_color (p.2 _ (mem_insert_of_mem hj)),fourth_else ne,drive_zero]
   · rw [shift_color (p.2 _ (mem_insert_self _ _)),fourth_self]
 
-theorem bad_bin (c : Allowance (Fintype.card α) d G) (p : 0 < b) (l : b ≤ Fintype.card α)
+theorem bad_bin (c : Allowance L d G) (p : 0 < b) (l : b ≤ Fintype.card α)
     (h : ∀ x ∈ A, Bad L x) (s : ∀ x ∈ A, b ≤ mult L x ∧ mult L x < 2*b) :
     ∑ x ∈ A, mult L x ≤ d * (G * (Fintype.card α)^2) := by
   have trials : Trials A (winners L) 1 (found (b:=b) L A) :=
     ⟨p,le_rfl,s,fun x m => (h x m).test _ _⟩
   have pay (f : α → Color b) : (hits A (found L A) f).card ≤
       G * (kept Finset.univ f).card^2 :=
-    GenericCost.quartets c.generic (L:=L) (w:=shift f) (card_le_univ _) (hits_sub A _ f)
+    NearCost.quartets c.generic (w:=shift f) (hits_sub A _ f)
       (fun _ m => (mem_hits.mp m).2)
   have size := trials.quartets (V:=Finset.univ) (by rwa [card_univ]) pay
   rw [card_univ] at size
@@ -68,14 +68,14 @@ theorem bad_bin (c : Allowance (Fintype.card α) d G) (p : 0 < b) (l : b ≤ Fin
     (644 * factor)*G*(Fintype.card α)^2)).trans
       ((Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (c.sample (by decide)))).trans_eq (by ring))
 
-theorem bad_weight (c : Allowance (Fintype.card α) d G) (h : ∀ x ∈ A, Bad L x) :
+theorem bad_weight (c : Allowance L d G) (h : ∀ x ∈ A, Bad L x) :
     ∑ x ∈ A, mult L x ≤ d * transferCost (Fintype.card α) G := by
   have range (x) (m : x ∈ A) : 0 < mult L x ∧ mult L x ≤ Fintype.card α :=
     ⟨lt_of_lt_of_le (by decide) (h x m).1.three,mult_bound _ _⟩
   exact (bins (le_refl (Nat.log 2 (Fintype.card α) + 1)) range (mass:=mult L) (fun _ p l _ sub =>
     bad_bin c p l (fun x m => h x (sub m)))).trans_eq (by unfold transferCost; ring)
 
-theorem bad_list (L : α → Site R3) (c : Allowance (Fintype.card α) d G) :
+theorem bad_list (L : α → Site R3) (c : Allowance L d G) :
     ∃ A : Finset R3, (A : Set R3) = {x | Bad L x} ∧
       ∑ x ∈ A, mult L x ≤ d * transferCost (Fintype.card α) G :=
   list_by_mass (fun _ h => lt_of_lt_of_le (by decide) (show Bad L _ from h).1.three)

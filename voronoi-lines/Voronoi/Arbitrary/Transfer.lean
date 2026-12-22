@@ -26,7 +26,7 @@ theorem transfer : ∃ K : ℕ, 0 < K ∧
   obtain ⟨ι,f,p,u,B,dist,size⟩ := collapse L
   haveI : Nonempty ι := Fintype.card_pos_iff.mp p
   have g : GenericCost (Fintype.card ι) G := fun n m => generic n (m.trans u)
-  have z := size.trans (reduce (use one g) dist)
+  have z := size.trans (reduce (use one (g.near B)) dist)
   refine ⟨finite_features L,?_⟩
   rw [card_features]
   exact z.trans (Nat.mul_le_mul_left _ (Nat.mul_le_mul (Nat.succ_le_succ (Nat.log_mono_right u))

@@ -16,7 +16,7 @@ variable {i j k l : α} {x y z p v : R3} {t r s : ℝ} {a b d m n G : ℕ}
 namespace Cell
 
 variable [Fintype α] [Nonempty α] {C : Cell L} {A : Finset (Cell L)}
-variable (c : Allowance (Fintype.card α) d G) (lines : Distinct L)
+variable (c : Allowance L d G) (lines : Distinct L)
 
 include c lines in
 theorem approaching (f : ∀ C ∈ A, x ∈ closure C.part) : A.card ≤ d^9*mult L x := by
@@ -63,7 +63,7 @@ def LocalCost (L : α → Site R3) (d : ℕ) :=
   ∀ x, Listed L x → ∀ A : Finset (Cell L), (∀ C ∈ A, C.Charged x) →
     A.card ≤ d^10 * weight L x
 
-theorem local_bound (L : α → Site R3) (c : Allowance (Fintype.card α) d G)
+theorem local_bound (L : α → Site R3) (c : Allowance L d G)
     (lines : Distinct L) : LocalCost L d := by
   intro x q A f
   obtain ⟨t,Z,link⟩ := links c lines x

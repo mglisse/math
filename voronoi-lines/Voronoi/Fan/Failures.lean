@@ -75,7 +75,7 @@ theorem rate (u : Eligible L x j) :
 
 variable {A : Finset R3} {E : Finset (R3 × α)}
 
-theorem for_order (pos : 1 ≤ Fintype.card α) (c : GenericCost (Fintype.card α) G)
+theorem for_order (pos : 1 ≤ Fintype.card α) (c : NearCost L G)
     (sub : ∀ a ∈ E, a.1 ∈ A) (ρ : Rank α) :
     (E.filter (fun a => Wins L a ρ)).card ≤ 7 * (G * (Fintype.card α)^2 * 4) := by
   have z : (Finset.univ : Finset (Fin 7)).card = 7 := by simp
@@ -88,7 +88,7 @@ theorem for_order (pos : 1 ≤ Fintype.card α) (c : GenericCost (Fintype.card �
   exact success_count (ρ:=ρ) (L:=L) (w:=drive u) pos c ρ.injective
     (fun a m => sub a (mem_filter.mp (mem_filter.mp m).1).1) (fun _ m => (mem_filter.mp m).2)
 
-theorem eligible_count (pos : 1 ≤ Fintype.card α) (c : GenericCost (Fintype.card α) G)
+theorem eligible_count (pos : 1 ≤ Fintype.card α) (c : NearCost L G)
     (sub : ∀ a ∈ E, a.1 ∈ A) (h : ∀ a ∈ E, Eligible L a.1 a.2) :
     E.card ≤ 896 * (G * (Fintype.card α)^2) := by
   let R := orders α
@@ -103,8 +103,8 @@ theorem eligible_count (pos : 1 ≤ Fintype.card α) (c : GenericCost (Fintype.c
 
 def endpoints (L : α → Site R3) (x : R3) := Finset.univ.filter (Eligible L x)
 
-theorem all_endpoints (pos : 1 ≤ Fintype.card α) (c : GenericCost (Fintype.card α) G)
-    (L : α → Site R3) (A : Finset R3) :
+theorem all_endpoints (pos : 1 ≤ Fintype.card α) (c : NearCost L G)
+    (A : Finset R3) :
     ∑ x ∈ A, (endpoints L x).card ≤ 896 * (G * (Fintype.card α)^2) := by
   let P (a : R3 × α) := Eligible L a.1 a.2
   let E := (A ×ˢ Finset.univ).filter P

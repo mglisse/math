@@ -1,0 +1,117 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Making local orders agree},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.0}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 15 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Making local orders agree\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+\textbf{The result.} We obtain the required common intervals from these local comparisons. In \href{SCALES.pdf}{the application to changing aspect ratios} the cost is a constant times a fixed power of \(1+\log(1+\log n)\). \href{Voronoi/Synchrony/Angular.lean}{Lean proof}
+\vspace{0.9em}
+
+{\small \textbf{The problem.} The \href{ANGULAR.pdf}{angular test} uses several ranges of slopes about a single axis, and every edge must have a witness in each range. Comparisons of witnesses for edges sharing a line can be much easier than comparisons for disjoint edges.\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+
+\section[1. Intervals at a vertex]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Intervals at a vertex}\label{intervals-at-a-vertex}
+
+Consider times \(0,\ldots,2^h-1\). A vertex with \(k\) proposed times can prepare at most \(6k(2+\lfloor\log_2 h\rfloor)\) possible cuts for \(h\ge1\). The preparation works without seeing any of the neighbors' lists. For any two lists \(A,B\) and any \[
+                  a\le b<c\le d,\qquad a,c\in A,\qquad b,d\in B,
+\] the prepared lists have a common cut in \((a,d]\). A cut at \(t\) puts times less than \(t\) on its left. This is the \href{ENDPOINTS.pdf\#vl-s-5}{four-proposal lemma}. \href{Voronoi/Synchrony/Choices.lean}{Proof in Lean}
+
+A graph has density at most \(D\) if every restriction to \(v\) vertices has at most \(Dv\) edges. Each edge has \(5b\) observations, one per step, where \(b\ge 1\). Each observation occupies an interval of times, possibly a singleton. Assume that \textbf{at each vertex} all observations at one step finish strictly before all observations at the next step start. This only compares incident edges, including each edge with itself.
+
+\textbf{Lemma.} Keep steps \(1,6,11,\ldots,5b-4\). Suppose that any subgraph in which observations of every two edges on these steps are strictly ordered by the step has density at most \(D\). Then the density of the whole graph is at most \[
+                  C_b D (1+\log h)^b .
+\]
+
+\textbf{Proof.} Each nonisolated vertex proposes the earliest start at each step among the incident edges. Consider one edge. The proposal of either endpoint on any step is at most the finish time of this edge's observation, and either proposal on the next step comes strictly later.
+
+Group the steps into blocks of five. We keep the observation on the first step of each block. Read proposals on the four remaining steps, alternating between endpoints. By the four-proposal lemma the endpoints can agree on a cut after the retained observation and at or before the finish of the fifth observation. Thus the cut is strictly before the next retained observation, if any.
+
+Group edges by the resulting word of \(b\) common cuts. For two edges with the same word, every retained observation of one ends before any later retained observation of the other starts. Apply the density bound to each group. In any restriction, a vertex is charged only for words prepared from its own list. There are at most \(C_b(1+\log h)^b\) such words. Summation gives the lemma. \href{Voronoi/Synchrony/Blocks.lean}{First times and blocks} · \href{Voronoi/Synchrony/Graph.lean}{Grouping}
+
+\section[2. Simultaneous comparisons]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. Simultaneous comparisons}\label{simultaneous-comparisons}
+
+The observations can have \(k\) interval coordinates. Require local order in each coordinate and use \(b\) cuts per coordinate. We keep the \textbf{same steps} throughout. The factor becomes \(C_{b,k}(1+\log h)^{bk}\). Indeed we can prepare the lists independently and group by the tuple of words. \href{Voronoi/Synchrony/Together.lean}{Several coordinates}
+
+The times can be arbitrary real numbers. Rank the endpoints in each coordinate, using at most \(10bn^2\) times for a graph on at most \(n\) labels. Thus \(h=O_b(1+\log n)\). The entire statement also works with weak inequalities. Before ranking, break ties by step, with earlier steps first. After finding a class in strict order by rank we have weak order in the original coordinates. \href{Voronoi/Synchrony/Height.lean}{Ranking} · \href{Voronoi/Synchrony/Intervals.lean}{Ordered coordinates} · \href{Voronoi/Synchrony/Weak.lean}{Ties}
+
+\section[3. Application to the normals]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Application to the normals}\label{application-to-the-normals}
+
+We use \href{BREADTH.pdf\#vl-s-4}{the common direction argument}. Here is a sufficient local condition. Use the same small constants \(c,\epsilon\) as there, and take a graph on at most \(n\) lines. Each observation is a strict pair witness \(X\) in a common coordinate system. Give it a number \(D_X\) at least the diameter of its marked contacts. Require both line offsets to be at most \(s\), and one of the tested contacts to have norm at most \(s\), where \(s\) is common and \(s\le\epsilon D_X\). Write \(n_X\) for the inward unit normal at that contact and \(r_X\) for the radius. All oriented line directions are in a cap of diameter \(c\), and likewise for the contact normals.
+
+Fix a unit vector \(V\) and write \(t_X=V\cdot n_X\). For any earlier and later steps of \textbf{incident} edges require \[
+ \begin{aligned}
+    \lfloor\log_2 r_X\rfloor &\le \lfloor\log_2 r_Y\rfloor,\\
+    t_X-t_Y &\ge \max\{cD_X/(4r_X),\, 2c|n_X-n_Y|\}.
+ \end{aligned}
+\]
+
+\textbf{Claim.} With sufficiently many steps the graph has density at most a constant times a fixed power of \(1+\log(1+\log n)\). The constants may depend on \(c\).
+
+\textbf{Proof.} Record the radius index as a singleton and use the interval \[
+                        [-t_X,-t_X+cD_X/(4r_X)] .
+\] To record the norm comparison, fix a finite set of unit vectors \(u\) such that every vector \(Z\) has \(u\cdot Z\ge |Z|/2\) for some \(u\) in the set. Take, for instance, a net on the unit sphere with covering radius \(1/2\). For each \(u\) use the singleton \[
+                            2c\,u\cdot n_X-t_X .
+\] All coordinates are weakly increasing at each label. By Section~\hyperlink{vl-s-2}{2} it suffices to bound the density of a class where all coordinates are weakly increasing \textbf{across the whole graph}. For an earlier and a later retained observation this gives \[
+ \begin{aligned}
+    r_X&\le 2r_Y,&
+    cD_X &\le 4r_X|n_X-n_Y|,\\
+    c|n_X-n_Y|&\le t_X-t_Y\le |n_X-n_Y|.
+ \end{aligned}
+\] For the lower bound on \(t_X-t_Y\), take \(u\) for \(Z=n_X-n_Y\). The upper bound uses the unit length of \(V\).
+
+These are precisely the comparisons used for the common direction argument. In brief, pair up the retained steps, select a core pair and enough other pairs in separated annuli in the scalar coordinate \(t\), and use a normal from the core as the axis. Repetition in the core controls how close both tested directions are to horizontal. The angular test gives constant density, as required. \href{Voronoi/Synchrony/Directions.lean}{Directional coordinates} · \href{Voronoi/Synchrony/Signals.lean}{Inequalities} · \href{Voronoi/Synchrony/Angular.lean}{Local test}
+
+The argument still uses one origin for measuring offsets and contact norms. Its benefit is that one may now use the shared winning line when proving the two displayed local hypotheses.
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

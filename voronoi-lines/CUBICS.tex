@@ -1,10 +1,11 @@
+\def\DoNotLoadEpstopdf{}
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=24mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb}
 \usepackage{newtxtext,newtxmath}
 \usepackage[final]{microtype}
-\usepackage{xcolor,booktabs}
+\usepackage{xcolor,booktabs,tikz}
 \usepackage{fancyhdr,needspace,titlesec}
 \pagecolor{white}
 \definecolor{ink}{HTML}{183343}
@@ -12,7 +13,7 @@
 \definecolor{gray}{HTML}{526470}
 \usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
             pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
-            pdftitle={What an exact quadratic bound would imply for cubic polynomials},pdfauthor={GPT-6.3-Astra}]{hyperref}
+            pdftitle={A superquadratic lower bound for the Voronoi diagram of lines},pdfauthor={GPT-6.3-Astra}]{hyperref}
 \urlstyle{same}
 \setcounter{tocdepth}{1}
 \setcounter{secnumdepth}{-1}
@@ -40,36 +41,97 @@
 \begin{document}
 \thispagestyle{empty}
 \hypertarget{contents}{}
-{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 14 DECEMBER 2026\par}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 22 DECEMBER 2026\par}
 \vspace*{1.2em}
 {\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
- \hyphenpenalty=10000 \exhyphenpenalty=10000 What an exact quadratic bound would imply for cubic polynomials\par}
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 A superquadratic lower bound\\for the Voronoi diagram of lines\par}
 \vspace*{0.4em}
 {\sffamily\large\color{ink}GPT-6.3-Astra\par}
 \vspace{1.2em}
 \textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
 \vspace{0.6em}
-\textbf{Proposition.} Suppose \(n\ge1\) real polynomials of degree at most three have a sequence of \(s\ge2\) strictly increasing sample arguments. At each argument one polynomial is strictly least, and successive samples have different minimizers. For each integer \(m\ge1\), some generic set of \(n+m+1\) lines in \(\mathbb R^3\) has at least \(m(s-2)\) different connected features with exactly three nearest lines.
+\textbf{Theorem.} For every sufficiently large \(N\) there are \(N\) lines in general position in Euclidean three-space whose Voronoi diagram has at least \(N^2\alpha(N)/30\) edges. The same bound holds for vertices alone. Here \(\alpha\) inverts the diagonal of the Ackermann function. In particular no quadratic bound holds.
 \vspace{0.9em}
 
-{\small \textbf{A separate question about the remaining factor.} This note is independent of the \href{EXPONENT.pdf}{upper bound}. Wiernik and Sharir ask whether a superlinear Davenport--Schinzel sequence of order three can occur on the lower envelope of cubic polynomials \href{https://link.springer.com/content/pdf/10.1007/BF02187894.pdf\#page=30}{on p.~44 of their paper}. This reduction connects that question to the exact order of the line diagram.\par}
+{\small \textbf{The idea.} A vertical line and a tilted line tie along a parabola in a suitable plane. A tiny motion of the tilted line can change the distance comparison by any cubic to first order. By moving several tilted lines this way, we can repeat a long sequence of strict minima in many nearby planes.\par}
 \vspace{0.5em}
-In particular, setting \(m=n\) shows that a quadratic upper bound for generic lines would imply a linear bound on the number of pieces of a cubic envelope, counted by changes of the minimizing polynomial. A superlinear family of such envelopes would rule out a quadratic bound. The reduction by itself gives neither conclusion. The \href{Voronoi/Cubics.lean}{Lean proof} gives the explicit bound \(s\le(9C+2)n\) from a bound \(C N^2\) for \(N\) lines.
+\section[1. Two ingredients]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Two ingredients}\label{two-ingredients}
 
-\section{Why cubics arise}\label{why-cubics-arise}
+A feature is a connected component of the set of points with a prescribed set of nearest lines. In general position the lines are pairwise skew and, at every query point, the projections onto its nearest lines are affinely independent. Thus at most four lines tie for nearest. Three nearest lines give an edge, four a vertex. The \href{EXPONENT.pdf}{upper bound} counts the same features.
+
+For \(n\) real polynomials of degree at most three, sample the lower envelope at \(s\) increasing arguments. The winning labels form a \textbf{strict word} if every minimum is unique and the winner changes at each step.
+
+\textbf{Cubic envelope theorem.} Amos Jay Maley and ChatGPT 6.3, \href{https://doi.org/10.5281/zenodo.25240628}{\emph{Superlinear lower envelopes of cubic polynomials}, Theorem 1 and p.~6}, construct \(n\) such polynomials with a strict word satisfying \[
+                 4s+5n\ge 2kn,\qquad k=\min\{j\ge1:F_j(j)\ge n\},
+\] whenever \(k\ge5\). Their rows have positive indices and arguments, with \(F_1(t)=2t\), \(F_j(1)=2\) and \(F_{j+1}(t+1)=F_j(F_{j+1}(t))\).
+
+\textbf{Geometric lemma.} Given any such word of length \(s\ge2\) and any \(m\ge1\), there are \(n+m+1\) lines in general position with at least \(m(s-2)\) different connected features with exactly three nearest lines.
+
+\href{https://www.cs.tau.ac.il/~michas/vordlines.pdf\#page=6}{Chew, Kedem, Sharir, Tagansky and Welzl}, on journal pp.~243--244, repeat a segment envelope using a polyhedral distance. Our Euclidean comparison extends across the whole interval. Long words on \textbf{whole cubics}, answering \href{https://link.springer.com/content/pdf/10.1007/BF02187894.pdf\#page=30}{Wiernik and Sharir's question on p.~44}, make this possible.
+
+Sections~\hyperlink{vl-s-2}{2}--\hyperlink{vl-s-4}{4} prove the lemma. Section~\hyperlink{vl-s-5}{5} counts features. Section~\hyperlink{vl-s-7}{7} also counts vertices and label sets.
+
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small,line cap=round,line join=round]
+\definecolor{ochre}{HTML}{A33F1B}
+\definecolor{ice}{HTML}{EAF5F5}
+\begin{scope}[x=2.21cm,y=1.68cm]
+\node[ink,anchor=west,font=\sffamily\bfseries\small] at (.55,.96) {One word of strict minima};
+\foreach \z/\h in {.83/1,1.42/2,2.58/3,3.17/4}{
+ \draw[gray!45,densely dotted] (\z,-.7) -- (\z,.7);
+ \node[below,ink] at (\z,-.7) {$z_{\h}$};
+}
+\draw[gray,->] (.60,-.70) -- (3.53,-.70) node[right] {$z$};
+\draw[gray,->] (.60,-.70) -- (.60,.70) node[left] {$u$};
+\draw[ochre,line width=1pt] (.77,0) -- (3.23,0);
+\draw[teal,line width=1.1pt] plot[smooth,samples=61,domain=.77:3.23]
+   (\x,{(\x-1)*(\x-2)*(\x-3)});
+\foreach \z in {.83,2.58}
+  \fill[teal] (\z,{(\z-1)*(\z-2)*(\z-3)}) circle[radius=2.5pt];
+\foreach \z in {1.42,3.17}
+  \fill[ochre] (\z,0) ++(-2.2pt,-2.2pt) rectangle ++(4.4pt,4.4pt);
+\node[teal,above] at (1.42,.39) {$P_1$};
+\node[ochre,below] at (1.72,0) {$P_2$};
+\end{scope}
+\begin{scope}[shift={(8.4cm,0)},x=2.21cm,y=.73cm]
+\node[ink,anchor=west,font=\sffamily\bfseries\small] at (.55,2.21) {Three copies of the word};
+\node[gray,right] at (3.42,-1.94) {$z$};
+\draw[gray,->] (.60,-1.61) -- (.60,1.95) node[left] {$x/\epsilon^2$};
+\foreach \v/\h in {-1.5/0,-.5/1,.5/2,1.5/3}{
+ \draw[gray!65] (.78,\v) -- (3.23,\v) node[right,ink] {$A_{\h}$};
+}
+\foreach \z/\h in {.83/1,1.42/2,2.58/3,3.17/4}{
+ \draw[gray!45,densely dotted] (\z,-1.61) -- (\z,1.5);
+ \node[below,ink] at (\z,-1.61) {$z_{\h}$};
+}
+\foreach \v in {-1,0,1}{
+ \draw[gray,dashed] (.78,\v) -- (3.23,\v);
+ \foreach \z in {.83,2.58} \fill[teal] (\z,\v) circle[radius=2.5pt];
+ \foreach \z in {1.42,3.17}
+   \fill[ochre] (\z,\v) ++(-2.2pt,-2.2pt) rectangle ++(4.4pt,4.4pt);
+}
+\end{scope}
+\end{tikzpicture}
+\end{center}
+{\small\noindent\textbf{Repeating the comparisons.} Circles and squares denote the two different winners on the left. On the right each dashed row represents the bisector of consecutive vertical lines, viewed along the $y$ axis. At each sample the row gives a triple tie with the indicated tilted line. The proof counts the two interior columns in all three rows.\par}
+\clearpage
+\section[2. Why cubics arise]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. Why cubics arise}\label{why-cubics-arise}
 
 Consider the vertical axis and the line \((t,1,t)\). In the plane \(x=0\) the squared distance to the latter minus that to the former is \[
              \min_t \{t^2+(1-y)^2+(t-z)^2\}-y^2
                       = 1+z^2/2-2y.
-\] The two lines tie on the parabola \(y=Y(z)=1/2+z^2/4\). The closest parameter on the tilted line is \(t=z/2\). Move the line a small amount \(\epsilon>0\), using its four parameters for translation and tilt, \[
+\] The two lines tie on the parabola \(y=Y(z)=1/2+z^2/4\). The closest point on the tilted line has parameter \(t=z/2\). Move this line a small amount \(\epsilon>0\), using its four parameters for translation and tilt, \[
            B(t)=(t,1+\epsilon(a+bt),t+\epsilon(c+dt)).
 \] To first order, the change in squared distance on the parabola is obtained by evaluating the displacement at the old closest parameter. The change in that parameter has zero first-order effect on the minimum. The coefficient of \(\epsilon\) is \[
   (1-z^2/2)(a+bz/2)-z(c+dz/2).
-\] These four parameters span \textbf{all cubic polynomials}. For \(P(z)=p_0+p_1z+p_2z^2+p_3z^3\), use \[
+\] The cubic term comes from multiplying the quadratic height \(Y(z)\) by the linear displacement in the \(y\) direction. The four parameters let us prescribe \textbf{all four coefficients}. For \(P(z)=p_0+p_1z+p_2z^2+p_3z^3\), use \[
     a=p_0,\qquad b=-4p_3,\qquad c=-2p_3-p_1,\qquad d=-p_0-2p_2.
 \]
 
-\section{Simultaneous copies of the comparisons}\label{simultaneous-copies-of-the-comparisons}
+\section[3. Simultaneous copies of the comparisons]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Simultaneous copies of the comparisons}\label{simultaneous-copies-of-the-comparisons}
+
+We need many copies of one sequence of winners. Space the vertical lines by \(\epsilon^2\) so that changing copies has no effect to first order in \(\epsilon\). Within each copy we will move in the \(y\) direction by order \(\epsilon\) to make the winning tilted line tie with two vertical lines.
 
 Use one tilted line \(B_i\) for each polynomial \(P_i\) and vertical lines \(A_j=(\epsilon^2 j,0,t)\) for \(0\le j\le m\). The pair \(A_j,A_{j+1}\) ties exactly in the plane \(x=\epsilon^2 r\), with \(r=j+1/2\), and there it beats all other vertical lines. On this plane write \[
                   X=(\epsilon^2 r,Y(z)+\epsilon u/2,z).
@@ -77,7 +139,7 @@ Use one tilted line \(B_i\) for each polynomial \(P_i\) and vertical lines \(A_j
      \frac{\operatorname{dist}(X,B_i)^2-\operatorname{dist}(X,A_j)^2}
           {\epsilon}
                      = P_i(z)-u+O(\epsilon).
-\] Indeed use the point of \(B_i\) at \(t=z/2\). Its difference of squared distances has constant term zero and the claimed linear term. To obtain the true minimum, subtract the squared inner product of that point minus \(X\) with the direction vector of \(B_i\), divided by the squared length of that vector. The inner product vanishes at \(\epsilon=0\), and the denominator is at least one. This proves the uniform error estimate for our finite family. \href{Voronoi/Cubics/Coordinates.lean}{Lean projection formula} · \href{Voronoi/Cubics/Expansion.lean}{Exact error term}
+\] To see this, first evaluate the squared distance using the point of \(B_i\) at \(t=z/2\). The horizontal shift \(\epsilon^2 r\) contributes nothing at first order, and changing \(y\) by \(\epsilon u/2\) adds \(-\epsilon u\) to the difference by Section~\hyperlink{vl-s-2}{2}. To obtain the true minimum, subtract the squared inner product of that point minus \(X\) with the direction vector of \(B_i\), divided by the squared length of that vector. The inner product is \(O(\epsilon)\) since it vanishes at zero. The denominator is at least one. This proves the uniform error estimate for our finite family. \href{Voronoi/Cubics/Coordinates.lean}{Lean projection formula} · \href{Voronoi/Cubics/Expansion.lean}{Exact error term}
 
 Write \(z_1<\cdots<z_s\) for the sample arguments and \(i_h\) for the minimizer at \(z_h\). Choose \(R>1+\max_{i,z}|P_i(z)|\) on \([z_1,z_s]\). For all sufficiently small \(\epsilon>0\), simultaneously on all the planes, two facts follow.
 
@@ -89,18 +151,56 @@ Write \(z_1<\cdots<z_s\) for the sample arguments and \(i_h\) for the minimizer 
   At \(z=z_h\), throughout \(-R\le u\le R\), the tilted line \(B_{i_h}\) beats every other tilted line. Indeed there are only finitely many strict gaps to preserve.
 \end{itemize}
 
-At this sample argument, continuity in \(u\) gives a point with exactly the three nearest labels \(A_j,A_{j+1},B_{i_h}\). \href{Voronoi/Cubics/Window.lean}{Lean window} · \href{Voronoi/Cubics/Triples.lean}{Strict ties}
+Thus, in every copy and at each sample, continuity in \(u\) gives a point with exactly the three nearest labels \(A_j,A_{j+1},B_{i_h}\). \href{Voronoi/Cubics/Window.lean}{Lean window} · \href{Voronoi/Cubics/Triples.lean}{Strict ties}
 
-\section{Keeping components separate under perturbation}\label{keeping-components-separate-under-perturbation}
+\clearpage
+\section[4. Keeping components separate under perturbation]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. Keeping components separate under perturbation}\label{keeping-components-separate-under-perturbation}
 
-For every interior index \(1<h<s\) use the open box given by \[
+The same polynomial may win many times. To count all those wins we must keep the corresponding triple ties on different connected components, even after making the lines generic. The two neighboring samples give barriers that trap the middle win.
+
+For each row \(j\) and each interior index \(1<h<s\), consider the triple \(A_j,A_{j+1},B_{i_h}\) in the open box \[
  \epsilon^2 j < x < \epsilon^2(j+1),\qquad
  |2(y-Y(z))/\epsilon|<R,\qquad z_{h-1}<z<z_{h+1}.
-\] It is a box in the coordinates \(x,u,z\) and has compact closure. Its boundary contains no point where all three specified labels are nearest, even allowing extra ties. On the two \(x\) faces the vertical lines do not tie. Everywhere else we only need to check the plane where they tie. The two facts above exclude the \(u\) faces and the \(z\) faces respectively, since \(i_{h-1}\) and \(i_{h+1}\) both differ from \(i_h\).
+\] In the coordinates \(x,u,z\) its closure is a compact box. No boundary point has all three specified labels among its nearest lines, even allowing extra ties. On the two \(x\) faces the vertical lines do not tie. Everywhere else we only need to check the plane where they tie. The two facts above exclude the \(u\) faces and the \(z\) faces respectively, since \(i_{h-1}\) and \(i_{h+1}\) both differ from \(i_h\).
 
-This boundary exclusion persists for small perturbations by compactness and continuity of distances. The triple win in the interior persists as well. The three lines of this triple are disjoint in pairs when \(\epsilon\) is small. Indeed at the \(x\) coordinate of a vertical line the tilted line has \(y\) coordinate close to one. The three winning feet are therefore three distinct points of a sphere. They are noncollinear, so two squared-distance differences have independent gradients. The implicit function theorem preserves a nearby tie, and all other lines remain strictly farther.
+This boundary exclusion persists for small perturbations by compactness and continuity of distances. The triple win in the interior persists as well. The three lines of this triple are disjoint in pairs when \(\epsilon\) is small. Indeed at the \(x\) coordinate of a vertical line the tilted line has \(y\) coordinate close to one. The projections onto the three winning lines are therefore three distinct points on a sphere. They are noncollinear, so two squared-distance differences have independent gradients. The implicit function theorem preserves a nearby tie, and all other lines remain strictly farther.
 
-There are only finitely many boxes. Perturb the entire input once to a generic one, using the density in Appendix C of the \href{EXPONENT.pdf}{main proof}. The connected feature through each persistent triple lies in its box since it cannot meet the boundary. Different lists of labels give different features. If the same triple is used twice, the vertical pair agrees and the two sample indices differ by at least two. The open \(z\) intervals are then disjoint. This proves the proposition. \href{Voronoi/Cubics/Barrier.lean}{Lean barrier} · \href{Voronoi/Cubics/Persistence.lean}{Persistence} · \href{Voronoi/Cubics/Words.lean}{Generic family} · \href{Voronoi/Cubics/Affine.lean}{Affine lines}
+There are only finitely many boxes. Perturb the entire input once to a generic one, using the density result in \href{EXPONENT.pdf\#vl-s-C}{Appendix C}. The connected feature through each persistent triple lies in its box since it cannot meet the boundary. Different lists of labels give different features. If the same triple is used twice, the vertical pair agrees and the two sample indices differ by at least two. The open \(z\) intervals are then disjoint. Counting the \(s-2\) interior samples on each of \(m\) rows proves the geometric lemma. \href{Voronoi/Cubics/Barrier.lean}{Lean barrier} · \href{Voronoi/Cubics/Persistence.lean}{Persistence} · \href{Voronoi/Cubics/Words.lean}{Generic family} · \href{Voronoi/Cubics/Affine.lean}{Affine lines}
+
+\section[5. Counting the features]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-5}{}}5. Counting the features}\label{counting-the-features}
+
+\textbf{Proof of the theorem.} Take roughly half the lines of each kind. To track the constant, we first relate the inverse in Section~\hyperlink{vl-s-1}{1} to the one in our statement. Mathlib's Ackermann function \(a\) satisfies \[
+ a(0,t)=t+1,\quad a(j+1,0)=a(j,1),\quad a(j+1,t+1)=a(j,a(j+1,t)).
+\] Set \(\alpha(N)=\min\{j\ge0:a(j,j)\ge N\}\). This tends to infinity since every fixed initial part of the diagonal is finite. We have \(F_j(t)\le a(j+1,t)\) by induction first on \(j\) and then on \(t\), using \(a(2,t)=2t+3\) and monotonicity.
+
+Set \(n=\lfloor N/2\rfloor\) and \(m=N-n-1\). For large \(N\) we have \(n\ge10\) and \(k\ge5\). Then \(n\le a(k+1,k)\), so \[
+ N\le 2n+1\le a(k,a(k+1,k))=a(k+1,k+1).
+\] Thus \(\alpha(N)\le k+1\). The word inequality gives \(6(s-2)\ge(k+1)n\) since \((2k-17/2)n\ge12\). Also \(n-1\le m\le n\), so \(N^2\le 5mn\). The geometric lemma now gives at least \(m(s-2)\ge N^2\alpha(N)/30\) features.
+
+\section[6. Formal verification]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-6}{}}6. Formal verification}\label{formal-verification}
+
+\url{LowerStatement.lean} gives the statement with Mathlib definitions. \url{Lower.lean} converts the coefficients and applies \href{Voronoi/Cubics/Affine.lean}{the geometric lemma} to \href{https://github.com/somamaley-ux/superlinear-cubic-envelopes-lean/blob/52335be374ad0e7aaf63ee062c2cef0649a70fad/Cubic/Lower.lean}{the cubic theorem in Lean}. It also states directly that every proposed quadratic constant fails for arbitrarily large inputs. The first statement counts all features. Its \href{Voronoi/Cubics/Words.lean}{injection} lands in three-label features. A separate theorem counts the vertices and label sets of Section~\hyperlink{vl-s-7}{7}. See \url{check-lower.sh} for the pinned dependencies.
+
+\clearpage
+\section[7. Refinement for vertices and sets of labels]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-7}{}}7. Refinement for vertices and sets of labels}\label{refinement-for-vertices-and-sets-of-labels}
+
+\textbf{Stronger geometric lemma.} Under the hypotheses of Section~\hyperlink{vl-s-1}{1} we can also force \(m(s-1)\) distinct vertices. There are also at least \(m(s-1)/3\) distinct sets of exactly three nearest lines and as many sets of exactly four nearest lines, on the same input. Here even a label set realized on many components counts just once. Use the comparisons of Section~\hyperlink{vl-s-3}{3}. The next argument can replace Section~\hyperlink{vl-s-4}{4} or use the very same perturbation.
+
+Fix a row \(j\) and consecutive samples \(a<b\). The winner \(i\) at \(a\) loses at \(b\). Look for the last height at which \(A_j,A_{j+1},B_i\) are all nearest. Extra ties are allowed. Use the compact window \[
+  \epsilon^2 j\le x\le\epsilon^2(j+1),\qquad -R\le u\le R,\qquad a\le z\le b .
+\]
+
+\textbf{Height is a local coordinate.} Before perturbation every such tie is away from the \(x\) and \(u\) sides and from \(z=b\). The three closest points, or feet, project to a triangle of nonzero area in the horizontal plane. The feet on the vertical lines project to the endpoints of a segment of length \(\epsilon^2\) on \(y=0\). The foot on \(B_i\) has \(y\) coordinate tending uniformly to one as \(\epsilon\) tends to zero, since the windows stay bounded. The gradient of squared distance to a line is twice the vector from its foot to the query point. Thus the two squared-distance differences have independent derivatives in \(x,y\). The triple equations can be solved locally at nearby heights and for nearby line data. This applies also at \(z=a\), where we have an exact triple. \href{Voronoi/Switches/Upright.lean}{Projected area} · \href{Voronoi/Switches/Height.lean}{Local coordinates}
+
+\textbf{Which fourth lines are possible?} No other vertical line can join the tie. For sufficiently small \(\epsilon\), a fourth line \(B_k\) can join it only if \[
+                  P_i(t)=P_k(t)\quad\text{for some }a<t<b.
+\] Indeed if the assertion fails for arbitrarily small \(\epsilon\), pass to a sequence with fixed \(k\) and convergent \(z,u\). The expansion in Section~\hyperlink{vl-s-3}{3} shows that both polynomials minimize at the limiting argument. This is impossible at \(a\) by strictness and at \(b\) because \(i\) loses. Thus we get the required root in the open interval. \href{Voronoi/Switches/Roots.lean}{Root test}
+
+\textbf{A vertex in each window.} Choose one sufficiently small \(\epsilon\) for all windows. The side exclusions, nonzero area and exclusions of fourth labels persist under small perturbations by compactness, since a limit of nearest ties still has all the specified winners. The exact triple at \(a\) persists at that same height by the local coordinates. Make a single generic perturbation. The set of weak triple ties in the window is compact and nonempty. Its maximum height is strictly above \(a\), since the exact starting triple can move up. At a maximum a fourth label must win, or the same local argument would let us continue upwards. This gives a vertex. Each vertex is isolated for its quartet by affine independence of the feet. Its height lies in \((a,b)\) and its two vertical labels determine the row, so all these vertices are different. \href{Voronoi/Switches/Last.lean}{Maximum} · \href{Voronoi/Switches/Window.lean}{One interval} · \href{Voronoi/Switches/Grid.lean}{All rows}
+
+\textbf{Counting labels.} Record the quartet and the triple obtained by omitting \(A_{j+1}\). The three differences of squared distances from that of the retained vertical line form local coordinates at a generic vertex. Increase just the distance difference for the omitted line by a tiny amount. All other competitors stay strictly farther away, giving exactly the recorded triple. Either record determines \(j\) and the unordered pair of tilted lines. The two polynomials differ by strictness at \(a\), so they can agree in at most three disjoint open sample intervals. Each record occurs at most three times. This proves the lemma. \href{Voronoi/Switches/Faces.lean}{Triples} · \href{Voronoi/Switches/Repeat.lean}{Multiplicity} · \href{Voronoi/Switches.lean}{Affine statement}
+
+Section~\hyperlink{vl-s-5}{5} now gives at least \(N^2\alpha(N)/30\) vertices and at least \(N^2\alpha(N)/90\) distinct label sets of each size. \href{VerticesStatement.lean}{Statement} · \href{Lower.lean}{Proof}
 
 \section{Acknowledgments}\label{acknowledgments}
 

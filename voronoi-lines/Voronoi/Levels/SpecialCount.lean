@@ -15,7 +15,7 @@ variable {i j k l : α} {x y z p v o : R3} {t r s : ℝ} {a b d m n G : ℕ}
 variable {C : Cell L} {A : Finset (Cell L)}
 
 variable [Fintype α] [Nonempty α] {P : Finset R3}
-  (c : Allowance (Fintype.card α) d G) (lines : Distinct L)
+  (c : Allowance L d G) (lines : Distinct L)
 
 def ViaCheap (C : Cell L) := ∃ x, Cheap L x ∧ x ∈ closure C.part
 

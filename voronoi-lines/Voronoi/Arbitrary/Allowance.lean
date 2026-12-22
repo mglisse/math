@@ -17,24 +17,24 @@ variable {G : ℕ}
 
 /-- Only the factor G in the generic bound G r² depends on the argument
 for generic lines. All sphere and sampling constants fit in a fixed d. -/
-structure Allowance (n d G : ℕ) : Prop where
+structure Allowance (L : α → Site R3) (d G : ℕ) : Prop where
   base : 100 ≤ d
   colors : 2000 * Draw.factor ≤ d
   tags : Tags d
   sphere : 4*(8*2)^3 ≤ d
   one : 1 ≤ G
-  generic : GenericCost n G
+  generic : NearCost L G
 
 theorem fixed_allowance : ∃ d : ℕ, 0 < d ∧
-    ∀ {n G : ℕ}, 1 ≤ G → GenericCost n G → Allowance n d G := by
+    ∀ {α : Type} {L : α → Site R3} {G : ℕ}, 1 ≤ G → NearCost L G → Allowance L d G := by
   obtain ⟨m,_,tags⟩ := tags_exist
   refine ⟨100 + 2000*Draw.factor + m + 4*(8*2)^3,by omega,?_⟩
   exact fun one generic =>
     ⟨by omega,by omega,tags.mono (by omega),by omega,one,generic⟩
 
-theorem Allowance.pos (h : Allowance n d G) : 0 < d := lt_of_lt_of_le (by decide) h.base
+theorem Allowance.pos (h : Allowance L d G) : 0 < d := lt_of_lt_of_le (by decide) h.base
 
-theorem Allowance.sample (h : Allowance n d G) (l : m ≤ 2000) : m*Draw.factor ≤ d :=
+theorem Allowance.sample (h : Allowance L d G) (l : m ≤ 2000) : m*Draw.factor ≤ d :=
   (Nat.mul_le_mul_right _ l).trans h.colors
 
 /-- Only the noncontinuing points need a logarithmic sum. -/
@@ -43,8 +43,9 @@ def transferCost (n G : ℕ) := (Nat.log 2 n + 1) * (G * n^2)
 theorem cost_le (n G : ℕ) : G*n^2 ≤ transferCost n G :=
   Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
 
-theorem Allowance.square (h : Allowance n d G) : n^2 ≤ transferCost n G :=
-  (Nat.le_mul_of_pos_left _ h.one).trans (cost_le n G)
+theorem Allowance.square [Fintype α] (h : Allowance L d G) :
+    (Fintype.card α)^2 ≤ transferCost (Fintype.card α) G :=
+  (Nat.le_mul_of_pos_left _ h.one).trans (cost_le _ G)
 
 theorem split_count {A : Finset α} {P Q : α → Prop}
     (plan : ∀ i ∈ A, P i ∨ Q i)

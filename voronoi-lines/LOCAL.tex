@@ -1,0 +1,153 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Comparing pressure only for nearby contacts},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.06}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 16 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Comparing pressure only for nearby contacts\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+\textbf{The idea.} Put the contact sets in a tree of spatial cells. Rank a mark by the number of disjoint pressure intervals above it on the path to the root. When a small mark takes its scale from a larger one, the smallest cell of the larger mark's rank that still contains the small one tells us how far to look for other marks using that rank.
+\vspace{0.9em}
+
+{\small \textbf{The problem.} A condition on the thickness of a cluster of contacts should not force any restrictions on another cluster very far away. The \href{STATIONS.pdf}{station proof} still made such comparisons when choosing an order.\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+\clearpage
+\section[1. Statement]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Statement}\label{statement}
+
+Consider a family of distinct sets of three or four lines out of \(n\ge1\) pairwise skew lines, each realized as the exact set of nearest lines to some center \(X\). Choose one such center per set and call it a mark. At \(X\) the winning lines touch the empty sphere of radius \(r_X\). Write \(q_i(X)\) for the orthogonal projection of \(X\) onto a winning line \(i\). Use the diameter \(d_X\), transverse width \(h_X\) and pressure scale \(t_X\) given by \[
+ d_X=\max_{i,j}|q_i(X)-q_j(X)|,\qquad
+ h_X=\max_{i,j}\mathrm{dist}(q_i(X),j),\qquad t_X=d_X^2/h_X,
+\] with the maxima over the winning lines. Write \(P\) for the number of distinct pairs in the sets.
+
+\textbf{\href{Voronoi/Local.lean}{Theorem}.} Fix \(K\ge2\). Suppose \(t_X\le K t_Y\) whenever \(K d_X\le d_Y\) and the union of the two contact sets has diameter at most \(1024d_Y\). Then the number of marks is at most \[
+                      C P (1+\log(1+\log n))^k
+\] for constants depending only on \(K\).
+
+The two marks need not share a line. The proof uses the hypothesis only in Section~\hyperlink{vl-s-2}{2}. In particular there is no restriction on how the pressure varies between distant regions.
+
+\section[2. A rank for each mark]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. A rank for each mark}\label{a-rank-for-each-mark}
+
+Use the \href{STATIONS.pdf\#vl-s-1}{same reductions} as before. We take \(d_X/t_X\) as small as needed and put the line directions, after orientation, in one small cap. The inward normals at all contacts lie in another small cap. Different radius bands have large constant gaps. \href{Voronoi/Local/Caps.lean}{Caps and thinning}
+
+Let \(L\) be a positive integer of order \(1+\log n\) with \(2^L\) larger than the number of marks. After coloring the dyadic diameter indices by residues, diameters in different bands differ by factors larger than \(FL\). Here \(F\) can be taken as large a constant as needed. The cost is \(O(1+\log L)\) colors. Call the lower endpoint of the band of \(X\) its row size \(D_X\), so \(D_X\le d_X<2D_X\).
+
+Use \href{ANCHORS.pdf\#vl-s-2}{a bounded family of nested grids} on all contact points. The levels have scales increasing by factors of 16. At scale \(s\), cells have radius at most \(2s\) about representatives at least \(s\) apart. Partition the marks by a grid in which the contacts of each \(X\) lie in a cell at scale at most \(128d_X\). Take \(C_X\) to be the cell containing them at the last scale at most \(256D_X\). This scale is greater than \(16D_X\). Thus cells in one row come from the same level. Whenever \(C_X,C_Y\) meet and \(D_X\le D_Y\), we have \(C_X\subseteq C_Y\) and all contacts of both marks are within \(1024d_Y\) of one another. \href{Voronoi/Local/Grid.lean}{Cells} · \href{Voronoi/Local/Geography.lean}{Local comparison}
+
+Choose a sufficiently large fixed \(B\) and associate to each mark the interval \[
+                        [b_X,t_X),\qquad b_X=2B D_X .
+\] Take the thinness cutoff so these are nonempty. Give \(X\) the \textbf{rank} \(a_X\) equal to the maximum number of steps we can take starting at \(X\), each step from \(U\) to \(V\) satisfying \[
+                   C_U\subseteq C_V,\qquad t_U\le b_V .
+\] Every step increases row size strictly and decreases rank strictly. If the rank is positive there is a step decreasing it by exactly one. \href{Voronoi/Local/Ranks.lean}{Rank construction}
+
+\textbf{Same rank.} If the cells meet and the ranks agree then \(b_Y\le t_X\). Otherwise \(D_X<D_Y\) and we could step from \(X\) to \(Y\).
+
+\textbf{Different ranks.} Color the ranks modulo four. Suppose \(C_X,C_Y\) meet and \(a_X>a_Y\) in the same color. Then \[
+                    J L t_X\le d_Y                                      \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-L1}{}}L1}
+\] for any fixed large \(J\) chosen before \(F\). To see this take four steps from \(X\), decreasing the rank by one each time, to marks \(U,V,W,Z\) in order. If \(D_Y\le D_U\), then \(C_Y\) meets \(C_V\) and \(D_Y<D_V\). Thus \(K d_Y\le d_V\) and \textbf{the local hypothesis} gives \[
+                     t_Y\le Kt_V\le Kb_W<b_Z .
+\] But \(C_Y\subseteq C_V\subseteq C_Z\), so we can step from \(Y\) to \(Z\), contrary to \(a_Z=a_X-4\ge a_Y\). It follows that \(D_U<D_Y\). Since \(t_X\le b_U\), the gap between rows gives \hyperlink{vl-e-L1}{(L1)}. \href{Voronoi/Local/Skip.lean}{Four steps}
+
+\textbf{A little extra reach.} In \hyperlink{vl-e-L1}{(L1)} the two cells need not quite meet. It suffices that both meet some mark cell \(C_H\) with \(b_H\le t_X\). Indeed \(C_H\) then meets \(C_U\) and \(b_H\le t_X\le b_U\), so \(C_H\subseteq C_U\). Thus \(C_Y\) still meets \(C_V\).
+
+\section[3. Assigning roots and reporting a size]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Assigning roots and reporting a size}\label{assigning-roots-and-reporting-a-size}
+
+Work in one rank color, keeping the original ranks. Use the \href{FALLING.pdf\#vl-s-2}{ordinary paths}. Starting at an unprocessed mark \(A\) of largest diameter, allow only \(A\) and unprocessed marks \(X\) of the same radius band with \(a_X>a_A\) and \(C_X\subseteq C_A\). Two allowed marks are adjacent when on some common winning line their contacts are within \(\lambda d_A/L\) of one another and their inward unit normals are within \(\lambda d_A/(Lr_A)\). Here \(\lambda\) is sufficiently small. Keep the ball just before the first failure to double, discard the next layer and repeat. We retain at least half the marks.
+
+Call \(A\) the root of each mark kept in this ball. By \hyperlink{vl-e-L1}{(L1)} every other allowed mark has diameter at most \(d_A/(JL)\). Thus each contact of each kept mark is close to a root contact in both position and normal as in (S5) of the station proof. Write \(A_X\) for the root of \(X\). A mark different from its root is a borrower. Count roots and borrowers separately. \href{Voronoi/Local/Paths.lean}{Paths in a cell} · \href{Voronoi/Local/Contacts.lean}{Approximation}
+
+We assign a cell \(E_X\) and a reported size \(w_X\) to each kept mark \(X\). Consider \textbf{all} marks \(Z\) of rank \(a_{A_X}\) with \(D_X\le D_Z\) and \(C_X\subseteq C_Z\), including the root itself. These are taken from the family just before growing the balls.
+
+\begin{itemize}
+\tightlist
+\item
+  At a root choose such a \(Z\) with \textbf{largest} \(D_Z\). Use \(E_X=C_Z\) and \(w_X=2D_Z\). Then \(d_X\le w_X\) and \(B w_X\le t_X\) by the same-rank property.
+\item
+  At a borrower choose one with \textbf{smallest} \(D_Z\). Use \(E_X=C_Z\) and \(w_X=D_Z\). Thus \(E_X\subseteq C_{A_X}\) and \(w_X\le d_{A_X}\). By \hyperlink{vl-e-L1}{(L1)} applied to \(X,Z\) we have \(d_X\ll w_X\).
+\end{itemize}
+
+\textbf{Why the two choices differ.} At a root we will need a common upper bound for the diameters below the pressures. At a borrower the size must fit the particular root diameter, no matter how small this diameter is. The minimum over the whole rank might be far too small if there are also marks far away. \href{Voronoi/Local/Offers.lean}{Two choices} · \href{Voronoi/Local/Sizes.lean}{Bounds}
+
+\section[4. Comparing the reports]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. Comparing the reports}\label{comparing-the-reports}
+
+Say a collection has a \textbf{common cell} if we can choose a contact of each mark, its pin, such that \textbf{every} reported cell contains \textbf{all} the pins. This last requirement matters. Even when two reported cells meet, the actual contacts could be in different branches.
+
+First consider two roots or two borrowers with a common cell. Write \(a=a_{A_X}\), \(a'=a_{A_Y}\). The cells \(C_{A_X}, E_X, C_X\) all contain the pin of \(X\) and likewise for \(Y\).
+
+\begin{itemize}
+\tightlist
+\item
+  If \(a=a'\), then \(w_X=w_Y\). For roots the larger cell is available to both. Indeed it contains both pins and its row size dominates both original row sizes. For borrowers, \(E_X\) contains the pin of \(Y\), and \(a_Y>a\). Hence \hyperlink{vl-e-L1}{(L1)} makes \(d_Y\) much smaller than the row size of \(E_X\), so \(C_Y\subseteq E_X\) and \(E_X\) is available to \(Y\). Apply the same reasoning in reverse.
+\item
+  If \(a>a'\), then \[
+                  J L t_{A_X}\le d_{A_Y},\qquad
+                  J L t_{A_X}\le 2w_Y.                              \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-L2}{}}L2}
+  \] Compare \(A_X\) with \(A_Y\) for the first inequality. For the second, compare \(A_X\) with the mark providing \(E_Y\). In both comparisons use the extra reach of \hyperlink{vl-e-L1}{(L1)} with \(C_H=E_X\). We have \(b_H\le t_{A_X}\) by the same-rank property.
+\end{itemize}
+
+We have \(w_X\le t_{A_X}\) and \(w_Y\le t_{A_Y}\). Consequently \(2w_X\le w_Y\) forces \(a>a'\) and \hyperlink{vl-e-L2}{(L2)}. In this case \(C_X\subseteq C_{A_Y}\), since \(E_X\) contains the pin of \(Y\) and has much smaller row size than \(C_{A_Y}\). Also \(a_X\ge a>a'\). This checks the requirements on both cell and rank for admission into the growing ball about \(A_Y\). \href{Voronoi/Local/Compare.lean}{Comparison}
+
+Suppose now that \(X,Y\) are in the same radius band. The ball at \(A_Y\) was grown before the ball at \(A_X\). At that time \(X\) was eligible and could not be adjacent to \(Y\), since the next layer was discarded. Thus on each shared winning line \[
+  |q_X-q_Y|\ge J' d_{A_X}\quad\text{or}\quad
+  r_X |n_X-n_Y|\ge J't_{A_X} .                                      \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-L3}{}}L3}
+\] Here \(q,n\) are the contact and inward unit normal on the shared line. This uses \hyperlink{vl-e-L2}{(L2)}, and we can make \(J'\) as large as needed by choosing \(J\) sufficiently large. \href{Voronoi/Local/Layout.lean}{Station hypotheses}
+
+\section[5. Obtaining the common cell]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-5}{}}5. Obtaining the common cell}\label{obtaining-the-common-cell}
+
+Apply the \href{BREADTH.pdf\#vl-s-5}{spatial order and block argument} with \(w_X\). The sizes dominate the actual diameters. As in \href{STATIONS.pdf\#vl-s-6}{the station proof}, in the outer graph test we may take as many steps as needed with large gaps between their increasing ranges of \(w\). After handling moving pairs, each tested pair has a pin within distance \(s\) of a common origin, where \(s\) is as small a fraction as needed of every \(w_X\).
+
+Use the original grid at a scale between \(s\) and \(16s\) or its first scale if larger. Only boundedly many cells at this level can contain a pin, by packing the representatives. Every reported cell is at least this coarse, by the choice of grid levels and the lower bounds on \(w_X/s\). Split the edges by the word of pin cells through the steps and keep enough steps using just one cell. The cost is bounded because the number of steps needed is fixed. Now all reports contain that cell. Thus the whole selected family has a common cell in the sense of Section~\hyperlink{vl-s-4}{4}. \href{Voronoi/Local/Pins.lean}{Packing} · \href{Voronoi/Local/Order.lean}{Graph test}
+
+This supplies precisely the inputs used by the \href{STATIONS.pdf\#vl-s-6}{outer test}. The root approximations give (S5), and \hyperlink{vl-e-L2}{(L2)} and \hyperlink{vl-e-L3}{(L3)} give the group gap and (S8). The lengths in (S9) are \(t_X\) for roots and \(d_{A_X}\) for borrowers. No assumption about other branches of the grid enters the test.
+
+Inside a terminal spatial group the reported sizes are within a factor two. Hence they are equal by the row gaps. For roots we use \href{TRAVEL.pdf\#vl-s-4}{the normal order}, since \(d_X\le w_X\) and \(B w_X\le t_X\). For borrowers \(d_X\ll w_X\le d_{A_X}\). Use boundedly many small boxes by position and then order by radius band. The \href{STATIONS.pdf\#vl-s-6}{inner test} for borrowers only uses (S5) and the large radius change case of (S6). The \href{BREADTH.pdf\#vl-s-1}{counting rule} gives the result. \href{Voronoi/Local/Bounds.lean}{Terminal tests} · \href{Voronoi/Local/Pieces.lean}{Combining them} · \href{Voronoi/Local/Spacing.lean}{Rank colors}
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

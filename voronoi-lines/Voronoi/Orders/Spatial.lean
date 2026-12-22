@@ -21,16 +21,17 @@ open Voronoi.Exponent
 
 variable {q L : ℕ} {F : Type} [MetricSpace F] {w : Finset α → F} {K : ℝ}
 
-theorem spatial (size : (univ : Finset α).card ≤ 2^q)
-    (p : 0 < K) (pack : Spatial.Packing F (8*K+2) D)
-    (test : ∀ i ∈ M, ∀ a : Annuli b K, Sparse univ (a.record (occurrences M) w i) q L) :
+omit [Fintype α] in
+/-- Choose the order before specifying how the graph is counted. -/
+theorem traversal (M : Finset (Finset α)) (w : Finset α → F) (b : ℕ)
+    (p : 0 < K) (pack : Spatial.Packing F (8*K+2) D) :
     ∃ r : F → ℕ, Set.InjOn r (↑(M.image w) : Set F) ∧
-      Limit univ (contract (r ∘ w) (occurrences M)) (Space.need D b) (density L) := by
+      ∀ E : Finset (α × α), Many E (contract (r ∘ w) (occurrences M)) (Space.need D b) →
+        E.Nonempty → ∃ j ∈ M, ∃ a : Annuli b K,
+          ∀ e ∈ E, a.record (occurrences M) w j e.1 e.2 := by
   obtain ⟨r,d,h⟩ := Space.ordered (M.image w) p pack b
   refine ⟨r,d,?_⟩
-  rintro E _ ⟨x,m,g⟩
-  rcases E.eq_empty_or_nonempty with rfl|⟨e,he⟩
-  · intro l; simp
+  rintro E ⟨x,m,g⟩ ⟨e,he⟩
   choose i mi xi using fun t e => mem_image.mp (m t e)
   let V (t) := univ.image fun e => w (i t e)
   have inside (t) (e : E) : i t e ∈ M := (mem_occurrences.mp (mi t e)).1
@@ -44,7 +45,7 @@ theorem spatial (size : (univ : Finset α).card ≤ 2^q)
   obtain ⟨y,my,a,_,_,⟨t,_,core⟩,steps⟩ := h V v
   obtain ⟨u,mu,e⟩ := mem_biUnion.mp my
   obtain ⟨j,hj,rfl⟩ := mem_image.mp (v.inside u mu e)
-  refine cheap (test j hj a) size ?_
+  refine ⟨j,hj,a,?_⟩
   intro f hf
   let l : E := ⟨f,hf⟩
   have mem (q) : w (i q l) ∈ V q := mem_image_of_mem _ (mem_univ _)
@@ -52,6 +53,27 @@ theorem spatial (size : (univ : Finset α).card ≤ 2^q)
   intro t
   obtain ⟨q,_,s⟩ := steps t
   exact ⟨i q l,mi _ _,s _ (mem q)⟩
+
+theorem spatial_priced
+    (p : 0 < K) (pack : Spatial.Packing F (8*K+2) D)
+    (test : ∀ i ∈ M, ∀ a : Annuli b K, ∀ E : Finset (α × α),
+      (∀ e ∈ E, a.record (occurrences M) w i e.1 e.2) → Cheap E L) :
+    ∃ r : F → ℕ, Set.InjOn r (↑(M.image w) : Set F) ∧
+      Limit univ (contract (r ∘ w) (occurrences M)) (Space.need D b) L := by
+  obtain ⟨r,d,h⟩ := traversal M w b p pack
+  refine ⟨r,d,?_⟩
+  intro E _ m
+  rcases E.eq_empty_or_nonempty with rfl|ne
+  · intro l; simp
+  obtain ⟨j,hj,a,c⟩ := h E m ne
+  exact test j hj a E c
+
+theorem spatial (size : (univ : Finset α).card ≤ 2^q)
+    (p : 0 < K) (pack : Spatial.Packing F (8*K+2) D)
+    (test : ∀ i ∈ M, ∀ a : Annuli b K, Sparse univ (a.record (occurrences M) w i) q L) :
+    ∃ r : F → ℕ, Set.InjOn r (↑(M.image w) : Set F) ∧
+      Limit univ (contract (r ∘ w) (occurrences M)) (Space.need D b) (density L) :=
+  spatial_priced p pack fun i m a _ => cheap (test i m a) size
 
 end
 end Voronoi.Orders

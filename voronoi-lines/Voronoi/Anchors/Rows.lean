@@ -28,7 +28,7 @@ theorem mem_contacts {k : κ} {e : β} (p : x ∈ V (a k e)) :
 theorem anchors (layer : Layer f M V d g) (tiles : Tiles f M V d)
     (wide : ∀ i ∈ M, 0 < width (V i))
     (inside : ∀ k e, a k e ∈ M) (sorted : ∀ k l, k < l → ∀ u v, w (g (a k u)) < w (g (a l v))) :
-    Rows f w univ (contacts V a) (fun k => univ.image (fun e => g (a k e))) := by
+    Rows f w univ (contacts V a) (fun k => univ.image (fun e => g (a k e))) 1 := by
   let e := Classical.arbitrary β
   have rep (k) (u) : g (a k u) ∈ S := by
     obtain ⟨i,m,v⟩ := layer.rep _ (inside k u)
@@ -44,8 +44,16 @@ theorem anchors (layer : Layer f M V d g) (tiles : Tiles f M V d)
     exact ⟨_,mem_contacts hx⟩
   · intro k _
     exact biUnion_subset.mpr fun u _ => tiles.sub _ (inside k u)
-  · intro k _
-    exact (wide _ (inside k e)).trans_le (monotone (fun _ hx => mem_contacts hx))
+  · intro z
+    apply card_le_one.mpr
+    intro k hk _ _
+    have c := (mem_filter.mp hk).2
+    exfalso
+    refine (wide _ (inside k e)).not_ge (width_le le_rfl ?_)
+    intro x hx y hy
+    have q : x = y := by simpa only [f.first] using
+      (c _ (mem_contacts (k:=k) (e:=e) hx)).trans (c _ (mem_contacts (k:=k) (e:=e) hy)).symm
+    rw [q,dist_self]
   intro t z
   let B := univ.filter (splitRow f (contacts V a) (fun k => univ.image (fun u => g (a k u))) t z)
   have pick (k) (h : k ∈ B) : ∃ u, Across f V g t z (a k u) := by

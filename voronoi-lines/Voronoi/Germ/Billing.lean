@@ -16,15 +16,14 @@ variable {i j k l : α} {x y z p v w e : R3} {t r s : ℝ} {a b d m n G : ℕ}
 open Arbitrary.Draw
 
 /-- An allowance for disjoint recorded quartets in every subfamily. -/
-def ListCost (n G : ℕ) :=
-  ∀ {α : Type} [Fintype α], Fintype.card α ≤ n →
-    ∀ {L : α → Site R3}, Distinct L → ∀ V : Finset α, ∀ A : Finset R3,
+def ListCost [Fintype α] (L : α → Site R3) (G : ℕ) :=
+  Distinct L → ∀ V : Finset α, ∀ A : Finset R3,
     ∀ F : R3 → Finset (Finset α), (∀ x ∈ A, ListAt L V x (F x)) →
       ∑ x ∈ A, (F x).card ≤ G*V.card^2
 
 variable [Fintype α] {A : Finset R3} {P : R3 → Finset α}
 
-theorem bin (c : ListCost (Fintype.card α) G) (d : Distinct L)
+theorem bin (c : ListCost L G) (d : Distinct L)
     (q : ∀ x ∈ A, Fan.Core L x) (g : ∀ x ∈ A, Group L (winners L x) (P x) x)
     (p : 0 < b) (l : b ≤ Fintype.card α)
     (r : ∀ x ∈ A, b ≤ (winners L x \ P x).card ∧ (winners L x \ P x).card < 2*b) :
@@ -37,7 +36,7 @@ theorem bin (c : ListCost (Fintype.card α) G) (d : Distinct L)
   rw [← sum_mul,← sum_mul,← Finset.mul_sum,Finset.sum_comm] at lower
   have high : (∑ f ∈ C, ∑ x ∈ A, earned L x f) ≤ G*∑ f ∈ C, s f := by
     rw [Finset.mul_sum]
-    exact Finset.sum_le_sum fun f _ => c le_rfl d _ _ (fun x => best L x (kept V f))
+    exact Finset.sum_le_sum fun f _ => c d _ _ (fun x => best L x (kept V f))
       fun _ _ => best_good _ _ _
   have cost : (∑ f ∈ C, s f)*width b^2 ≤ 322*(Fintype.card α)^2*C.card := by
     simpa only [card_univ] using second V (by simpa only [V,card_univ] using l) p
@@ -78,7 +77,7 @@ theorem weighted_geometric {β : Type} {S : Finset β} {size mass : β → ℕ} 
   simp only [Finset.card_sigma,Finset.card_range] at t
   exact (Nat.mul_le_mul_right _ t).trans (bound b p l B s g)
 
-theorem core_weight (c : ListCost (Fintype.card α) G) (d : Distinct L)
+theorem core_weight (c : ListCost L G) (d : Distinct L)
     (h : ∀ x ∈ A, Fan.Core L x) :
     ∑ x ∈ A, mult L x ≤ 2*(234*322*(G*(Fintype.card α)^2)) := by
   choose! P g using fun x m => maximal (h x m).2.2.2

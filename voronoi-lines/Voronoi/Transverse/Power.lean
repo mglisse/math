@@ -10,18 +10,19 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
 variable {α β γ ι κ : Type} {s t r d n m k b q a L : ℕ}
-variable {f g l : ℕ → ℕ} {S : Sample R3} {G : TestGraph S q} {N : R3}
+variable {f g l : ℕ → ℕ} {S : Sample R3 χ} {G : TestGraph S q} {N : R3}
 variable {K H p ξ C c η δ M R : ℝ} {D : ℕ}
 variable {τ ε B D₀ : ℝ} {u v X Y U V : R3} {i j : Finset S.label} {x y : S.label}
 
-def view (S : Sample R3) (i : Finset S.label) := Frame.direction (S.X i)
-def aperture (S : Sample R3) (i : Finset S.label) := S.d i / ‖S.X i‖
-def mass (S : Sample R3) (i : Finset S.label) := S.d i * aperture S i
-def aim (S : Sample R3) (i : Finset S.label) (x : S.label) :=
+def view (S : Sample R3 χ) (i : Finset S.label) := Frame.direction (S.X i)
+def aperture (S : Sample R3 χ) (i : Finset S.label) := S.d i / ‖S.X i‖
+def mass (S : Sample R3 χ) (i : Finset S.label) := S.d i * aperture S i
+def aim (S : Sample R3 χ) (i : Finset S.label) (x : S.label) :=
   |inner ℝ (S.L x).u (view S i)|
 
-structure Pose (S : Sample R3) (i : Finset S.label) : Prop where
+structure Pose (S : Sample R3 χ) (i : Finset S.label) : Prop where
   mem : i ∈ S.M
   length : 0 < ‖S.X i‖
   size : ∀ x ∈ i, ‖S.Q i x‖ ≤ 201*S.d i

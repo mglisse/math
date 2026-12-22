@@ -73,40 +73,40 @@ theorem Test.found (h : Test L T x j i w) (A : Finset R3) :
 def Hit (L : α → Site R3) (ρ : α → γ) (w : R3) (x : R3) (j : α) :=
   ∃ i, (∀ l ∈ winners L x, ρ i ≤ ρ l) ∧ Test L (winners L x) x j i w
 
-theorem realize (order : Function.Injective ρ) (A : Finset R3)
-    (success : ∀ a ∈ E, Hit L ρ w a.1 a.2) : ∃ B, Generic B ∧ ∀ a ∈ E, Realized A a B := by
+theorem realize {P : (α → Site R3) → Prop} (order : Function.Injective ρ) (A : Finset R3)
+    (success : ∀ a ∈ E, Hit L ρ w a.1 a.2) (p : ∀ᶠ B in 𝓝 L, P B) :
+    ∃ B, Generic B ∧ P B ∧ ∀ a ∈ E, Realized A a B := by
   by_cases ne : Nonempty α
   · haveI := ne
     unfold Hit at success
     choose! i f g using success
-    obtain ⟨B,h,_,done⟩ := simultaneous (w:=w) (i:=i) (T:=fun a => winners L a.1)
+    obtain ⟨B,h,b,done⟩ := simultaneous (w:=w) (i:=i) (T:=fun a => winners L a.1)
       (Ready:=fun a M => Test M (winners L a.1) a.1 a.2 (i a) w)
       (Done:=Realized A) order f (fun _ _ _ h _ m => h.keep m)
-      (fun a _ _ h => h.found A) g (P:=fun _ => True) (Eventually.of_forall fun _ => trivial)
-    exact ⟨B,h,done⟩
-  · obtain ⟨B,_,h⟩ := mem_closure_iff_nhds.mp (generic_dense L) _ univ_mem
-    exact ⟨B,h,fun a _ => (ne ⟨a.2⟩).elim⟩
+      (fun a _ _ h => h.found A) g p
+    exact ⟨B,h,b,done⟩
+  · obtain ⟨B,b,h⟩ := mem_closure_iff_nhds.mp (generic_dense L) _ p
+    exact ⟨B,h,b,fun a _ => (ne ⟨a.2⟩).elim⟩
 
 def Paid (A : Finset R3) (a : R3 × α) (C : Cell B) :=
   a.2 ∈ C.labels ∧ C.labels.card = 4 ∧ ∃ z ∈ patch A a.1, z ∈ C.part
 
 /-- Charge a test to its first endpoint at a four-label vertex. The vertex
 determines the original center and has only four possible first endpoints. -/
-theorem success_count (pos : 1 ≤ Fintype.card α) (c : GenericCost (Fintype.card α) G)
+theorem success_count (pos : 1 ≤ Fintype.card α) (c : NearCost L G)
     (order : Function.Injective ρ) (sub : ∀ a ∈ E, a.1 ∈ A)
     (success : ∀ a ∈ E, Hit L ρ w a.1 a.2) : E.card ≤ G * (Fintype.card α)^2 * 4 := by
-  obtain ⟨B,g,r⟩ := realize order A success
-  let Y := (Finset.univ : Finset (Cell B))
-  have b : Y.card ≤ G * (Fintype.card α)^2 := by
-    unfold Y
-    rw [card_univ]
-    exact c pos le_rfl _ g
+  obtain ⟨B,g,v,r⟩ := realize order A success (c (Function.Embedding.refl α) (extent A))
+  let Y := vertices B (extent A)
+  have b : Y.card ≤ G * (Fintype.card α)^2 := (v pos g).four
   refine le_trans (b:=Y.card*4) ?_ (Nat.mul_le_mul_right _ b)
   refine pay_flat (P:=Paid A) ?_ ?_
   · intro a ha
     obtain ⟨z,m,w,h⟩ := r a ha
     have e := exact_winners B z
-    exact ⟨Cell.of_win e,mem_univ _,w,(g.bound _ _ e).antisymm h,z,m,e.mem⟩
+    have b := (g.bound _ _ e).antisymm h
+    exact ⟨Cell.of_win e,mem_filter.mpr ⟨mem_univ _,b,z,e.mem,m.1.trans (extent_le (sub _ ha))⟩,
+      w,b,z,m,e.mem⟩
   intro C _
   by_cases f : C.labels.card = 4
   · rw [← f]

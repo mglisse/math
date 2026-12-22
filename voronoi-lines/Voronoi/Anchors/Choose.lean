@@ -14,16 +14,16 @@ open Voronoi.Orders.Space
 
 variable {E ι : Type} [MetricSpace E] [LinearOrder ι]
 variable {S : Finset E} {T U : Finset ι} {V W : ι → Finset E}
-variable {f : Grid S} {r : E → ℕ} {a b k n t u D : ℕ} {K R : ℝ}
+variable {f : Grid S} {r : E → ℕ} {a b k n t u D cap : ℕ} {K R : ℝ}
 
-def amount (D : ℕ) : ℕ → ℕ
+def amount (cap D : ℕ) : ℕ → ℕ
   | 0 => 1
-  | k+1 => let m := amount D k + 2
-           m + D*2*(m+3)
+  | k+1 => let m := amount cap D k + 2
+           m + D*2*(m+2+cap)
 
-theorem annuli (h : Ranks f 0 r) (v : Rows f r T V W)
+theorem annuli (h : Ranks f 0 r) (v : Rows f r T V W cap)
     (p : 0 < K) (pack : Packing E (64*K+2) D)
-    (b : amount D k ≤ T.card) (pos : 0 < R) (size : width (T.biUnion V) ≤ R) :
+    (b : amount cap D k ≤ T.card) (pos : 0 < R) (size : width (T.biUnion V) ≤ R) :
     Selected T V k K R := by
   induction k generalizing R T with
   | zero =>
@@ -36,8 +36,8 @@ theorem annuli (h : Ranks f 0 r) (v : Rows f r T V W)
     exact ⟨y,my,d,le_rfl,fun j => Fin.elim0 j,⟨i,hi,fun _ e =>
       (dist_le (mem_biUnion.mpr ⟨i,hi,e⟩) my).trans size⟩,fun j => Fin.elim0 j⟩
   | succ k ih =>
-    let m := amount D k + 2
-    change m + D*2*(m+3) ≤ _ at b
+    let m := amount cap D k + 2
+    change m + D*2*(m+2+cap) ≤ _ at b
     have pm : 1 < m := by unfold m; omega
     obtain ⟨t,z,many,sm⟩ := find_scale f v pm (by omega)
     let U := allIn f T V (t+1) z
