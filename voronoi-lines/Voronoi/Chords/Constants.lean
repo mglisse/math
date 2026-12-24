@@ -10,9 +10,10 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
@@ -32,7 +33,7 @@ theorem init_sizes (p : 0 < c) (m : c ≤ 1) :
   exact le_max_right _ _
 
 open Filter in
-theorem init_steps (P : Angles) (a : Sizes c B A) (l : 400000000 ≤ c^2*K)
+theorem init_steps (P : Angles χ) (a : Sizes c B A) (l : 400000000 ≤ c^2*K)
     (u : 50000000000000000*B ≤ c^5*K) :
     ∃ R, Room c (P.atQ 0).δ B A K R ∧ request (c/400) (P.atQ 0).K ≤ R ∧
       Rise (c/2) (P.atQ 0).δ (P.atQ 0).K R ∧ margin (P.atQ 0).K ≤ R*base c^8 := by
@@ -54,7 +55,7 @@ theorem init_steps (P : Angles) (a : Sizes c B A) (l : 400000000 ≤ c^2*K)
   rw [mul_comm _ R]
   exact (div_le_iff₀ (mul_pos d (pow_pos (half_pos p) 2))).mp e
 
-theorem parameters (P : Angles) (p : 0 < c) (m : c ≤ 1/4) :
+theorem parameters (P : Angles χ) (p : 0 < c) (m : c ≤ 1/4) :
     ∃ B A K R, Nonempty (Parameters P c B A K R) := by
   obtain ⟨B,A,K,a,l,u⟩ := init_sizes p (by linarith only [m])
   obtain ⟨R,r,f,g,e⟩ := init_steps P a l u

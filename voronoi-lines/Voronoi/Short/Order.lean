@@ -20,15 +20,17 @@ variable {P Q W : ℕ → Sample R3 χ → Prop} {u v : ℕ}
 
 namespace Feasible
 
+variable {U₀ : (ℕ → ℕ) → Prop} [Costs U₀]
+
 /-- The order on the groups may depend on the representative points.
 The test requires no information about the ordering within a group. -/
-theorem step (next : Feasible a Q) (b : ℕ) (pl : Slow l)
+theorem step (next : Feasible a Q U₀) (b : ℕ) (pl : U₀ l)
     (plan : ∀ q S, q = levels S.n → P q S →
       ∃ (κ : Type) (_ : LinearOrder κ) (z : Finset S.label → κ),
         Timeline.Limit univ (Timeline.contract z (occurrences S.M)) b (l q) ∧
-        ∀ i ∈ S.M, Represents (Q q) (S.piece z i)) : Feasible a P := by
+        ∀ i ∈ S.M, Represents (Q q) (S.piece z i)) : Feasible a P U₀ := by
   obtain ⟨B,f,x,y,t⟩ := next
-  have g := x.mul (((slow b).mul (pl.add (Slow.const 1))).add (Slow.const 1))
+  have g := Costs.layer b x pl
   refine ⟨B,_,g,fun h => Nat.succ_le_of_lt (Nat.mul_pos (y h) (Nat.succ_pos _)),?_⟩
   intro q S e p
   obtain ⟨κ,_,z,l,r⟩ := plan q S e p
@@ -37,25 +39,25 @@ theorem step (next : Feasible a Q) (b : ℕ) (pl : Slow l)
   intro i hi
   exact at_rep (t q) (S:=S.piece z i) e (r i hi)
 
-theorem ordered (next : Feasible a Q) (b : ℕ) (pl : Slow l)
+theorem ordered (next : Feasible a Q U₀) (b : ℕ) (pl : U₀ l)
     (plan : ∀ q S, P q S → ∃ z : Finset S.label → ℤ,
       (∀ w : Blocks ℤ b, Sparse univ (w.record (occurrences S.M) z) q (l (levels S.n))) ∧
-      ∀ i ∈ S.M, Represents (Q q) (S.piece z i)) : Feasible a P := by
-  refine step next b pl.density ?_
+      ∀ i ∈ S.M, Represents (Q q) (S.piece z i)) : Feasible a P U₀ := by
+  refine step next b (Costs.density pl) ?_
   intro q S eq p
   obtain ⟨z,t,d⟩ := plan q S p
   subst q
   exact ⟨ℤ,inferInstance,z,scalar S.rank_size t,d⟩
 
 theorem spatial_in (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E]
-    (next : Feasible a Q) (pk : 0 < K) (b : ℕ) (pl : Slow l)
+    (next : Feasible a Q U₀) (pk : 0 < K) (b : ℕ) (pl : U₀ l)
     (plan : ∀ q S, P q S → ∃ z : Finset S.label → E,
       (∀ i ∈ S.M, ∀ w : Annuli b K,
         Sparse univ (w.record (occurrences S.M) z i) q (l (levels S.n))) ∧
-      ∀ i ∈ S.M, Represents (Q q) (S.piece z i)) : Feasible a P := by
+      ∀ i ∈ S.M, Represents (Q q) (S.piece z i)) : Feasible a P U₀ := by
   obtain ⟨D,s⟩ := Spatial.packing E (8*K+2)
   obtain ⟨B,f,x,y,t⟩ := next
-  have g := x.mul (((slow (Space.need D b)).mul (pl.density.add (Slow.const 1))).add (Slow.const 1))
+  have g := Costs.layer (Space.need D b) x (Costs.density pl)
   refine ⟨B,_,g,fun h => Nat.succ_le_of_lt (Nat.mul_pos (y h) (Nat.succ_pos _)),?_⟩
   intro q S e p
   obtain ⟨z,tests,d⟩ := plan q S p
@@ -70,11 +72,11 @@ theorem spatial_in (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] [Proper
   letI : DecidableEq E := Classical.typeDecidableEq _
   exact mem_fiber.mpr ⟨m,inj (mem_image_of_mem _ m) (mem_image_of_mem _ hi) h⟩
 
-theorem spatial (next : Feasible a Q) (pk : 0 < K) (b : ℕ) (pl : Slow l)
+theorem spatial (next : Feasible a Q U₀) (pk : 0 < K) (b : ℕ) (pl : U₀ l)
     (plan : ∀ q S, P q S → ∃ z : Finset S.label → R3,
       (∀ i ∈ S.M, ∀ w : Annuli b K,
         Sparse univ (w.record (occurrences S.M) z i) q (l (levels S.n))) ∧
-      ∀ i ∈ S.M, Represents (Q q) (S.piece z i)) : Feasible a P :=
+      ∀ i ∈ S.M, Represents (Q q) (S.piece z i)) : Feasible a P U₀ :=
   spatial_in R3 next pk b pl plan
 
 end Feasible

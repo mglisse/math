@@ -47,9 +47,10 @@ structure Claims (f : Grid A) (M : Finset ι) (V : ι → Finset E)
 
 namespace Claims
 
-theorem make [Nonempty ι] (f : Grid (M.biUnion V)) (d : ι → ℝ) (h : ℝ) :
-    Nonempty (Claims f M V d h) := by
-  choose q a b using fun i => stop f (h*d i)
+theorem uniform [Nonempty ι] (f : Grid (M.biUnion V)) (d : ι → ℝ) (h : ℝ) :
+    ∃ p : Claims f M V d h, ∀ i j, d i = d j → p.q i = p.q j := by
+  choose pick a b using fun s => stop f (h*s)
+  let q := pick ∘ d
   have ok (x) (hx : x ∈ M.biUnion V) : ∃ j ∈ M, Meets f V q x j ∧
       ∀ i ∈ M, Meets f V q x i → q i ≤ q j := by
     obtain ⟨i,m,p⟩ := mem_biUnion.mp hx
@@ -57,7 +58,12 @@ theorem make [Nonempty ι] (f : Grid (M.biUnion V)) (d : ι → ℝ) (h : ℝ) :
       ⟨i,mem_filter.mpr ⟨m,x,p,rfl⟩⟩
     exact ⟨j,(mem_filter.mp l).1,(mem_filter.mp l).2,fun _ n z => u _ (mem_filter.mpr ⟨n,z⟩)⟩
   choose! w e c l using ok
-  exact ⟨⟨q,w,a,b,e,c,l⟩⟩
+  exact ⟨⟨q,w,fun i => a (d i),fun i => b (d i),e,c,l⟩,fun _ _ l => congrArg pick l⟩
+
+theorem make [Nonempty ι] (f : Grid (M.biUnion V)) (d : ι → ℝ) (h : ℝ) :
+    Nonempty (Claims f M V d h) := by
+  obtain ⟨p,_⟩ := uniform f d h
+  exact ⟨p⟩
 
 variable (p : Claims f M V d h)
 

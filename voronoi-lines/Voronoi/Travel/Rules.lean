@@ -42,8 +42,8 @@ def Directed (R₀ : Rule) (c : ℝ) (S : Sample R3 χ) :=
 def Framed (R₀ : Rule) (c J : ℝ) (S : Sample R3 χ) :=
   ∃ a t, Group S c J a t ∧ Realized R₀ S a t ∧ ∃ U, Cap S U
 
-theorem directed (p : Setup c ε η J) (h : Guard.Bound (χ:=χ) (Framed R₀ c J)) :
-    Guard.Bound (χ:=χ) (Directed R₀ c) := by
+theorem directed {Λ : (ℕ → ℕ) → Prop} [Costs Λ] (p : Setup c ε η J) (h : Guard.Bound (χ:=χ) (Framed R₀ c J) Λ) :
+    Guard.Bound (χ:=χ) (Directed R₀ c) Λ := by
   refine by_normals p h ?_ ?_
   · rintro S ⟨a,t,m,_⟩ i mi
     linarith only [m.toMeasurements.short mi,
@@ -54,8 +54,8 @@ theorem directed (p : Setup c ε η J) (h : Guard.Bound (χ:=χ) (Framed R₀ c 
     fun _ h _ x _ j => d _ (sub h) _ x _ (sub j),fun _ h => v _ (sub h),cap,bands⟩,
     m.test.sub sub,U,close.unit,fun _ m => close.near _ (sub m)⟩
 
-theorem thin (cost : Guard.Bound (χ:=χ) (Directed R₀ c)) (pc : 0 < c) (small : 1000*c ≤ 1) :
-    Guard.Bound (χ:=χ) (fun S => ∃ a t, Thin R₀ S c a t) := by
+theorem thin {Λ : (ℕ → ℕ) → Prop} [Costs Λ] (cost : Guard.Bound (χ:=χ) (Directed R₀ c) Λ) (pc : 0 < c) (small : 1000*c ≤ 1) :
+    Guard.Bound (χ:=χ) (fun S => ∃ a t, Thin R₀ S c a t) Λ := by
   refine by_direction cost pc (by linarith only [small]) ?_
   rintro S ⟨a,t,h⟩
   refine ⟨a,t,h.toMeasurements,h.small,?_⟩
@@ -70,11 +70,13 @@ theorem thin (cost : Guard.Bound (χ:=χ) (Directed R₀ c)) (pc : 0 < c) (small
   have w : ‖V-N‖ ≤ c/2 := near i m x k
   linarith only [w,z,small]
 
-theorem reduce (R₀ : Rule) (cost : ∀ _ : Motion χ, ∀ P : Angles χ, ∀ c ε η J, Setup c ε η J →
+theorem reduce_at (j₀ : ℕ) (R₀ : Rule) (cost : ∀ V : Motion χ, ∀ P : Angles χ,
+    Agreement.Bound j₀ (V.price V.need) → Agreement.Bound j₀ P.labels → ∀ c ε η J, Setup c ε η J →
     100*c ≤ (P.atQ 0).δ → 128000000*c ≤ 1 → 1000000*Width.cut (P.atQ 0)*c ≤ 1 →
-    Guard.Bound (χ:=χ) (Framed R₀ c J)) : Guard.Bound (χ:=χ) R₀.applies := by
-  obtain ⟨V⟩ := Exposure.motions χ
-  obtain ⟨P⟩ := Exposure.orientations χ
+    Guard.Bound (χ:=χ) (Framed R₀ c J) (Agreement.Bound j₀)) :
+    Guard.Bound (χ:=χ) R₀.applies (Agreement.Bound j₀) := by
+  obtain ⟨V,pv⟩ := Interleave.motion χ j₀
+  obtain ⟨P,pz⟩ := Interleave.angles χ
   let L := 1000000*Width.cut (P.atQ 0)
   have pl : 0 < L := by unfold L; linarith only [Width.pos_cut (P.atQ 0)]
   let c := min (min 1 (P.atQ 0).δ / 128000000) (1/L)
@@ -85,8 +87,8 @@ theorem reduce (R₀ : Rule) (cost : ∀ _ : Motion χ, ∀ P : Angles χ, ∀ c
       linarith only [show c ≤ min 1 (P.atQ 0).δ / 128000000 from min_le_left ..])
   have tiny : L*c ≤ 1 := (le_div_iff₀' pl).mp (min_le_right ..)
   obtain ⟨ε,η,J,p⟩ := Setup.make pc (by linarith only [pc,e])
-  have hi := all_breadths V P (show 0 < c/64 by positivity)
-  have lo := thin (directed p (cost V P c ε η J p (by linarith only [pc,g]) e tiny)) pc p.tiny
+  have hi := all_breadths_at V P (pv _) (pz _) (show 0 < c/64 by positivity)
+  have lo := thin (directed p (cost V P (pv _) (pz _) c ε η J p (by linarith only [pc,g]) e tiny)) pc p.tiny
   refine lo.split hi ?_
   rintro S ⟨d,h,q,w⟩
   obtain ⟨a,m,b⟩ := measurements q
@@ -106,6 +108,15 @@ theorem reduce (R₀ : Rule) (cost : ∀ _ : Motion χ, ∀ P : Angles χ, ∀ c
   obtain ⟨x,r,y,q,d⟩ := (m.band _ (sub u)).1
   refine ⟨x,r,y,q,le_trans ?_ d⟩
   exact mul_le_mul_of_nonneg_right (by linarith only [m₀]) (S.positive_d _ (sub u)).le
+
+theorem reduce (R₀ : Rule) (cost : ∀ _ : Motion χ, ∀ P : Angles χ, ∀ c ε η J, Setup c ε η J →
+    100*c ≤ (P.atQ 0).δ → 128000000*c ≤ 1 → 1000000*Width.cut (P.atQ 0)*c ≤ 1 →
+    Guard.Bound (χ:=χ) (Framed R₀ c J)) : Guard.Bound (χ:=χ) R₀.applies := by
+  apply Guard.Bound.classical_rate
+  refine reduce_at 1 _ ?_
+  intro V P _ _ c ε η J p e l tiny
+  obtain ⟨f,s,y⟩ := cost V P c ε η J p e l tiny
+  exact ⟨f,s.iterated,y⟩
 
 end Rules
 

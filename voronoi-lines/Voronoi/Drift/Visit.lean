@@ -10,20 +10,21 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Conta
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z z' x' y' : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z z' x' y' : S.label}
 variable {N O Z X Y U V Q W : R3} {d r s c θ τ ε δ σ A B C D E H T K M R ρ κ η J L : ℝ}
-variable {n q l₀ n₀ k₀ b₀ m : ℕ} {P : Angles} {F : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ m : ℕ} {P : Angles χ} {F : S.label → S.label → Prop}
 variable {I : Finset S.label} {a t h w g : Finset S.label → ℝ}
 open Breadth Paths
 variable {μ b₁ : ℝ}
 
-def slide (S : Sample R3) (i j : Finset S.label) (x : S.label) := ‖S.Q j x-S.Q i x‖
-def bend (S : Sample R3) (i j : Finset S.label) (x : S.label) := ‖normal S j x-normal S i x‖
+def slide (S : Sample R3 χ) (i j : Finset S.label) (x : S.label) := ‖S.Q j x-S.Q i x‖
+def bend (S : Sample R3 χ) (i j : Finset S.label) (x : S.label) := ‖normal S j x-normal S i x‖
 
-def fee (S : Sample R3) (a : Finset S.label → ℝ) (i j : Finset S.label)
+def fee (S : Sample R3 χ) (a : Finset S.label → ℝ) (i j : Finset S.label)
     (x : S.label) (L : ℝ) := slide S i j x + a i * (L*S.r i*bend S i j x)
 
-structure Visit (S : Sample R3) (a t : Finset S.label → ℝ)
+structure Visit (S : Sample R3 χ) (a t : Finset S.label → ℝ)
     (i j : Finset S.label) (x : S.label) (L μ : ℝ) : Prop where
   data : Measurements S a t
   left : i ∈ S.M

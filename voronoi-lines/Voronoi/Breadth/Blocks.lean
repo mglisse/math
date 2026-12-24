@@ -30,6 +30,10 @@ abbrev steps (V : Motion χ) (m : ℕ) := V.need*(m+1)+2
 
 def price (V : Motion χ) (f : ℕ → ℕ) := fun h => V.price V.need h+V.need*f h
 
+theorem price_at {j₀ : ℕ} (V : Motion χ) (pv : Agreement.Bound j₀ (V.price V.need))
+    (p : Agreement.Bound j₀ f) : Agreement.Bound j₀ (price V f) :=
+  pv.add ((Agreement.Bound.const V.need).mul p)
+
 theorem price_slow (V : Motion χ) (p : Slow f) : Slow (price V f) :=
   (V.slow V.need).add ((Slow.const V.need).mul p)
 

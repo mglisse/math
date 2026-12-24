@@ -10,9 +10,10 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Conta
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z z' x' y' : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z z' x' y' : S.label}
 variable {N O Z X Y U V Q W : R3} {d r s c θ τ ε δ σ A B C D E H T K M R ρ κ η J L : ℝ}
-variable {n q l₀ n₀ k₀ b₀ m : ℕ} {P : Angles} {F : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ m : ℕ} {P : Angles χ} {F : S.label → S.label → Prop}
 variable {I : Finset S.label} {a t h w g : Finset S.label → ℝ}
 open Breadth Paths
 variable {μ b₁ : ℝ}
@@ -33,7 +34,7 @@ theorem transverse (p : Measurements S a t) (mi : i ∈ S.M) (mx : x ∈ i) (my 
   have g := (scalar (S.L y) hn Z).trans (mul_le_mul_of_nonneg_right (v y my) (norm_nonneg _))
   linarith only [e,(le_abs_self _).trans g]
 
-theorem slide_proj (S : Sample R3) (i j) (x) :
+theorem slide_proj (S : Sample R3 χ) (i j) (x) :
     slide S i j x = |inner ℝ (S.L x).u (S.X j-S.X i)| := by
   rw [slide,Travel.length,Travel.step,Site.station,Site.station,inner_sub_right]
 

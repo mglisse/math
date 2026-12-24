@@ -1,0 +1,146 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={A uniform bound for repeated pairs},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.06}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 24 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 A uniform bound for repeated pairs\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+\textbf{Theorem.} In the \href{REPETITIONS.pdf\#vl-s-1}{repetition problem} let \(m\) be the length of the list, \(b\) the number of disjoint intervals in the sparsity test and \(s=\log^*m\). There is an \textbf{absolute} \(K\) such that the number of chosen occurrences is at most \[
+                  2^{\,2^{K(s+1)(s+1+\log_2(b+1))}}(P+DW).
+\] Here \(P\) counts distinct pairs, \(D\) is the density in the test and \(W\) counts events. The test size \(b\) may grow with the input.
+\vspace{0.9em}
+
+{\small \textbf{Purpose.} Earlier we could take \href{RECURSION.pdf}{any fixed number of logarithms}. To take all of them at once, we track the cost of a single descent from times to depths. Its \textbf{logarithm} depends linearly on the logarithm of the cost on the shorter list. The multiplier matters. We show it is at most a polynomial of absolute degree in \(b\) and \(2^s\).\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+\clearpage
+\section[1. Statement and comparison]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Statement and comparison}\label{statement-and-comparison}
+
+At each time we have a simple graph on the same vertices. A pair occurs at a time if it is an edge of that graph. We ask for the following.
+
+\begin{itemize}
+\tightlist
+\item
+  In any \(b\) disjoint time intervals and any subset \(S\) of vertices, at most \(D|S|\) pairs in \(S\) occur at least once in \textbf{each} interval.
+\item
+  Each vertex has event times. Between any two chosen occurrences of a pair there is an event at each endpoint, counting both ends of the time interval. The two events may be at different times.
+\end{itemize}
+
+Count \(W\) with multiplicity over vertices. One may discard all unchosen occurrences. The theorem includes graphs in which edges run between two disjoint sets of vertices. For undirected graphs orient each edge once for the whole list.
+
+The theorem is \href{Voronoi/Staircase/Temporal.lean}{Temporal.lean}, with the binary length of \(b\) in place of its logarithm. Let \(T_0=1\), \(T_{i+1}=2^{T_i}\). We take \(\log^*m\) to be the least \(i\) with \(m\le T_i\). The \href{Voronoi/Towers/Binary.lean}{definition in Lean} uses Mathlib's \texttt{hyperoperation}.
+
+For fixed \(b\ge2\) compare the \href{SCHEDULES.pdf\#vl-s-4}{inspection example}. There the loss can be \(2^{s-O(1+\log^*s)}\) already at \(D=1\). The upper bound is \(2^{2^{O((s+1)^2)}}\). For example, no bound with a fixed power of the inverse Ackermann function would hold under these hypotheses. There is still a large gap.
+
+\section[2. One descent]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. One descent}\label{one-descent}
+
+Let \(\ell(u)\) be the binary length, with \(\ell(0)=1\). Write \(p(b,h)\) for the least integer multiplier of \(P+DW\) that works for at most \(2^h\) times and the \(b\)-interval test. It exists since \(p(b,h)\le2^h\). For \(b=0\) we have \(p(0,h)\le2\) by \href{Voronoi/Timeline/Ranks.lean}{charging the smaller event count at the ends}.
+
+\textbf{Descent lemma.} There are absolute constants \(A,a\) such that if \(b\ge1\), \(j=\ell(h+1)\) and \(h,2^j\le T_r\), then \[
+        1+\ell(p(b,h))
+        \le (A+b+2^r)^a\, (1+\ell(p(b+1,j))).                       \qquad (1)
+\] This is where it helps to keep the size of the test as a parameter. On the right we have one more interval. The exponent \(a\) stays the same throughout the recursion.
+
+\textbf{Proof.} We account for the operations in \href{RECURSION.pdf}{the proof by recursion on depth}, using \(r\) rounds of cut agreement and \(r\) rounds of rank reduction. Set \[
+             B=2+b+2^r,\qquad L=1+\ell(p(b+1,j)).
+\] Call a quantity small if it is at most \(B^C\) for some absolute \(C\). Call a cost affordable if its binary length is at most \(B^C L\). A fixed number of additions and multiplications preserves affordability. So does raising an affordable cost to a small power. The \href{Voronoi/Ledger/Bits.lean}{binary length rules} use \(\ell(x+y),\ell(xy)\le\ell(x)+\ell(y)\).
+
+\subsection{Finding common cuts}\label{finding-common-cuts}
+
+By \href{RECURSION.pdf\#vl-s-2}{the agreement rule}, \(6\cdot2^r-3\) alternating proposals suffice. On a domain \([0,M]\) with \(M\le T_r\), and for a list of \(u\) proposals, the number of proposed cuts is at most \[
+                      3\cdot4^r\,u^{2^{r+1}-1}.                    \qquad (2)
+\] Indeed the unrolling uses \(r\) binary lengths, which reduce \(M\) to at most 2. At each step \(\ell(T_{i+1}+1)\le T_i+1\). The exponent in (2) starts at 1 and changes from \(e\) to \(2e+1\) because the new list uses indices of pairs. For \(b+1\) cuts we take words of that length. Their number is bounded by an affordable coefficient times \(u^k\) for \[
+                   k=(b+1)(2^{r+1}-1),
+\] a small integer. Apply this with \(M=2^j\). The rank calculation below pays the \(k\)th moment of the list lengths.
+
+\textbf{A sharper count.} In fact the exponent of \(u\) in (2) can be replaced by \(r\). Each dyadic index occurring for two different ordered proposals already occurs for two consecutive ones. At the midpoint of the pair's smallest common block take the last proposal on the left and the first on the right. Even including the default index for unordered pairs, there are at most \(u\) indices. Start at exponent zero since the initial set of cuts is just a subset of \([0,M]\), and replace \(e\) by \(e+1\) at each step. See \href{Voronoi/CompactCuts/Adjacent.lean}{Adjacent.lean}, \href{Voronoi/CompactCuts/Lists.lean}{Lists.lean} and \href{Voronoi/CompactCuts/Uniform.lean}{Uniform.lean}. The rest of the proof can use (2) as is.
+
+\subsection{Paying for the lists}\label{paying-for-the-lists}
+
+The \href{RECURSION.pdf\#vl-s-3}{rank ranges} reduce an upper bound \(u\) to \(k\ell(u)\), starting from \(h+1\). A removed range costs a constant per event since \(u^k\le2^{k\ell(u)}\). After \(r\) reductions the remaining moment costs at most the \(k\)th power of the final upper bound. These are precisely the terms in \href{Voronoi/Recursive/Ranks.lean}{the recurrence for the moment}.
+
+Take \(Q=(2k+10)^2\). Whenever \(u\le QT_{i+1}\), we have \[
+         k\ell(u)\le k\big(\ell(Q)+T_i+1\big)
+           \le k(4k+25)T_i\le Q T_i.
+\] Here \(\ell(Q)\le 4k+23\) follows from the power rule and \(\ell(v)\le v+1\). Since \(h+1\le QT_r\), the total cost is bounded up to constant factors by \(r+Q^k\), which is affordable. \href{Voronoi/Pricing/Rank.lean}{Rank.lean} · \href{Voronoi/Pricing/Bill.lean}{Bill.lean}
+
+\subsection{Combining paths and rank ranges}\label{combining-paths-and-rank-ranges}
+
+The \href{RECURSION.pdf\#vl-s-5}{two counts along paths} each use \(p(b+1,j)\). This is affordable by definition. Lifting the density test to the depths costs a factor \(2^b\) for the sides of discarded siblings. The factor affects the event term, keeping the dependence on \(D\) linear. The additional charge for the flags comes from the words and moment above. It remains to justify the repeated use of these costs.
+
+Here is the calculation for \href{RECURSION.pdf\#vl-s-6}{joining parts of the split tree}. Suppose one part uses price \(R\) per root or event, and each node produces at most \(c\) new roots for the rest. If the rest has price \(d\), the combined price is \[
+                  R+d(1+cR).
+\] Its binary length is at most \(\ell(d)+2\ell(R)+\ell(c)+1\). Thus using the same \(R\) for \(t\) successive parts costs at most \(t(2\ell(R)+\ell(c)+1)\) \textbf{in binary length}. Here \(c\) is bounded by an absolute packing constant.
+
+\begin{itemize}
+\tightlist
+\item
+  For a fixed score there are only a bounded number of joins, since either the first chain stays fixed or the second does. After removing flags, the number of successive scores is \(O((b+1)2^r)\), which is small. This use of the join rule preserves affordability.
+\item
+  At a rank threshold each endpoint passes to the lower range at most once. Accounting for the three possible successive portions at a threshold multiplies the binary length plus \(\ell(c)+1\) by at most 6. Repeating at all \(r+1\) thresholds costs at most \(6^{r+1}\), again small.
+\end{itemize}
+
+This gives (1). See \href{Voronoi/Ledger/Series.lean}{Series.lean}, \href{Voronoi/Ledger/Colours.lean}{Colours.lean}, \href{Voronoi/Pricing/Total.lean}{Total.lean} and \href{Voronoi/Pricing/Display.lean}{Display.lean}. The estimate in \href{Voronoi/Pricing/Total.lean}{Total.lean} also keeps track of the packing constant for the version with spatial orders at the two ends.
+
+\section[3. Completing all the descents]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Completing all the descents}\label{completing-all-the-descents}
+
+Start with \(s=\log^*m\) and \(h=\ell(m)\le T_s+2\). If we have \(h\le T_i+2\) with \(i>0\), then \[
+                  \ell(h+1)\le T_{i-1}+2.
+\] Indeed \(h+1\le 2^{T_{i-1}}+3<4\cdot2^{T_{i-1}}\). The additive allowance of two thus persists without growing. At each descent take \(r=i+5\) to satisfy both size conditions of (1). After \(s\) descents the list has height at most 3. At this height \(1+\ell(p)\le5\) by the trivial estimate.
+
+The number of intervals never exceeds \(b+s\). Multiplying (1) at most \(s\) times gives \[
+             1+\ell(p(b,h))\le5(A+b+s+2^{s+5})^{as}.
+\] Taking one more binary length gives \(O((s+1)(s+1+\ell(b)))\), as claimed. \href{Voronoi/Staircase/Heights.lean}{Heights.lean} · \href{Voronoi/Staircase/Iterate.lean}{Iterate.lean} · \href{Voronoi/Staircase/Logarithm.lean}{Logarithm.lean} · \href{Voronoi/Staircase/Estimate.lean}{Estimate.lean}
+
+\url{LOGSTAR.md} combines this estimate with \href{FASTWALKS.pdf}{shorter walks} in the moving pairs test and \href{OVERLAY.pdf}{a rule for combining spatial tests} to bound the full diagram.
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

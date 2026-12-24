@@ -46,16 +46,17 @@ theorem plan {G : Finset S.label → R3 × ℝ → Prop}
 
 /-- A form of the pair bound closed under partitions even when some
 parts use paired orders and some use only common orders. -/
-def Bound (Q : Sample R3 χ → Prop) : Prop :=
-  ∃ f : ℕ → ℕ, Repetition.Small f ∧ ∀ S, Q S →
+def Bound (Q : Sample R3 χ → Prop) (cost : (ℕ → ℕ) → Prop := Repetition.Small) : Prop :=
+  ∃ f : ℕ → ℕ, cost f ∧ ∀ S, Q S →
     S.M.card ≤ (Count.support S.M).card * f (levels S.n)
 
 def Ready (A H K ρ : ℝ) (S : Sample R3 χ) := Patch A H S ∧
   ∃ z, Sites K ρ S z ∧ ∃ (L : Finset (R3 × ℝ)) (𝒢 : Anchors.Grid L),
     (∀ i ∈ S.M, place S z i ∈ L) ∧ GuardGrid.Padded 𝒢 S.M (place S z) S.d
 
-theorem ready (p : Tuning P A H B K c M γ ρ) (V : Motion χ) : Bound (χ:=χ) (Ready A H K ρ) := by
-  obtain ⟨R₀,n,f,d,t⟩ := diameter_test p V
+theorem ready {j₀ : ℕ} (p : Tuning P A H B K c M γ ρ) (V : Motion χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) : Bound (χ:=χ) (Ready A H K ρ) (Agreement.Bound j₀) := by
+  obtain ⟨R₀,n,f,d,t⟩ := diameter_test p V pv pz
   let R := max 1 R₀
   let b := 2*(V.need+n)+1
   let T := max 400 (100*R/(ρ/100))+1
@@ -64,8 +65,8 @@ theorem ready (p : Tuning P A H B K c M γ ρ) (V : Motion χ) : Bound (χ:=χ) 
     (lt_add_of_le_of_pos (le_max_right _ _) one_pos)
   obtain ⟨D,a⟩ := Spatial.packing (R3 × ℝ) ((2+2/(ρ/100))*512/(ρ/100))
   obtain ⟨k,s⟩ := Spatial.packing (R3 × ℝ) (64*T+2)
-  obtain ⟨l,h,v⟩ := Banded.compose χ (Anchors.amount (D*2+1) k (b+1))
-    (Repetition.Small.costs (slow V b d))
+  obtain ⟨l,h,v⟩ := Banded.compose_at j₀ χ (Anchors.amount (D*2+1) k (b+1))
+    (f:=cost V b f) (Costs.density ((Agreement.Bound.const (2^b)).mul (pv.add d)))
   refine ⟨l,h,?_⟩
   rintro S ⟨w,z,ok,L,F,e,g⟩
   obtain ⟨u,j⟩ := join_sites ok p.pos p.low e g

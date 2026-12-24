@@ -23,10 +23,11 @@ variable {E : Finset (S.label × S.label)} {T : ℝ}
 variable (p : Tuning P A H B K c M γ ρ)
 include p
 
-theorem grids (V : Motion χ) :
-    Bound (χ:=χ) (fun S => Patch A H S ∧ ∃ z, Sites K ρ S z) := by
+theorem grids {j₀ : ℕ} (V : Motion χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) :
+    Bound (χ:=χ) (fun S => Patch A H S ∧ ∃ z, Sites K ρ S z) (Agreement.Bound j₀) := by
   obtain ⟨D,s⟩ := Spatial.packing (R3 × ℝ) 8
-  refine (ready p V).partition (D*2+1) ?_
+  refine (ready p V pv pz).partition (D*2+1) ?_
   rintro S ⟨w,z,a⟩
   letI : DecidableEq (R3 × ℝ) := Classical.typeDecidableEq _
   obtain ⟨F,u,l,d⟩ := GuardGrid.pad s S.M (place S z) S.d S.positive_d
@@ -43,10 +44,11 @@ theorem grids (V : Motion χ) :
   exact ⟨w.sub sub,z,a.sub sub,_,F (u i),fun _ h => mem_image_of_mem _ (sub h),
     d _ _ sub (fun _ m => (mem_fiber.mp m).2)⟩
 
-theorem protected_count (V : Motion χ) :
-    Bound (χ:=χ) (fun S => Patch A H S ∧ ∀ i ∈ S.M, Guarded ρ S i) := by
+theorem protected_count {j₀ : ℕ} (V : Motion χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) :
+    Bound (χ:=χ) (fun S => Patch A H S ∧ ∀ i ∈ S.M, Guarded ρ S i) (Agreement.Bound j₀) := by
   obtain ⟨m,high⟩ := pow_unbounded_of_one_lt (max 8 (16*K)) (by norm_num : (1:ℝ) < 2)
-  refine (grids p V).partition (m+1) ?_
+  refine (grids p V pv pz).partition (m+1) ?_
   rintro S ⟨a,t⟩
   haveI : Nonempty S.label := Fintype.card_pos_iff.mp S.positive
   choose! x h e using (show ∀ i ∈ S.M, ∃ x ∈ i, Protected S ρ i x from t)
@@ -60,8 +62,9 @@ theorem protected_count (V : Motion χ) :
   exact le_of_not_gt (fun b => r.not_gt (Dyadic.gap high.le (S.positive_r _ (sub v))
     (S.positive_r _ (sub u)) d b))
 
-theorem both (V : Motion χ) : Bound (χ:=χ) (Patch A H) := by
-  refine (protected_count p V).split (.of_feasible (exposed_count p V)) ?_
+theorem both {j₀ : ℕ} (V : Motion χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) : Bound (χ:=χ) (Patch A H) (Agreement.Bound j₀) := by
+  refine (protected_count p V pv pz).split (.from_feasible (exposed_count p V pv pz)) ?_
   intro S w
   let f := fun i => decide (Guarded ρ S i)
   refine ⟨f,?_⟩

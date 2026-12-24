@@ -66,19 +66,20 @@ theorem normal_cost (p : Setup c ε η J) :
     exact (Dyadic.gap h.le (S.positive_r _ (sub m)) (S.positive_r _ (sub n))
       (congrArg Prod.snd (eq m n)) d).le
 
-theorem by_normals {Q U : Sample R3 χ → Prop} (p : Setup c ε η J)
-    (cost : Guard.Bound (χ:=χ) U)
+theorem by_normals {Λ : (ℕ → ℕ) → Prop} [Short.Costs Λ] {Q U : Sample R3 χ → Prop} (p : Setup c ε η J)
+    (cost : Guard.Bound (χ:=χ) U Λ)
     (slim : ∀ (S : Sample R3 χ), Q S → ∀ i ∈ S.M, 4*S.d i ≤ c*S.r i)
     (plan : ∀ (S : Sample R3 χ), Q S → ∀ I (a : I ⊆ S.M), Common (S.within I a) c →
-      BandGap J (S.within I a) → U (S.within I a)) : Guard.Bound (χ:=χ) Q := by
+      BandGap J (S.within I a) → U (S.within I a)) : Guard.Bound (χ:=χ) Q Λ := by
   obtain ⟨K,r⟩ := normal_cost (χ:=χ) p
   obtain ⟨f,s,h⟩ := cost
-  exact ⟨_,(Repetition.Small.const K).mul s,r (f:=f) h slim plan⟩
+  exact ⟨_,Short.Costs.mul (Short.Costs.constant K) s,r (f:=f) h slim plan⟩
 
-theorem narrow (V : Motion χ) (P : Angles χ) (a : 0 < τ) (p : Setup c ε η J)
+theorem narrow {j₀ : ℕ} (V : Motion χ) (P : Angles χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) (a : 0 < τ) (p : Setup c ε η J)
     (g : 100*c ≤ (P.atQ 0).δ) (l : 1000*c ≤ τ^2) (u : 200*c ≤ τ) :
-    Guard.Bound (χ:=χ) (Narrow τ c) := by
-  refine by_normals p (started V P p g) (fun _ x => x.2.2) ?_
+    Guard.Bound (χ:=χ) (Narrow τ c) (Agreement.Bound j₀) := by
+  refine by_normals p (started V P pv pz p g) (fun _ x => x.2.2) ?_
   rintro S ⟨q,f,t⟩ I sub cap bands
   have align : Aligned (S.within I sub) c :=
     fun _ m _ b _ n _ d => f _ (sub m) _ b _ (sub n) _ d
@@ -98,12 +99,13 @@ theorem spread_orient (g : Spread S τ) (N : R3) : Spread (orient S N) τ := by
 def Cap (τ c : ℝ) (S : Sample R3 χ) := Spread S τ ∧
   ∀ i ∈ S.M, ∀ x ∈ i, ∀ y ∈ i, gap (S.L x).u (S.L y).u ≤ c/4
 
-theorem cap (V : Motion χ) (P : Angles χ) (a : 0 < τ) (p : Setup c ε η J)
+theorem cap {j₀ : ℕ} (V : Motion χ) (P : Angles χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) (a : 0 < τ) (p : Setup c ε η J)
     (g : 100*c ≤ (P.atQ 0).δ) (l : 1000*c ≤ τ^2) (u : 200*c ≤ τ) :
-    Guard.Bound (χ:=χ) (Cap τ c) := by
-  have aligned : Guard.Bound (χ:=χ) (fun S => Spread S τ ∧ Aligned S c) := by
-    refine (Guard.Bound.of_feasible (Guard.wide_count V P (4/c))).split
-      (narrow V P a p g l u) ?_
+    Guard.Bound (χ:=χ) (Cap τ c) (Agreement.Bound j₀) := by
+  have aligned : Guard.Bound (χ:=χ) (fun S => Spread S τ ∧ Aligned S c) (Agreement.Bound j₀) := by
+    refine (Guard.Bound.from_feasible (Guard.wide_count_cost V P pv pz (4/c))).split
+      (narrow V P pv pz a p g l u) ?_
     rintro S ⟨q,b⟩
     let f := fun i => decide (S.r i ≤ 4/c*S.d i)
     refine ⟨f,?_⟩
@@ -117,7 +119,7 @@ theorem cap (V : Motion χ) (P : Angles χ) (a : 0 < τ) (p : Setup c ε η J)
       (fun r => w ((mem_fiber.mp m).2.symm.trans (decide_eq_true r)))
     rw [div_mul_eq_mul_div] at d
     exact ((div_lt_iff₀ p.pos).mp d).le.trans_eq (mul_comm _ _)
-  have facing : Guard.Bound (χ:=χ) (fun S => ∃ N, Spread (orient S N) τ ∧ Aligned (orient S N) c) := by
+  have facing : Guard.Bound (χ:=χ) (fun S => ∃ N, Spread (orient S N) τ ∧ Aligned (orient S N) c) (Agreement.Bound j₀) := by
     obtain ⟨f,s,h⟩ := aligned
     exact ⟨f,s,fun S ⟨N,l⟩ => h (orient S N) l⟩
   obtain ⟨m,r,small⟩ := mesh R3 1 (div_pos p.pos (by norm_num : (0:ℝ) < 4))

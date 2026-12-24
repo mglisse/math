@@ -62,7 +62,7 @@ theorem begin_course (p : Setup c ε η J) :
 theorem grouped (V : Motion χ) (P : Angles χ) (p : Setup c ε η J) (g : 100*c ≤ (P.atQ 0).δ) :
     Guard.Bound (χ:=χ) (Grouped c J) := by
   obtain ⟨n,d⟩ := begin_course p
-  exact tracked V P p g d
+  exact (tracked V P (V.slow _).iterated P.slow.iterated p g d).classical_rate
 
 end
 end Voronoi.Aspect

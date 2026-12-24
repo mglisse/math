@@ -96,17 +96,17 @@ theorem direction_cost (pc : 0 < c) (small : c ≤ 1) :
   rw [norm_sub_rev (V j)] at b
   linarith only [b,(z _ m _ hx).1,(z _ m _ hy).1,h.pa _ (sub m)]
 
-theorem by_direction {Q R : Sample R3 χ → Prop} (cost : Guard.Bound (χ:=χ) R)
+theorem by_direction {Λ : (ℕ → ℕ) → Prop} [Short.Costs Λ] {Q R : Sample R3 χ → Prop} (cost : Guard.Bound (χ:=χ) R Λ)
     (pc : 0 < c) (small : c ≤ 1) (plan : ∀ (S : Sample R3 χ), Q S →
       ∃ a t, Measurements S a t ∧ (∀ i ∈ S.M, 64*a i ≤ c) ∧
         ∀ I (h : I ⊆ S.M) N, ‖N‖ = 1 →
           (∀ j ∈ I, ∀ x ∈ j, ‖((S.L x).face N).u-N‖ ≤ c/2) →
           Aligned (Bundle.orient (S.within I h) N) c →
           Near (Bundle.orient (S.within I h) N) a → R (Bundle.orient (S.within I h) N)) :
-    Guard.Bound (χ:=χ) Q := by
+    Guard.Bound (χ:=χ) Q Λ := by
   obtain ⟨K,r⟩ := direction_cost (χ:=χ) pc small
   obtain ⟨f,s,h⟩ := cost
-  exact ⟨_,(Repetition.Small.const K).mul s,r (f:=f) h plan⟩
+  exact ⟨_,Short.Costs.mul (Short.Costs.constant K) s,r (f:=f) h plan⟩
 
 theorem thin (cost : Guard.Bound (χ:=χ) (Directed K c)) (pc : 0 < c) (small : c ≤ 1) :
     Guard.Bound (χ:=χ) (fun S => ∃ a t, Thin S K c a t) := by

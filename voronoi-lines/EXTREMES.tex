@@ -1,0 +1,200 @@
+\def\DoNotLoadEpstopdf{}
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,top=22mm,bottom=22mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs,tikz}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Two witnesses for all increasing paths},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.0}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 24 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Two witnesses\\for all increasing paths\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+\textbf{Result.} In an edge-colored bipartite graph, a fast walk compares two paths of increasing colors. We allow many colorings. A short walk may fail its comparison in a few of them, with different exceptions for every walk. We find a dense graph on copies of the vertices and \textbf{one coloring in which all the comparisons hold}. Only linearly many colorings in the walk length are needed per allowed exception.
+\vspace{0.9em}
+
+{\small \textbf{Idea.} For every possible first step, bound all the final colors by two witnesses. Split the choices at a vertex into groups on which the resulting intervals are disjoint and ordered in the same way across the colorings. The two outermost witnesses now suffice for the next length. A witness need no longer be present in the graph being counted.\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+
+\vspace{2ex}
+{\large\sffamily\bfseries\color{ink}Why one extra step matters}\par
+\begin{center}
+\begin{tikzpicture}[x=1.05cm,y=1cm,font=\small,line cap=round]
+\definecolor{clay}{HTML}{AB431D}
+\draw[ink,thin,dashed] (-.15,-.15)--(-.15,1.35);
+\draw[teal,line width=1.4pt] (-.15,.48)--(1.65,.48);
+\draw[clay,line width=1.4pt] (1.65,.48)--(3.45,.48);
+\draw[teal,line width=1pt] (-.15,.48)--(-2,1.18)--(-3.9,.35)--(-5.65,1.05);
+\draw[clay,line width=1pt] (3.45,.48)--(5.3,1.18)--(7.2,.35)--(8.95,1.05);
+\foreach \x/\y in {-.15/.48,1.65/.48,3.45/.48,-2/1.18,-3.9/.35,-5.65/1.05,5.3/1.18,7.2/.35,8.95/1.05}
+  \fill[ink] (\x,\y) circle (.057);
+\node[ink,below] at (1.65,.45) {\(v\)};
+\node[teal,above] at (.75,.52) {\(f\)};
+\node[clay,above] at (2.55,.52) {\(g\)};
+\node[teal,above] at (-4.65,.8) {\(u_f\)};
+\node[clay,above] at (7.95,.8) {\(l_g\)};
+\draw[teal,->,thick] (-.25,-.28)--(-5.65,-.28);
+\draw[clay,->,thick] (1.65,-.28)--(8.95,-.28);
+\node[teal,below] at (-2.95,-.35) {upper witness, three steps};
+\node[clay,below] at (5.3,-.35) {step to \(g\), then lower witness, four steps};
+\end{tikzpicture}
+\end{center}
+At \(v\) the choice \(f\) precedes \(g\). To separate their intervals of
+last colors, start on \(f\) itself. The comparison for this one pair of
+arms gives \(c(u_f)<c(l_g)\). The diagram shows length three.
+\clearpage
+
+\section[1. Statement]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Statement}\label{statement}
+
+Let \(G\) be a bipartite graph on \(N\) vertices. Each edge has a color from \(0\) to \(M\) on each of \(b\) layers. Start with an edge \(e\). From one of its endpoints take \(t\) further edges and from the other take \(t+1\) further edges. These are walks, allowed to repeat vertices. Require the colors on each arm to increase strictly from the color of \(e\). For \(t=0\) the last edge of the first arm is \(e\).
+
+The \textbf{comparison} requires the last color on the longer arm to exceed that on the shorter. Failure gives a \href{FASTWALKS.pdf\#vl-s-1}{fast walk of order \(t+1\)}. We want the comparisons through \(t=h\), and proper coloring, meaning distinct colors on any two incident edges.
+
+\textbf{Input.} For every set of at most \(2h+3\) edges, proper coloring and all the comparisons through \(h\) hold on this set outside at most \(k\) layers. The set of exceptions can depend on the edge set. One pair of arms uses at most \(2h+2\) edges.
+
+\textbf{Theorem.} Let \(T_0=1\), \(T_{i+1}=2^{T_i}\) and \(M\le T_r\). Take \(h=11r+1\). Then \[
+                  b>16(h+1)k
+       \quad\Longrightarrow\quad
+            |E(G)|\le N\cdot 2^{2^{(r+1)(12b+950)}} .
+\] See \href{Voronoi/Extremes/Theorem.lean}{Theorem.lean}. One may keep just the required number of layers before applying the theorem.
+
+\textbf{What changes.} The \href{FASTWALKS.pdf\#vl-s-5}{previous estimate} gives a better density at the same \(b\) when it applies. It needs exponentially many layers in \(r\) per exception, and tests sets of exponentially many edges. This matters when the graph represents pairs of lines seen together at many separated scales. Each extra layer requires another observation on every pair. In particular a selection of \(b\) observations from a list of intervals can take exponentially many intervals in \(b\).
+
+The improvement comes from using the \href{Voronoi/Wages/Statement.lean}{single-layer theorem} only \textbf{after} resolving the exceptions. We give that reduction for any walk length. Let \(D\) be a bound on the density, the number of edges divided by the number of vertices, for one layer with all comparisons through \(h\) and proper coloring. We show how to obtain a bound in terms of \(D,b,h\).
+
+\subsection{A consequence for the geometric tests}\label{a-consequence-for-the-geometric-tests}
+
+In the two \href{LOGSTAR.pdf\#vl-s-2}{applications to moving pairs}, the exceptions for a test on \(m\) edges are bounded by a constant times \((m+1)^4\), including the use of reference edges. Taking \(m=2h+3\) gives \(k=O((r+1)^4)\), so \(O((r+1)^5)\) layers suffice at this stage. The resulting density is at most \(2^{2^{O((r+1)^6)}}\). The costs of getting the observations and counting repeated pairs are separate.
+
+\clearpage
+\section[2. Splitting vertices]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. Splitting vertices}\label{splitting-vertices}
+
+We can delete edges and \textbf{split a vertex} by dividing its incident edges among several copies. We never duplicate an edge. A walk in the new graph still projects to a walk in the original one. Write \[
+            L_b(d)=2\big(4\cdot 2^{2b}d+1\big)^{2^b}.
+\]
+
+\textbf{Splitting lemma.} On each side of the graph and on each layer, give a strict partial order on the edges. Suppose the density exceeds \(L_b(d)\). There is a graph obtained by deletions and splits of density greater than \(d\) with the following property.
+
+\begin{itemize}
+\tightlist
+\item
+  On each side there is a fixed set of layers. On every layer in that set, the edges at any vertex on that side form a chain. On every other layer, they form an antichain.
+\item
+  Each new vertex of positive degree still has a named group of at least two edges incident to its original vertex. Its current incident edges belong to this group. The same chain and antichain assertions hold on the entire group, including any removed edges.
+\end{itemize}
+
+The second assertion will let us reason about a layer even if some vertices have fallen to degree one. The order can depend on the side. At each application we can use fewer than \(b\) layers. \href{Voronoi/Homogeneous/Common.lean}{Common.lean}
+
+\textbf{Proof.} In a strict partial order on more than \(m^2\) objects there is a chain or antichain of size greater than \(m\). Indeed assign to each object the length of a longest chain ending there. Equal lengths form an antichain. Iterating over the layers, more than \((m+1)^{2^b}\) objects give a subset of more than \(m+1\) which is a chain or an antichain on each layer. \href{Voronoi/Homogeneous/Chains.lean}{Chains.lean} · \href{Voronoi/Homogeneous/Several.lean}{Several.lean}
+
+Put \(m=4\cdot 2^{2b}d\) and \(H=(m+1)^{2^b}\). At each vertex separately extract disjoint such groups while more than \(H\) edges remain. Give each group its own copy of this vertex. Discard edges unassigned at either end. Writing \(A\) for the original number of edges, we have lost at most \(HN<A/2\). For \(d\ge1\) we created at most \(2A/m\) copies.
+
+Group the surviving edges by the two subsets of layers on which their respective ends use chains. Keep a largest class. It has more than \(A/(2\cdot2^{2b})\) edges and therefore density greater than \(d\). For \(d=0\) it suffices that a nonempty class remains. \href{Voronoi/Homogeneous/Divide.lean}{Divide.lean} · \href{Voronoi/Homogeneous/Two.lean}{Two.lean} · \href{Voronoi/Homogeneous/Sides.lean}{Sides.lean}
+
+\subsection{Freezing the incident orders}\label{freezing-the-incident-orders}
+
+On each layer break ties in the colors using one fixed total order of the edges. Compare two edges by the strict partial order requiring both that fixed order and the order on this layer. In a chain these orders agree, and in an antichain they are opposite. After one splitting lemma the two sides each have a fixed agreement pattern. Keep a largest class of layers with the same two bits, at least \(b/4\) layers.
+
+Take the order \(P\) of the edges on any one of these layers, with ties broken. Now \textbf{each pair of incident edges has the same order} on all the remaining layers. We call this new graph the base graph. In the rest of the proof every increasing walk is in the order \(P\). On a layer where its tested edges are properly colored, this means strictly increasing colors. \href{Voronoi/Cohesion/Initial.lean}{Initial.lean}
+
+\clearpage
+\section[3. Two witnesses]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Two witnesses}\label{two-witnesses}
+
+Start at an edge \(e\) and specify the endpoint at which to take the first further step. By an arm of length \(t\) we mean an increasing walk taking \(t\) further steps. The first step must use the specified endpoint. Write \(c_i(f)\) for the color of \(f\) on layer \(i\).
+
+\textbf{Invariant.} For every remaining \(e\), either starting end and each length up to \(t\), we have two fixed arms in the base graph. If their final edges are \(l,u\), then on every retained layer \(i\), \[
+                  c_i(l)\le c_i(u).
+\] Every arm of this length in the \textbf{current} graph has last color in that interval.
+
+We start at \(t=0\) with \(l=u=e\). If we discard layers, discard edges or split vertices, the invariant persists for the old lengths. In particular there is no need to change a witness if one of its edges disappears. \href{Voronoi/Terminals/Windows.lean}{Windows.lean}
+
+\textbf{Extension lemma.} For \(0\le t\le h\) we can extend the invariant to length \(t+1\) at the cost of at most \(2k\) layers and a change of density threshold from \(d\) to \(L_b(d+1)\). That is, starting above the latter density we finish above \(d\).
+
+\textbf{Proof.} Suppose a first step leaves a vertex \(v\) along \(f\). After that step we have \(t\) further steps starting at the other end of \(f\). Use the two witnesses of length \(t\) there, with last edges \(l_f,u_f\). On layer \(i\) give the choices at \(v\) the strict partial order \[
+      f\prec_i g
+          \quad\Longleftrightarrow\quad
+      f <_P g \quad\text{and}\quad c_i(u_f)<c_i(l_g).
+\] Transitivity uses \(c_i(l_g)\le c_i(u_g)\). On a given side the formula also works for unrelated edges, since we know which end of each edge to use.
+
+\textbf{Why two choices at a vertex are usually comparable.} Let \(f <_P g\) at \(v\). Start at \(f\) itself. At its end away from \(v\) use the upper witness of length \(t\). At \(v\) take the step to \(g\), then the lower witness of length \(t\) at its far end. These form one comparison in the base graph. In particular the paths in this comparison were fixed before testing any layers. We have \[
+                         c_i(u_f)<c_i(l_g)
+\] outside at most \(k\) layers. See \href{Voronoi/Cohesion/Pair.lean}{Pair.lean}.
+
+Apply the splitting lemma with target density \(d+1\). On each side pick \textbf{one} named group and just two edges in it. There are at most \(k\) layers where these edges are incomparable, so at most \(k\) antichain layers for that entire side. Discard these layers on both sides. Every current vertex now has its incident intervals disjoint and ordered by \(P\) on every remaining layer. \href{Voronoi/Terminals/Separate.lean}{Separate.lean} · \href{Voronoi/Terminals/Layers.lean}{Layers.lean}
+
+At each vertex mark the last incident edge in order \(P\). For every unmarked edge \(e\) take the first and last possible steps at each end, \textbf{before} deleting the marked edges. There is at least one choice. Follow the first choice by its lower witness and the last by its upper witness. All other final colors must lie in this interval. Delete all the marked edges, at most one per vertex, leaving density greater than \(d\). This proves the extension. \href{Voronoi/Terminals/Continue.lean}{Continue.lean} · \href{Voronoi/Terminals/Descent.lean}{Descent.lean}
+
+\clearpage
+\section[4. A single layer and the numerical estimate]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. A single layer and the numerical estimate}\label{a-single-layer-and-the-numerical-estimate}
+
+After \(h+1\) extensions more than \(2(h+1)k\) layers remain, since we started this stage with at least \(b/4\). For each edge \(e\) choose a layer as follows. For each of its two ends and each \(0\le t\le h\), take the upper witness at that end for length \(t\) and the lower witness at the other for length \(t+1\). The last colors pass the comparison outside at most \(k\) layers. There are \(2(h+1)\) such requests. Some layer passes all of them. By the invariant, \textbf{every} required comparison starting at \(e\) on that layer now holds. \href{Voronoi/Extremes/Request.lean}{Request.lean} · \href{Voronoi/Extremes/All.lean}{All.lean}
+
+Keep a largest class of edges with the same chosen layer. The comparisons at \(t=0\) give proper coloring and show that the colors induce \(P\) on incident edges. Hence all the required comparisons hold for increasing colors. This graph has density at most \(D\), so before selecting the layer we had density at most \(bD\). \href{Voronoi/Extremes/Pass.lean}{Pass.lean}
+
+\subsection{The cost of the subdivisions}\label{the-cost-of-the-subdivisions}
+
+Starting at \(x_0=bD\) put \(x_{j+1}=L_b(x_j+1)\). By the extension lemma and the initial freezing of the incident orders, the original density is at most \[
+                            L_b(x_{h+1}).
+\] This proves the reduction without any hypothesis on how fast the color range decreases under compression. \href{Voronoi/Extremes/Single.lean}{Single.lean}
+
+For the theorem take \(h=11r+1\) and \(D=2^{916(r+1)}\) by \href{FASTWALKS.pdf\#vl-s-5}{the single-layer bound}. Each subdivision raises the \textbf{second logarithm} by at most \(b+3\) in the following precise sense. If \(b\le i\) and \(x\le 2^{2^i}\) then \[
+               L_b(x)+1\le 2^{2^{i+b+3}}.
+\] Indeed the expression inside the power defining \(L_b\) is at most \(2^{3+2b+2^i}\). It remains to use \[
+           2+(3+2b+2^i)2^b\le 2^{i+b+3},
+\] which follows from \(b\le i<2^i\).
+
+Start with \(i=b+916(r+1)\), so even \(x_0+1\le2^i\). Apply the estimate \(h+2\) times. The final parameter is \[
+             b+916(r+1)+(11r+3)(b+3)\le(r+1)(12b+950).
+\] This proves the stated inequality. \href{Voronoi/Extremes/Price.lean}{Price.lean}
+
+\subsection{Lean}\label{lean}
+
+\url{VerifyHomogeneous.lean} checks splitting. \url{VerifyCohesion.lean} and \url{VerifyTerminals.lean} check the fixed orders and extensions. \url{VerifyExtremes.lean} checks the reduction, the bound for any fixed number of compressions and the displayed theorem.
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

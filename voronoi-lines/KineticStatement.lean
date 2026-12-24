@@ -2,10 +2,28 @@ import Mathlib
 
 /-!
 # Transverse empty Euclidean circles under constant-velocity planar motion
-Statements only. The proofs are in KineticLower.lean and Voronoi/Flips.lean.
+Statements only. The proofs are in KineticLower.lean, Voronoi/Circles.lean and Voronoi/Flips.lean.
 -/
 
 namespace Voronoi
+
+/-- Start with at least two, then apply one plus the binary logarithm
+a fixed number of times. -/
+noncomputable def lineLog (r n : ℕ) : ℝ :=
+  (fun x : ℝ => 1 + Real.logb 2 x)^[r] (max 2 (n : ℝ))
+
+namespace Towers
+
+noncomputable section
+
+def tower (n : ℕ) := hyperoperation 4 2 n
+
+/-- Number of binary logarithms needed to reach at most one. -/
+def logStar (n : ℕ) := sInf {j : ℕ | n ≤ tower j}
+
+end
+end Towers
+
 namespace Lower
 
 noncomputable def inverseAckermann (n : ℕ) : ℕ := sInf {k : ℕ | n ≤ ack k k}
@@ -43,6 +61,34 @@ theorem kinetic_delaunay_lower :
     ∃ (a b : Fin n → EuclideanSpace ℝ (Fin 2)) (T : Finset ℝ),
       n^2*inverseAckermann n ≤ 30*T.card ∧
         ∀ t ∈ T, Flip (fun i s => a i + s • b i) t := by
+  sorry
+
+/-- Two exponentials of a polynomial in the tower height. -/
+theorem kinetic_delaunay_two_exp :
+    ∃ C : ℕ, ∀ n : ℕ, 1 ≤ n → ∀ a b : Fin n → EuclideanSpace ℝ (Fin 2),
+    let E := {x : ℝ × EuclideanSpace ℝ (Fin 2) |
+      FlipAt (fun i s => a i + s • b i) x.1 x.2}
+    E.Finite ∧ E.ncard ≤ n^2 * 2^2^((Towers.logStar n+2)^C) := by
+  sorry
+
+/-- Transverse empty cocircularities counted by time and center.
+The constant is uniform in the trajectories. -/
+theorem kinetic_delaunay_uniform :
+    ∃ C : ℕ, ∀ n : ℕ, 1 ≤ n → ∀ a b : Fin n → EuclideanSpace ℝ (Fin 2),
+    let E := {x : ℝ × EuclideanSpace ℝ (Fin 2) |
+      FlipAt (fun i s => a i + s • b i) x.1 x.2}
+    E.Finite ∧ E.ncard ≤ n^2 * 2^2^2^(C*(Towers.logStar n+1)) := by
+  sorry
+
+/-- For every fixed iteration depth, count transverse empty
+cocircularities by center and time. The constant is uniform in
+the trajectories. Multiple centers at one time are allowed. -/
+theorem kinetic_delaunay_iterated (r : ℕ) :
+    ∃ C : ℝ, 0 < C ∧
+    ∀ n : ℕ, 1 ≤ n → ∀ a b : Fin n → EuclideanSpace ℝ (Fin 2),
+    let E := {x : ℝ × EuclideanSpace ℝ (Fin 2) |
+      FlipAt (fun i s => a i + s • b i) x.1 x.2}
+    E.Finite ∧ (E.ncard : ℝ) ≤ C * (n:ℝ)^2 * lineLog r n := by
   sorry
 
 /-- Count transverse empty cocircularities by center and time.

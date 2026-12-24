@@ -19,8 +19,8 @@ variable {K H p ξ C c η δ M R : ℝ} {D : ℕ}
 
 variable {k : ℝ}
 
-theorem away_prepare (pC : 0 < C) (pc : 0 < c) (pk : 0 < k)
-    (next : Repeated (χ:=χ) (OffAxis.Prepared C H c k)) : Repeated (χ:=χ) (OffAxis C H c) := by
+theorem away_prepare {Λ : (ℕ → ℕ) → Prop} [Costs Λ] (pC : 0 < C) (pc : 0 < c) (pk : 0 < k)
+    (next : Repeated (χ:=χ) (OffAxis.Prepared C H c k) Λ) : Repeated (χ:=χ) (OffAxis C H c) Λ := by
   obtain ⟨m,code,step⟩ := Exponent.mesh R3 1 (by positivity : 0 < k/(8*C))
   refine next.partition (m*2) ?_
   rintro S ⟨sm,N,z,a⟩
@@ -43,18 +43,20 @@ theorem away_prepare (pC : 0 < C) (pc : 0 < c) (pk : 0 < k)
     · obtain ⟨x,hx,r⟩ := Sample.far (sub hj)
       exact ⟨x,hx,r,(decide_eq_false (fun w => h ⟨x,hx,r,w⟩)).trans (decide_eq_false h).symm⟩
 
-theorem away_order (V : Motion χ) (P : Angles χ) (big : 201 ≤ C) (large : 2*C ≤ H)
+theorem away_order_cost {Λ : (ℕ → ℕ) → Prop} [Costs Λ] (V : Motion χ) (P : Angles χ)
+    (pv : Λ (V.price V.need)) (pz : Λ P.labels) (big : 201 ≤ C) (large : 2*C ≤ H)
     (hcap0 : 2*C ≤ (P.atQ 0).δ*H)
     (pc : 0 < c) (pk : 0 < k) (sk : k ≤ 1) (rate : 100*C*k = 1)
     (tiny0 : η ≤ (P.atQ 0).δ*c) (size : η ≤ 1) (M : Log.Arc.Family R3 C c η χ) :
-    Repeated (χ:=χ) (OffAxis.Prepared C H c k) := by
+    Repeated (χ:=χ) (OffAxis.Prepared C H c k) Λ := by
   have pC : 0 < C := by linarith only [big]
   have r : 1 < 1+k/(C+1) := lt_add_of_pos_right _ (by positivity)
   obtain ⟨w,pw,grow⟩ := Flags.length_exists (P.atQ 0) r
   let n := V.need
   let m := P.b*w
   let gap := max (max (4*C^2/(k*c)) (201/(k/16))) (max M.K (100*201/M.δ))
-  have cost := (flag_cost V P n m).add ((V.slow n).add (Slow.const M.l))
+  have cost := Costs.add (Costs.add (Costs.mul (Costs.constant (m^n)) pv) (Costs.mul (Costs.constant n) pz))
+    (Costs.add pv (Costs.constant M.l))
   refine Repeated.classify η ?_ (fun _ s _ sub => s.sub sub)
   refine Repeated.classify M.δ ?_ (fun _ s _ sub => ⟨s.1.sub sub,s.2.sub sub⟩)
   refine ⟨gap,2*Flags.count n m + n + M.b,_,cost,?_⟩
@@ -99,9 +101,17 @@ theorem away_order (V : Motion χ) (P : Angles χ) (big : 201 ≤ C) (large : 2*
   · exact .inl (.inr (.inr ⟨h,g.take t₃ gap⟩))
   · exact .inr (.inr (.inr ⟨h,g.flip.take t₃ gap⟩))
 
-theorem away_test [Geometry χ] (V : Motion χ) (P : Angles χ) (big : 201 ≤ C) (large : 2*C ≤ H)
+theorem away_order (V : Motion χ) (P : Angles χ) (big : 201 ≤ C) (large : 2*C ≤ H)
+    (hcap0 : 2*C ≤ (P.atQ 0).δ*H)
+    (pc : 0 < c) (pk : 0 < k) (sk : k ≤ 1) (rate : 100*C*k = 1)
+    (tiny0 : η ≤ (P.atQ 0).δ*c) (size : η ≤ 1) (M : Log.Arc.Family R3 C c η χ) :
+    Repeated (χ:=χ) (OffAxis.Prepared C H c k) := 
+  away_order_cost V P (V.slow _) P.slow big large hcap0 pc pk sk rate tiny0 size M
+
+theorem away_test_cost {Λ : (ℕ → ℕ) → Prop} [Costs Λ] [Geometry χ] (V : Motion χ) (P : Angles χ)
+    (pv : Λ (V.price V.need)) (pz : Λ P.labels) (big : 201 ≤ C) (large : 2*C ≤ H)
     (hcap : 2*C ≤ (P.atQ 0).δ*H)
-    (pc : 0 < c) (low : c ≤ 1/100) : Repeated (χ:=χ) (OffAxis C H c) := by
+    (pc : 0 < c) (low : c ≤ 1/100) : Repeated (χ:=χ) (OffAxis C H c) Λ := by
   let p := P.atQ 0
   let k := 1/(100*C)
   let η := min (p.δ*c) (1/4)
@@ -113,8 +123,13 @@ theorem away_test [Geometry χ] (V : Motion χ) (P : Angles χ) (big : 201 ≤ C
   have pos : 0 < η := by unfold η; positivity
   have size : η ≤ 1/4 := min_le_right _ _
   obtain ⟨t⟩ := Geometry.mixed (χ:=χ) big pc low pos size
-  exact away_prepare pC pc pk (away_order V P big large hcap pc pk sk rate
+  exact away_prepare pC pc pk (away_order_cost V P pv pz big large hcap pc pk sk rate
     (min_le_left _ _) (by linarith only [size]) t)
+
+theorem away_test [Geometry χ] (V : Motion χ) (P : Angles χ) (big : 201 ≤ C) (large : 2*C ≤ H)
+    (hcap : 2*C ≤ (P.atQ 0).δ*H)
+    (pc : 0 < c) (low : c ≤ 1/100) : Repeated (χ:=χ) (OffAxis C H c) := 
+  away_test_cost V P (V.slow _) P.slow big large hcap pc low
 
 theorem away_axis [Geometry χ] (V : Motion χ) (P : Angles χ) (big : 201 ≤ C) (large : 2*C ≤ H)
     (hcap : 2*C ≤ (P.atQ 0).δ*H)

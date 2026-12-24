@@ -10,9 +10,10 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
@@ -33,15 +34,15 @@ theorem early_offset (run : Run S F W₀ c δ R) (ne : ∃ x y, F x y) (t : Fin 
   exact ⟨((S.L u).sizes _).1.trans ((b.size _ b.hit.left).trans r),
     ((S.L v).sizes _).1.trans ((b.size _ b.hit.right).trans r)⟩
 
-def spanRows (V : Motion) (P : Angles) := V.need + (P.atQ 0).b + 2
-def fastRows (V : Motion) (P : Angles) := 2*spanRows V P+1
-def fastFee (V : Motion) (P : Angles) (h : ℕ) :=
+def spanRows (V : Motion χ) (P : Angles χ) := V.need + (P.atQ 0).b + 2
+def fastRows (V : Motion χ) (P : Angles χ) := 2*spanRows V P+1
+def fastFee (V : Motion χ) (P : Angles χ) (h : ℕ) :=
   2^fastRows V P * (V.price V.need h + P.labels h)
 
-theorem fast_slow (V : Motion) (P : Angles) : Slow (fastFee V P) :=
+theorem fast_slow (V : Motion χ) (P : Angles χ) : Slow (fastFee V P) :=
   (Slow.const _).mul ((V.slow _).add P.slow)
 
-theorem fast (V : Motion) (P : Angles) (q : ℕ) {W₀ : Table S (fastRows V P)}
+theorem fast (V : Motion χ) (P : Angles χ) (q : ℕ) {W₀ : Table S (fastRows V P)}
     (p : 0 < a) (l : a ≤ c) (sc : c ≤ 1) (k : 0 < (P.atQ 0).K)
     (run : Run S F W₀ c (P.atQ 0).δ (request a (P.atQ 0).K))
     (open₀ : ∀ ⦃x y⦄, F x y → 100*a ≤ c*slope S x y) :

@@ -10,14 +10,15 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
 /-- Case I. A comparison can be requested at the other mark's diameter. -/
-def Low (S : Sample R3) (c : ℝ) (x y : S.label) (i : Finset S.label) :=
+def Low (S : Sample R3 χ) (c : ℝ) (x y : S.label) (i : Finset S.label) :=
   1000000*width S x y ≤ c^2*slope S x y*S.d i
 
 namespace Mixed

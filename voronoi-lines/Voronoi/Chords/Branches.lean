@@ -10,25 +10,26 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
-structure Tests (P : Angles) (c B K R : ℝ) extends Regular P c B K R where
+structure Tests (P : Angles χ) (c B K R : ℝ) extends Regular P c B K R where
   grid : RayGrid
   enough : margin (P.atQ 0).K ≤ R*base c^8
 
-def trials (V : Motion) (P : Angles) := 10*fastRows V P
+def trials (V : Motion χ) (P : Angles χ) := 10*fastRows V P
 
-theorem need (V : Motion) (P : Angles) :
+theorem need (V : Motion χ) (P : Angles χ) :
     4 ≤ trials V P ∧ (P.atQ 0).b+2 ≤ trials V P := by
   unfold trials fastRows spanRows
   omega
 
 namespace Tests
-variable (d : Tests P c B K R) (V : Motion)
+variable (d : Tests P c B K R) (V : Motion χ)
 
 def rows := d.grid.many (trials V P)
 def branch (h : ℕ) := (d.cost h+density (fastFee V P h))*d.grid.cost (trials V P)

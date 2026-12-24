@@ -1,0 +1,30 @@
+import Voronoi.Stretch.Four
+
+#print axioms Voronoi.Stretch.Fall.positive
+#print axioms Voronoi.Stretch.Fall.strict
+#print axioms Voronoi.Stretch.Fall.far
+#print axioms Voronoi.Stretch.Fall.large
+#print axioms Voronoi.Stretch.Fall.reach
+#print axioms Voronoi.Stretch.Fall.front
+#print axioms Voronoi.Stretch.Fall.move
+#print axioms Voronoi.Stretch.Fall.probe
+#print axioms Voronoi.Stretch.Fall.next_gap
+#print axioms Voronoi.Stretch.four
+#print axioms Voronoi.Stretch.Probe.turn
+#print axioms Voronoi.Stretch.Probe.size
+#print axioms Voronoi.Stretch.Probe.unique_scale
+#print axioms Voronoi.Stretch.Move.positive
+#print axioms Voronoi.Stretch.Move.rates
+#print axioms Voronoi.Stretch.Move.estimate
+#print axioms Voronoi.Stretch.Probe.pos
+#print axioms Voronoi.Stretch.Probe.share
+#print axioms Voronoi.Stretch.Probe.old
+#print axioms Voronoi.Stretch.Probe.small
+#print axioms Voronoi.Stretch.Probe.late
+#print axioms Voronoi.Stretch.reverse_side
+#print axioms Voronoi.Stretch.Visit.bound
+#print axioms Voronoi.Stretch.Visit.pd
+#print axioms Voronoi.Stretch.Visit.scale
+#print axioms Voronoi.Stretch.Visit.narrow
+#print axioms Voronoi.Stretch.Visit.forward
+#print axioms Voronoi.Stretch.Visit.compare

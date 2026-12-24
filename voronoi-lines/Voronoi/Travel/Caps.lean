@@ -51,9 +51,10 @@ theorem Window.thin (v : Window p S T D c a t) (h : Paths.Near S a) : Thin S T :
 def Directed (P : Angles χ) (c : ℝ) (S : Sample R3 χ) :=
   ∃ T D a t U, Window (P.atQ 0) S T D c a t ∧ Cap S U ∧ Paths.Near S a
 
-theorem directed (V : Motion χ) (P : Angles χ) (u : Setup c ε η J)
-    (low : 100*c ≤ (P.atQ 0).δ) : Guard.Bound (χ:=χ) (Directed P c) := by
-  refine by_normals u (outer V P) ?_ ?_
+theorem directed_at {j₀ : ℕ} (V : Motion χ) (P : Angles χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) (u : Setup c ε η J)
+    (low : 100*c ≤ (P.atQ 0).δ) : Guard.Bound (χ:=χ) (Directed P c) (Agreement.Bound j₀) := by
+  refine by_normals u (outer_at V P pv pz) ?_ ?_
   · rintro S ⟨T,D,a,t,U,v,_⟩ i m
     linarith only [v.toMeasurements.short m,
       mul_le_mul_of_nonneg_right (v.small _ m) (S.positive_r _ m).le,
@@ -67,10 +68,15 @@ theorem directed (V : Motion χ) (P : Angles χ) (u : Setup c ε η J)
   intro i m x k j b y d
   exact (cap i m x k j b y d).trans (show c ≤ (P.atQ 0).δ/8 by linarith only [u.pos,low])
 
-theorem limited (V : Motion χ) (P : Angles χ) (u : Setup c ε η J)
+theorem directed (V : Motion χ) (P : Angles χ) (u : Setup c ε η J)
+    (low : 100*c ≤ (P.atQ 0).δ) : Guard.Bound (χ:=χ) (Directed P c) := 
+  (directed_at V P (V.slow _).iterated P.slow.iterated u low).classical_rate
+
+theorem limited_at {j₀ : ℕ} (V : Motion χ) (P : Angles χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) (u : Setup c ε η J)
     (low : 100*c ≤ (P.atQ 0).δ) :
-    Guard.Bound (χ:=χ) (fun S => ∃ T D a t, Window (P.atQ 0) S T D c a t) := by
-  refine Paths.by_direction (directed V P u low) u.pos u.cap ?_
+    Guard.Bound (χ:=χ) (fun S => ∃ T D a t, Window (P.atQ 0) S T D c a t) (Agreement.Bound j₀) := by
+  refine Paths.by_direction (directed_at V P pv pz u low) u.pos u.cap ?_
   rintro S ⟨T,D,a,t,v⟩
   refine ⟨a,t,v.toMeasurements,v.small,?_⟩
   intro I sub N e near _ h
@@ -84,6 +90,11 @@ theorem limited (V : Motion χ) (P : Angles χ) (u : Setup c ε η J)
   rw [inner_sub_right,real_inner_self_eq_norm_sq,e,norm_sub_rev] at z
   have w : ‖V-N‖ ≤ c/2 := near i m x k
   linarith only [w,z,u.tiny]
+
+theorem limited (V : Motion χ) (P : Angles χ) (u : Setup c ε η J)
+    (low : 100*c ≤ (P.atQ 0).δ) :
+    Guard.Bound (χ:=χ) (fun S => ∃ T D a t, Window (P.atQ 0) S T D c a t) := 
+  (limited_at V P (V.slow _).iterated P.slow.iterated u low).classical_rate
 
 end
 end Voronoi.Travel

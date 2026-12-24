@@ -70,6 +70,7 @@ theorem rows (p : Rules S c ε η J t w tag axis s obs gap)
     fun _ _ => p.pin (h _ _),fun _ _ lt _ _ _ a b => (ok lt a b).2,?_⟩
   intro i j lt e
   have t : touches e.val.1 e := .inl rfl
+  left
   exact (ok lt t t).band (S.positive_r _ (p.pin (h _ _)).hit.mem)
     (S.positive_r _ (p.pin (h _ _)).hit.mem)
 

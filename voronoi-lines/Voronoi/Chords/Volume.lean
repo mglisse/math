@@ -11,9 +11,10 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
@@ -60,10 +61,10 @@ theorem triple_dot (a : ‖U‖ = 1) (b : ‖V‖ = 1) (W X : R3) :
   linarith only [t]
 
 /-- A number attached to a pair, independent of the chosen origin. -/
-def volume (S : Sample R3) (x z : S.label) :=
+def volume (S : Sample R3 χ) (x z : S.label) :=
   |triple (S.L x).u (S.L z).u ((S.L z).p-(S.L x).p)|
 
-theorem volume_shift (S : Sample R3) (O : R3) :
+theorem volume_shift (S : Sample R3 χ) (O : R3) :
     volume (S.inUnits O one_pos) = volume S := by
   funext x z
   change |triple (S.L x).u (S.L z).u

@@ -1,3 +1,4 @@
+import Voronoi.Lending.Choose
 import Voronoi.Stations.Report
 
 /-!
@@ -22,7 +23,7 @@ variable {b : Frame R3} {B₁ B₂ : Site R3} {D₀ : R3} {α β γ : ℝ}
 variable {F₀ : Finset (Finset S.label)} {r₀ : Finset S.label → Finset S.label}
 
 namespace Kept
-variable (d₀ : Kept S c ε η J δ a t g I root n)
+variable (d₀ : Kept S c ε η J δ a t g I root)
 include d₀
 
 theorem roots (l : F₀ ⊆ I) (fixed : ∀ i ∈ F₀, i = root i)
@@ -74,28 +75,38 @@ theorem borrowers (l : F₀ ⊆ I) (ne : ∀ i ∈ F₀, i ≠ root i) :
 end Kept
 
 def Grouped (P : Angles χ) (c ε η J : ℝ) (S : Sample R3 χ) :=
-  ∃ a t g, Falling.Ordinary S c ε η J (unitCost η (levels S.n)) a t g ∧ Windows.Sized P S t g
+  ∃ a t g δ, Falling.Ordinary S c ε η J δ a t g ∧ Windows.Sized P S t g
 
-theorem grouped (V : Motion χ) (P : Angles χ) (p₀ : Setup c ε η J)
-    (low : 100*c ≤ (P.atQ 0).δ) : Guard.Bound (χ:=χ) (Grouped P c ε η J) := by
-  obtain ⟨n,f,h,d⟩ := Synchrony.local_test P p₀.pos low
+theorem grouped_at {j₀ : ℕ} (V : Motion χ) (P : Angles χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) (p₀ : Setup c ε η J)
+    (low : 100*c ≤ (P.atQ 0).δ) : Guard.Bound (χ:=χ) (Grouped P c ε η J) (Agreement.Bound j₀) := by
+  obtain ⟨n,f,h,d⟩ := Synchrony.local_test_at P pz p₀.pos low
   have v : AngleTest (χ:=χ) c (n+1) f := d
   let R := fun S : Sample R3 χ => ∃ z : Finset S.label → Bool, ∀ i ∈ S.M,
     Roots P c ε η J (S.piece z i) ∨ Borrowers c ε η J (S.piece z i)
-  have both : Guard.Bound (χ:=χ) R := (roots V P p₀ v h).split (borrowers V p₀ v h) (fun _ u => u)
-  refine Plateaus.half both ?_
-  rintro S ⟨a,t,g,b,size⟩
-  obtain ⟨I,r,m,x⟩ := Plateaus.select S S.d g p₀.ph
-  have q : Kept S c ε η J (unitCost η (levels S.n)) a t g I r (levels S.n) := ⟨b,x⟩
+  have both : Guard.Bound (χ:=χ) R (Agreement.Bound j₀) :=
+    (roots V P pv pz p₀ v h).split (borrowers V pv p₀ v h) (fun _ u => u)
+  obtain ⟨C,u⟩ := Lending.partition
+  refine both.partition C ?_
+  rintro S ⟨a,t,g,δ,b,size⟩
+  obtain ⟨r,β,k,cap,all⟩ := u S b
+  refine ⟨β,k,cap,?_⟩
+  intro j mj
+  have q := all _ mj
+  let I := (S.piece k j).M
   let z := fun i => decide (i = r i)
-  refine ⟨I,q.inside,m,z,?_⟩
+  refine ⟨z,?_⟩
   intro i _
-  let U := ((S.within I q.inside).piece z i).M
+  let U := ((S.piece k j).piece z i).M
   have sub : U ⊆ I := fun _ h => (mem_fiber.mp h).1
   have col (j) (u : j ∈ U) : z j = z i := (mem_fiber.mp u).2
   by_cases e : z i = true
   · exact .inl (q.roots sub (fun _ m => of_decide_eq_true ((col _ m).trans e)) low size)
   exact .inr (q.borrowers sub (fun _ m f => e ((col _ m).symm.trans (decide_eq_true f))))
+
+theorem grouped (V : Motion χ) (P : Angles χ) (p₀ : Setup c ε η J)
+    (low : 100*c ≤ (P.atQ 0).δ) : Guard.Bound (χ:=χ) (Grouped P c ε η J) := 
+  (grouped_at V P (V.slow _).iterated P.slow.iterated p₀ low).classical_rate
 
 end
 end Voronoi.Stations

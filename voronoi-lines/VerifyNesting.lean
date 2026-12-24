@@ -1,0 +1,31 @@
+import Voronoi.Nesting.Balls
+
+#print axioms Voronoi.Nesting.signed_abs
+#print axioms Voronoi.Nesting.dot
+#print axioms Voronoi.Nesting.center
+#print axioms Voronoi.Nesting.inside
+#print axioms Voronoi.Nesting.nested
+#print axioms Voronoi.Nesting.slip_cost
+#print axioms Voronoi.Nesting.test_cost
+#print axioms Voronoi.Nesting.change
+#print axioms Voronoi.Nesting.range_high
+#print axioms Voronoi.Nesting.range_low
+#print axioms Voronoi.Nesting.signed
+#print axioms Voronoi.Nesting.lower
+#print axioms Voronoi.Nesting.swap
+#print axioms Voronoi.Nesting.bracket
+#print axioms Voronoi.Nesting.pay
+#print axioms Voronoi.Nesting.margin
+#print axioms Voronoi.Nesting.direction
+#print axioms Voronoi.Nesting.order
+#print axioms Voronoi.Nesting.compare
+#print axioms Voronoi.Nesting.travel
+#print axioms Voronoi.Nesting.radius
+#print axioms Voronoi.Nesting.turn_error
+#print axioms Voronoi.Nesting.scalar
+#print axioms Voronoi.Nesting.station
+#print axioms Voronoi.Nesting.short
+#print axioms Voronoi.Nesting.lost
+#print axioms Voronoi.Nesting.slip_le
+#print axioms Voronoi.Nesting.outside
+#print axioms Voronoi.Nesting.old

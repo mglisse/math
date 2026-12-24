@@ -22,9 +22,10 @@ variable {P : Angles χ} {F : Finset (Finset S.label)}
 variable (p : Tuning P A H B K c M γ ρ)
 include p
 
-theorem near_test (V : Motion χ) (pd : 0 < δ) (tiny : δ ≤ 1/100) (low : 4*δ ≤ ρ) :
-    Test (χ:=χ) (4*K) γ ρ (fun S => Cluster A H γ S ∧ ByAxis (spanC B) H δ S) := by
-  obtain ⟨b,f,s,t⟩ := p.height V
+theorem near_test {Λ : (ℕ → ℕ) → Prop} [Costs Λ] (V : Motion χ)
+    (pv : Λ (V.price V.need)) (pz : Λ P.labels) (pd : 0 < δ) (tiny : δ ≤ 1/100) (low : 4*δ ≤ ρ) :
+    Test (χ:=χ) (4*K) γ ρ (fun S => Cluster A H γ S ∧ ByAxis (spanC B) H δ S) Λ := by
+  obtain ⟨b,f,s,t⟩ := p.height_cost V pv pz
   refine ⟨max (max (4*K) (1/ρ)) (100000/ρ),b,f,s,?_⟩
   rintro q S ⟨w,sm,N,z,a⟩ D sep
   have grow (u v) (lt : u < v) (i) (hi : i ∈ D.part u) (j) (hj : j ∈ D.part v) :
@@ -42,14 +43,15 @@ theorem near_test (V : Motion χ) (pd : 0 < δ) (tiny : δ ≤ 1/100) (low : 4*�
   let W : Series S (S.Z N) b K := ⟨D.part,D.sub,D.full,fun _ _ lt => grow _ _ lt⟩
   exact t q S sm w.foot N δ z a tiny W
 
-theorem chart_test (V : Motion χ) :
-    Test (χ:=χ) (4*K) γ ρ (fun S => Cluster A H γ S ∧ Along (spanC B) H S) := by
+theorem chart_test {Λ : (ℕ → ℕ) → Prop} [Costs Λ] (V : Motion χ)
+    (pv : Λ (V.price V.need)) (pz : Λ P.labels) :
+    Test (χ:=χ) (4*K) γ ρ (fun S => Cluster A H γ S ∧ Along (spanC B) H S) Λ := by
   let δ := min (1/100) (ρ/4)
   have pd : 0 < δ := by have h := p.pos; unfold δ; positivity
   have tiny : δ ≤ 1/100 := min_le_left _ _
   have low : 4*δ ≤ ρ := by linarith only [show δ ≤ ρ/4 from min_le_right _ _]
-  have yes := near_test p V pd tiny low
-  have no := away_test V P p.big p.wide p.cap pd tiny
+  have yes := near_test p V pv pz pd tiny low
+  have no := away_test_cost V P pv pz p.big p.wide p.cap pd tiny
   refine (yes.either (Test.free no)).partition 2 ?_
   rintro S ⟨w,sm,N,a⟩
   let f := fun i => decide (‖S.W N i‖ ≤ δ*S.d i)

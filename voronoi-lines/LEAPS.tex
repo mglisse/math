@@ -1,0 +1,163 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Shortening the path of a short pair},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.0}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 22 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Shortening the path of a short pair\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+\textbf{The result.} A list of positions suffices for \textbf{each of the three pairs}, with only a small increase in the total number of entries over the number of pairs. The precision approaches the diameter of the three contacts. The third contact can be very far from the other two compared with their separation.
+\vspace{0.9em}
+
+{\small \textbf{The issue.} A sphere can touch the same two lines in very different places as the third line changes. We have estimates that use one approximate position for each close pair. How much does that assumption cost?\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+
+\section[1. Statement]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Statement}\label{statement}
+
+Take \(n\ge1\) pairwise skew lines in Euclidean three-space. Choose distinct triples, each realized as the exact set of nearest lines at a point \(X\). Choose one such point per triple and call it a mark. At a mark the orthogonal projections \(q_i(X)\) onto the winning lines are the contacts of an empty sphere. Write \[
+  d=\max_{i,j}|q_i-q_j|,\qquad h=\max_{i,j}\mathrm{dist}(q_i,j),
+         \qquad Q=d/h,\qquad t=dQ
+\] at the mark. The maxima are over the winners. These quantities are the diameter, the greatest transverse width, their ratio and the pressure length. Let \(xy\) denote the pair of closest contacts, breaking ties arbitrarily. Call it the short pair. The other pairs \(xz,yz\) are long. Put \(\ell=|q_x-q_y|\).
+
+Fix \(0<\delta<1/10\). Let \(P\) count the different unordered pairs used by the marks. A small factor means at most \(C_\delta(1+\log(1+\log n))^{k_\delta}\). We say we can \textbf{pay for} a subfamily if its size is at most \(P\) times a small factor.
+
+\textbf{Localization theorem.} We can give each pair a list of balls, with at most \(P\) times a small factor entries over all lists. At every mark and for \textbf{each pair} of its winners, both short contacts lie in a ball from that pair's list of radius at most \[
+                                d_X Q_X^\delta.                     \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-1}{}}1}
+\] For the marks with \(Q\) as large as needed we can use records consisting of a pair and a cell, in one spatial tree per class of a bounded partition. Each of the three cells contains the same short contact \(p_X=q_x(X)\). They may have different scales \(\gamma\) in the range \[
+               \ell_X/16\le\gamma\le d_X Q_X^\delta/100.            \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-2}{}}2}
+\] Every point in that cell is within \(2\gamma\) of its center. Thus a ball of radius \(18\gamma\) works.
+
+A record for \(xz\) also locates the contact at \(z\) within \(3d_XQ_X^\delta\) of its ball center. A single entry can serve many triples. The multiplicity is not bounded by the theorem. The theorem reduces the unrestricted triple problem to charging marks with such lists. It is weaker in precision than the hypothesis of \href{STRIDES.pdf\#vl-s-1}{STRIDES.md} but requires no length common to all the marks.
+
+\textbf{How the proof works.} The previous \href{TILTED.pdf\#vl-s-2}{path construction} uses cells ranging all the way up to \(10^{25}t\). To shorten the path we need a large increase in diameter across a fixed number of steps of the path argument. On the short pair we get the increase using the motion of the midpoint. On a long pair the ratio \(Q\) can grow but cannot drop much. So we can accumulate many smaller increases using a lower bound fixed by the \textbf{first} step.
+
+\section[2. A shorter path for one pair]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. A shorter path for one pair}\label{a-shorter-path-for-one-pair}
+
+Every time we pay for a mark we can simply create one entry per pair, with the ball of radius \(d\) centered at the first contact. For the cell version take the node at the diameter rounded down. Thus the following standard reductions apply.
+
+\begin{itemize}
+\tightlist
+\item
+  By the \href{POWERS.pdf\#vl-s-1}{width}, \href{LENGTHS.pdf\#vl-s-1}{length} and \href{TILTED.pdf\#vl-s-1}{angle} estimates, and \href{BREADTH.pdf}{the breadth bound}, take \(Q\) as large as needed and \[
+                   \ell/d,\ W/d,\ \sigma \le Q^{-100}.
+  \] Here \(W\) is the larger of the distances from either short contact to its partner line and \(\sigma\) is the distance between the unit directions of these lines after aligning signs. Use fixed exponents larger than 100 in the cited results. Both long pairs have width at least \(h/18\) by the \href{POWERS.pdf\#vl-s-2}{long pair reduction}.
+\item
+  Use the \href{POWERS.pdf\#vl-s-5}{usual caps and radius bands} for the directions, inward unit normals and radii. Fix the bit of the \href{MIDPOINTS.pdf\#vl-s-2}{midpoint comparison} at both short roles. Use the same roles \(x,y,z\) throughout each graph test as explained next.
+\end{itemize}
+
+\textbf{A convention for roles.} To avoid any cost for repeated random coloring, form three copies of each label, one for each role. In a graph test on a pair of roles, keep a constant fraction of its edges by randomly assigning each physical label just one role and retaining the edges respecting the assignment. Also require that the third winner at each of the boundedly many observations of a retained edge has the third role. This still retains a constant fraction in expectation, since those third winners are distinct from the endpoints and use just one prescribed role. The tested edges are now strict nearest pairs among the labels in the two roles. The graph estimates apply on every restriction and transfer back with a constant loss. At the end forgetting the roles costs at most a constant in the record counts.
+
+Use the \href{CLUSTERS.pdf\#vl-s-2}{spatial tree} with scales increasing by factors of 16. The path of a mark always follows \(p_X=q_x(X)\). Round both ends of any stated scale range \textbf{down} to tree scales. Read the coarser node first. Use either preorder, with child orders reversed in the other preorder.
+
+\textbf{\href{Voronoi/Leaps/Paths.lean}{Short path lemma}.} Choose at each mark a length \(u\) with \[
+                         h\le u\le d,\qquad d\ell\le u^2.            \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-3}{}}3}
+\] Use the path from \(u\) to \(\ell\) for the short pair alone. Suppose every edge in a graph of short pairs occurs at each of sufficiently many steps, with possibly different marks per edge. Every chosen path at one step must finish strictly before every chosen path at the next in the preorder. Then there are at most a small factor times as many edges as vertices.
+
+\textbf{Proof.} \href{POWERS.pdf\#vl-s-5}{Select both ends of the paths} in separated annuli about a common origin, allowing a reversal of steps. For annulus \([a,b]\) and spatial origin \(O\) we get \[
+     u\le32b,\qquad \ell\le32b,\qquad
+           a\le |q-O|+3\ell,\qquad |q-O|\le b+3\ell
+\] for both short contacts \(q\). Partition edges by the words telling which, if either, contact is within \(\ell/100\) of \(O\). Take long constant subsequences for each word. If neither is close, \href{SLICES.pdf}{moving pairs} give the bound. Otherwise both contacts are within \(2\ell\) of \(O\) and \(a\le4\ell\). For any earlier and later observations \(i,j\), even on different edges, \[
+                          F u_i\le\ell_j                            \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-4}{}}4}
+\] with \(F\ge201\) as large as needed, by the annular gaps.
+
+\textbf{\href{Voronoi/Leaps/Pressure.lean}{Three visits}.} For three successive observations \(i,j,k\) on the same pair we claim \[
+                          10^{25} t_i < u_k .                         \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-5}{}}5}
+\] Suppose otherwise. Put \(H=h_i\), \(R=10^{25}Q_i^2\), \(B=100R^2\), \(D=BH\). Then \(u_k\le RH\). Both later short lengths are at least \(H\) by \hyperlink{vl-e-4}{(4)}, so \hyperlink{vl-e-3}{(3)} gives \(d_j,d_k\le R^2 H\). We have \(d_i\le RH\) as well. At \(j,k\) both widths of the \textbf{triples} are at least \(H\), as they exceed the short lengths. The motion on either tested line is at most \(4R^2 H\). \href{Voronoi/Leaps/Band.lean}{Ranges}
+
+By \href{POWERS.pdf\#vl-s-3}{change of width}, \(W_j\le W_i+4R^2 H\sigma\). The \href{MIDPOINTS.pdf\#vl-s-2}{midpoint comparison} at \(j,k\) with these \(D,B\) therefore bounds the motion of the \textbf{sum} of the two contacts, in either order of the radii, by \[
+                10^{11} B^3 (W_i+4R^2 H\sigma)\le H/2 .
+\] Indeed \(10^{220}Q_i^{16}\max(W_i/H,\sigma)\le1\). But the sum is within \(4\ell_j\) of \(2O\) at \(j\), and at distance at least \(0.98\ell_k\) at \(k\). This contradicts \(\ell_k\ge201\ell_j\). \href{Voronoi/Leaps/Pair.lean}{Motion} · \href{Voronoi/Leaps/Size.lean}{Constants}
+
+Keep every third step. Use \hyperlink{vl-e-5}{(5)} on the earlier edge and \hyperlink{vl-e-4}{(4)} from its second intervening occurrence to the later step. This gives \[
+                              F\,10^{25} t_i\le\ell_j
+\] even for observations on different edges. The \href{POWERS.pdf\#vl-s-6}{block and turn argument} now applies exactly as in \href{LENGTHS.pdf\#vl-s-7}{the short length test}. The gap dominates \(d_i\) and the later tested length is exactly \(\ell_j\). This proves the lemma. \href{Voronoi/Leaps/Skip.lean}{Skipping steps} · \href{Voronoi/Leaps/Graph.lean}{Graph estimate} · \href{VerifyLeaps.lean}{Checks}
+
+\section[3. Accumulating the gap on a long pair]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Accumulating the gap on a long pair}\label{accumulating-the-gap-on-a-long-pair}
+
+Fix an integer \(m\ge1\). Write \[
+             B_X=Q_X^{1/m},\qquad D_X=B_X d_X .
+\] Use the path from \(D_X\) to \(d_X\) for a long pair. This works even for \(m\) very large, at a cost depending on \(m\).
+
+\textbf{\href{Voronoi/Leaps/LongPaths.lean}{Long path lemma}.} These paths satisfy the same separated steps conclusion as in Section~\hyperlink{vl-s-2}{2} for either long pair.
+
+\textbf{Proof.} Use the \href{POWERS.pdf\#vl-s-5}{same selection} with \(D\) at the upper end and \(d\) at the lower end. This time both tested contacts are within \(3d\) of the lower node, even though its position is determined by the short pair. Once again \href{SLICES.pdf}{moving pairs} suffice unless we have many steps with one contact within \(d/100\) of a common origin and both within \(2d\) there. In this case for any observations at increasing steps, \[
+                          F B_i d_i\le d_j,\qquad F\ge 10^{30}.      \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-6}{}}6}
+\]
+
+\textbf{One repeated edge.} Compare observations \(i,j\) of the same long pair, allowing any number of steps between them. The displacement of either contact is at most \(4d_j\). The direction gap is at most \(6/Q_i\) by \href{Voronoi/Precision/Geometry.lean}{comparison with a diameter chord}. Denote the width of the tested long pair by \(W'\). By \href{POWERS.pdf\#vl-s-3}{change of width}, \[
+           d_j/(18 Q_j)\le W'_j\le W'_i+24d_j/Q_i
+                         \le 25d_j/Q_i .
+\] Thus \(Q_j\ge Q_i/450\) and \(B_j\ge B_i/450\). We compared directly with \(i\), so the factor 450 occurs only once, regardless of how late \(j\) is. \href{Voronoi/Leaps/Long.lean}{Relative width}
+
+Use this edge for a block of \(m+1\) successive steps starting at \(i\). At every step the diameter increases by a factor at least \(10^{25}B_i\). The diameter in the last step is therefore at least \[
+                (10^{25}B_i)^m d_i\ge 10^{25}t_i.
+\] This recovers the gap that used to come from an upper end at \(10^{25}t_i\). \href{Voronoi/Leaps/Walk.lean}{Accumulation}
+
+\textbf{Between edges.} Keep the first step of each such block. From any observation \(i\) there, use the same edge to the end of the block. Now \hyperlink{vl-e-6}{(6)} to any observation at the next retained step gives a gap by at least \(F\) from the last diameter. Thus even across different edges we have \(F\,10^{25}t_i\le d_j\). Since every tested length is at least \(d/2\), the \href{POWERS.pdf\#vl-s-6}{block and turn argument} gives the claimed graph bound. \href{Voronoi/Leaps/Stride.lean}{Skipping blocks} · \href{Voronoi/Leaps/LongGraph.lean}{Graph estimate}
+
+\section[4. All three lists]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. All three lists}\label{all-three-lists}
+
+Choose \(m\) with \(1/m<\delta\). Use one path for each mark, from \(D_X\) all the way down to \(\ell_X\). Each observation on a short edge can use just the subpath from \(d_X\) to \(\ell_X\). Each observation on a long edge can use just the subpath from \(D_X\) to \(d_X\). Separating whole paths separates the chosen subpaths.
+
+For completeness, in a repeated graph the same edge could be short at one step and long at another. Partition the edges by the words of roles across steps. This costs a bounded factor. For each word take a sufficiently long constant subsequence and use the graph test for that role. This proves the separated steps hypothesis for all three pairs together. \href{Voronoi/Leaps/Merge.lean}{Combination rule} · \href{Voronoi/Leaps/Together.lean}{Combined test}
+
+\textbf{\href{Voronoi/Leaps/Fill.lean}{Records for the triples}.} Use \href{BRANCHES.pdf\#vl-s-2}{the two traversal construction}. There are at most \(P\) times a small factor records, each consisting of a pair and a cell. At every mark each pair either has a record on its path or has a record at a start above the path with one direction of the pair available from there down to the bottom. At each node each label has only a small number of outgoing neighbors.
+
+If some pair is missing on the path, take the highest such start. Delete the head of the direction given there. The remaining pair has a record on the path or its own start at or below the chosen start. At that record the deleted direction is available. So the remaining pair record and a choice from a small list suffice to reconstruct all three labels. This \href{Voronoi/Leaps/Records.lean}{pays for all the missing triples} since they are distinct. Add records at their diameter nodes, three per triple.
+
+We may take \(Q\) so large that \(D_X\le d_X Q_X^\delta/100\). All the chosen records now satisfy \hyperlink{vl-e-2}{(2)}. For \(Q\) below the cutoff use the individual balls already allowed in Section~\hyperlink{vl-s-2}{2}. This finishes the proof.
+
+\textbf{Scope of verification.} \url{VerifyLeaps.lean} checks the two separated steps tests, their combination and the abstract conversion to records. The application of the earlier reductions to these tests, the choice of cell paths and the resulting ball formulation are on paper.
+
+\textbf{Further use.} A different \href{RUNS.pdf}{repetition estimate with names} allows a pair to use several records during a traversal. This may help to count the marks covered by the lists. The localization theorem itself uses only the ordinary repetition estimate through the two traversal construction.
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

@@ -1,0 +1,226 @@
+\def\DoNotLoadEpstopdf{}
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs,tikz}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Shorter tests for fast walks},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.06}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 24 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Shorter tests for fast walks\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+\textbf{Theorem.} Color the edges of a simple bipartite graph on \(n\) vertices properly with integers from \(0\) to \(M\). Write \(s=\log^* M\), the least number of binary logarithms needed to reach at most one. If there is no fast walk through order \(11s+2\), there are at most \(n\cdot 2^{916(s+1)}\) edges. We also give the version for many colorings with exceptions, used in the nearest-line problem.
+\vspace{0.9em}
+
+{\small \textbf{Idea.} A logarithm of the color range used to cost half the remaining walk length. Here it costs \textbf{eleven steps}. The point is to recover an edge coloring after each logarithm. The earlier argument gave numbers at vertices with good local comparisons. The new argument shows that these numbers also compare correctly at the remote ends of two paths.\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+
+\vspace{2ex}
+{\large\sffamily\bfseries\color{ink}Which arm needs more room?}\par
+For \(t=3\) the vertices to compare are \(x_3\) and \(y_4\), both on the
+side marked by circles. Read outwards from the common vertical edge.
+\begin{center}
+\begin{tikzpicture}[x=1.57cm,y=1cm,font=\small,line cap=round]
+\definecolor{clay}{HTML}{AB431D}
+\draw[ink,very thick] (3,2)--(0,2)--(0,0)--(4,0);
+\draw[clay,thick,densely dashed] (3,2)--(6,2);
+\draw[teal,thick,densely dashed] (4,0)--(5,0);
+\foreach \x in {0,...,6}{
+    \node[above=2pt,text=ink] at (\x,2) {\(x_{\x}\)};
+}
+\foreach \x in {0,...,5}{
+    \node[below=2pt,text=ink] at (\x,0) {\(y_{\x}\)};
+}
+\foreach \x/\y in {0/2,2/2,4/2,6/2,1/0,3/0,5/0}{
+  \draw[ink,fill=white,thick] (\x-.046,\y-.072) rectangle (\x+.046,\y+.072);
+}
+\foreach \x/\y in {1/2,3/2,5/2,0/0,2/0,4/0}{
+  \fill[ink] (\x,\y) circle[radius=2.5pt];
+}
+\draw[teal,very thick] (3,2) circle[radius=5pt];
+\draw[teal,very thick] (4,0) circle[radius=5pt];
+\draw[ink!50,->] (.7,1.52)--(2.5,1.52);
+\draw[ink!50,->] (.7,.48)--(3.5,.48);
+\node[text=clay,font=\sffamily\scriptsize] at (4.72,1.54) {backward case only};
+\node[text=teal,font=\sffamily\scriptsize] at (4.67,.48) {both cases};
+\end{tikzpicture}
+\end{center}
+Both arguments extend the longer arm to \(y_5\). Only the backward argument
+also extends the shorter arm, to \(x_6\). These extra steps let us compare a
+single gap at one end with the sum of two smaller gaps at the other.
+\clearpage
+
+\section[1. Two increasing arms]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Two increasing arms}\label{two-increasing-arms}
+
+A \href{https://users.renyi.hu/~tardos/locplan.pdf\#page=11}{fast walk} of order \(k\) has \(2k\) edges whose successive colors satisfy \[
+           c_1>c_2>\cdots>c_k<c_{k+1}<\cdots<c_{2k}\le c_1.
+\] Vertices or edges may repeat. Start instead at the edge \(x_0 y_0\) of color \(c_k\). Walk out through its endpoints along \[
+                 x_0,x_1,\ldots,x_t
+       \qquad\text{and}\qquad
+                 y_0,y_1,\ldots,y_{t+1}.
+\] These are \textbf{arms} of lengths \(t\) and \(t+1\), with the starting edge in common. Each arm has strictly increasing colors starting from the common edge. For \(t=0\) the last edge of the first arm is the common edge. Absence of the fast walk of order \(t+1\) means that the last edge of the second arm has strictly larger color. We refer to this as the \textbf{arm comparison}.
+
+The vertices \(x_t,y_{t+1}\) are on the same side of the graph. We seek an integer label \(a(v)\) at each vertex such that \[
+                            a(x_t)<a(y_{t+1}).                \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-1}{}}1}
+\] Then color an edge by the \textbf{sum of its two labels}. For \(t=0\) the other endpoint is unchanged, so \hyperlink{vl-e-1}{(1)} preserves the order of incident edges. For \(t>0\) remove the last step of both arms. Equation \hyperlink{vl-e-1}{(1)} now compares \(x_{t-1}\) with \(y_t\) as well. Adding gives the desired arm comparison. Thus it suffices to prove \hyperlink{vl-e-1}{(1)} on the original increasing arms. \href{Voronoi/Dash/Ends.lean}{Ends.lean} · \href{Voronoi/Dash/Preserve.lean}{Preserve.lean}
+
+We use the same local selections as in \href{ITERATES.pdf\#vl-s-3}{the earlier proof}. Section~\hyperlink{vl-s-2}{2} states precisely what we take from it. Sections~\hyperlink{vl-s-3}{3} and \hyperlink{vl-s-4}{4} prove \hyperlink{vl-e-1}{(1)}. Section~\hyperlink{vl-s-5}{5} accounts for every selection and gives a uniform result for several layers.
+
+\section[2. Nine reserved edges at a vertex]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. Nine reserved edges at a vertex}\label{nine-reserved-edges-at-a-vertex}
+
+\textbf{Local input.} Reserve a path of nine edges from each vertex of positive degree. Start above every retained incident edge and increase at every step. Write \(p_0(v),\ldots,p_8(v)\) for the colors along this path. These numbers belong to the vertex. In particular every incident edge uses the same path there.
+
+When the original arm comparisons hold on the edges under consideration and their reserved paths, we have \[
+\begin{aligned}
+ p_i(x_t)&<p_i(y_{t+1}),\\
+ p_{i+1}(x_t)&<p_i(y_{t+2}).
+\end{aligned}                                                    \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-2}{}}2}
+\] For the second comparison continue the longer arm one more step. In each line simply follow the reserved paths from the indicated endpoints, far enough to read the displayed entries. The extended arms still differ by one in length. These are the distant versions of the comparisons on paths of two and three edges in \href{ITERATES.pdf\#vl-s-3}{Section 3 of ITERATES.md}. \href{Voronoi/Chase/Tracks.lean}{Tracks.lean}
+
+\textbf{Which half to keep.} For an edge \(uv\) put \(w_i(uv)=|p_i(u)-p_i(v)|\). After grouping by the \href{Voronoi/Compression/Stamp.lean}{fixed pattern of comparisons} and paying for groups of low density, the widths have no internal peak. So either the last four steps have nondecreasing widths, or the first four have nonincreasing widths. Use indices \(0,\ldots,4\) again, replacing the records by \[
+   p_i^{+}(v)=p_{4+i}(v)
+         \qquad\text{or}\qquad
+   p_i^{-}(v)=M-p_{4-i}(v),
+\] respectively. Call the two cases \textbf{forward} and \textbf{backward}. From now on \(p,w\) refer to the chosen records and widths. The \(p_i\) are strictly increasing in \(i\) in both cases. In the backward case the incident orders in the local lemma are reversed. We keep the original orders when walking along the arms.
+
+Here are the consequences of the \href{ITERATES.pdf\#vl-s-4}{local compression lemma, Section 4}, with the indexing used in Lean.
+
+\begin{itemize}
+\tightlist
+\item
+  At each index the same side has the smaller entry on all edges. The sides alternate. For each side let \(j\) be the index among \(1,2\) where this side has the smaller entry.
+\item
+  Put \(B_j(v)=p_{j+1}(v)-p_j(v)\) on that side. For every edge \(uv\) there with \(v\) on the chosen side, \[
+            64w_j(uv)<w_{j+1}(uv)<B_j(v)<3w_{j+1}(uv).  \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-3}{}}3}
+  \]
+\item
+  At any vertex on the other side, list its neighbors in the \textbf{original} increasing order of incident colors. On this list \(\lfloor\log_2 B_j(v)\rfloor\) strictly increases in the forward case and strictly decreases in the backward case. One extra reference at the vertex being compared suffices for this last assertion. We keep both an earlier and a later reference so either case is available.
+\end{itemize}
+
+The first two facts use the two stars of 66 edges in the earlier proof. The last uses a turn through the extra reference, as in \href{Voronoi/Compression/Comparisons.lean}{Comparisons.lean}. See also \href{Voronoi/Compression/Valley.lean}{Valley.lean}, \href{Voronoi/Compression/Spans.lean}{Spans.lean} and \href{Voronoi/Sprint/Span.lean}{Span.lean}.
+
+\section[3. Forward records]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Forward records}\label{forward-records}
+
+Use \(a(v)=\lfloor\log_2 B_j(v)\rfloor\), with \(j\) chosen for the side of \(v\). The local input gives \hyperlink{vl-e-1}{(1)} for \(t=0\). Let \(t\ge1\) and take \(j\) for the side of \(x_t,y_{t+1}\). These two vertices have the \textbf{smaller} entry at \(j\) and the \textbf{larger} at \(j+1\).
+
+Extend the longer arm to \(y_{t+2}\). The second comparison in \hyperlink{vl-e-2}{(2)} gives the upper end of the following interval. For the lower end use the first comparison on shorter arms with their roles interchanged. Set \(y_{-1}=x_0\) when \(t=1\), in which case \(y_{t-2}=x_{t-1}\). \[
+  p_j(y_{t-2})\le p_j(x_{t-1})<p_{j+1}(x_{t-1})
+       <p_{j+1}(x_t)<p_j(y_{t+2}).
+\] In particular \[
+\begin{aligned}
+ w_{j+1}(x_{t-1}x_t)
+    &<p_j(y_{t+2})-p_j(y_{t-2})\\
+    &\le w_j(y_{t-1}y_t)+w_j(y_{t+1}y_{t+2}).
+\end{aligned}                  \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-4}{}}4}
+\] For the last inequality, along the four steps from \(y_{t-2}\) to \(y_{t+2}\) the values at index \(j\) go down, up, down, up. Count just the two rises.
+
+Both rises are less than \(B_j(y_{t+1})/64\). For the second this is \hyperlink{vl-e-3}{(3)}. For the first use also \(B_j(y_{t-1}) < B_j(y_{t+1})\), by the local comparison at \(y_t\). With \hyperlink{vl-e-3}{(3)} at \(x_t\) we conclude \[
+                         B_j(x_t)<\frac6{64}B_j(y_{t+1}).
+\] Thus the strict comparison survives rounding the logarithms. \href{Voronoi/Sprint/Forward.lean}{Forward.lean} · \href{Voronoi/Sprint/Gaps.lean}{Gaps.lean}
+
+\section[4. Backward records]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. Backward records}\label{backward-records}
+
+Now use \(a(v)=\lfloor\log_2 M\rfloor-\lfloor\log_2 B_j(v)\rfloor\). Again \hyperlink{vl-e-1}{(1)} holds for \(t=0\) by the local comparison. To prove it for \(t\ge1\) we want the opposite inequality between the lengths. The point of the extra steps below is to put the two small gaps \textbf{on the shorter arm}.
+
+Extend the shorter arm by three steps to \(x_{t+3}\) and the longer by one to \(y_{t+2}\). In the reversed records \hyperlink{vl-e-2}{(2)} becomes \[
+          p_i(y_{t+1})<p_i(x_t),
+        \qquad
+          p_{i+1}(y_{t+2})<p_i(x_t).
+\] Indeed subtraction from \(M\) reverses the comparisons, and reversing the indices exchanges which side uses the larger index in the second comparison. Use this second comparison with \(t-1\) and use the first with the roles interchanged at length \(t+2\). This gives \[
+  p_j(x_{t+3})<p_{j+1}(x_{t+3})<p_{j+1}(y_{t+2})
+       <p_{j+1}(y_{t+1})<p_j(x_{t-1}).
+\] This time count just the two drops in the four steps from \(x_{t-1}\) to \(x_{t+3}\) at index \(j\). \[
+\begin{aligned}
+ w_{j+1}(y_{t+1}y_{t+2})
+   &<p_j(x_{t-1})-p_j(x_{t+3})\\
+   &\le w_j(x_{t-1}x_t)+w_j(x_{t+1}x_{t+2}).
+\end{aligned}
+\] By the local comparison at \(x_{t+1}\) we have \(B_j(x_{t+2}) < B_j(x_t)\). Thus \(B_j(y_{t+1})<(6/64)B_j(x_t)\), as required. \href{Voronoi/Chase/Restrict.lean}{Restrict.lean} · \href{Voronoi/Sprint/Reverse.lean}{Reverse.lean} · \href{Voronoi/Dash/Decrease.lean}{Decrease.lean}
+
+\textbf{Length check.} To handle all shorter-arm lengths up to \(l\), the largest shorter-arm length in \hyperlink{vl-e-2}{(2)} is \(l+2\). Reading a record adds at most nine edges there. Hence the original comparisons through shorter-arm length \(l+11\) suffice. With these labels the new color is at most \(2\lfloor\log_2 M\rfloor\). For \(M=0\) the existence of even one reserved increasing path is already impossible on a successful layer. Lean reuses \href{Voronoi/Compression/Fill.lean}{the filled records}, which double the labels and add a fixed offset per side before summing. The resulting bound is \(4\lfloor\log_2 M\rfloor+50\). \href{Voronoi/Dash/Clear.lean}{Clear.lean} · \href{Voronoi/Dash/Range.lean}{Range.lean}
+
+\section[5. Counting with several layers]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-5}{}}5. Counting with several layers}\label{counting-with-several-layers}
+
+\textbf{Uniform theorem.} Write \(T_0=1\), \(T_{r+1}=2^{T_r}\) and take \(M\le T_r\). Give the graph \(b\) colorings by integers in \([0,M]\). We call these layers. Assume \[
+ b>1296k\left(2^{152}\cdot 1296^{13}\right)^r.
+\] For each set of at most \(1188(6\cdot3^{12})^r\) edges, on all but at most \(k\) layers the coloring on this set is proper and the arm comparisons hold through shorter-arm length \(11r+1\). The exceptional layers may depend on the set. Then \[
+                |E|\le 2^{(r+1)(105b+811)} n.
+\] Here \(n\) counts vertices on the two sides together. Taking \(b=1,k=0,r=\log^* M\) proves the opening theorem. \href{Voronoi/Wages/Uniform.lean}{Uniform.lean} · \href{Voronoi/Wages/Statement.lean}{Statement.lean}
+
+\textbf{Proof.} We count edges per incident vertex using the \href{ITERATES.pdf\#vl-s-2}{reference selection rule}. In one round we obtain both earlier and later edges at both endpoints. The retained set of layers has at least \(1/1296\) of the previous size. The references come from the graph just before selection. If every possible retained graph has at most \(A\) edges per incident vertex, the old graph has at most \(e_b(e_b(A))\), where \[
+                e_b(A)=16u+u^2 2^b A,\qquad u=16\cdot 2^b.
+\] This is \href{Voronoi/Overlap/Batches.lean}{the selection at one end} applied \href{Voronoi/Compression/Larger.lean}{at both ends}. Fix local orders by breaking ties at the start. Only comparisons on a successfully tested set will need strict inequalities between colors.
+
+Perform the following operations for one logarithm.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Use nine rounds to prepare increasing paths at the vertices. Start with the last selected reference and at each new vertex use a reference from one round earlier. The paths are fixed before any test.
+\item
+  Partition by the pattern on an edge, choosing one pattern and a common subset of layers on each part. There are \(2^{152}\) possible patterns, recording eight bits at each of the nine original entries and the two lists of five entries. At each entry record for both roles the four comparisons in \href{Voronoi/Compression/Stamp.lean}{Stamp.lean}. These concern which side is larger, whether widths increase, whether they grow by a factor above 64 and whether one interval is at most half the other. Choose a most frequent pattern at each edge, and partition by this pattern and the subset where it occurs. This costs a factor at most \(2^{152+b}\) in density and \(2^{152}\) in layers.
+\item
+  Use one round for the earlier and later references in the local lemma. If the remaining density is at most 65 we can pay for this part. Otherwise each side has a vertex with at least 66 incident edges. Use the stars and their references to deduce the common local properties of Section~\hyperlink{vl-s-2}{2}. They are consequences of the pattern. One successful layer on each prescribed test suffices to prove them. \href{Voronoi/Compression/Fans.lean}{Fans.lean}
+\item
+  Use three rounds for the extra steps of Sections~\hyperlink{vl-s-3}{3} and \hyperlink{vl-s-4}{4}. We now have a new coloring in every retained layer, defined by the common choice of half and the sum of endpoint labels.
+\end{enumerate}
+
+Given any test on the new graph, enlarge it in reverse order. Adding the later references at both ends multiplies the test size by at most three per round. In step 3 also add earlier references, for a factor at most six altogether. Thus a test of \(N\ge1188\) edges becomes one on at most \(6\cdot3^{12}N\) old edges, which also allows for the separate star tests. On every successful layer of the enlarged test, the comparisons proved in Sections~\hyperlink{vl-s-2}{2}--\hyperlink{vl-s-4}{4} apply to all the walks on the original test. In particular \textbf{the number of exceptions stays at most \(k\)}. \href{Voronoi/Pace/Enlarge.lean}{Enlarge.lean} · \href{Voronoi/Pace/Both.lean}{Both.lean} · \href{Voronoi/Pace/First.lean}{First.lean}
+
+There are thirteen rounds per logarithm. At the end allow one final round for the base case. This gives exactly the layer requirement in the theorem. The base case needs only one reserved edge per vertex. For each vertex \(u\), assign to each incident edge \(uv\) the word of colors of the reserved edge at \(v\) on the retained layers. No two incident edges can have the same word, by the first comparison of \hyperlink{vl-e-2}{(2)} at \(t=i=0\) on one successful layer. One also has enough layers for the star tests at every earlier step since each remaining selection can only decrease the number of layers. Thus the remaining density is at most \((M'+1)^b\) for final range \(M'\). \href{Voronoi/Compression/Degree.lean}{Degree.lean} · \href{Voronoi/Pace/Count.lean}{Count.lean}
+
+For the numerical estimate, if the input range is at most \(128T_{i+1}\), the new range is at most \(4(T_i+7)+50\le128T_i\). Hence \(M'\le128\). Write \(\ell\) for binary length, taking \(\ell(0)=1\). By direct substitution, \(\ell(e_b(A))\le\ell(A)+4b+25\). The base case including its round costs at most \(17b+51\) bits. Each logarithm adds at most \[
+                 13(8b+50)+(b+154)+7=105b+811
+\] bits, allowing for the pattern factor and the 65 edges per vertex. This proves the bound. \href{Voronoi/Wages/Round.lean}{Round.lean} · \href{Voronoi/Wages/Charge.lean}{Charge.lean}
+
+\textbf{Scope.} The two applications to moving pairs have tests on pairs of edges or subsets of at most four edges. Even after including references these cause only polynomially many exceptions in the test size, by a union bound. Thus an exponential number of observations in \(r\) suffices for the graph argument. \url{LOGSTAR.md} accounts for the number of intervals needed to supply those observations and the subsequent count of repetitions.
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

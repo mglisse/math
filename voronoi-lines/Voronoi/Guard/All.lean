@@ -21,10 +21,11 @@ variable {z : Finset S.label → R3} {g : Finset S.label → Finset S.label}
 variable {L : Finset (R3 × ℝ)} {𝒢 : Anchors.Grid L} {w : R3 × ℝ → ℕ}
 variable {E : Finset (S.label × S.label)} {T : ℝ}
 
-theorem narrow_count (p : Tuning P A H B K c M γ ρ) (V : Motion χ) :
-    Bound (χ:=χ) (fun S => Turning A S ∧ ∀ i ∈ S.M, H*S.d i < S.r i) := by
+theorem narrow_count {j₀ : ℕ} (p : Tuning P A H B K c M γ ρ) (V : Motion χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) :
+    Bound (χ:=χ) (fun S => Turning A S ∧ ∀ i ∈ S.M, H*S.d i < S.r i) (Agreement.Bound j₀) := by
   obtain ⟨m,f,l⟩ := Exponent.mesh R3 1 (by norm_num : (0:ℝ) < 1/8)
-  refine (both p V).partition m ?_
+  refine (both p V pv pz).partition m ?_
   rintro S ⟨a,t⟩
   have high : 4000 ≤ H := by
     have big := p.high
@@ -41,9 +42,10 @@ theorem narrow_count (p : Tuning P A H B K c M γ ρ) (V : Motion χ) :
     (ContactOrder.norm_normal (sub v) (h _ (sub v)).1).le
     ((mem_fiber.mp u).2.trans (mem_fiber.mp v).2.symm)).le
 
-theorem turning (V : Motion χ) (P : Angles χ) (a : 0 < A) : Bound (χ:=χ) (Turning A) := by
+theorem turning_at {j₀ : ℕ} (V : Motion χ) (P : Angles χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) (a : 0 < A) : Bound (χ:=χ) (Turning A) (Agreement.Bound j₀) := by
   obtain ⟨H,B,K,c,M,γ,ρ,p,_⟩ := tune V P a
-  refine (Bound.of_feasible (wide_count V P H)).split (narrow_count p V) ?_
+  refine (Bound.from_feasible (wide_count_cost V P pv pz H)).split (narrow_count p V pv pz) ?_
   intro S w
   let f := fun i => decide (S.r i ≤ H*S.d i)
   refine ⟨f,?_⟩
@@ -54,6 +56,9 @@ theorem turning (V : Motion χ) (P : Angles χ) (a : 0 < A) : Bound (χ:=χ) (Tu
   · exact .inl (fun _ m => of_decide_eq_true ((eq _ m).trans z))
   exact .inr ⟨w.sub sub,fun _ m => lt_of_not_ge (fun e => z
     ((eq _ m).symm.trans (decide_eq_true e)))⟩
+
+theorem turning (V : Motion χ) (P : Angles χ) (a : 0 < A) : Bound (χ:=χ) (Turning A) := 
+  (turning_at V P (V.slow _).iterated P.slow.iterated a).classical_rate
 
 theorem one_pair (pt : 0 < τ) :
     ∃ (C : ℝ) (r : ℕ), 0 < C ∧

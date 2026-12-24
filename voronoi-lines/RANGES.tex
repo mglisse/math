@@ -1,0 +1,140 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={The two powers of the double logarithm},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.06}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 23 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 The two powers of the double logarithm\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+For \(n\ge1\) put \[
+      L_0(n)=\max(2,n),\qquad L_{r+1}(n)=1+\log_2 L_r(n),\qquad J=L_2(n).
+\] For any fixed \(r\ge1\) the following bounds hold.
+\vspace{0.9em}
+
+{\small \begin{itemize}
+\tightlist
+\item
+  Any family of distinct exact nearest triples on \(n\) skew lines using \(P\) different pairs has size \(O_r(P J L_r(n))\).
+\item
+  On arbitrary lines, the sum of the numbers of connected features, minimizing-line memberships and ordered closure incidences is \(O_r(n^2 J^2 L_r(n))\).
+\end{itemize}\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+\clearpage
+The lower bound for vertices alone is \href{CUBICS.pdf}{of order \(n^2\alpha(n)\)} on some generic inputs. \href{RULINGS.pdf}{Counting along rulings} improves the second bound to match the first up to replacing \(P\) by \(n^2\). \href{RADIX.pdf}{Choosing several origins} saves a further divisor \(L_3(n)\) for both estimates. Lean proves \href{Voronoi/Ranges/PerPair.lean}{the per-pair estimate} and \href{Voronoi/Ranges.lean}{the sum for arbitrary lines}. \url{IteratedStatement.lean} gives just the definitions and the latter statement.
+
+\textbf{Where the losses occur.} Two arguments in \href{DOUBLE.pdf}{the proof of the double logarithm} organize locations by scales. The first, \href{PRECISION.pdf\#vl-s-2}{the square range estimate}, had to leave a gap large enough for a chain of order \(\log n\) steps. Here the next occupied scale of a nested grid takes the place of the chain. The second, choosing a common origin, now costs just one factor \(J\) overall. In this note the passage from triples to quartets squares the bound per pair. The \href{RULINGS.pdf\#vl-s-1}{new passage} uses the estimate for tested triples in Section~\hyperlink{vl-s-3}{3} only once.
+
+\section[1. Counting conventions]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Counting conventions}\label{counting-conventions}
+
+Fix \(r\). Call a factor \textbf{small} if bounded by \(C L_r(n)^k\) for constants allowed to depend on \(r\). The proof will give the stated estimates with a small factor in place of \(L_r(n)\). Then apply it at \(r+1\) to absorb any fixed power. The number of steps in all graph tests can depend on \(r\). In particular choose the length of a test after fixing the length required for every test used inside it.
+
+Work with \href{DOUBLE.pdf\#vl-s-1}{the notation for triples}. Take one mark per triple. Its empty ball has radius \(r_X\). The three orthogonal projections of its center onto the marked lines are its contacts. Their diameter is \(d\), their greatest distance to another marked line is \(h\), and \(Q=d/h\), \(t=dQ\). Write \(x,y\) for the ends of the shortest chord, of length \(\ell\), and \(z\) for the third label. Write \(p\) for the contact on \(x\) and \(m\) for the inward normal there. The chords \(xz,yz\) have lengths at least \(d/2\).
+
+Use \href{DOUBLE.pdf\#vl-s-2}{the counting rules for lists, paths and individual times}. Here are the changes in the estimates they supply.
+
+\begin{itemize}
+\tightlist
+\item
+  Use \href{RECURSION.pdf}{recursion on the list of depths} for all repetition counts, including the version with names. The number of times can always be taken polynomial in \(n\). Keep just the occupied positions or chosen interval ends for counting. The interval construction puts directions at intermediate positions without another loss.
+\item
+  Use \href{RECURSION.pdf\#vl-s-2}{the agreement lemma} for synchronization as explained \href{RECURSION.pdf\#vl-s-7}{there}. Use \href{ITERATES.pdf}{the longer walks} for moving pairs and the order lemma. The \href{ANGULAR.pdf}{angular} and \href{CYLINDER.pdf}{cylinder} tests have linear bounds.
+\item
+  In \href{RECURSION.pdf\#vl-s-7}{one band of radii} the cost per pair is small. This also applies after a common outer order with the graph test, by \href{GUARDS.pdf\#vl-s-2}{composition}, or directly by the directed intervals. At each outer time, pairs with records there pay for the marks using only such records. If a direction is used, delete its head as in the counting rules.
+\item
+  The same small cost applies in \href{INTERVALS.pdf\#vl-s-6.1}{one diameter band}, at \href{TRAVEL.pdf\#vl-s-1}{one travel length} and for \href{BREADTH.pdf\#vl-s-1}{bounded \(Q\)}. In the first argument both groupings cost a constant number of classes. The separated tests there and for \href{INTERVALS.pdf\#vl-s-6}{large diameters} use moving pairs, the order lemma and angular comparisons. The travel argument adds synchronization and the single band. For bounded \(Q\), \href{GUARDS.pdf\#vl-s-4}{the transverse case} and \href{BREADTH.pdf\#vl-s-2}{assignment of a larger diameter} use bounded partitions, the single band and the same tests. None of these arguments requires first separating diameter bands by a growing factor.
+\end{itemize}
+
+We can work throughout with \href{QUARTETS.pdf\#vl-s-3}{tested triples}, where extra lines may touch the empty ball. As in \href{QUARTETS.pdf\#vl-s-5}{the strict comparisons}, each test of bounded size can have a bounded number of exceptional centers. In the new moving pairs argument a fixed walk with all the references it uses still has bounded size. Each test on this list thus misses only boundedly many layers. The same holds for any fixed number of the extra edges chosen in successive compressions. The bound can change with \(r\). This is precisely the version of \href{ITERATES.pdf\#vl-s-2}{the colored graph lemma} with exceptions per walk. Repetition and agreement only count and select existing observations. They need no new strict comparisons.
+
+\section[2. A square range at constant partition cost]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. A square range at constant partition cost}\label{a-square-range-at-constant-partition-cost}
+
+\textbf{\href{Voronoi/Precision/Square.lean}{Square range lemma}.} On \(A\le Q\le2A^2\) the cost per pair for distinct triples or quartets is small, uniformly for \(A\ge1\). This holds for tested sets too.
+
+We can assume \(A\) arbitrarily large, since Section~\hyperlink{vl-s-1}{1} covers bounded \(Q\). The \href{STATIONS.pdf}{station argument} works with groups of marks arranged in order of diameter. In group \(G\) write \(l_G\) and \(D_G\) for the least and greatest diameter. For any required large constant \(B\), it suffices to obtain \[
+  B D_G \le \min_{X\in G}t_X,\qquad
+  B \max_{X\in G}t_X \le l_H \quad(G\text{ before }H).
+\] The first inequality leaves a common travel length in each group. The second leaves room between groups to separate observations on the same line. We can have both. For instance group diameters in intervals \([A^{i/2}, A^{(i+1)/2})\) and take one residue of \(i\) modulo 8. The ratios in the first inequality are at least \(\sqrt A\). In the second the ratios are at least \(A^{7/2}/(2A^2)\). In Lean we get the same inequalities by \href{PRECISION.pdf\#vl-s-2}{grouping intervals}.
+
+\textbf{Why a fixed \(B\) suffices.} The previous use of paths to assign a larger mark as root accumulated an error at every step. The new \href{STATIONS.pdf\#vl-s-5.1}{root assignment} works directly with disjoint maximal cells. A mark claims cells at a small fixed fraction of its group's least diameter. A later group can take over the mark by capturing a single contact. Padding ensures that it captures all of them. The displacement is bounded by the diameter of that one cell.
+
+The separation needed on the same line can be much larger than the displacement allowed at the root. When coloring one small cell, look for conflicts with larger cells \textbf{at the scale of the next larger group}. Their nearby points lie in distinct cells at that scale, so packing gives a constant number of forbidden colors. The second inequality makes that scale larger than the required separation. \href{Voronoi/Breadth/Cells.lean}{Coloring lemma} · \href{Voronoi/Lending/Choose.lean}{Bounded partition}
+
+Now apply the \href{STATIONS.pdf\#vl-s-6}{two graph tests}, with the estimates of Section~\hyperlink{vl-s-1}{1}. Roots in a group use the common travel length. Borrowers use radius order in a bounded number of spatial boxes. In both tests, a comparison on just one close line suffices by the \href{STATIONS.pdf\#vl-s-2}{station comparison}. This proves the lemma. The same change gives a small cost throughout the \href{Voronoi/Stations/Intervals.lean}{bounded pressure drop theorem}. See \url{VerifyLending.lean} for the Lean checks.
+
+\section[3. Accounting for the remaining factor]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Accounting for the remaining factor}\label{accounting-for-the-remaining-factor}
+
+We now follow \url{DOUBLE.md}. Before choosing the origin all costs are small per pair, except for calls to the final count itself. Here are details of the dependencies.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  In the \href{OPPOSITE.pdf}{sufficient width estimate}, the \href{CHORDS.pdf}{separated contacts} and \href{SHORTCHORDS.pdf}{short chord} arguments use the counts of Section~\hyperlink{vl-s-1}{1} and bounded partitions. Each graph estimate uses the same strict comparisons as before. In the \href{POWERS.pdf}{width}, \href{TILTED.pdf}{angle} and \href{LENGTHS.pdf}{length} estimates use Section~\hyperlink{vl-s-2}{2} whenever one range of \(Q\) is counted. Only the results on triples are needed. In particular all subsets with at least three labels used as colors are triples themselves. The exponents in those three estimates are fixed. Every residue choice depending on them costs a constant.
+\item
+  The \href{LEAPS.pdf}{initial lists} and the spatial tests through \href{DOUBLE.pdf\#vl-s-9}{Section 9 of DOUBLE.md} use Section~\hyperlink{vl-s-1}{1} for the graph and repetition estimates. The shifted grid uses boundedly many residues. The number of records and intervals remains \(P\) times a small factor at each step. The two angular counts in \href{DOUBLE.pdf\#vl-s-11}{Section 11} use Section~\hyperlink{vl-s-1}{1} again, \textbf{within a group}.
+\item
+  \href{DOUBLE.pdf\#vl-s-10}{Section 10} assigns a whole coarse cell to one group. Thus a long pair with its cell pays once. Each short name pays for \(O(J)\) groups by the dyadic grouping on the number of light edges. The subdivision by distance from an origin costs a bounded number of extra uses per name. Consequently summing the estimates of Section~11 over all groups costs \(P J\) times a small factor. Both angular counts use the same groups.
+\item
+  There is no nesting of this charge. In \href{DOUBLE.pdf\#vl-s-9}{Section 9} we use the final bound separately on representatives and on marks without a return. For the other marks the representatives supply the short pairs with their bands, used only in \href{DOUBLE.pdf\#vl-s-6}{Section 6}, where the single band cost multiplies their number. The small \(H\) case in \href{DOUBLE.pdf\#vl-s-8}{Section 8} counts the short pairs with bands already before Section~10. Finally \href{DOUBLE.pdf\#vl-s-4}{Section 4} uses the estimate on the family without covers only to pay for that family, access its chosen marks and sum the single band cost for the covered marks. It makes no new choice of an origin by light edges.
+\end{enumerate}
+
+This gives \(P J\) times a small factor for tested triples. Apply \href{QUARTETS.pdf\#vl-s-2}{the removal lemma and the transfer for arbitrary ties} at every sample size, taking the factor at \(n\) throughout. This gives \(n^2 J^2\) times a small factor, as required.
+
+\section[4. Checking the factors in Lean]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. Checking the factors in Lean}\label{checking-the-factors-in-lean}
+
+\href{Voronoi/Once/Route.lean}{The estimate on a single group} uses polynomials in the prices for the geometric tests. In \href{Voronoi/Once/Bound.lean}{Once.Cost}, a larger class of functions, we allow one extra factor of the binary length of the height. This class is closed under addition and multiplication by any of the smaller prices. That suffices to check all the uses of the origin estimate. \href{Voronoi/AngularOrder/Result.lean}{The final triple count} uses the larger class.
+
+\href{Voronoi/Ranges/Majorant.lean}{The uniform bound} takes a monotone upper bound at the last step, so the costs used at each stage need no monotonicity assumption. \href{Voronoi/Ranges/Combined.lean}{The calculation for quartets} squares the polynomial before absorbing it into a single iterated logarithm. \url{VerifyOnce.lean} and \url{VerifyRanges.lean} check the statements and axioms.
+
+A useful special case skips both losses. If one contact is at distance at least a fixed fraction of the contact diameter from another supporting line, \href{Voronoi/Ranges/Breadth.lean}{the distant-contact estimate} counts even quartets at small cost per pair. This applies to \href{KINETIC.pdf\#vl-s-5}{kinetic Delaunay flips}.
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

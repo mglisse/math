@@ -75,7 +75,8 @@ theorem Pin.seen (p : Setup c ε η J) (dir : Aligned S c) (high : 100*c ≤ δ)
     (g : WideGap c κ K) (h₁ : dist a o ≤ ρ) (h₂ : dist b o ≤ ρ)
     (r₀ : 0 < ρ) (h₃ : K*ρ ≤ L) (span : dist t o ∈ Set.Icc L H)
     (order : Swing c D (S.r i) (normal S i z) N t b ∨
-      (Swing c A R N (normal S i z) b t ∧ S.r j ≤ 2*S.r i)) :
+      (Swing c A R N (normal S i z) b t ∧
+        Clearance c s (S.r j) (S.r i) (normal S j z') (normal S i z))) :
     Witness S N δ i x y ∧ L ≤ 20*β S N i ∧ c*β S N i ≤ 8*H := by
   have link : c*‖normal S i z-N‖ ≤ dist t b ∧ dist t b ≤ ‖normal S i z-N‖ := by
     rcases order with v|v

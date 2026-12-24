@@ -10,36 +10,37 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
-theorem moved_d (S : Sample R3) (O : R3) (i : Finset S.label) :
+theorem moved_d (S : Sample R3 χ) (O : R3) (i : Finset S.label) :
     (S.inUnits O one_pos).d i = S.d i := div_one _
 
-theorem moved_p (S : Sample R3) (O : R3) (x : S.label) :
+theorem moved_p (S : Sample R3 χ) (O : R3) (x : S.label) :
     ‖((S.inUnits O one_pos).L x).p‖ ≤ ‖(S.L x).p-O‖ := by
   have a := (((S.L x).inUnits O 1).sizes (Site.moved O 1 (S.L x).p)).1
   rw [Site.inUnits_foot,Site.moved,inv_one,one_smul,Site.foot,Site.atStation,Site.station,
     Site.direction_orth,zero_smul,add_zero] at a
   exact a
 
-theorem moved_error (S : Sample R3) (O : R3) (x : S.label) :
+theorem moved_error (S : Sample R3 χ) (O : R3) (x : S.label) :
     ‖((S.inUnits O one_pos).L x).p-((S.L x).p-O)‖ = |inner ℝ (S.L x).u O| := by
   change ‖(1:ℝ)⁻¹ • ((S.L x).foot O-O)-_‖ = _
   rw [inv_one,one_smul,sub_sub_sub_cancel_right,Site.foot,Site.atStation,add_sub_cancel_left,
     norm_smul,Real.norm_eq_abs,(S.L x).unit,mul_one]
   rfl
 
-theorem along_error (S : Sample R3) (O : R3) (x : S.label) :
+theorem along_error (S : Sample R3 χ) (O : R3) (x : S.label) :
     |inner ℝ (S.L x).u O| ≤ ‖(S.L x).p-O‖ := by
   have a := abs_real_inner_le_norm (S.L x).u ((S.L x).p-O)
   rw [inner_sub_right,Site.direction_orth,zero_sub,abs_neg,(S.L x).unit,one_mul] at a
   exact a
 
-theorem other_error (S : Sample R3) (O : R3) (x y : S.label) :
+theorem other_error (S : Sample R3 χ) (O : R3) (x y : S.label) :
     |inner ℝ (S.L y).u O| ≤ ‖(S.L x).p-O‖ + slope S x y * ‖O‖ := by
   have a := abs_real_inner_le_norm ((S.L y).u-(S.L x).u) O
   rw [inner_sub_left] at a

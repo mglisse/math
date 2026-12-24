@@ -1,0 +1,36 @@
+import Voronoi.Branches.Count
+
+#print axioms Voronoi.Branches.table_size
+#print axioms Voronoi.Branches.starts
+#print axioms Voronoi.Branches.read
+#print axioms Voronoi.Branches.one_color
+#print axioms Voronoi.Branches.inner
+#print axioms Voronoi.Branches.charges
+#print axioms Voronoi.Branches.Required.charged
+#print axioms Voronoi.Branches.count
+#print axioms Voronoi.Branches.by_color
+#print axioms Voronoi.Branches.toll_small
+#print axioms Voronoi.Branches.linear
+#print axioms Voronoi.Branches.choose_visits
+#print axioms Voronoi.Branches.Apart.pay
+#print axioms Voronoi.Branches.junctions
+#print axioms Voronoi.Branches.forks_le
+#print axioms Voronoi.Branches.nested
+#print axioms Voronoi.Branches.forks_size
+#print axioms Voronoi.Branches.prepare
+#print axioms Voronoi.Branches.join
+#print axioms Voronoi.Branches.service
+#print axioms Voronoi.Branches.book_size
+#print axioms Voronoi.Branches.read_points
+#print axioms Voronoi.Branches.read_pair
+#print axioms Voronoi.Branches.starts_mono
+#print axioms Voronoi.Branches.recover
+#print axioms Voronoi.Branches.decode_size
+#print axioms Voronoi.Branches.decoded
+#print axioms Voronoi.Branches.arrange
+#print axioms Voronoi.Branches.Times.outer
+#print axioms Voronoi.Branches.next_size
+#print axioms Voronoi.Branches.Times.reach
+#print axioms Voronoi.Branches.Traversal.before
+#print axioms Voronoi.Branches.Tree.lowest
+#print axioms Voronoi.Branches.Walks.reaches

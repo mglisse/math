@@ -10,9 +10,10 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
@@ -37,7 +38,7 @@ theorem Control.spare (p : Control c B A K R) :
 
 variable {W₀ : Table S (2*n+1)}
 
-def Lower (S : Sample R3) (W₀ : Table S (2*n+1)) (x y : S.label) :=
+def Lower (S : Sample R3 χ) (W₀ : Table S (2*n+1)) (x y : S.label) :=
   width S x y ≤ slope S x y*S.d (W₀ (center n) x y)
 
 theorem later_below (p : Reserved S F W₀ c δ B A K R) (sub : ∀ ⦃x y⦄, G x y → F x y)
@@ -74,7 +75,7 @@ theorem earlier_above (p : Reserved S F W₀ c δ B A K R) (sub : ∀ ⦃x y⦄,
     mul_le_mul_of_nonneg_right p.bound.spare.1 d.le,
     mul_le_mul_of_nonneg_left l (mul_pos (pow_pos b.pc 2) b.ps).le]
 
-theorem Tests.mixed (d : Tests P c B K R) (V : Motion) {W₀ : Table S (2*d.rows V+1)}
+theorem Tests.mixed (d : Tests P c B K R) (V : Motion χ) {W₀ : Table S (2*d.rows V+1)}
     (p : Reserved S F W₀ c (P.atQ 0).δ B A K R)
     (left : ∀ x y, π₀ (name x y) = x)
     (l : Locked S name K (slope S)) (v : Locked S name K (volume S)) :

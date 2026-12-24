@@ -1,0 +1,163 @@
+\def\DoNotLoadEpstopdf{}
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs,tikz}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Using several origins in one spatial cell},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.0}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 23 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Using several origins in one spatial cell\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+For \(n\ge1\) put \[
+ L_0(n)=\max(2,n),\qquad L_{i+1}(n)=1+\log_2 L_i(n),\qquad
+                   D(n)=\frac{L_2(n)}{L_3(n)} .
+\] \textbf{Theorem.} For any fixed \(r\ge1\) the sum of the numbers of connected features, minimizing-line memberships and ordered closure incidences of the Voronoi diagram of \(n\) lines in Euclidean three-space is \[
+                            O_r(n^2 D(n)L_r(n)).
+\] This holds for arbitrary positions and ties of any size. Already for the number of vertices on generic inputs, the \href{CUBICS.pdf}{lower bound} is of order \(n^2\alpha(n)\). \href{RadixStatement.lean}{Statement} · \href{Voronoi/Radix.lean}{Lean proof}
+\vspace{0.9em}
+
+{\small \textbf{The tradeoff.} The proof for \href{DOUBLE.pdf}{triples} chooses a spatial origin before measuring angles. It assigns a whole cell to one group in order to count each of two long pairs only once. The short pair pays a double logarithm. We can choose up to \(b\) groups for a cell instead. This lets us divide a list into \(b\) parts at each step. The short pair then pays only the number of steps. A suitable choice of \(b\) saves a triple logarithm.\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+
+\section[1. The grouping problem]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. The grouping problem}\label{the-grouping-problem}
+
+We describe the combinatorial problem separately. For its use on lines see Section~\hyperlink{vl-s-3}{3}.
+
+Work in a rooted tree with at most \(M\) leaves. Write \(u\preceq v\) if \(u\) is on the path from the root to \(v\), allowing equality. There are finitely many observations. Each gives three nodes \[
+                             A\preceq C\preceq p .
+\] An observation has one \textbf{short key} that determines \(A,p\) and two \textbf{long keys} that each determine \(C\). Here \(C\) is called the cell, \(A\) the given ancestor. Several keys can give the same data. The cost of a partition into groups is the sum, over groups and key types, of the numbers of distinct keys present there.
+
+We want each group to have a node \(o\) with one of two properties throughout the group.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Path.} \(A\preceq o\).
+\item
+  \textbf{Edge.} \(o\preceq C\), and of the given ancestors used at \(C\) at least one lies above or at \(o\) and at least one below or at \(o\).
+\end{itemize}
+
+In the second alternative the two ancestors may come from \textbf{any} of the original observations at \(C\). They need not occur in this group. They certify bounds on the scale of \(o\) that are valid for every observation at \(C\).
+
+\textbf{Grouping lemma.} Let \(h=\lfloor\log_2 M\rfloor\) and let \(b\ge2\) be an integer. There is a partition for which each long key occurs in at most \(b\) groups and each short key in at most \[
+                            1+2\lceil\log_b(h+1)\rceil
+\] groups. In particular the cost is \(O(D(M))\) times the original number of keys.
+
+\section[2. Two choices per level]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. Two choices per level}\label{two-choices-per-level}
+
+At each internal node choose a child having the most leaves below it. Call the other child edges light. Each light edge at least halves the number of leaves below the current node. Write \(a(v)\) for the number of light edges on the path to \(v\). Then \(0\le a(v)\le h\). Deleting the light edges leaves disjoint paths.
+
+For each cell \(C\) consider the set of numbers \(a(A)\) supplied by its observations. If they are equal, all these \(A\) lie on a single path after deletion, since they are all ancestors of \(C\). Group by this path and use its bottom node for \(o\). Both kinds of key have just one possible path in this case.
+
+Otherwise use the smallest aligned block of integers of length \(b^{j+1}\) containing the set. Aligned blocks start at multiples of their length. Split it into \(b\) consecutive children of length \(b^j\). At least two children are occupied. For each occupied child choose a boundary as follows.
+
+\begin{itemize}
+\tightlist
+\item
+  If a later child is occupied, take the boundary immediately after this child.
+\item
+  For the last occupied child, take the boundary immediately before it.
+\end{itemize}
+
+Let \(k\) be the first integer to the right of that boundary. In both cases \[
+               \min_A a(A) <k\le\max_A a(A).
+\] Use the \(k\)-th light edge on the way to \(C\). Group by this edge and take its child as \(o\). An ancestor giving the minimum lies above the edge. One giving the maximum is at or below its child. This proves the edge property.
+
+
+\begin{center}
+\begin{tikzpicture}[x=2.8cm,y=1cm,font=\small,line cap=round]
+\definecolor{clay}{HTML}{B0431D}
+\foreach \x in {0,1,4}{
+  \fill[teal!8] (\x,0) rectangle ++(1,.93);
+}
+\draw[ink!60] (0,0) rectangle (5,.93);
+\foreach \x in {1,2,3,4}\draw[ink!60] (\x,0)--++(0,.93);
+\foreach \x in {0,...,4} {
+  \pgfmathtruncatemacro{\num}{\x+1}
+  \node[ink,above] at (\x+.5,.94){child \num};
+  \foreach \z in {1,...,4}\draw[ink!50,thin] ({\x+\z/5},0)--++(0,.10);
+}
+\foreach \x in {.30,.70,1.30,1.50,4.50,4.70}{
+  \fill[teal] (\x,.5) circle (2.6pt);
+}
+\foreach \x/\dx in {1/-.5,2/-.5,4/.5}{
+  \draw[clay,very thick] (\x,-.12)--(\x,1.03);
+  \draw[clay,thick,->] (\x+\dx,-.12) --
+      (\x+\dx,-.52) -- (\x,-.52) -- (\x,-.16);
+}
+\node[teal,anchor=east] at (2.2,-1.15){\(\bullet\)\quad given light depths};
+\node[clay,anchor=west] at (2.65,-1.15){\(\uparrow\)\quad chosen boundaries};
+\end{tikzpicture}
+\end{center}
+For example, with \(b=5\) and occupied children \(1,2,5\), the boundaries are after children \(1,2,4\). Even an empty stretch of children causes no problem. Knowing its own child, the short key need only try the two boundaries of that child.
+
+The cell determines the block and the occupied children. Thus a long key has at most \(b\) possible groups. The short key knows \(a(A)\) and the entire path to \(p\), which passes through \(C\). For each \(j\) this determines the child interval and the two candidate edges if they exist. Since \(j\) has at most \(\lceil\log_b(h+1)\rceil\) possible values, this proves the two bounds.
+
+For the last assertion one can \href{Voronoi/Radix/Size.lean}{take} \(b\) comparable to \(\sqrt{L_2(M)}\), rounded up and at least two. The long-key bound is then \(O(D(M))\). For the short keys use \(\log b\) of order \(L_3(M)\) and \(\log(h+1)=O(L_2(M))\). Lean checks \href{Voronoi/Radix/Block.lean}{the two choices}, \href{Voronoi/Radix/Assign.lean}{the assignment} and \href{Voronoi/Radix/Fees.lean}{the cost}.
+
+\clearpage
+\section[3. Application to the diagram]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Application to the diagram}\label{application-to-the-diagram}
+
+Here are the changes to the earlier proofs. A factor is \textbf{small} if for every fixed \(s\) it is bounded by \(C_s L_s(n)^{k_s}\). This convention lets us multiply a fixed number of small factors and in the end absorb them in \(O_r(L_r(n))\) by taking \(s=r+1\).
+
+Use \href{DOUBLE.pdf\#vl-s-1}{Sections 1--9 of DOUBLE.md}, with \href{RANGES.pdf\#vl-s-3}{the accounting of RANGES.md}. The input to Section~10 there consists of triples with a short pair \(xy\) and two long pairs \(xz,yz\). The short pair has a name giving an ancestor \(A\) of the coarse cell \(C\) and a point \(p\) below it. Each long pair has a record giving \(C\). Counting each pair with its name or record, the total number of keys is at most the number \(P\) of pairs times a small factor.
+
+The positions in the tree are polynomially many in \(n\). Thus the grouping lemma costs \(O(D(n))\) per key. One can also choose \(b\) from the original upper bound on the number of positions throughout all subproblems. The sizes of the smaller trees only reduce the number of levels.
+
+\textbf{Check of the two cases.} In a path group the bottom point is below every given ancestor, as required in \href{DOUBLE.pdf\#vl-s-10}{Section 10}. In an edge group use the center of \(o\) as origin and its scale \(S\). We have the lower bound \(S\ge W\), the scale of \(C\), since \(o\) is above \(C\). For the upper bound take the ancestor above \(o\) at this same cell. Its scale bounds \(S\) from above and satisfies the required upper bound for \textbf{all} observations at \(C\). Indeed \(W\) fixes the index of the ratio of diameter to width, so the estimate there is uniform throughout the cell. See \href{Voronoi/Origins/Range.lean}{the scale inequalities}. Neither the travel estimate nor \href{DOUBLE.pdf\#vl-s-11}{the count by angles} requires the observation giving the upper bound to be counted in this group.
+
+Consequently \href{RANGES.pdf}{the triple proof} with \href{Voronoi/Origins/Balance.lean}{this grouping} now gives \[
+                             O_r(P D(n)L_r(n))
+\] for any family of distinct exact nearest triples on skew lines and also for the tested triples used for arbitrary ties. The cost of the grouping enters once, as verified in \href{Voronoi/Once/Route.lean}{the accounting after this step}. Finally \href{RULINGS.pdf}{counting quartets along rulings} uses the estimate on tested triples just once and multiplies it by a small factor. This proves the theorem. See \href{Voronoi/Radix/Cost.lean}{the common bound at smaller sizes}, \href{Voronoi/Radix/Real.lean}{both final estimates} and \href{VerifyRadix.lean}{the axiom checks}.
+
+\textbf{What would improve the estimate further?} For the abstract grouping lemma the loss \(D(M)\) is necessary in the worst case, even with one long key per observation. \url{PARITY.md} gives an example. The example uses no Euclidean lines. It suggests using the geometry of the angular comparisons and the positions together before choosing origins.
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

@@ -22,7 +22,7 @@ variable {b : Frame R3} {B₁ B₂ : Site R3} {D₀ : R3} {α β γ : ℝ}
 variable {F₀ : Finset (Finset S.label)} {r₀ : Finset S.label → Finset S.label}
 
 namespace Kept
-variable (d₀ : Kept S c ε η J δ a t g I root n) (l : F₀ ⊆ I)
+variable (d₀ : Kept S c ε η J δ a t g I root) (l : F₀ ⊆ I)
 include d₀ l
 
 /-- Only the two table entries, spatial size and angular length,
@@ -73,7 +73,7 @@ theorem report (fit : ∀ i ∈ F₀, S.d i ≤ w i ∧ w i ≤ p i)
     exact (d₀.gap (u i mi) (u j mj) (ord _ mi _ mj a₀)).trans
       (mul_le_of_le_one_left (S.positive_d _ (u j mj)).le (d₀.low.trans d₀.setup.hc))
   · intro i mi j mj a₀ eq x hx hy
-    exact d₀.toOrdinary.apart d₀.toSelection (l mi) (l mj) (ord _ mi _ mj a₀) eq hx hy
+    exact d₀.apart (l mi) (l mj) (ord _ mi _ mj a₀) eq hx hy
 
 end Kept
 

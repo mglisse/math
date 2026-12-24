@@ -1,0 +1,251 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Counting triples by their smallest transverse width},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.06}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 14 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Counting triples by their smallest transverse width\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+\textbf{The idea.} Give the sphere a path of spatial cells extending far beyond its contact diameter. This forces a large jump even on a short chord when one of its endpoints returns to the same place. The apparent cost is the enormous length of the path. We only need to count the different ranges of widths seen by a pair at a single cell, and that count grows very slowly.
+\vspace{0.9em}
+
+{\small \textbf{The question.} A sphere touches three lines. One pair of contacts has very little separation across the lines. How small can that separation be before it starts to cost us in the count?\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+\clearpage
+\section[1. Two bounds]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Two bounds}\label{two-bounds}
+
+Consider \(n\ge1\) pairwise skew lines in Euclidean three-space. Take a family of distinct sets of three or four lines, each realized as the \textbf{exact} set of nearest lines at some point \(X\). Choose one such point per set. Call it a mark and its nearest lines the winners. Let \(P\) count the distinct unordered pairs occurring in these sets.
+
+At a mark \(X\), write \(q_i\) for the orthogonal projection of \(X\) on winning line \(i\). These contacts lie on an empty sphere of radius \(r\). For a pair of different winners put \[
+  L_{ij}=|q_i-q_j|,\qquad
+  W_{ij}=\max\big(\mathrm{dist}(q_i,j),\mathrm{dist}(q_j,i)\big).
+\] These are the chord length and its transverse width. Write \(L,W\) for one pair and \[
+            d=\max L,\qquad h=\max W,\qquad \alpha=h/d .
+\] Here \(0<W\le L\le d\) and \(0<\alpha\le1\). Use subscripts \(X,Y\) to distinguish marks.
+
+\textbf{\href{Voronoi/Powers.lean}{Triple theorem}.} Let \(k\ge1\) be an integer. Suppose that all sets are triples and at every mark \[
+                  2L < d\quad\Longrightarrow\quad W\ge d(\alpha/2)^k.                     \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-1}{}}1}
+\] Then the number of marks is at most \[
+           C P(1+\log k)\big(1+\log(1+\log n)\big)^j              \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-2}{}}2}
+\] with absolute \(C,j\).
+
+By the triangle inequality there is at most one pair to check. In \hyperlink{vl-e-1}{(1)} the aspect ratio \(\alpha\) may be arbitrarily small and can change freely between marks. For instance, setting \(k=3\) permits one width to be as small as \(h\alpha^2/8\). The cost in \hyperlink{vl-e-2}{(2)} also allows \(k\) to grow as any fixed power of \(1+\log n\) while retaining a bound by \(P\) times a polynomial in \(1+\log(1+\log n)\).
+
+\textbf{\href{Voronoi/Powers.lean}{Triple and quartet theorem}.} Allow both sizes. At each mark suppose there is a number \(R\ge2\) for which every pair satisfies \[
+                     d/R^k\le W\le 2L/R .                            \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-3}{}}3}
+\] Then \hyperlink{vl-e-2}{(2)} holds. Only \(k\) is common. There is no condition on the shape of the quartet after deleting a contact.
+
+A \textbf{small factor} below means an absolute constant times a fixed power of \(1+\log(1+\log n)\). The proof will keep the dependence on \(k\) separate. The \href{VerifyPowers.lean}{Lean statements} use \(\lfloor\log_2(k+5)\rfloor+4\) and \(\lfloor\log_2 k\rfloor+3\) in the two bounds.
+
+\section[2. A common counting lemma]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. A common counting lemma}\label{a-common-counting-lemma}
+
+Set \(B_s=2^{2^s}\) for \(s=0,1,\ldots\). By a range of index \(s\) we mean ratios between \(B_{s-1}\) and \(B_s\), with lower endpoint one for \(s=0\). Each new endpoint is the square of the preceding one. The reason for this choice is the \href{PRECISION.pdf\#vl-s-2}{square range lemma}. If all ratios \(d/h\) are in \textbf{one} such range, the number of marks is at most \(P\) times a small factor independent of the index.
+
+For unit directions \(u_i,u_j\) let \(\sigma=\min(|u_i-u_j|,|u_i+u_j|)\). For a subset \(U\) of the winners, let \(d(U),h(U)\) use just the pairs in \(U\), at the original mark.
+
+\textbf{Lemma.} Fix an integer \(m\ge0\). At each mark choose an index \(s\) and write \(A=B_s\), \(B=B_{s+m}\). Assume
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \(d\le B W\) for every pair.
+\item
+  \(A h(U)\le 2 d(U)\) for every subset of at least three winners, including the full set.
+\item
+  For each pair, either \(A W\le 2L\) or \(1\le B\sigma\).
+\end{enumerate}
+
+Then the number of marks is at most \((m+1)P\) times a small factor.
+
+\textbf{Application to \hyperlink{vl-e-3}{(3)}.} Choose \(s\) with \(A\le R<A^2\). Take \(m=\lfloor\log_2 k\rfloor+2\), so \(R^k\le A^{2^m}=B\). All three conditions follow at once, using the upper bound in \hyperlink{vl-e-3}{(3)} on each pair of \(U\). \href{Voronoi/Powers/Count.lean}{Rounding}
+
+\subsection{Why only one chord matters for triples}\label{why-only-one-chord-matters-for-triples}
+
+Set aside the triples counted by the \href{OPPOSITE.pdf\#vl-s-1}{short chord and angle theorem} with constant four. For each remaining triple some pair \(e\) fails all three tests. In particular \[
+      4L_e < d,\qquad 4\sigma_e d < h,\qquad
+      4 W_e < \max(\alpha L_e,\sigma_e d).
+\] Hence \(W_e+\sigma_e d<h/2\). We claim that every \textbf{other} pair has \(W\ge h/18\).
+
+Indeed, at every contact \(Q\) the distances to the two lines of an arbitrary pair differ by at most \(W+\sigma d\). Start at one line's contact and use a point within \(W\) on the other line. Project \(Q\) on the first line and move the comparison point by the same signed distance along the second, after aligning the directions. This costs at most \(\sigma d\) extra. Reverse the roles for the other inequality.
+
+Two different pairs in the triple cannot both have \(W+\sigma d<h/2\). Together they connect the three lines. At a contact where the width \(h\) is attained, the three distances include both zero and \(h\), so two changes of less than \(h/2\) cannot suffice. \href{Voronoi/Powers/Weak.lean}{Uniqueness}
+
+Now any other chord has \(L\ge d/2\). Its unit direction is within \(2W/L\) of each line direction after choosing signs, by projecting the chord perpendicular to each line. Thus \(\sigma L\le 4W\), so \(h/2\le W+\sigma d\le 9W\). This proves the claim. \href{Voronoi/Powers/Links.lean}{Direction bound} · \href{Voronoi/Powers/Missing.lean}{Long chords}
+
+\textbf{Application to \hyperlink{vl-e-1}{(1)}.} On the remaining triples \hyperlink{vl-e-1}{(1)} now holds for all pairs with exponent \(k+5\), since \(d(\alpha/2)^5\le h/32\). Take \(R=\max(2,1/\alpha)\) and again \(A\le R<A^2\). Use \(m=\lfloor\log_2(k+5)\rfloor+3\), so \((2/\alpha)^{k+5}\le B\). This gives the first two conditions since the only subset to check is the triple itself. \href{Voronoi/Powers/Range.lean}{Choice of range}
+
+For the third condition suppose \(AW>2L\). Then \(A>2\), hence \(A h\le d\). It follows that \(2L<d\) and \(\alpha L<W\). This must be the same pair \(e\) that failed all three tests. Therefore \(W<\sigma d\) and \(1\le BW/d<B\sigma\) as required. \href{Voronoi/Powers/Triple.lean}{Unique short pair} · \href{Voronoi/Powers/Choice.lean}{Dichotomy} · \href{Voronoi/Powers/Reduced.lean}{Adding the counts}
+
+The rest of the proof works for triples and quartets alike.
+
+\section[3. How far to extend the path]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. How far to extend the path}\label{how-far-to-extend-the-path}
+
+We prove the common counting lemma. Work with a fixed set size. Give the lines roles, one for each place in the set, keeping marks whose winners have distinct roles. Independent uniform roles retain a constant fraction in expectation. After deleting all lines outside a given list of roles the winners in those roles are still the exact winners at the same mark. In particular any pair is a strict pair among the lines of its two roles. \href{Voronoi/Flight/Transfer.lean}{Transfer}
+
+Split by which alternative of condition 3 holds for each pair of roles, breaking ties arbitrarily. This bounded partition ensures that a repeated pair uses the same alternative at every occurrence. \href{Voronoi/Powers/Mix.lean}{Partition}
+
+Write \(t=d^2/h\) for the pressure scale. We have \[
+                  d\le t\le Bd,\qquad A\sigma\le 12 .
+\] The first bound uses \(d\le B W\le B h\). For the second, each winning line is within angle of sine at most \(2h/d\) of a diameter chord. Indeed the endpoints of that chord are each within \(h\) of the line. After choosing signs each direction is therefore within \(3h/d\) of the diameter direction. Use condition 2 for the full set. \href{Voronoi/Powers/Spread.lean}{Estimates}
+
+Give each mark the enlarged length \[
+                        D=B_{s+2m+100}\,d .
+\] We explain this choice before building any cells. We need \(D\) to be large enough for a later return to give a very long chord, yet small enough to limit the number of indices when two paths meet. The additive 100 leaves room for absolute constants. What matters is the \textbf{two occurrences of \(m\)}.
+
+\textbf{Change of width.} Let marks \(X,Y\) share a pair \(x,y\). Suppose the two contacts each move by at most \(a\). Then \[
+                        W_X\le W_Y+\sigma a .
+\] Indeed, when a point moves along one of the lines by a signed distance, move its closest point on the other line by the same signed distance after aligning their directions. \href{Voronoi/Visits/Change.lean}{Proof}
+
+If \(A_Y W_Y\le 2a\) we obtain \[
+                 A_Y d_X\le B_X A_Y W_X\le 14 B_X a .               \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-4}{}}4}
+\] The important feature of \hyperlink{vl-e-4}{(4)} is that it uses only the two shared lines, even though its conclusion compares parameters of entire marks.
+
+\textbf{First use, a return.} Suppose \[
+         |q_x(Y)-q_x(X)|\le d_X,\qquad D_X\le d_Y .
+\] Then \(L_Y>10^{20}d_X\) on this pair. Otherwise both contacts move by at most \(a=10^{21}d_X\). In the first alternative of condition 3, \(A_Y W_Y\le 2 L_Y\le 2a\), so \hyperlink{vl-e-4}{(4)} gives \(A_Y\le10^{25}B_X\). In the other alternative, \(1\le B_X\sigma\) and \(A_Y\sigma\le12\) give the same conclusion directly.
+
+Thus \(s_Y\le s_X+m+10\) since \(10^{25}B_j<B_{j+10}\) for every \(j\ge0\). But then \[
+          d_Y\le B_Y W_Y\le 10^{20}B_{s_X+2m+10}\,d_X < D_X,
+\] a contradiction. The first \(m\) let us compare the two indices. The second allowed us to go from the width at \(Y\) back to its diameter.
+
+\textbf{Second use, a meeting.} Suppose the contacts of each shared line move by at most \(a\) and \(d_Y\le a\le1000D_X\). Now \(A_Y W_Y\le A_Y h_Y\le2d_Y\) suffices for \hyperlink{vl-e-4}{(4)}, whichever alternative the pair uses. We get \[
+        A_Y\le 14000 B_X B_{s_X+2m+100}
+             \le B_{s_X+2m+111},\qquad s_Y\le s_X+2m+111 .
+\] Here the product of two huge factors costs almost nothing on the index scale. \href{Voronoi/Powers/Change.lean}{Both uses} · \href{Voronoi/Powers/Scale.lean}{Arithmetic}
+
+\section[4. Paying for meetings]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. Paying for meetings}\label{paying-for-meetings}
+
+Build the \href{CLUSTERS.pdf\#vl-s-2}{spatial tree} on one chosen contact at each mark. The scales increase by factors of 16. Give the mark the path from the largest scale at most \(D\) down to the largest scale at most \(d\). Every node of scale \(z\) on this path satisfies \[
+           d\le16z,\qquad z\le D,\qquad
+           |q_i-\text{node center}|\le 50z
+\] for all its winners. The chosen contact is within \(2z\) of the center and the others are within \(d\) of it. \href{Voronoi/Powers/Path.lean}{Placement}
+
+We use the \href{BRANCHES.pdf\#vl-s-1}{two traversal lemma}. It has two requirements.
+
+\begin{itemize}
+\tightlist
+\item
+  For every subset of at least two winners, give a color allowing us to count the distinct subsets in one color by their distinct pairs times a small factor. At each node and pair, limit the number of colors used by subsets containing that pair on paths through the node.
+\item
+  In either traversal of the tree, take a graph of pairs. For each of a sufficiently large fixed number of steps choose one mark containing each edge. Every chosen path at one step must \textbf{end before any path at the next step starts} in the traversal. We must bound the number of edges by the number of vertices times a small factor.
+\end{itemize}
+
+The conclusion bounds the number of marks by \(P\) times a small factor times one plus the color limit. In particular the dependence on that limit is linear. The number of marks is at most \(n^4\), so small factors from the combinatorial lemma are small in our sense too.
+
+\textbf{Colors.} Use one color for pairs. For a subset \(U\) of size at least three, record its set of roles and the range index of \(d(U)/h(U)\). By keeping just those roles we can apply the square range lemma to count distinct subsets of this color. Choose one witness for each distinct subset, even if several marks give it. \href{Voronoi/Powers/Test.lean}{One color} · \href{Voronoi/Subsets/Tag.lean}{Passage to subsets}
+
+At any mark we have \[
+              A/2\le d(U)/h(U)\le B .
+\] The lower bound is condition 2 and the upper bound follows from condition 1 applied to any pair of \(U\). The least range index covering the ratio is therefore between \(s-2\) and \(s+m\). \href{Voronoi/Powers/Color.lean}{Choice of color}
+
+Fix a node and pair. Among paths through the node using this pair take \(X\) with the least index \(s_X\). Every other such mark \(Y\) satisfies the meeting hypotheses with \(a=100z\). Hence the range indices lie between \(s_X-2\) and \(s_X+3m+111\). With at most 16 role sets the color limit is \(O(m+1)\). \href{Voronoi/Powers/Node.lean}{Shared node}
+
+\section[5. Selecting both endpoints at once]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-5}{}}5. Selecting both endpoints at once}\label{selecting-both-endpoints-at-once}
+
+It remains to handle separated steps. First use the usual \href{STATIONS.pdf\#vl-s-1}{cap and band reductions} \textbf{before} building the tree. We can set aside the marks with \(\alpha\) above any fixed positive threshold by \href{BREADTH.pdf}{the breadth bound}. Hence take \(t/d\) as large as needed, say at least \(10^9\). After orienting the lines and making a bounded partition, all participating directions lie in a small cap. So do the normals from the contacts toward the centers. Two radii are either within a factor two or separated by a factor at least \(10^{12}\). These reductions are uniform in \(m\). \href{Voronoi/Flight/Filter.lean}{Quantitative transfer} · \href{Voronoi/Powers/Board.lean}{Data for the comparison}
+
+Suppose we have a graph as in Section~\hyperlink{vl-s-4}{4} with many separated steps. Record \textbf{both endpoints of every chosen path}. Separation orders this whole collection at each step before the next collection. Apply the \href{CLUSTERS.pdf\#vl-s-4}{spatial selection lemma} to the collections, including the scale coordinate of each node. We can retain any prescribed constant number of steps, possibly reversing their order. At each retained step all recorded nodes lie in one annulus, with a common center across steps. The gaps between successive annuli can be any sufficiently large absolute factor.
+
+Let \(O\) be the spatial part of this center. For an annulus \([a,b]\) the lower ends give, for both tested contacts \(q\) of every edge, \[
+       d\le 32b,\qquad a\le |q-O|+3d,\qquad |q-O|\le b+3d .
+\] From the upper ends use just \textbf{one more inequality}, \[
+                             D\le32b .                             \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-5}{}}5}
+\] The width of the annulus itself is unrestricted. In particular \hyperlink{vl-e-5}{(5)} has cost us no factor involving \(D/d\). \href{Voronoi/Powers/Select.lean}{Simultaneous selection}
+
+At each step record whether either tested contact lies within \(d/100\) of \(O\). Partition the edges by the resulting words and keep a long constant subsequence for each class. This costs a bounded factor. If neither foot is close, both distances lie in \([a/400,128b]\), and the \href{SLICES.pdf}{moving pair bound} gives the desired small density. Otherwise \(a\le 4d\) and both feet lie within \(2d\) of \(O\). Thus for \textbf{any} two observations \(X,Y\) on earlier and later steps, even on different edges, \[
+                D_X\le d_Y,\qquad 10^{25} t_X\le d_Y .              \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-6}{}}6}
+\] Indeed the annular gap and \hyperlink{vl-e-5}{(5)} give the first inequality and \(10^{25}B_Xd_X<D_X\) gives the second. We can also prescribe any large constant factor between consecutive diameters. \href{Voronoi/Powers/Rings.lean}{Gaps}
+
+\textbf{One common distance.} We need the close contact to stay close even on the scale of the \emph{first} step. Divide the steps into a fixed number of long blocks, reserving the first and last step in each. Let \(d_0,d_1\) be diameters on a reference edge at the reserved steps of one block. Fix a sufficiently small absolute \(\epsilon>0\). If an edge has an interior step in each block with neither contact within \(\epsilon d_0\) of \(O\), it has both distances in \([\epsilon d_0,2d_1]\) once per block. Again the moving pair bound applies.
+
+For each remaining edge choose a block where at every interior step at least one foot is within \(\epsilon d_0\) of \(O\). Work separately by chosen block. Both tested lines also pass near \(O\). Indeed their feet on the first interior step are within twice the diameter there. Reserve two further interior steps at the beginning. Taking \(s_0\) to be the larger of \(\epsilon d_0\) and the reference diameter on the second of these two steps, we have \[
+       |q_x-O|\le s_0,\qquad
+       \mathrm{dist}(O,y)\le s_0,\qquad s_0\le \epsilon d
+\] on every retained observation, after naming the close label \(x\) and its partner \(y\). This follows by choosing the diameter gaps large compared with \(1/\epsilon\). As before, pass to classes and subsequences to keep the two roles fixed. \href{Voronoi/Soft/Blocks.lean}{Block argument} · \href{Voronoi/Powers/Blocks.lean}{Reserved steps}
+
+\section[6. The turn at the close label]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-6}{}}6. The turn at the close label}\label{the-turn-at-the-close-label}
+
+We finish by checking the hypotheses of \href{STATIONS.pdf\#vl-s-3}{the station test}. This section explains why the jump of Section~\hyperlink{vl-s-3}{3} on just \textbf{one repeated pair} lets us compare two observations which share only the close line.
+
+Write \(m_X=(X-q_x(X))/r_X\) for the unit normal on \(x\). Take the transverse unit axis \(V\) of the station test, perpendicular to a reference direction and normal in the two caps, and let \(\tau_X=V\cdot m_X\). A sign for \(V\) can be assigned at each observation by the \href{STATIONS.pdf\#vl-s-4}{signed turn estimate} with the observation as its own root. Split by the words of these signs and retain a common sign on a long subsequence.
+
+For any \(X,Y\) sharing \(x\), put \(\Delta=|m_X-m_Y|\). The feet on \(x\) are within \(d_X/10\) of one another. The signed turn estimate gives \[
+      \tau_X-\tau_Y\ge0.9\Delta,\qquad r_X\Delta\ge t_X/100           \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-7}{}}7}
+\] whenever \[
+      r_Y\ge10^6r_X\qquad\text{or}\qquad
+      \min(r_X,r_Y)\Delta\ge10^9 t_X .                              \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-8}{}}8}
+\]
+
+\textbf{On the same edge.} Suppose \(X\) is earlier. By the return estimate of Section~\hyperlink{vl-s-3}{3}, \(L_Y>10^{20}d_X\). On the other hand \[
+      L_Y\le 7h_X+(r_Y/r_X)L_X+6\alpha_X r_Y\Delta .
+\] To see this, resolve the chord at \(Y\) perpendicular and parallel to \(y\). The perpendicular component has length \(\mathrm{dist}(q_x(Y),y)\le h_X+\sigma d_X\). The parallel component has length \(r_Y |u_y\cdot m_Y|\) because \(Y-q_y(Y)\) is perpendicular to \(y\). Use \(r_X|u_y\cdot m_X|\le L_X\) and \(|u_y\cdot(m_Y-m_X)|\le\sigma\Delta\) since both normals are perpendicular to \(x\). Recall \(\sigma\le6\alpha_X\). \href{Voronoi/Returns/Station.lean}{Station estimate}
+
+This forces \hyperlink{vl-e-8}{(8)}. Indeed if \(r_Y<10^6r_X\), the last summand must exceed \(10^{19}d_X\), so \(r_Y\Delta>10^{18}t_X\). We obtain \hyperlink{vl-e-7}{(7)}. Moreover \(r_X<10^6r_Y\), since otherwise the reverse application of \hyperlink{vl-e-7}{(7)} would give the opposite strict order. The radius bands therefore give \(r_X\le2r_Y\). \href{Voronoi/Returns/Growth.lean}{Same edge}
+
+\textbf{On different edges.} Keep every second step, starting with the second. Between retained observations \(X,Y\) sharing \(x\), take the intervening observation \(Z\) immediately preceding \(Y\) on the edge of \(Y\). By \hyperlink{vl-e-6}{(6)}, \(t_Z\ge d_Z\ge10^{25}t_X\). We already have \hyperlink{vl-e-7}{(7)} from \(Z\) to \(Y\).
+
+If \hyperlink{vl-e-8}{(8)} holds from \(X\) to \(Z\), add the two advances. Otherwise \[
+      r_Z < 10^6r_X,\qquad
+      r_Z|m_X-m_Z|\le10^{15}t_X\le10^{-10}t_Z .
+\] So the loss on the first comparison is at most \(10^{-8}\) times the length of the turn from \(Z\) to \(Y\). In either case \[
+    \tau_X-\tau_Y\ge
+    \max\left(\tfrac34 |m_X-m_Y|,\ \frac{t_X}{200r_X}\right).        \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-9}{}}9}
+\] This is the benefit of the intervening observation. \href{Voronoi/Returns/Relay.lean}{Adding the turns} · \href{Voronoi/Powers/Return.lean}{Application}
+
+\textbf{The other station.} Let \(T_Y\) be the signed coordinate of \(q_y(Y)\) on \(y\) measured from the projection of \(O\). Its absolute value is within \(2s_0\) of \(L_Y\). By the return estimate from the preceding observation on this edge, \(|T_Y|\) exceeds \(100s_0\) and is much larger than every station magnitude on the previous retained step, by a factor greater than \(10^6\). We used \hyperlink{vl-e-6}{(6)} to compare the intervening diameter with \textbf{all} earlier diameters. Fix the station sign by the same bounded word selection. \href{Voronoi/Powers/Rows.lean}{Rows}
+
+Now \(|T_X|\le 2d_X\) and \(t_X/200\ge 2\cdot10^6|T_X|\). Thus \hyperlink{vl-e-9}{(9)}, the radius comparison and the separated stations give exactly the second case of the station test with \(D_X^*=t_X\) and \(\kappa=1/200\). It gives the required graph density. \href{Voronoi/Powers/Angles.lean}{Angular test}
+
+The two traversal lemma now proves the common counting lemma and hence both bounds. \href{Voronoi/Powers/Place.lean}{Count along the tree} · \href{Voronoi/Powers/Count.lean}{Uniformity in the power} · \href{Voronoi/Powers.lean}{Lean theorems} · \href{VerifyPowers.lean}{Expanded Mathlib statements}
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

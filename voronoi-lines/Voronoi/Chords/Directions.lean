@@ -10,9 +10,10 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
@@ -42,10 +43,10 @@ theorem screen_pos (nx : ‖X‖ = 1) (ny : ‖Y‖ = 1) (cap : ‖X-Y‖ ≤ 1)
       A+B) := by
   simpa only [abs_of_nonneg a,abs_of_nonneg b] using screen nx ny cap nu n tr near l r
 
-def High (S : Sample R3) (c : ℝ) (x y : S.label) (i : Finset S.label) :=
+def High (S : Sample R3 χ) (c : ℝ) (x y : S.label) (i : Finset S.label) :=
   10000000000*slope S x y * S.d i ≤ c^2*width S x y
 
-def speed (S : Sample R3) (i : Finset S.label) (x y : S.label) :=
+def speed (S : Sample R3 χ) (i : Finset S.label) (x y : S.label) :=
   mass S i / width S x y
 
 namespace Mixed

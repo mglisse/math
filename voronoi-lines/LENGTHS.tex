@@ -1,0 +1,258 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Counting triples by the shortest chord},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.06}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 21 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Counting triples by the shortest chord\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+\textbf{The idea.} Use the other two pairs to record events at the ends of the short chord. When a long pair returns at a much larger radius, we find a forbidden interval for certain returns of the short pair. Three stored observations per group of long pairs will suffice. We can then count the short pairs in one traversal of a spatial tree.
+\vspace{0.9em}
+
+{\small \textbf{The issue.} An empty sphere touches three lines. The two closest contacts can lie almost on the same line, even when the distance between them is substantial. The earlier tests for a short chord can then fail simultaneously. How far can one get using just the distance between the contacts?\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+\clearpage
+\section[1. Statement]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Statement}\label{statement}
+
+Take \(n\ge1\) pairwise skew lines in Euclidean three-space and a family of distinct triples, each realized as the \textbf{exact} set of nearest lines at a point. Choose such a point for each triple. Call this observation a mark. At a mark the projection \(q_x\) of the point onto a winning line \(x\) is the contact of that line with the empty sphere. Write \(r\) for its radius. For two winners let \[
+  L_{xy}=|q_x-q_y|,\qquad
+  W_{xy}=\max(\mathrm{dist}(q_x,y),\mathrm{dist}(q_y,x)).
+\] These are the chord length and the transverse width of the pair. Put \[
+   d=\max L,\qquad h=\max W,\qquad
+   \alpha=h/d,\qquad t=d/\alpha .
+\] Thus \(0<\alpha\le1\). The length \(t=d^2/h\) is called the pressure. It is the natural scale for comparing the turns of the inward normals when some winning line changes.
+
+Call a pair short if \(2L<d\). The triangle inequality gives at most one short pair per triple. Write \(\ell\) and \(W\) for its length and width. Let \(P\) count the distinct unordered pairs occurring in the family and put \(J=1+\log(1+\log n)\).
+
+\textbf{\href{Voronoi/Lengths.lean}{Theorem}.} Fix a nonnegative integer \(k\). At every mark having a short pair, assume \[
+                     \ell\ge d(\alpha/2)^k.                         \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-1}{}}1}
+\] Then the number of triples is at most \[
+                  C P(1+\log(k+1))J^j
+\] for absolute \(C,j\). \href{VerifyLengths.lean}{Expanded Lean statement and checks}
+
+For instance, \(\ell\ge h/2\) suffices with \(k=1\), even with arbitrarily small \(W\) and arbitrarily small angle between the two lines. Measure the direction gap of two lines by the distance between their unit directions after aligning their signs. For \(k\ge1\) the \href{TILTED.pdf}{angle theorem} allows us to use \textbf{either} \hyperlink{vl-e-1}{(1)} \textbf{or} a direction gap of at least \((\alpha/2)^k\) at each mark. Simply split the family into two parts. Both parts use at most \(P\) pairs.
+
+This leaves a geometric question for the unrestricted bound. Can we count triples for which two contacts are extremely close compared with the diameter, and at the same time the two lines through them are extremely close to parallel?
+
+\section[2. A local counting problem]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. A local counting problem}\label{a-local-counting-problem}
+
+Call a factor \textbf{small} if bounded by a constant times a fixed power of \(J\), independently of \(k\). This convention applies also to the graph estimates below.
+
+\textbf{Reductions used here.} By the \href{FLIGHT.pdf}{reduction to narrow caps} it suffices to work in fixed, sufficiently small caps of oriented directions and inward normals, with \(\alpha\) sufficiently small. The reduction uses only stability under restriction and reversal of line orientations, both immediate for \hyperlink{vl-e-1}{(1)}. We may also assume the following properties. Put \(p=5k+10\).
+
+\begin{itemize}
+\tightlist
+\item
+  There is a short chord and \(10^{11}\ell<d\).
+\item
+  Both long pairs have width at least \(h/18\).
+\item
+  The short pair has \(W<d(\alpha/2)^{100p+100}\).
+\end{itemize}
+
+Indeed \href{OPPOSITE.pdf}{the short chord estimate} with constant \(10^{11}\) pays a small factor times \(P\) for all triples where every length is at least \(d/10^{11}\). It also covers exceptions to the second condition by the \href{Voronoi/Powers/Missing.lean}{long pair argument}. By \href{POWERS.pdf\#vl-s-1}{the width bound} all exceptions to the last condition cost at most \(P(1+\log(k+1))\) times a small factor. \href{Voronoi/Lengths/Split.lean}{Splitting the family}
+
+\textbf{Indices.} At each mark choose \(b\ge5\) and put \(C_b=2^{2^b}\), \(A_b=C_b^p\), so that \[
+ C_b^2\le 1/\alpha\le C_b^4 .
+\] This just uses consecutive squares. Omit the subscripts on \(C,A\) locally. By \hyperlink{vl-e-1}{(1)} and the reductions, \[
+ A\ge 10^{50},\qquad d\le A\ell,\qquad t\le A d,\qquad
+ W\le d/A^{100}.                                                    \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-2}{}}2}
+\] Keep indices of one residue modulo \(1+\lfloor\log_2(4p)\rfloor\). For \(b<b'\) we now have \(A_b^4\le C_{b'}\). Also retain one residue of the dyadic radius band \(\lfloor\log_2 r\rfloor\) modulo 41. Radii from different bands now differ by a factor at least \(10^{12}\). Use fixed roles \(x,y\) for the short pair and \(z\) for the other winner. At each short end fix the probe sign from \href{MIDPOINTS.pdf\#vl-s-2}{the midpoint estimate} and the side to which the short chord points along the partner direction. These four bits together with the two residues cost \(O(1+\log(k+1))\) classes. \href{Voronoi/Lengths/Bins.lean}{Indices} · \href{Voronoi/Lengths/Pieces.lean}{Signs and residues}
+
+\textbf{Records.} Use the \href{TILTED.pdf}{spatial paths} from scale \(10^{25}t\) down to \(\ell\), rounding scales down by a factor of at most 16. The short contacts are each within \(50\rho\) of every path node of radius \(\rho\). A record is a pair and a node of the path. Prescribe any list of \(U\) records. Consider just the marks that have an available record for \textbf{each} of their three pairs. Choose one such record per pair per mark. The three nodes can be different.
+
+\textbf{Claim.} There are at most \(U\) times a small factor such marks.
+
+This will suffice. In \href{BRANCHES.pdf\#vl-s-4}{the two traversal argument}, the list of pair records can be arbitrary. When all three pairs meet the path one must store a record of the triple somewhere on the path. The claim lets us store one per qualifying mark. The other hypothesis, sparsity for separated paths, is \href{Voronoi/Powers/Select.lean}{already proved} for these paths by the \href{Voronoi/Tilted/Path.lean}{choice of scales}. The cost is linear in the factor multiplying \(U\). Restoring the classes gives the theorem. \href{Voronoi/Accounts/Carry.lean}{Combining the bounds} · \href{Voronoi/Lengths/Price.lean}{Dependence on the power}
+
+The rest of the proof establishes the claim.
+
+\section[3. Two ways to pay for a mark]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Two ways to pay for a mark}\label{two-ways-to-pay-for-a-mark}
+
+Use subscripts \(i,j,a\) for marks. Two observations of \(x\) in the same short role are \textbf{near} at \(x\) if \[
+ \ell_i\le10^{40}t_j,\qquad \ell_j\le10^{40}t_i,\qquad
+ |q_x(i)-q_x(j)|\le 10^{40}\min(t_i,t_j).
+\] They are near if they have the same record on \(xz\), since the cell radius is at most \(10^{25}\) times either pressure. The short partners may differ. Call a repetition of the same ordered short pair \(xy\) a \textbf{return} if the two marks are near at both ends. These relations use the marks themselves, independently of any choices of records.
+
+Fix a long record on \(xz\). It carries at most three indices \(b\). Indeed four strictly increasing indices give three successive drops in the \href{MIDPOINTS.pdf\#vl-s-4}{four observations lemma}. With \(\kappa\) the short length divided by the long length at the first mark, we have \(\kappa\ge1/A\). For the next mark, \(\alpha'\le A^{-8}\) and \(\alpha\ge 1/A\), giving \(10^{46}\alpha'\le\kappa\alpha^2\). The displacements are at most \(100\) times the common cell radius and \(10^{13}W\le\kappa^2h\) by \hyperlink{vl-e-2}{(2)}. \href{Voronoi/Tables/Few.lean}{Verification}
+
+\textbf{A split at the cell.} Within each index at a long record of cell radius \(\rho\), group the marks by the answer to just one question. Does \(C d\le\rho\)? This gives at most six groups per record. For any two marks \(i,j\) in the same group, \[
+                         C\ell_j\le10^{25} t_i .
+\] Indeed in the first case \(C\ell_j\le C d_j\le\rho\le10^{25}t_i\). In the other case \(C\rho\le C^2d_i\le t_i\) and \(\ell_j\le100\rho\) by the contact positions. In other words, the pressure of \textbf{every} mark in the group is large compared with \textbf{every} short length there. This is the only purpose of splitting at the cell. Repeat at \(y\). \href{Voronoi/Beacons/Pressure.lean}{Comparison} · \href{Voronoi/Markers/Cost.lean}{Six groups}
+
+\textbf{\href{Voronoi/Beacons/Blocked.lean}{Forbidden interval lemma}.} Let \(i,j\) be in the same group at \(x\), with \(1000r_i\le r_j\). If \(a\) has strictly smaller index and is a return of the short pair of \textbf{either} \(i\) \textbf{or} \(j\), then \[
+                   1000r_i\le r_a\le 2r_j                           \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-3}{}}3}
+\] is impossible. The same holds at \(y\).
+
+We prove the lemma in Sections~\hyperlink{vl-s-4}{4} and \hyperlink{vl-s-5}{5}. Notice that \hyperlink{vl-e-3}{(3)} includes the band of \(j\), and excludes the band of \(i\). This asymmetry determines which events to keep.
+
+\textbf{First account.} Take marks with no return at a strictly smaller index in their own radius band. Count separately for each index \(b\). The \href{PRECISION.pdf\#vl-s-2}{square range theorem} applies because \(1/\alpha\) lies between \(C_b^2\) and its square. Thus we pay a small factor for each distinct pair and index. The long pairs cost \(O(U)\) before this factor. For the short pairs retain one representative per ordered pair and index.
+
+\textbf{Second account.} Count all other marks separately by radius band, using the \href{ENDPOINTS.pdf\#vl-s-7}{single band theorem}. Now each long group costs just one band. Indeed any mark \(j\) in this account must be in the first occupied band of each of its two long groups, even when the groups are formed using \textbf{all} marks. Otherwise take an earlier \(i\) and use the smaller-index return in the band of \(j\), violating \hyperlink{vl-e-3}{(3)}. For the short pairs retain one representative per ordered pair and band.
+
+In either selection, any two distinct representatives forming a return have different bands. In the first account the one of larger index would otherwise belong to the second account. In the second this follows by selection. \href{Voronoi/Markers/Select.lean}{Representatives} · \href{Voronoi/Markers/Count.lean}{Sum of both accounts}
+
+\section[4. Comparing short chords near one line]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. Comparing short chords near one line}\label{comparing-short-chords-near-one-line}
+
+Consider marks \(i,j\) near at \(x\), and permit one more mark \(a\) returning to \(i\) or \(j\). For three marks we suppose \(i,j\) have the same index and \(a\) has no larger index. In the two-mark case suppose either that the indices agree or that we have a return. Write \(A\) for the largest parameter \(A_b\) among them.
+
+\textbf{\href{Voronoi/Barriers/End.lean}{Local comparisons}.} Write \(X_i=q_x(i)\), and similarly for the other marks. For any two of these marks we have \[
+ \begin{aligned}
+    |X_i-X_j|&\le\ell_i+\ell_j,\\
+    2r_i\le r_j&\quad\Longrightarrow\quad
+                      \ell_i/r_i\le 2\ell_j/r_j,\\
+    100r_i\le r_j&\quad\Longrightarrow\quad |X_i-X_j|\le\ell_j .
+ \end{aligned}                                                       \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-4}{}}4}
+\] For a repeated short pair the ratios \(\ell/r\) are within a factor two in both directions. Also \[
+ |X_i+q_y(i)-X_j-q_y(j)|\le\ell_i/2
+                \quad\text{if } r_i\le r_j.                          \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-5}{}}5}
+\] These are the \href{MIDPOINTS.pdf\#vl-s-6}{affine bounds} and \href{MIDPOINTS.pdf\#vl-s-2}{midpoint tracking}. We check the scale hypotheses because the third mark may have a much weaker width estimate.
+
+Take as reference the mark to which both others are near, choosing a mark of largest index. Let \(\rho\) be its short length. Every short length under consideration is between \(\rho/A^3\) and \(A^3\rho\) by nearness and \(t\le A^2\ell\). The displacements from the reference are at most \(A^3\rho\). Put \(D=A^5\rho\) and \(B=A^{10}\). By \hyperlink{vl-e-2}{(2)}, all diameters and ten times all displacements are at most \(D\), and all full widths and short lengths are at least \(D/B\).
+
+At a mark of largest index, \(10^{20}B^6W\le\ell\) by \hyperlink{vl-e-2}{(2)}. For any other mark the short pair is repeated from one of largest index. By \href{Voronoi/Midpoints/Region.lean}{width comparison}, its width is at most \(13B\) times the width there. The lengths differ by at most a factor \(B\). Hence \(10^{17}B^4W\le\ell\) throughout. This gives \hyperlink{vl-e-4}{(4)} and \hyperlink{vl-e-5}{(5)}, even when comparing the third mark with the mark to which it was not directly near. \href{Voronoi/Beacons/Scene.lean}{Common region} · \href{Voronoi/Barriers/Transfer.lean}{Transfer}
+
+\section[5. Why an intermediate radius is forbidden]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-5}{}}5. Why an intermediate radius is forbidden}\label{why-an-intermediate-radius-is-forbidden}
+
+Let \(i,j\) be as in the lemma. Write \(Y_i=q_z(i)\), \(L_i=|Y_i-X_i|\) and similarly at \(j\). For a point \(P\) on the whole line \(z\), let \(V\) be the vector from its projection on \(x\) to \(P\). Write \(m_i\) for the inward unit normal at \(X_i\) and put \(F_i=m_i\cdot V\). Thus \(F_i\) measures how far \(P\) lies on the inside of the tangent plane at \(X_i\). Since \(Y_i\) is the projection onto \(z\), \[
+ 2r_i F_i=|P-X_i|^2-|P-Y_i|^2\le 2|P-X_i|L_i-L_i^2 .               \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-6}{}}6}
+\] The same formula holds at \(j\). \href{Voronoi/Barriers/Points.lean}{Point tests}
+
+\textbf{A sign from a drop.} Suppose \(F_i>0\) and \(2F_j\le F_i\). Then \[
+ 0 < F_i\le 2(m_i-m_j)\cdot V\le 2|m_i-m_j|\,|V|.
+\] Both \(m_i-m_j\) and \(V\) are normal to the line \(x\). Both are also almost normal to \(m_i\), the former by orthogonality to \(m_i+m_j\) and the latter by the displayed inequality and the small normal cap. So each is almost parallel to the fixed transverse axis of the caps. Their dot product is positive, hence their signs along this axis agree. \href{Voronoi/Barriers/Orientation.lean}{Orientation}
+
+The probe fixing the sign at \(i\) is on a winning line within \(d_i/1000\) of its contact and at distance at least \(h_i/8000\) from \(x\). It must lie on \(z\). Indeed the short partner has direction gap at most \(4W_i/\ell_i\) from \(x\), so points on the short lines in this range stay within \(W_i+4W_i d_i/\ell_i\) of \(x\), too close by \hyperlink{vl-e-2}{(2)}. The same holds at \(j\). \href{Voronoi/Barriers/Probe.lean}{Locating the probe}
+
+\textbf{Comparing the long chords.} For any \(P\) on \(z\) within \(L_i+L_j/8\) of \(Y_i\) we have \(|P-X_j|\le 2L_i+L_j/4\), by \hyperlink{vl-e-4}{(4)} and \(\ell_j\le L_j/100\). Thus \hyperlink{vl-e-6}{(6)} at \(j\) gives \[
+             2r_j F_j\le 4L_iL_j-L_j^2/2\le 8L_i^2 .
+\] At the probe of \(i\), within \(L_i/10\) of \(Y_i\), \hyperlink{vl-e-6}{(6)} gives \(2r_i F_i\ge L_i^2/2\). As \(r_j\ge1000r_i\), this gives a drop. The turn \(m_i-m_j\) has the chosen sign.
+
+If \(L_j/r_j>100L_i/r_i\), use the probe of \(j\). Now \(2r_j F_j\ge L_j^2/2\), and \(|P-X_i|\le2L_j\) gives \(2r_i F_i\le 4L_j L_i\). This is a drop in the other direction, forcing the opposite sign. We have proved \[
+                     L_j/r_j\le100 L_i/r_i .                         \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-7}{}}7}
+\] \href{Voronoi/Barriers/Sides.lean}{Both tests}
+
+\textbf{Where the index matters.} Suppose \(a\) is a return as in \hyperlink{vl-e-3}{(3)}. Write \(s=\ell_a\). The comparisons of Section~\hyperlink{vl-s-4}{4} give \[
+ |X_a-X_i|\le s,\qquad s/r_a\le4\ell_j/r_j .
+\] For the second inequality go via \(i\) if \(a\) repeats the pair of \(i\). Use \hyperlink{vl-e-7}{(7)}, \(10^{10}\ell_j\le L_j\) and \(r_a\le2r_j\). We obtain \[
+ 16s\le L_j,\qquad 1000r_i s\le r_a L_i,\qquad s\le 8\ell_j .
+\] Now use the split at the cell. Write \(C=C_{b_i}\) and \(B=A_{b_a}\). Since \(B\ge10^{50}\) and \(B^4\le C\), the smaller index forces a much smaller pressure, \[
+ t_a\le B^2s\le8B^2\ell_j\le 8\cdot10^{25}B^2 t_i/C\le 10^{-15} t_i .
+\] \href{Voronoi/Barriers/Middle.lean}{Short length} · \href{Voronoi/Beacons/Blocked.lean}{Pressure}
+
+\textbf{One extra test.} To use this gap we want the turn \(m_i-m_a\) to be large with the chosen sign. The probe at \(i\) is too close to \(Y_i\) to guarantee this if \(s\) is large. Move from \(Y_i\) along \(z\) by \(2s\) in the direction of increasing \(F_i\). Since \(r_i m_i\cdot u_z=(Y_i-X_i)\cdot u_z\) for the unit direction \(u_z\), and \(X_i\) lies within \(h_i\le L_i/10\) of \(z\), the absolute slope is at least \(L_i/(2r_i)\). At the new point, \[
+  2r_i F_i\ge L_i(L_i+s),\qquad 2r_a F_a\le (L_i+3s)^2 .
+\] The latter bound uses emptiness at \(a\) and \(|X_a-X_i|\le s\). This is a drop from \(i\) to \(a\) because \(4r_i(L_i+3s)^2\le r_a L_i(L_i+s)\) by the two bounds on \(r_a/r_i\). It is also a drop from \(i\) to \(j\) since \(2s\le L_j/8\). Thus \(V\), \(m_i-m_j\) and \(m_i-m_a\) all have the chosen sign.
+
+Now \(|V|\le h_i+16\alpha_i s\le16\alpha_i(L_i+s)\) since the direction gap of the long pair is at most \(8\alpha_i\). The drop inequality gives \[
+               t_i\le128 r_i |m_i-m_a| .
+\] \href{Voronoi/Barriers/Extension.lean}{Moving the test point} · \href{Voronoi/Barriers/Margin.lean}{Size of the turn}
+
+Apply the \href{Voronoi/Midpoints/Turn.lean}{large-turn sign test} at \(a\) with \(D=10d_a\). The motion along \(x\) is at most \(s\le d_a\). For either radius \(r=r_i,r_a\) we have \[
+          r |m_i-m_a| h_a\ge t_i h_a/128\ge10^8 D^2
+\] because \(t_a h_a=d_a^2\). The test forces \(m_a-m_i\) to have the chosen sign too, a contradiction. This proves the forbidden interval lemma. \href{Voronoi/Barriers/Middle.lean}{Conclusion}
+
+\section[6. Three stored observations]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-6}{}}6. Three stored observations}\label{three-stored-observations}
+
+At each long group on \(xz\) store the following marks.
+
+\begin{itemize}
+\tightlist
+\item
+  Take a mark of maximum short length in the last occupied radius band.
+\item
+  In each of the first two occupied bands, if present, take a mark of minimum short length.
+\end{itemize}
+
+Fix either selection of representatives in Section~\hyperlink{vl-s-3}{3}. Consider a return \(i,a\) among these representatives, in increasing order of radius. The bands are distinct, so \(100\ell_i\le\ell_a\) by \hyperlink{vl-e-4}{(4)}. We claim that some stored mark \(j\) at \(x\) satisfies \[
+            \ell_i\le\ell_j\le\ell_a,\qquad |X_j-X_i|\le2\ell_j .   \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-8}{}}8}
+\] This is where it helps that the short partner at \(j\) is allowed to be different.
+
+\textbf{If \(b_i>b_a\)}, use the last band of the group of \(i\). It must lie strictly below the band of \(a\). Otherwise the forbidden interval lemma applies to \(i,j\) with the smaller-index return \(a\). Take the stored maximum in this band.
+
+\textbf{If \(b_i<b_a\)}, the first band of the group of \(a\) cannot lie strictly below the band of \(i\). Otherwise the lemma applies with this earlier mark and \(a\) as the two outer marks, and \(i\) as the return. So among the first two bands there is a first one strictly above the band of \(i\). Take the stored minimum there.
+
+\textbf{If \(b_i=b_a\)}, we must be in the second account. Then \(a\) is already in the first band of its group. Take the stored minimum there.
+
+In each case \hyperlink{vl-e-4}{(4)} orders the lengths across different bands and the chosen extremum handles equality of bands. The displacement bound in \hyperlink{vl-e-4}{(4)} gives the rest of \hyperlink{vl-e-8}{(8)}. This works independently at both ends. \href{Voronoi/Markers/Events.lean}{Selecting the bands} · \href{Voronoi/Beacons/Intermediate.lean}{Converting to lengths}
+
+\section[7. Counting the representatives]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-7}{}}7. Counting the representatives}\label{counting-the-representatives}
+
+\textbf{Time and events.} Place each representative \(i\) at the node \(Q_i\) of its spatial path at the short length. Its cell radius \(\rho_i\) lies in \([\ell_i/16,\ell_i]\) and both short contacts are within \(3\ell_i\) of the cell center. Visit these nodes in preorder. Think of each visit as an occurrence of the ordered edge \(xy\) at the time of its node. If two visits to this edge used the same node, they would form a return. Their lengths would have ratio at most 16, contradicting the gap of at least 100. \href{Voronoi/Guides/Plot.lean}{Placement} · \href{Voronoi/Guides/Gap.lean}{Distinct visits}
+
+For a label \(x\), a point \(O\) and a length \(L\), place events at \(x\) as follows. Consider every node with radius in \([L/100,L]\) and center within \(7L\) of \(O\). In its subtree place events at the first and last occupied times if there are any. This costs a bounded number of events because the center and radius pairs are separated by at least \(L/200\) in the product metric. \href{Voronoi/Guides/Cells.lean}{Packing} · \href{Voronoi/Guides/Times.lean}{Events}
+
+For every stored mark \(j\) use \(O=X_j\), \(L=\ell_j\). For each short record use its center and 100 times its radius. These \(O(U)\) choices suffice to separate any two visits of the same edge by an event at \(x\), including either time itself.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Return.} Order the two marks \(i,a\) by radius and use \hyperlink{vl-e-8}{(8)}. Climb from \(Q_i\) to the first node of radius at least \(L/100\), possibly \(Q_i\) itself. Its radius is at most \(L\) because successive scales differ by 16. It is also at most \(\rho_a\), since \(\rho_i\le\rho_a\) and \(\rho_a\ge L/16\). The center moves by at most twice the new radius, so lies within \(2L+3\ell_i+2L\le7L\) of \(O\). The subtree contains \(Q_i\), and \(Q_a\) is either outside it or at its root. In either case a first or last event separates the visits. \href{Voronoi/Guides/Select.lean}{Finding the node}
+\item
+  \textbf{Other repetition.} Let \(i\) have the smaller pressure. Use its short record and again climb to the first radius at least \(L/100\). We have \(\ell_i\le L\) and \(|X_i-O|\le L/2\), so the same center estimate works. If \(Q_a\) also belongs to this subtree, then both lengths are at most 16 times the new radius and all four short contacts are within 50 times that radius of the new center. As \(L\le10^{27}t_i\), this would be a return. \href{Voronoi/Guides/Outside.lean}{Distant visits}
+\end{itemize}
+
+Apply the same construction at \(y\). We can now use the \href{REPETITIONS.pdf\#vl-s-1}{ordered repetition theorem}. The number of occupied times is at most \(n^3\), there are at most \(2U\) distinct ordered edges and the number of events is \(O(U)\). One graph condition remains.
+
+\textbf{A graph repeated in disjoint intervals.} We need small density for a graph whose every edge occurs in each of a sufficiently large constant number of disjoint time intervals. In each interval take a row of observations, one for each edge. Use \href{CLUSTERS.pdf\#vl-s-4}{spatial selection} on the nodes \(Q_i\) to pass to rows in separated annuli about a common origin, possibly in reverse order. As in \href{POWERS.pdf\#vl-s-5}{the two-contact argument}, classify each edge by the word recording in each row which short contact, if any, is within \(\ell/100\) of the spatial origin. Take a long constant subsequence for each class. \href{Voronoi/Annular/Rows.lean}{Rows} · \href{Voronoi/TwoScales/Table.lean}{Classes}
+
+When neither end is close, the \href{SLICES.pdf}{moving pair bound} applies directly. In the other case one fixed end is close and both contacts lie within \(2\ell\) of the origin. Successive short lengths grow by any prescribed large constant factor \(R\), even across different edges.
+
+Consider observations \(i,j\) of \textbf{the same edge} in successive rows. We claim \(\ell_j\ge10^{25}t_i\). Otherwise they form a return since \(\ell_i\le\ell_j\le t_j\) and the displacements are at most \(2\ell_i+2\ell_j\). By \hyperlink{vl-e-5}{(5)} the sum of the two contacts moves by at most \(\ell_j/2\) in either radius order. But at \(j\) its distance from twice the origin is at least \(\ell_j-2\ell_j/100\), and at \(i\) at most \(4\ell_i\). This is impossible. \href{Voronoi/Annular/Move.lean}{Motion} · \href{Voronoi/Annular/Return.lean}{Pressure gap}
+
+Keep every other row. Using the omitted row on the earlier edge now gives \[
+                 R\,10^{25}t_i\le\ell_j
+\] even across different edges. This supplies both gaps needed in the \href{POWERS.pdf\#vl-s-6}{block and turn argument}, since \(d_i\le t_i\) and \(\ell_j\le d_j\). Thus the graph has small density. \href{Voronoi/Annular/Blocks.lean}{Skipping rows} · \href{Voronoi/Annular/Graph.lean}{Graph bound}
+
+The ordered repetition theorem bounds the representatives in each account by \(U\) times a small factor. Section~\hyperlink{vl-s-3}{3} gives the claim, completing the proof. \href{Voronoi/Annular/Count.lean}{Local count} · \href{Voronoi/Lengths.lean}{Theorem}
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

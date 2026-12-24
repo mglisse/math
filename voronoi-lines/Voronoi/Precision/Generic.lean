@@ -55,7 +55,7 @@ theorem nearby :
     have b := h pos _ gen _ _ (v.restrict e)
     have c := Nat.mul_le_mul_right (Fintype.card α ^ 2) z
     exact ⟨fun M a => (b.three M a).trans c,b.four.trans c⟩
-  intro α _ _ e pos dist M X c r
+  intro α _ _ e pos dist M X c r _
   obtain ⟨a⟩ := Exposure.data r
   let S : Sample R3 (some Germ.limit) := ⟨α,pos,L ∘ e,dist,2,by decide,le_rfl,M,a⟩
   let R := extent (S.M.image S.X)

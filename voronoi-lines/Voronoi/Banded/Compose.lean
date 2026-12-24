@@ -1,5 +1,5 @@
 import Voronoi.Banded.Divide
-import Voronoi.ContactOrder.Both
+import Voronoi.OneBand.Costs
 import Voronoi.ContactOrder.Codes
 
 /-!
@@ -22,19 +22,19 @@ open Plan.Trial Repetition
 
 /-- Zero cost for the number of groups. It suffices to control the common
 graph of disjoint ranges of groups and use one radius band per group. -/
-theorem compose (χ : Option ℕ) (m : ℕ) {f : ℕ → ℕ} (a : Small f) :
-    ∃ l : ℕ → ℕ, Small l ∧
+theorem compose_at (J : ℕ) (χ : Option ℕ) (m : ℕ) {f : ℕ → ℕ} (a : Agreement.Bound J f) :
+    ∃ l : ℕ → ℕ, Agreement.Bound J l ∧
     ∀ {S : Sample R3 χ} (p : Plan S),
       Limit univ (contract p.group (occurrences S.M)) m (f (levels S.n)) →
       S.M.card ≤ (support S.M).card * l (levels S.n) := by
   obtain ⟨D,u⟩ := Spatial.packing ((ℝ × Data) × ℝ) (8*3+2)
   obtain ⟨n,w⟩ := Spatial.packing ℝ (2+1)
-  have test : Test χ := all_tests χ
+  have test := OneBand.tests χ J
   obtain ⟨b,K,g,_,o,z,v⟩ := test (D*2)
   obtain ⟨k,c⟩ := Spatial.packing ((ℝ × Data) × ℝ) (8*(3*(16*K))+2)
-  have price : Small (fun t => cost (D*2) (f t) (g t) n m) :=
-    ((Small.costs z).mul (.const _)).add ((((Small.const _).mul a).mul (.const _)).mul (.const _))
-  refine ⟨_,Growth.cost D (Grid.required k (b+1+extra m)) price,?_⟩
+  have price : Agreement.Bound J (fun t => cost (D*2) (f t) (g t) n m) :=
+    (z.mul (.const _)).add ((((Agreement.Bound.const _).mul a).mul (.const _)).mul (.const _))
+  refine ⟨_,Recursive.cost D (Grid.required k (b+1+extra m)) price,?_⟩
   intro S p t
   obtain ⟨R,r⟩ := p.unit_exists
   have geo : Geometric (p.place R) (pairs S) (D*2) (b+1+extra m)
@@ -45,8 +45,16 @@ theorem compose (χ : Option ℕ) (m : ℕ) {f : ℕ → ℕ} (a : Small f) :
   have rank : Fintype.card S.label ≤ 2^levels S.n := by simpa only [card_univ] using S.rank_size
   have card : Fintype.card (Time S) ≤ 2^levels S.n := by
     rw [Fintype.card_fin]; exact levels_large _
-  exact paired_of_unique (by norm_num) u (by linarith only [o]) c (p.inj r)
+  exact Recursive.paired_of_unique J (by norm_num) u (by linarith only [o]) c (p.inj r)
     (p.comp r) (by omega) geo rank card (supported S) (small S) S.small S.M (fun _ m => full m)
+
+theorem compose (χ : Option ℕ) (m : ℕ) {f : ℕ → ℕ} (a : Small f) :
+    ∃ l : ℕ → ℕ, Small l ∧
+    ∀ {S : Sample R3 χ} (p : Plan S),
+      Limit univ (contract p.group (occurrences S.M)) m (f (levels S.n)) →
+      S.M.card ≤ (support S.M).card * l (levels S.n) := by
+  obtain ⟨l,h,v⟩ := compose_at 1 χ m a.iterated
+  exact ⟨l,h.small,v⟩
 
 end
 end Voronoi.Banded

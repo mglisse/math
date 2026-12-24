@@ -11,20 +11,21 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
-theorem volume_leg (d : x ≠ z) :
+theorem volume_leg (d : 0 < arm S x z) :
     volume S x z = arm S x z*|triple (S.L x).u (ray S x z) (S.L z).u| := by
   have eq : triple (S.L x).u (S.L z).u (leg S x z) =
       triple (S.L x).u (S.L z).u ((S.L z).p-(S.L x).p) := by
     rw [leg,Site.foot,Site.atStation,triple_sub,triple_sub,triple_add,triple_scale]
     simp only [triple,dot_cross_self,mul_zero,add_zero]
-  have e : leg S x z = arm S x z • ray S x z := Frame.dir_eq (leg_pos d)
-  rw [volume,← eq,e,triple_scale,abs_mul,abs_of_pos (leg_pos d),
+  have e : leg S x z = arm S x z • ray S x z := Frame.dir_eq d
+  rw [volume,← eq,e,triple_scale,abs_mul,abs_of_pos d,
     triple_perm,triple_swap,abs_neg,triple_perm,triple_perm]
 
 theorem normal_value (a : ‖U‖ = 1) (b : ‖V‖ = 1) (t₀ : ‖X‖ = 1)

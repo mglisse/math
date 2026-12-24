@@ -10,9 +10,10 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
@@ -20,7 +21,7 @@ variable {v₀ : S.label}
 
 theorem allowance_pos (p : 0 < c) : 0 < allowance c := by unfold allowance; positivity
 
-theorem descent (P : Angles) (q : ℕ) {W₀ : Table S ((P.atQ 0).b+2)}
+theorem descent (P : Angles χ) (q : ℕ) {W₀ : Table S ((P.atQ 0).b+2)}
     (p : Reserved S F W₀ c (P.atQ 0).δ B A K R) (lo : Below S F W₀ c)
     (step : request (c/400) (P.atQ 0).K ≤ R) (sub : ∀ ⦃x y⦄, G x y → F x y)
     (e : G x y) (f : F u v)
@@ -47,7 +48,7 @@ theorem descent (P : Angles) (q : ℕ) {W₀ : Table S ((P.atQ 0).b+2)}
       (mul_le_mul_of_nonneg_left (sl r).1 (allowance_pos pos).le) (p.mixed (sub h.property) t).pd.le)
   exact Varying.test_graph (S:=S.inUnits (S.L x).p one_pos) (F:=G) (z:=a.steps) P q g (falling pos (by linarith only [p.bound.cap]) (P.atQ 0).pos k)
 
-theorem below_band (P : Angles) {W₀ : Table S ((P.atQ 0).b+2)}
+theorem below_band (P : Angles χ) {W₀ : Table S ((P.atQ 0).b+2)}
     (p : Reserved S F W₀ c (P.atQ 0).δ B A K R) (lo : Below S F W₀ c)
     (step : request (c/400) (P.atQ 0).K ≤ R)
     (left : ∀ x y, π₀ (name x y) = x)

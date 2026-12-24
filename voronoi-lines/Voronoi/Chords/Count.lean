@@ -1,3 +1,4 @@
+import Voronoi.Exposure.Standard
 import Voronoi.Chords.Caps
 
 /-!
@@ -10,14 +11,16 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
-theorem all_chords (V : Motion) (P : Angles) (a : 0 < τ) :
-    Guard.Bound (χ:=none) (ChordsAt τ) := by
+theorem all_chords_at {j₀ : ℕ} (V : Motion χ) (P : Angles χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) (a : 0 < τ) :
+    Guard.Bound (χ:=χ) (ChordsAt τ) (Agreement.Bound j₀) := by
   let c := min τ 1 / 5
   have p : 0 < c := by unfold c; positivity
   have m : c ≤ 1/4 := by unfold c; linarith only [min_le_right τ (1:ℝ)]
@@ -33,7 +36,7 @@ theorem all_chords (V : Motion) (P : Angles) (a : 0 < τ) :
   have v : 402*(4*κ) ≤ (P.atQ 0).δ*(c/2) := by
     have e : κ ≤ (P.atQ 0).δ*(c/2)/1608 := min_le_right _ _
     linarith only [e]
-  refine (caps d V t k u v).split (Guard.turning V P (by positivity : 0 < 4/(κ^2/2))) ?_
+  refine (caps d V pv pz t k u v).split (Guard.turning_at V P pv pz (by positivity : 0 < 4/(κ^2/2))) ?_
   intro S f
   let y := fun i : Finset S.label =>
     decide (∀ x ∈ i, ∀ z ∈ i, gap (S.L x).u (S.L z).u ≤ κ)
@@ -52,6 +55,10 @@ theorem all_chords (V : Motion) (P : Angles) (a : 0 < τ) :
   rw [gap_sq (S.L x).unit (S.L z).unit] at s
   have w : |inner ℝ (S.L x).u (S.L z).u| ≤ 1-κ^2/2 := by linarith only [s]
   exact ⟨x,g,z,l,across (by positivity) (S.L x).unit (S.L z).unit w⟩
+
+theorem all_chords (V : Motion χ) (P : Angles χ) (a : 0 < τ) :
+    Guard.Bound (χ:=χ) (ChordsAt τ) := 
+  (all_chords_at V P (V.slow _).iterated P.slow.iterated a).classical_rate
 
 def Eligible {α : Type} (L : α → Site R3) (τ : ℝ) (k : ℕ) (I : Finset α) :=
   I.card = k+2 ∧ ∃ X, Exact L I X ∧ ∀ x ∈ I, ∀ y ∈ I, x ≠ y →

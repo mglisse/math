@@ -48,15 +48,19 @@ theorem near_height (V : Motion χ) (P : Angles χ) (big : 201 ≤ C) (large : 2
   exact ⟨S.Z N,fun _ hi => a.alt hi,t q S N sm a near foot,
     fun _ sub band => represents ⟨sm.sub sub,foot.sub sub,N,a.sub sub,near.sub sub,band⟩⟩
 
-theorem large_foot_test (V : Motion χ) (pos : 0 < γ) (g : γ ≤ 201) :
-    Repeated (χ:=χ) (fun S => Positioned S ∧ AllLarge γ S) := by
-  refine ⟨100*201/γ,V.need,_,V.slow V.need,?_⟩
+theorem large_foot_test_cost {Λ : (ℕ → ℕ) → Prop} (V : Motion χ) (pv : Λ (V.price V.need)) (pos : 0 < γ) (g : γ ≤ 201) :
+    Repeated (χ:=χ) (fun S => Positioned S ∧ AllLarge γ S) Λ := by
+  refine ⟨100*201/γ,V.need,_,pv,?_⟩
   rintro q S ⟨sm,large⟩ A
   refine (A.progress_with (V.test q) le_rfl pos (by norm_num : (0:ℝ) < 201) g
     (by rw [mul_div_cancel₀ _ pos.ne']) ?_)
   intro x y g t
   obtain ⟨i,hi,m⟩ := g t
   exact ⟨i,hi,m,fun _ e => ⟨large _ m.mem _ (m.mem_of e),sm _ m.mem _ (m.mem_of e)⟩⟩
+
+theorem large_foot_test (V : Motion χ) (pos : 0 < γ) (g : γ ≤ 201) :
+    Repeated (χ:=χ) (fun S => Positioned S ∧ AllLarge γ S) := 
+  large_foot_test_cost V (V.slow _) pos g
 
 theorem near_diameter (V : Motion χ) (pos : 0 < γ) (g : γ ≤ 201)
     (next : Feasible (χ:=χ) 0 (fun _ => DiameterBand C H)) :

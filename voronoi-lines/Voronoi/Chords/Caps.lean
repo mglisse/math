@@ -10,18 +10,19 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
 variable {κ : ℝ}
 
-def ChordsAt (τ : ℝ) (S : Sample R3) :=
+def ChordsAt (τ : ℝ) (S : Sample R3 χ) :=
   ∀ ⦃i x y⦄, S.Hit i x y → τ*S.d i ≤ dist (S.Q i x) (S.Q i y)
 
-def Cap (τ κ : ℝ) (S : Sample R3) :=
+def Cap (τ κ : ℝ) (S : Sample R3 χ) :=
   ChordsAt τ S ∧ ∀ i ∈ S.M, ∀ x ∈ i, ∀ y ∈ i, gap (S.L x).u (S.L y).u ≤ κ
 
 theorem face (p : Parameters P c B A K R) (t : 5*c ≤ τ)
@@ -42,13 +43,14 @@ theorem face (p : Parameters P c B A K R) (t : 5*c ≤ τ)
   exact (mul_le_mul_of_nonneg_right t (S.positive_d i e.mem).le).trans
     (h ⟨e.mem,e.left,e.right,e.ne⟩)
 
-theorem caps (p : Parameters P c B A K R) (V : Motion) (t : 5*c ≤ τ)
+theorem caps {j₀ : ℕ} (p : Parameters P c B A K R) (V : Motion χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) (t : 5*c ≤ τ)
     (k : 0 < κ) (u : 20*B*(4*κ) ≤ c) (v : 402*(4*κ) ≤ (P.atQ 0).δ*(c/2)) :
-    Guard.Bound (χ:=none) (Cap τ κ) := by
-  have narrow : Guard.Bound (χ:=none) (fun S => ChordsAt τ S ∧ (∀ i ∈ S.M, 201*S.d i < S.r i) ∧
-      ∀ i ∈ S.M, ∀ x ∈ i, ∀ y ∈ i, gap (S.L x).u (S.L y).u ≤ κ) := by
-    have oriented : Guard.Bound (χ:=none) (fun S => ∃ N, Geometry c (P.atQ 0).δ B (orient S N)) := by
-      obtain ⟨f,s,h⟩ := p.count V
+    Guard.Bound (χ:=χ) (Cap τ κ) (Agreement.Bound j₀) := by
+  have narrow : Guard.Bound (χ:=χ) (fun S => ChordsAt τ S ∧ (∀ i ∈ S.M, 201*S.d i < S.r i) ∧
+      ∀ i ∈ S.M, ∀ x ∈ i, ∀ y ∈ i, gap (S.L x).u (S.L y).u ≤ κ) (Agreement.Bound j₀) := by
+    have oriented : Guard.Bound (χ:=χ) (fun S => ∃ N, Geometry c (P.atQ 0).δ B (orient S N)) (Agreement.Bound j₀) := by
+      obtain ⟨f,s,h⟩ := p.count_at V pv pz
       exact ⟨f,s,fun S ⟨N,l⟩ => h (orient S N) l⟩
     obtain ⟨m,r,close⟩ := mesh R3 1 k
     refine oriented.partition m ?_
@@ -65,7 +67,7 @@ theorem caps (p : Parameters P c B A K R) (V : Motion) (t : 5*c ≤ τ)
     rw [← dist_eq_norm] at d
     exact (gap_triangle (S.L y).u (S.L (x j)).u _).trans (by
       linarith only [d,b j (sub h) y l _ (q j (sub h)).1])
-  refine (Guard.Bound.of_feasible (Guard.wide_count V P 201)).split narrow ?_
+  refine (Guard.Bound.from_feasible (Guard.wide_count_cost V P pv pz 201)).split narrow ?_
   rintro S ⟨h,b⟩
   let f := fun i => decide (S.r i ≤ 201*S.d i)
   refine ⟨f,?_⟩

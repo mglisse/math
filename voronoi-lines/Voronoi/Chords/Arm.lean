@@ -10,9 +10,10 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
@@ -26,8 +27,8 @@ theorem small_turn (h : z ∈ i) (d : x ≠ z) :
   have a : c^7 ≤ c^2 := pow_le_pow_of_le_one p.size.pc.le p.size.cap (by decide)
   have w : 1000000000*slope S x z*S.d j ≤ c^2*width S x y := by
     linarith only [t,mul_le_mul_of_nonneg_right a p.start.first.pw.le,
-      mul_pos (slope_pos S d) p.start.last.pd]
-  have b := mul_le_mul_of_nonneg_left p.start.turns.2 (slope_pos S d).le
+      mul_nonneg (slope_nonneg S x z) p.start.last.pd.le]
+  have b := mul_le_mul_of_nonneg_left p.start.turns.2 (slope_nonneg S x z)
   unfold mass at b
   apply le_of_mul_le_mul_left _ p.start.first.pw
   have e := mul_le_mul_of_nonneg_left p.start.late (mul_pos p.size.pc p.start.first.pw).le
@@ -54,7 +55,7 @@ theorem budget : 10000000000000000*mass S i ≤ c^4*mass S j := by
     mul_le_mul_of_nonneg_left p.start.early p.start.first.pd.le,
     mul_pos p.start.first.pd p.start.last.ap]
 
-theorem cost_arm (h : z ∈ i) (d : x ≠ z) :
+theorem cost_arm (h : z ∈ i) (_d : x ≠ z) :
     4*arm S x z^2/‖S.X j‖ ≤ c^4/10000000*mass S j := by
   rw [div_le_iff₀ p.start.last.length,mul_comm _ ‖S.X j‖,mul_left_comm,p.start.last.moment]
   have a : c^5 ≤ c^4 := pow_le_pow_of_le_one p.size.pc.le p.size.cap (by decide)
@@ -63,8 +64,8 @@ theorem cost_arm (h : z ∈ i) (d : x ≠ z) :
       p.start.first.pd]
   have g : arm S x z ≤ S.d j := by
     linarith only [b,mul_le_mul_of_nonneg_right (pow_le_one₀ p.size.pc.le p.size.cap (n:=4))
-      p.start.last.pd.le,leg_pos d]
-  linarith only [mul_le_mul b g (leg_pos d).le (mul_pos (pow_pos p.size.pc 4) p.start.last.pd).le,
+      p.start.last.pd.le,arm_nonneg S x z]
+  linarith only [mul_le_mul b g (arm_nonneg S x z) (mul_pos (pow_pos p.size.pc 4) p.start.last.pd).le,
     sq_nonneg (arm S x z)]
 
 theorem arm_lower (h : z ∈ i) (d : x ≠ z) :
@@ -77,7 +78,11 @@ theorem arm_lower (h : z ∈ i) (d : x ≠ z) :
     linarith only [g,p.budget,t,p.cost_arm h d,p.start.first.ma]
   apply le_of_mul_le_mul_right _ p.start.last.ma
   linarith only [mul_le_mul_of_nonneg_right e p.start.first.pw.le,
-    mul_le_mul_of_nonneg_left p.start.turns.2 (leg_pos d).le,mul_pos (leg_pos d) p.start.last.ma]
+    mul_le_mul_of_nonneg_left p.start.turns.2 (arm_nonneg S x z),mul_nonneg (arm_nonneg S x z) p.start.last.ma.le]
+
+theorem arm_pos (h : z ∈ i) (d : x ≠ z) : 0 < arm S x z :=
+  pos_of_mul_pos_right
+    ((mul_pos (pow_pos p.size.pc 4) p.start.first.pw).trans_le (p.arm_lower h d)) (by norm_num)
 
 end HighRow
 

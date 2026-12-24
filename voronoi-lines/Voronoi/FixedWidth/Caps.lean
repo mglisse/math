@@ -1,3 +1,4 @@
+import Voronoi.Exposure.Standard
 import Voronoi.FixedWidth.Layers
 import Voronoi.Paths.Affine
 
@@ -11,9 +12,10 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Conta
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v : S.label}
 variable {N O Z X Y U V Q W : R3} {b d r s c θ τ ε δ σ A B C D E H T K M R ρ κ η J L : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F : S.label → S.label → Prop}
 variable {I : Finset (Finset S.label)} {w : Finset S.label → ℝ}
 variable {f : ℕ → ℕ}
 variable {N₀ : ℕ}
@@ -27,18 +29,18 @@ variable {C₀ : Finset (Finset S.label × S.label)} {p₀ p₁ p₂ : Finset S.
 variable {root : Finset S.label → Finset S.label}
 open Paths
 
-structure Thin (S : Sample R3) (c H : ℝ) (a t : Finset S.label → ℝ) : Prop
+structure Thin (S : Sample R3 χ) (c H : ℝ) (a t : Finset S.label → ℝ) : Prop
     extends Measurements S a t where
   pos : 0 < H
   range : Range S a H
   small : ∀ i ∈ S.M, 64*a i ≤ c
 
-def Directed (c : ℝ) (S : Sample R3) :=
+def Directed (c : ℝ) (S : Sample R3 χ) :=
   ∃ H a t, Thin S c H a t ∧ Aligned S c ∧ Near S a
 
-theorem directed (V : Motion) (P : Angles) (p : Setup c ε η J)
+theorem directed (V : Motion χ) (P : Angles χ) (p : Setup c ε η J)
     (h : 100*c ≤ (P.atQ 0).δ) (l : 128000000*c ≤ 1) :
-    Guard.Bound (χ:=none) (Directed c) := by
+    Guard.Bound (χ:=χ) (Directed c) := by
   refine by_normals p (narrow V P p h l) ?_ ?_
   · rintro S ⟨H,a,t,m,_⟩ i mi
     linarith only [m.toMeasurements.short mi,
@@ -49,8 +51,8 @@ theorem directed (V : Motion) (P : Angles) (p : Setup c ε η J)
     fun _ h _ x _ j => d _ (sub h) _ x _ (sub j),fun _ h => v _ (sub h),cap,bands⟩,
     m.pos,m.range.sub sub⟩
 
-theorem thin (cost : Guard.Bound (χ:=none) (Directed c)) (pc : 0 < c) (small : c ≤ 1) :
-    Guard.Bound (χ:=none) (fun S => ∃ H a t, Thin S c H a t) := by
+theorem thin (cost : Guard.Bound (χ:=χ) (Directed c)) (pc : 0 < c) (small : c ≤ 1) :
+    Guard.Bound (χ:=χ) (fun S => ∃ H a t, Thin S c H a t) := by
   refine by_direction cost pc small ?_
   rintro S ⟨H,a,t,h⟩
   refine ⟨a,t,h.toMeasurements,h.small,?_⟩
@@ -64,9 +66,9 @@ def oneRange : Rule where
     obtain ⟨H,p,t⟩ := f
     exact ⟨H,p,fun _ m => t _ (s m)⟩
 
-theorem bound : Guard.Bound (χ:=none) oneRange.applies := by
-  obtain ⟨V⟩ := LinearSlice.motion
-  obtain ⟨P⟩ := AngularScale.angles
+theorem bound : Guard.Bound (χ:=χ) oneRange.applies := by
+  obtain ⟨V⟩ := Exposure.motions χ
+  obtain ⟨P⟩ := Exposure.orientations χ
   let c := min 1 (P.atQ 0).δ / 128000000
   have v := (P.atQ 0).pos
   have pc : 0 < c := by unfold c; positivity

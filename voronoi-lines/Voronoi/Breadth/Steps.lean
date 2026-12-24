@@ -33,7 +33,9 @@ structure Steps (S : Sample R3 χ) (c ε η J s : ℝ) (w : Finset S.label → �
   order : ∀ ⦃r r'⦄, r < r' → ∀ e f,
     Swing c (w (row r e)) (S.r (row r e))
       (normal S (row r e) (which r e)) (normal S (row r' f) (which r' f)) (t r e) (t r' f)
-  same : ∀ ⦃r r'⦄, r < r' → ∀ e, S.r (row r e) ≤ 2*S.r (row r' e)
+  same : ∀ ⦃r r'⦄, r < r' → ∀ e,
+    Clearance c s (S.r (row r e)) (S.r (row r' e))
+      (normal S (row r e) (which r e)) (normal S (row r' e) (which r' e))
 
 namespace Steps
 variable (d₀ : Steps S c ε η J s w F (n*2+1))

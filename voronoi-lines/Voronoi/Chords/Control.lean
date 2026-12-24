@@ -10,9 +10,10 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
@@ -52,7 +53,7 @@ end Control
 
 /-- A row has ordinary partners, a usable transverse direction, or
 an estimate on the entire turn for every later diameter. -/
-def Alternatives (S : Sample R3) (c B : ℝ) (i : Finset S.label) (x y : S.label)
+def Alternatives (S : Sample R3 χ) (c B : ℝ) (i : Finset S.label) (x y : S.label)
     (I : Fin n → Finset S.label) :=
   (∀ z ∈ i, x ≠ z → Partner S c i x z) ∨
     (∃ U H, ArmTest S i x U H ∧ (∀ t, Across S i (I t) U H) ∧
@@ -68,7 +69,7 @@ theorem Alternatives.take {I : Fin n → Finset S.label} (a : Alternatives S c B
   exact .inr (.inr ⟨H,l,b,fun t => r (f t),u⟩)
 
 /-- All offset bounds also hold against the diameter on each other edge. -/
-structure Block (S : Sample R3) (F : S.label → S.label → Prop) (W₀ : Table S n)
+structure Block (S : Sample R3 χ) (F : S.label → S.label → Prop) (W₀ : Table S n)
     (c δ B A K R : ℝ) : Prop extends Run S F W₀ c δ R where
   bound : Control c B A K R
   capδ : δ ≤ 1

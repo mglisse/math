@@ -10,13 +10,14 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
-theorem err_dist (S : Sample R3) (O : R3) (x y : S.label) :
+theorem err_dist (S : Sample R3 χ) (O : R3) (x y : S.label) :
     |width (S.inUnits O one_pos) x y-width S x y| ≤
       |inner ℝ (S.L x).u O|+|inner ℝ (S.L y).u O| := by
   let T := S.inUnits O one_pos
@@ -28,7 +29,7 @@ theorem err_dist (S : Sample R3) (O : R3) (x y : S.label) :
   rw [e]
   exact (norm_sub_le _ _).trans_eq (congrArg₂ (· + ·) (moved_error S O x) (moved_error S O y))
 
-structure Stable (S : Sample R3) (F : S.label → S.label → Prop) (c H : ℝ) (O : R3) : Prop
+structure Stable (S : Sample R3 χ) (F : S.label → S.label → Prop) (c H : ℝ) (O : R3) : Prop
     extends Cluster S F c H O where
   lower : ∀ ⦃x y⦄, F x y → H ≤ 2*width S x y
   small : ∀ ⦃x y⦄, F x y → slope S x y*‖O‖ ≤ c/10000*H

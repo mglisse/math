@@ -37,10 +37,11 @@ theorem Range.sub (v : Range p S T D U) (s : I ⊆ S.M) :
 theorem Marks.sub (v : Marks S z₀) (s : I ⊆ S.M) : Marks (S.within I s) z₀ :=
   ⟨fun _ a => v.head _ (s a)⟩
 
-theorem schedule (V : Motion χ) (P : Angles χ) :
-    ∃ (m b : ℕ) (g : ℕ → ℕ), Slow g ∧ ∀ (S : Sample R3 χ) T D U, Patch (P.atQ (levels S.n)) S T D U →
+theorem schedule_at {j₀ : ℕ} (V : Motion χ) (P : Angles χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) :
+    ∃ (m b : ℕ) (g : ℕ → ℕ), Agreement.Bound j₀ g ∧ ∀ (S : Sample R3 χ) T D U, Patch (P.atQ (levels S.n)) S T D U →
       Ribbon.Cover (fun Y => Ribbon.Schedule Y b (g (levels S.n))) m S := by
-  obtain ⟨n,f,sl,d⟩ := trial V
+  obtain ⟨n,f,sl,d⟩ := trial_at V pv
   let p := P.atQ 0
   let K := max 40000 (max (32*p.K) (10000000000000000000*Width.cut p))
   have small : 40000 ≤ K := le_max_left _ _
@@ -48,7 +49,7 @@ theorem schedule (V : Motion χ) (P : Angles χ) :
   have wide : 10000000000000000000*Width.cut p ≤ K :=
     (le_max_right _ _).trans (le_max_right _ _)
   let b₁ := 2*(p.b+(n+1))+1
-  have fee := ((Slow.const (2^b₁)).mul (P.slow.add sl)).density
+  have fee := OneBand.density ((Agreement.Bound.const (2^b₁)).mul (pz.add sl))
   obtain ⟨N,pack⟩ := Spatial.packing R3 (8*K+2)
   obtain ⟨B,grid⟩ := Spatial.packing R3 4000
   refine ⟨B*2+1,Orders.Space.need N b₁,_,fee,?_⟩
@@ -71,6 +72,12 @@ theorem schedule (V : Motion χ) (P : Angles χ) :
   intro i hi j hj eq
   exact v.band (b hi) (b hj)
     (inj (mem_image_of_mem _ (b hi)) (mem_image_of_mem _ (b hj)) eq)
+
+theorem schedule (V : Motion χ) (P : Angles χ) :
+    ∃ (m b : ℕ) (g : ℕ → ℕ), Slow g ∧ ∀ (S : Sample R3 χ) T D U, Patch (P.atQ (levels S.n)) S T D U →
+      Ribbon.Cover (fun Y => Ribbon.Schedule Y b (g (levels S.n))) m S := by
+  obtain ⟨m,b,g,h,d⟩ := schedule_at V P (V.slow _).iterated P.slow.iterated
+  exact ⟨m,b,g,h.slow,d⟩
 
 end
 end Voronoi.Travel

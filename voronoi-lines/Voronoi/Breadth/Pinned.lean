@@ -1,3 +1,4 @@
+import Voronoi.OneBand.Costs
 import Voronoi.Breadth.Angular
 
 /-!
@@ -32,15 +33,16 @@ structure Ready (S : Sample R3 χ) (φ : Scale) (ε η J s : ℝ) (w : Finset S.
     (∀ ⦃t u⦄, t < u → ∀ i ∈ U t, ∀ j ∈ U u, J*S.r i ≤ S.r j ∨ 16384*w i < η*w j) ∧
     ∀ x y, F x y → ∀ t, ∃ i ∈ U t, ∃ z, Tied S φ ε s (w i) i x y z
 
-theorem pinned (P : Angles χ) (p : Setup c ε η J) (high : 100*c ≤ (P.atQ 0).δ) (n : ℕ) :
-    ∃ (m : ℕ) (f : ℕ → ℕ), Slow f ∧ ∀ q (S : Sample R3 χ) w (tag : Keys S n) val φ s F,
+theorem pinned {j₀ : ℕ} (P : Angles χ)
+    (pz : Agreement.Bound j₀ P.labels) (p : Setup c ε η J) (high : 100*c ≤ (P.atQ 0).δ) (n : ℕ) :
+    ∃ (m : ℕ) (f : ℕ → ℕ), Agreement.Bound j₀ f ∧ ∀ q (S : Sample R3 χ) w (tag : Keys S n) val φ s F,
       Course S c ε η J w tag val φ →
       Ready S φ ε η J s w F (m+1) → Sparse univ F q (f (levels S.n)) := by
   obtain ⟨K,g⟩ := wide_gap p.pos (P.atQ 0).K
   obtain ⟨D,pack⟩ := Spatial.packing ℝ K
   let m := amount D (P.atQ 0).b
   let b := Fintype.card (Fin n)*(m*2)
-  refine ⟨b,_,(Slow.const (Fintype.card (Fin n)^(b+1))).mul P.slow,?_⟩
+  refine ⟨b,_,(Agreement.Bound.const (Fintype.card (Fin n)^(b+1))).mul pz,?_⟩
   rintro q S w tag val φ s F course ⟨U,sep,ok⟩
   let step := fun (k : Fin n) t x y =>
     ∃ i ∈ U t, ∃ z, Tied S φ ε s (w i) i x y z ∧ tag i z = k
@@ -65,7 +67,7 @@ theorem pinned (P : Angles χ) (p : Setup c ε η J) (high : 100*c ≤ (P.atQ 0)
     linarith only [b.measured,c.measured,c.small]
   exact Steps.graph (F:=G) (n:=m) (s:=s) (w:=w) (ε:=ε) (η:=η) (J:=J) P q g high pack
     ⟨p,course.aligned,course.cap,course.lower,i,z,t,fun v e => (a v e).toPin,
-      fun _ _ h e f => (turn h e f).swing,fun _ _ h e => (turn h e e).band⟩ le_rfl
+      fun _ _ h e f => (turn h e f).swing,fun _ _ h e => .inl (turn h e e).band⟩ le_rfl
 
 end
 end Voronoi.Breadth

@@ -1,0 +1,281 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={A short chord of full transverse width},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.06}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 18 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 A short chord of full transverse width\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+\textbf{The idea.} Give the sphere an entire path of spatial cells between the two scales. Each pair can be tested at its own scale. Where two paths meet, a short chord with enough transverse width puts a strong constraint on the radius. Where they separate, we use the third line as a competitor even after it has ceased to be a winner.
+\vspace{0.9em}
+
+{\small \textbf{The issue.} Suppose a sphere touches three lines. Two contacts are very close together, and the third is far from both. The usual count by diameter can lose track of the close pair. On the other hand, ordering spheres by the close pair makes it hard to use the other two pairs.\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+\clearpage
+\section[1. Statement]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Statement}\label{statement}
+
+Let \(n\ge1\) lines in three-dimensional Euclidean space be pairwise skew. Choose a family of distinct sets of three or four lines. For each set choose a point \(X\) whose set of nearest lines is \textbf{exactly} that set. We call \(X\) a mark and its nearest lines the winners. Write \(q_i\) for the orthogonal projection of \(X\) onto a winner \(i\), and \(r\) for the common distance. Use two measurements for each chord and take their maxima over the winning pairs, \[
+ L_{ij}=|q_j-q_i|,\qquad d=\max L_{ij},\qquad
+ w_{ij}=\mathrm{dist}(q_j,i),\qquad h=\max w_{ij}.
+\] Thus \(d\) is the diameter of the contacts. The \textbf{transverse width} \(h\) is the greatest distance from a contact to a winning line. Both orders of a pair enter the maximum.
+
+\textbf{\href{Voronoi/Clusters.lean}{Theorem}.} Fix \(K\ge1\). Suppose that at each mark every winning pair \(i,j\) satisfies \[
+              d\le K L_{ij}\quad\text{or}\quad
+              h\le K\max(w_{ij},w_{ji}).                       \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-1}{}}1}
+\] For a quartet assume also that deleting some one contact leaves diameter at most \(K\) times the shortest original chord. If \(P\) distinct unordered pairs occur, the number of sets is at most \[
+                 C_K P(1+\log(1+\log n))^{k_K}.
+\] We refer to the factor multiplying \(P\) as small. All constants may depend on \(K\).
+
+In particular, for triples we may take the union of the following two families with any fixed constants.
+
+\begin{itemize}
+\tightlist
+\item
+  All three chord lengths are comparable.
+\item
+  A shortest pair carries a fixed fraction of the transverse width.
+\end{itemize}
+
+Indeed the two longer sides of a triangle are always at least half the diameter. Only the shortest can cause trouble. It may be arbitrarily short compared to \(d\), and the direction gaps of the lines may have arbitrarily large ratios. The remaining case for triples has \textbf{both} \(L_{ij}/d\) and \(\max(w_{ij},w_{ji})/h\) small on the same pair.
+
+\textbf{Further improvement.} \url{SHORTCHORDS.md} also handles some of these small widths. The short pair may have the same transverse fraction as the whole mark, even as its length tends to zero relative to the diameter, provided its direction gap is sufficiently small.
+
+\subsection{Reduction to a tight cluster}\label{reduction-to-a-tight-cluster}
+
+Choose a sufficiently small positive constant \(\eta\). We can put aside the marks on which every chord has length at least \(\eta d/K\), by \href{CHORDS.pdf}{the theorem for separated contacts}. At each remaining mark put \(\ell=\min L_{ij}\) over distinct winners. By the extra assumption for quartets, or by keeping the shortest pair for triples, we have a cluster of all but one of the contacts with \[
+               \ell\le L_{ij}\le K\ell\le\eta d
+               \quad\text{for each pair in the cluster}.             \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-2}{}}2}
+\] Each member of the cluster is at distance at least \(d/2\) from the isolated contact, since it is at least this far from \emph{some} contact. The shortest pair lies in the cluster. Call the chords within the cluster short, the others long. \href{Voronoi/Clusters/Minimum.lean}{Choice of contact} · \href{Voronoi/Clusters/Cut.lean}{Lengths}
+
+Put \(\alpha=h/d\). The unoriented direction of each winning line is within \(3\alpha\) of the direction of a diameter chord. Indeed the endpoints of the chord are within \(h\) of that line, so the sine of the angle is at most \(2\alpha\). The distance of suitably signed unit vectors is at most \(\sqrt2\) times the sine. Thus \[
+           |w_{ij}-w_{ji}|\le6\alpha L_{ij}.
+\] Project the chord perpendicular to each direction. The difference in the two lengths is bounded by the length of the chord times the sine of the angle between the lines. By \hyperlink{vl-e-1}{(1)} every short pair now satisfies \[
+           h\le A\min(w_{ij},w_{ji}),\qquad A=2K.                   \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-3}{}}3}
+\] In particular \(\alpha\le A\eta\), and \(d\le2\alpha r\) by the chord identity proved below. We can make \(\alpha\) and \(d/r\) as small as needed. \href{Voronoi/Clusters/Reverse.lean}{Two widths}
+
+Keep a constant fraction of the sets with distinct roles on their winners by coloring the lines at random as in \href{CHORDS.pdf\#vl-s-1}{Section 1 of the separated proof}. Partition by size and the role of the isolated line. A pair now has the same type whenever it occurs. Group diameter directions in small boxes and orient all the lines towards a common representative within each class. Their directions \(u_i\) satisfy \(|u_i-u_j|\le8\alpha\) within a mark. At a winning line put \[
+       m_i=(X-q_i)/r,\qquad W_{ij}=q_j-\mathrm{proj}_i(q_j).
+\] These are the unit normal towards the center and the transverse vector with length \(w_{ij}\). By grouping one normal per mark in a small box we may assume that all normals in the class are within distance one of each other.
+
+At an ordered pair \(i,j\) with \(i\) in the cluster choose a short partner \(u\) of \(i\), choosing \(j\) itself when possible. Record a small box for \(W_{iu}/w_{iu}\), separately for each ordered pair of roles. In any one class the directions so recorded differ by at most \(1/64\) for two observations of the same ordered pair. The number of classes is bounded. \href{Voronoi/Clusters/Caps.lean}{Directions} · \href{Voronoi/Clusters/Rays.lean}{Short partners}
+
+\section[2. A path for each mark]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. A path for each mark}\label{a-path-for-each-mark}
+
+We use \href{BRANCHES.pdf}{the counting lemma for paths}. Its proof uses two traversals of a rooted tree, each visiting a parent before its children, with opposite orders of the children. We will need two estimates.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  For a fixed number of steps in \textbf{either} traversal, suppose a graph has one mark for each edge at each step. The entire path of every earlier choice precedes the entire path of every later choice. Bound the number of edges by a small factor times the number of vertices.
+\item
+  At each node and each pair, bound the number of colors of subsets containing that pair on paths through the node. We need colors in each of which the distinct subsets can themselves be counted by their pairs.
+\end{enumerate}
+
+Use the copies of the lines from \href{CHORDS.pdf\#vl-s-1}{the separated proof}. Each label may record two scales, the direction gap and the absolute scalar triple product of the pair of directions and a joining vector. A field is populated only when its values on \textbf{all} partners at the mark fit within a fixed factor. This includes short partners. Partition by the residues described there, so every pair of original lines determines a unique pair of copies in its class. Projection from copies to original lines is therefore injective on the occurring pairs, and on occurring subsets of size at least two. This explains why the third line is allowed to be very close to a tested endpoint without costing extra pairs. \href{Voronoi/TwoScales/Bound.lean}{Encoding} · \href{Voronoi/TwoScales/Images.lean}{Subsets of copies}
+
+\textbf{The tree.} At each mark choose a foot \(Q\) of a shortest pair. Build nested nets on these points, starting finer than every required scale and ending with one point. Increase the scale by a factor \(16\) at each step. Take a maximal separated subset of the previous net and attach each point to a nearest retained point. Keep different levels distinct even if a point is retained. A node at scale \(\rho\) is within \(2\rho\) of every original point below it, by the geometric series. The number of children is bounded by packing.
+
+Follow the ancestors of \(Q\). Use the path from the largest available scale at most \(d/(10^5 A^2)\) down to the largest at most \(\ell/2\). These are in the required order for sufficiently small \(\eta\). For a long pair use the top cell and length parameter \(D=d\). For a short pair use the bottom cell and \(D=L_{ij}\). In both cases the scale is comparable to \(D\) and the two contacts are within \(3D\) of the cell center. For the short pair, one of its endpoints is shared with the shortest pair because the cluster has at most three members. \href{Voronoi/SpatialTree/Levels.lean}{Tree} · \href{Voronoi/Clusters/Build.lean}{Paths} · \href{Voronoi/Clusters/Segment.lean}{Both ends}
+
+Sections~\hyperlink{vl-s-3}{3} and \hyperlink{vl-s-4}{4} explain the two estimates. Sections~\hyperlink{vl-s-5}{5} and \hyperlink{vl-s-6}{6} supply the new geometric arguments for separated steps. The combination is formalized in \href{Voronoi/TwoScales/Bound.lean}{TwoScales/Bound.lean} and \href{Voronoi/Clusters/Count.lean}{Clusters/Count.lean}.
+
+\section[3. Where paths meet]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Where paths meet}\label{where-paths-meet}
+
+\textbf{The color.} For a surviving subset of size at least three, use its roles and the dyadic band of \(r\). For pairs use a single color. In a fixed set of roles, keep just the lines of those roles. Each surviving subset is now an exact set at its original radius. Apply \href{ENDPOINTS.pdf\#vl-s-7}{the single radius band theorem} on this input. Thus in each color the distinct subsets can be counted by their pairs, with a small factor. \href{Voronoi/TwoScales/Radius.lean}{Transfer}
+
+It remains to show that each node and pair see only boundedly many colors. Suppose the paths of \(X,Y\) have a common node of scale \(\rho\) and a common pair of labels. Some member \(x\) of the pair belongs to the cluster at both marks. Write \(u,v\) for the short partners chosen for this ordered pair at \(X,Y\) respectively. Define \[
+ s=200 A\rho,\qquad
+ H=\min(w_{xu}(X),w_{xv}(Y)),\qquad
+ m=m_x(X),\quad m'=m_x(Y),\quad \Delta=|m-m'|.
+\] The two short chords and the displacement of the contact on \(x\) have lengths at most \(s\), with \(200 A s\le\min(d_X,d_Y)\). Indeed \(\ell\le32\rho\) at either mark, and its anchor \(Q\) is within \(2\rho\) of the common node. \href{Voronoi/Clusters/Inside.lean}{Bounds inside a path}
+
+\textbf{\href{Voronoi/ShortPairs/Radius.lean}{Claim}.} We have \(r_Y<64r_X\). This suffices since the marks may be interchanged.
+
+\textbf{Proof.} Suppose \(r_Y\ge64r_X\). At any point \(T\) of any input line, emptiness of the ball gives \[
+        2r_X\,m\cdot(T-q_x(X))\le |T-q_x(X)|^2,                     \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-4}{}}4}
+\] with equality at every contact. Since \(m\) is perpendicular to \(x\) we may replace the vector on the left by the transverse vector from \(x\) to \(T\). In particular the diameter chord gives \(d_X^2\le2r_X h_X\), as used earlier.
+
+Let \(U,V\) be the recorded unit transverse directions for \(u,v\), and set \(\theta=2s^2/(r_X H)\). Apply \hyperlink{vl-e-4}{(4)} and its counterpart at \(Y\) to the two short contacts. Each contact is within \(2s\) of both feet on \(x\). We get \[
+      0\le m\cdot U\le\theta,\quad 0\le m'\cdot V\le\theta,\quad
+      m\cdot V\le\theta,\quad m'\cdot U\le\theta .
+\] Consequently \(|(m-m')\cdot U|\le2\theta+\Delta/64\), since \((m-m')\cdot V\le\theta\) as well. If \(\theta<1/4\) and \(\Delta>0\), the unit vector \((m-m')/\Delta\) has scalar product \(\Delta/2\le1/2\) with \(m\). In the plane perpendicular to \(x\) it therefore has absolute scalar product at least \(1/2\) with \(U\). This yields \(\Delta\le32\theta\), also immediate for larger \(\theta\) or zero turn. Hence \[
+                          r_X H\Delta\le64s^2.                       \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-5}{}}5}
+\] \href{Voronoi/ShortPairs/Facing.lean}{Two directions} · \href{Voronoi/ShortPairs/Turn.lean}{Upper estimate}
+
+For the opposite estimate use a distant winner \(y\) at \(X\). If the shared pair is long, use the other member of that pair. Otherwise use any contact at distance at least \(d_X/2\) from \(q_x(X)\). Write \[
+            L=L_{xy}(X),\qquad C=w_{xy}(X),\qquad D=\min(L,d_Y).
+\] At \(T=q_y(X)\) equality holds in \hyperlink{vl-e-4}{(4)}, while the square on the right at \(Y\) is at most \(4L^2\). Subtracting, with the assumed ratio of radii, gives \[
+                          L^2\le4r_X C\Delta.                       \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-6}{}}6}
+\] The key is to keep the width \(C\) of \textbf{this particular chord} in \hyperlink{vl-e-6}{(6)}. \href{Voronoi/ShortPairs/Lower.lean}{Lower estimate}
+
+We show \(DC\le19 A^2 LH\). Certainly \(C\le h_X\le A w_{xu}(X)\). To obtain the bound using \(w_{xv}(Y)\) we distinguish the two choices of \(y\).
+
+\begin{itemize}
+\tightlist
+\item
+  If the shared pair is long, \(y\) wins at \(Y\). Moving along line \(y\) from \(q_y(Y)\) to \(q_y(X)\) changes distance to line \(x\) by at most \(6\alpha_Y\) times the distance moved. So \(C\le\alpha_Y(7d_Y+6L+6s)\). Since \(D\le L,d_Y\) and \(s\le L\), this gives \(DC\le19Lh_Y\le19 A Lw_{xv}(Y)\).
+\item
+  If the shared pair is short, \(u\) wins at \(Y\). Apply the same estimate to \(u\) with length at most \(s\). This gives \(w_{xu}(X)\le19h_Y\le19 A w_{xv}(Y)\).
+\end{itemize}
+
+Combining \hyperlink{vl-e-5}{(5)} and \hyperlink{vl-e-6}{(6)} gives \(DL\le256\cdot19 A^2s^2\), contradicting \(L\ge D\ge100 A s\). This proves the claim. \href{Voronoi/ShortPairs/Gap.lean}{Combination}
+
+\section[4. Where paths separate]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. Where paths separate}\label{where-paths-separate}
+
+Consider the steps of Section~\hyperlink{vl-s-2}{2} for one traversal. Group the edges by the roles of the endpoints, so all have the same type. At each occurrence take the node specified in Section~\hyperlink{vl-s-2}{2} for that type. All the selected nodes of an earlier step precede all those of a later step. This works even if the fine cells of an early mark are close to the coarse cells of a later mark.
+
+\textbf{Ordering the nodes.} Represent each node by its center and scale in \(\mathbb R^3\times\mathbb R\) with the maximum metric. The scale coordinate matters when many ancestors have the same center. At each level merge all finer nodes with their ancestor at that level, keeping coarser nodes as singletons. These classes are intervals in the traversal. Their representatives are separated by the level scale, by net separation at equal levels and the factor \(16\) at unequal ones. Every node is within twice the level scale of its representative. \href{Voronoi/SpatialTree/Grid.lean}{Grid on nodes}
+
+Use \href{INTERVALS.pdf\#vl-s-4}{the spatial order lemma}. From sufficiently many steps we can take any fixed number, possibly reversing their order, with all selected nodes at one step in a common annulus and with arbitrarily large constant gaps between annuli. Write \((O,\rho_0)\) for the common center, itself a node. Discard the first annulus so that \(\rho_0\) is at most each remaining inner radius. This is possible since the distance between two different nodes is at least half the scale of either. \href{Voronoi/SpatialTree/Rings.lean}{Selection}
+
+In an annulus \([a,b]\) the length parameter \(D\) and each tested foot \(q\) satisfy, for a fixed \(C_0\), \[
+           D\le C_0 b,\qquad a\le |q-O|+3D,\qquad |q-O|\le b+3D.
+\] Indeed the node scale is comparable to \(D\) and at most \(D\), and the node center is within \(3D\) of the foot. For each edge record at each step whether a foot lies within \(D/100\) of \(O\), and which one. Split by the resulting words and keep a long constant subsequence. This costs a bounded factor. The choices give two possibilities.
+
+\begin{itemize}
+\tightlist
+\item
+  If neither foot is close, both distances to \(O\) are in \([a/400,4C_0 b]\) with \(C_0\ge1\). The \href{SLICES.pdf}{moving pairs bound} applies, because the two winners form a strict pair among the lines of their two roles. Project copies to the original graph when using this test.
+\item
+  Otherwise \(a/4\le D\le C_0 b\) and both feet are within \(2D\) of \(O\). In particular all later values of \(D\) are much larger than all earlier ones. For a short pair, Section~\hyperlink{vl-s-5}{5} excludes four such steps. For a long pair, Section~\hyperlink{vl-s-6}{6} gives the graph bound.
+\end{itemize}
+
+\href{Voronoi/TwoScales/Rings.lean}{Annular estimates} · \href{Voronoi/TwoScales/Test.lean}{Words} · \href{Voronoi/TwoScales/Place.lean}{Using both traversals}
+
+\section[5. Four returns of a short pair]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-5}{}}5. Four returns of a short pair}\label{four-returns-of-a-short-pair}
+
+\textbf{\href{Voronoi/ShortPairs/Four.lean}{Lemma}.} Let \(x,y\) be the same short pair at four marks \(W,X,Y,Z\). Write \(L=L_{xy}\) and suppose \(|q_x-O|\le L/100\) at all four. Their successive lengths cannot grow by a sufficiently large fixed factor.
+
+\textbf{Proof.} Write \(b=L/r\), \(G=w_{xy}\) and \(m=m_x\) at each observation. We use \(\lesssim\) for a bound up to an absolute constant and \(\asymp\) for two such bounds. The choice of \(\eta\) can be made smaller and the growth factor larger in terms of these constants and \(A\).
+
+\textbf{The first observation.} For any earlier and later marks \(I,J\) the contact on \(y\) moves at most \(2L_J\). Its distance to \(x\) changes by at most \[
+                  16\alpha_J L_J\le 16 A\eta G_J.
+\] Hence all four \(G\) are within a factor two. Since \(G_W\le L_W\), at each remaining mark we have \(h\le A G\le L/10\). This is all we need from \(W\). \href{Voronoi/ShortPairs/Width.lean}{Comparing transverse vectors}
+
+\textbf{How much the normal turns.} Take any two of \(X,Y,Z\) in order, again denoted by \(I,J\). Test the point \(T=q_y(I)\) of line \(y\) at both marks. The chord identity and Pythagoras give \[
+ \begin{aligned}
+  2r_I m_I\cdot W_{xy}(I)&=L_I^2,\\
+  2r_J m_J\cdot W_{xy}(I)&=|T-q_x(J)|^2-|T-q_y(J)|^2
+                                    \le -L_J^2/2.
+ \end{aligned}
+\] Here the second expression is negative with magnitude comparable to \(L_J^2\), since \(T\) is close to \(O\) on the scale \(L_J\). The opposite signs give \[
+       G_I \Delta_{IJ}\asymp L_I b_I+L_J b_J,\qquad
+       \Delta_{IJ}=|m_I-m_J|.                                      \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-7}{}}7}
+\] Indeed the normal difference has projection of this size onto the transverse direction. For the other inequality use the plane perpendicular to \(x\). Two unit vectors at distance at most one with opposite signs of their projections onto a unit direction have distance at most twice the difference of those projections. To see it, the shorter arc between them has angle at most \(\pi/3\) and crosses a zero of the projection. The derivative of the projection has absolute value at least \(1/2\) on the arc. \href{Voronoi/ShortPairs/Signs.lean}{Signs}
+
+At each remaining mark \[
+        r\,|u_y\cdot m|=|u_y\cdot(q_y-q_x)|
+                      =\sqrt{L^2-w_{yx}^2}\asymp L .
+\] The difference of the absolute scalar products is at most \[
+      |u_y-u_x|\Delta_{IJ}
+       \lesssim \alpha_J (L_I b_I+L_J b_J)/G_I
+       \lesssim A\eta(b_I+b_J).
+\] It follows that the \(b\) are comparable. Equation \hyperlink{vl-e-7}{(7)} now implies \[
+         G_I\Delta_{IJ}\asymp L_J b_J,\qquad
+         r_I\ll r_J,\qquad \Delta_{XY}\le\Delta_{YZ}.                \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-8}{}}8}
+\] The ratio \(r_I/r_J\) can be made arbitrarily small. \href{Voronoi/ShortPairs/Rate.lean}{Rates} · \href{Voronoi/ShortPairs/Growth.lean}{Growth of the turn}
+
+\textbf{Bringing back a third line.} Choose a winner \(z\) at \(X\) with \(|q_z(X)-q_x(X)|\ge d_X/2\). Put \(T=q_z(X)\) and \(s_I=|u_z\cdot m_I|\). As above, \[
+                          s_X\ge d_X/(4r_X).
+\] At \(J=Y,Z\) the line \(z\) still competes. Subtract the square of the component along \(z\) from \(|J-T|^2\) to get the squared distance to \(z\). This gives \[
+ \begin{aligned}
+ |u_z\cdot(J-T)|^2
+    &\le |T-q_x(J)|^2-2r_J m_J\cdot(T-q_x(J))\\
+    &\le (d_X+L_J)^2 + 2r_J\Delta_{XJ}h_X .
+ \end{aligned}
+\] Indeed \(m_X\cdot(T-q_x(X))\ge0\), and the normal difference is perpendicular to \(x\), so only the transverse component of length at most \(h_X\) matters. By \hyperlink{vl-e-8}{(8)} and \(h_X\le A G_X\), the last term is \(O(A L_J^2)\). Consequently \[
+               s_J\le C_1(d_X/r_J+A b_J)
+                   \le \frac{d_X}{10000r_X}                         \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-9}{}}9}
+\] where \(C_1\) is absolute and the last bound uses large growth and \(b_J\asymp b_X\le\eta d_X/r_X\). \href{Voronoi/ShortPairs/Cost.lean}{Cost of the old winner}
+
+Finally the two late normals are perpendicular to \(u_x\) and have tiny projections onto \(u_z\). Therefore \[
+   s_X\le s_Y+|u_z-u_x|\Delta_{XY}
+        \le s_Y+|u_z-u_x|\Delta_{YZ}
+        \le s_Y+16(s_Y+s_Z).
+\] For the last inequality, project \(u_z\) onto the plane perpendicular to \(x\). Its projected length is at least \(|u_z-u_x|/2\) since the directions are close. Two unit normals at distance at most one in this plane cannot both be nearly perpendicular to this projection unless they are close to each other. More precisely, divide by the projected length and use the same planar estimate as in Section~\hyperlink{vl-s-3}{3} with absolute values. This contradicts \hyperlink{vl-e-9}{(9)}. \href{Voronoi/ShortPairs/Four.lean}{Final comparison}
+
+\section[6. A long pair with a short neighbor]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-6}{}}6. A long pair with a short neighbor}\label{a-long-pair-with-a-short-neighbor}
+
+Translate \(O\) to the origin. Now \(D=d\) and the selected diameters increase in widely separated ranges. The tested chord \(ij\) has length at least \(d/2\). We use \href{CHORDS.pdf}{the graph proof for separated contacts}, specifying the change needed when another winner is near an endpoint.
+
+The proof there treats steps with both contacts of size at least \(\eta d\) by the moving pairs estimate, after making the separation of ranges large enough. Otherwise let \(i\) be the endpoint with \(|q_i|\le\eta d\). The choice is fixed by words. For the constraints from other winners, \href{CHORDS.pdf\#vl-s-5}{Section 5 there} needs either of the following.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Every partner of \(i\) has a long chord to \(i\). This holds when \(i\) is isolated.
+\item
+  There is a sufficiently large offset at \(i\) satisfying the two estimates used to derive (C15) there.
+\end{enumerate}
+
+Only the second alternative needs work. We show why a \textbf{short} neighbor can supply a large offset. Put \(p_j=\mathrm{proj}_j(0)\) for each line, \(U_X=X/|X|\) and \(\mu_X=d_X^2/|X|\). Take a short partner \(l\) of \(i\) and use \[
+           p=\mathrm{proj}_l(p_i)-p_i,\quad g=|p|,\quad V=p/g.
+\] The offset is nonzero since the lines are skew. The direction \(V\) is perpendicular to \(u_l\) and hence almost perpendicular to \(u_i\). Moving from \(q_i\) to \(p_i\) changes the distance to \(l\) by at most \(8\alpha\eta d\). Thus \(g\ge h/(2A)\) by \hyperlink{vl-e-3}{(3)}, while \(g\le4\eta d\) by the triangle inequality. Moreover \[
+            |u_i-u_j|d\le8h,\qquad |p_i-p_j|\le17h.
+\] For the second bound, \(\mathrm{dist}(p_i,j)\le w_{ji}+8\alpha|q_i|\) and \(|p_i\cdot u_j|\le8\alpha|p_i|\). \href{Voronoi/ShortPairs/Origin.lean}{Offsets at the origin}
+
+Choose a large constant \(M\) so that \(G=Mg\) exceeds both \(B_0|u_i-u_j|d\) and \(B_0|p_i-p_j|\), for the constant \(B_0\) required in (C15) and its two cases. Choose \(\eta\) so small afterwards that \(10M\eta\le1\). Then \(G\le202d\). We can use \(G\) in place of \(g\) \textbf{without changing the constants} in the two estimates on \(V\), \[
+          |V\cdot U_X|\lesssim \mu_X/G,\qquad
+          V\cdot U_Y\le \mu_Y/G+G/|Y|.                             \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-10}{}}10}
+\] Here \(X\) is the mark at which \(l\) wins and \(Y\) any of the selected marks on the same pair with \(i\) small.
+
+To verify \hyperlink{vl-e-10}{(10)}, compare squared distances to \(i\) and \(l\) using \(p_i\) and \(p_i+p\) as reference points. At \(Y\) put \(v=Y-p_i\). The distance squared to \(i\) is \(|v|^2-(u_i\cdot v)^2\), and the distance squared to \(l\) is \(|v-p|^2-(u_l\cdot v)^2\). Hence \[
+       2p\cdot Y\le g^2+2p\cdot p_i+(u_i\cdot v)^2-(u_l\cdot v)^2.
+\] Drop the final term and use \(2p\cdot p_i\le g^2+|p_i|^2\) and \(|p_i|^2+(u_i\cdot v)^2=|q_i(Y)|^2\). This gives the second bound in \hyperlink{vl-e-10}{(10)}. At \(X\) we have equality, \(|q_i|\le\eta d\), \(|q_l|\le2\eta d\) and \(|u_l\cdot(X-p_i)|\le3\eta d\). Thus \(|p\cdot X|\lesssim\eta^2 d^2\), proving the first bound. \href{Voronoi/Chords/Long.lean}{Scaled estimates} · \href{Voronoi/ShortPairs/Factor.lean}{Choice of factor}
+
+The comparison of two large offsets uses just \hyperlink{vl-e-10}{(10)}, unit length, near perpendicularity to \(u_i\) and \(G\le202d\). Put the directions \(V\) in the same small box on a sublist as in the separated proof. Its case II is impossible and its case I forces the large diameter jumps of (C16), handled by \href{CHORDS.pdf\#vl-s-7}{Section 7 there}. The proof at the large endpoint is unchanged. The two alternatives at the small endpoint are formalized in \href{Voronoi/Chords/Geometry.lean}{Geometry.lean} and \href{Voronoi/ShortPairs/Test.lean}{Test.lean}. This proves the required \href{Voronoi/Chords/Plan.lean}{graph bound} and finishes the theorem.
+
+\href{Voronoi/Clusters.lean}{Lean statement} · \href{VerifyClusters.lean}{Expanded statement and axiom checks}
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

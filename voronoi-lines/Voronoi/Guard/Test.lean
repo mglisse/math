@@ -41,22 +41,24 @@ theorem Separate.sub {D : Series S S.d b K} (e : Separate J γ ρ D)
   fun _ _ lt _ hi _ hj w => e _ _ (inc lt) _ (sub _ hi) _ (sub _ hj) w.extend
 
 /-- A diameter test under a restriction only on pairs of steps. -/
-def Test (J γ ρ : ℝ) (T : Sample R3 χ → Prop) : Prop :=
-  ∃ (R : ℝ) (b : ℕ) (f : ℕ → ℕ), Slow f ∧
+def Test (J γ ρ : ℝ) (T : Sample R3 χ → Prop) (cost : (ℕ → ℕ) → Prop := Slow) : Prop :=
+  ∃ (R : ℝ) (b : ℕ) (f : ℕ → ℕ), cost f ∧
     ∀ q S, T S → ∀ D : Series S S.d b R, Separate J γ ρ D →
        Sparse univ D.record q (f (levels S.n))
 
 variable {T W : Sample R3 χ → Prop}
 
-theorem Test.free (t : Repeated (χ:=χ) T) : Test (χ:=χ) J γ ρ T := by
+variable {Λ : (ℕ → ℕ) → Prop}
+
+theorem Test.free (t : Repeated (χ:=χ) T Λ) : Test (χ:=χ) J γ ρ T Λ := by
   obtain ⟨R,b,f,z,h⟩ := t
   exact ⟨R,b,f,z,fun q S a D _ => h q S a D⟩
 
-theorem Test.either (p : Test (χ:=χ) J γ ρ T) (r : Test (χ:=χ) J γ ρ W) :
-    Test (χ:=χ) J γ ρ (fun S => T S ∨ W S) := by
+theorem Test.either [Costs Λ] (p : Test (χ:=χ) J γ ρ T Λ) (r : Test (χ:=χ) J γ ρ W Λ) :
+    Test (χ:=χ) J γ ρ (fun S => T S ∨ W S) Λ := by
   obtain ⟨K,b,_,slow,t⟩ := p
   obtain ⟨R,k,_,small,u⟩ := r
-  refine ⟨max K R,b+k,_,slow.add small,?_⟩
+  refine ⟨max K R,b+k,_,Costs.add slow small,?_⟩
   rintro q S (h|h) D a
   · have m := Nat.le_add_right b k
     have g := le_max_left K R

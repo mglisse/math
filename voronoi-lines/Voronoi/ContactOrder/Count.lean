@@ -17,8 +17,8 @@ variable {b n k q L C h m : ℕ} {R K ε s t d r u v : ℝ}
 open Endpoint Timeline
 variable {H F : Finset (Edge S)} {e w z : Edge S} {a : Bool} {P : ListData S b K} {k' : Fin b}
 
-def Test (χ : Option ℕ := none) :=
-  ∀ L : ℕ, ∃ (b : ℕ) (K : ℝ) (f : ℕ → ℕ), 0 < b ∧ 1 ≤ K ∧ Short.Slow f ∧
+def Test (χ : Option ℕ := none) (budget : (ℕ → ℕ) → Prop := Short.Slow) :=
+  ∀ L : ℕ, ∃ (b : ℕ) (K : ℝ) (f : ℕ → ℕ), 0 < b ∧ 1 ≤ K ∧ budget f ∧
     ∀ {S : Sample R3 χ} {H : Finset (Edge S)} {P : ListData S b K},
       P.Valid H L → Cheap H (f (levels S.n))
 

@@ -1,0 +1,178 @@
+\def\DoNotLoadEpstopdf{}
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,top=22mm,bottom=22mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs,tikz}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Adding the lengths of spatial tests},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.0}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 24 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Adding the lengths of spatial tests\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+\textbf{Lemma.} Suppose a mark has a position, and within each group at one position it has a second position. If the two tests on returns to concentric annuli need \(c\) and \(b\) annuli, a single test needs just \(b+1+c\). Its density bound is the larger of the two bounds.
+\vspace{0.9em}
+
+{\small \textbf{Why keep the positions?} A spatial order gives a linear list by traversing a tree. Recovering a sequence of \(b\) separated distances from disjoint intervals of the list by the usual selection argument takes exponentially many intervals in \(b\). We show how to go directly from two spatial tests to one. In the application, the second position can even be different at the two ends of a pair.\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+
+\vspace{2ex}
+{\large\sffamily\bfseries\color{ink}Which test can we use?}\par
+Suppose the inner test needs two annuli and the outer test needs three.
+Place the annuli on a logarithmic scale of distances from the center.
+Below the threshold \(R\) the two marks must have the same outer position.
+At or above \(R\) only the outer distance matters. Let \(U_3\) be the outer
+radius of the third annulus.
+\begin{center}
+\begin{tikzpicture}[x=1.09cm,y=1cm,font=\small,line cap=round]
+\definecolor{clay}{HTML}{AB431D}
+\foreach \y/\r in {3.8/7.00,0/4.70}{
+  \draw[ink!70,->] (-.15,\y)--(12.55,\y);
+  \fill[ink] (.3,\y) circle[radius=2.2pt];
+  \node[below=4pt,ink] at (.3,\y){core};
+  \foreach \i/\x/\w in {1/1.05/.66,2/2.83/1.02,3/4.95/1.15,4/7.15/.83,5/9.04/1.26,6/11.35/.58}{
+      \def\shade{ink!12}
+      \ifdim\y pt>1pt\ifnum\i<3\def\shade{teal}\fi\else\ifnum\i>3\def\shade{clay}\fi\fi
+      \filldraw[draw=ink!60,fill=\shade] (\x,\y-.14) rectangle (\x+\w,\y+.14);
+      \node[below=4pt,ink] at (\x+\w/2,\y) {\(\i\)};
+  }
+  \draw[densely dashed,ink,thick] (\r,\y-.24)--(\r,\y+.40)
+     node[above=0pt]{\(R\)};
+}
+\draw[teal,thick] (1.05,4.18)--(1.05,4.33)--(3.85,4.33)--(3.85,4.18);
+\node[teal,above,font=\sffamily\small] at (2.45,4.33) {on one fiber};
+\draw[clay,thick] (7.15,.38)--(7.15,.53)--(11.93,.53)--(11.93,.38);
+\node[clay,above,font=\sffamily\small] at (9.54,.53) {outer position};
+\node[anchor=west,ink] at (0,2.50)
+  {If \(2U_3<R\), the core and annuli 1 and 2 use just one fiber.};
+\node[anchor=west,ink] at (0,-1.30)
+  {If \(2U_3\ge R\), annuli 4, 5 and 6 use only the outer distance.};
+\end{tikzpicture}
+\end{center}
+Each pair can use its own marks to reach the core and the six annuli.
+The choice of two or three annuli works for all the pairs at once.
+\clearpage
+
+\section[1. A point common to the labels of a mark]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. A point common to the labels of a mark}\label{a-point-common-to-the-labels-of-a-mark}
+
+Take finitely many marks, each carrying a set of labels. A pair occurs at a mark if both its labels are present. Give mark \(X\) a point \(u(X)\) in a fixed Euclidean space. We allow products with the maximum metric.
+
+Choose as center the point of any mark. Take a core ball of radius \(\delta>0\) and \(c\) closed annuli about this center. Write \([L_i,U_i]\) for the interval of radii of annulus \(i\). For a fixed \(K\ge2\) require \[
+       K\delta\le L_1,\qquad K U_i\le L_{i+1},\qquad 0<L_i\le U_i .
+\] If there are no annuli only the core is used. Draw an edge for every pair occurring in the core and in \textbf{each} annulus. Each edge has its own witnesses.
+
+Say \(u\) passes the \textbf{common point test} with length \(c\) and density \(D\) if, for every such choice and every subset of labels, the induced graph has at most \(D\) edges per vertex. Equivalently, for any nonnegative integer weights \(w_i\) on the vertices, \[
+                \sum_{ij\in E}\min(w_i,w_j)\le D\sum_i w_i .
+\] Apply the unweighted bound to \(\{i:w_i\ge t\}\) and sum over positive integers \(t\). We can also use oriented pairs throughout. \href{Voronoi/Overlay/Test.lean}{Definition} · \href{Voronoi/Timeline/Basic.lean}{Weights}
+
+\textbf{Composition lemma.} Suppose \(u\) passes this test. For each value \(a\) of \(u\) take any assignment \(v\) of points on the fiber \(u=a\) that passes the test there with length \(b\) and density \(B\). Use the same inner space and gap \(K\) on all fibers. Then there is a position \(p\) on the whole sample which distinguishes any two marks distinguished by \(u\) or by their fiber assignment and passes the test with length \(b+1+c\) and density \(\max(B,D)\).
+
+\textbf{Proof.} Choose \(R\) larger than all distances between the assigned \(v\) values, including those on different fibers. Dilate \(u\) by one positive factor so that all nonzero distances in \(u\) are at least \(R\). Dilation does not change the test. Put \[
+             p(X)=(u(X),v(X)),\qquad
+             d_p(X,Y)=\max\{d_u(X,Y),d_v(X,Y)\}.
+\] Distances below \(R\) are measured on a fiber. Distances at least \(R\) are measured by \(u\).
+
+Consider annulus \(b+1\), numbered from the inside starting at one. If \(2U_{b+1}<R\), the core and the first \(b\) annuli lie on the center's fiber. Use the inner test. Otherwise the last \(c\) annuli have lower radii at least \(R\). Project everything to \(u\). A core witness stays in the core since distances can only decrease, and the witnesses in the last \(c\) annuli keep their distances exactly. Use the outer test. This proves the lemma. \href{Voronoi/Overlay/Rings.lean}{Splitting the list} · \href{Voronoi/Overlay/Compose.lean}{Composition} · \href{Voronoi/Overlay/Pieces.lean}{Choices on fibers}
+
+The lemma also works if, on each fiber, we must first divide the marks into \(m\) classes. Give the classes arbitrary numbers from \(1\) to \(m\) separately on each fiber and collect like numbers across fibers. Apply the lemma to each resulting class. The outer test survives restriction because removing marks can only remove witnesses. Thus we pay for \(m\) classes just once. \href{Voronoi/Tandem/Colors.lean}{Colors.lean} · \href{Voronoi/Tandem/Combine.lean}{Combine.lean}
+
+\clearpage
+\section[2. A different point at each end]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. A different point at each end}\label{a-different-point-at-each-end}
+
+In the \href{ENDPOINTS.pdf\#vl-s-2}{count with separate orders at the labels}, each vertex of the test graph is a \textbf{copy} of a label, with its own reference position. At a copy of \(i\), at most \(A\) neighbors can carry any given label \(j\). For clarity use a left and a right side and count vertices on both sides. A witness for an edge from a copy of \(i\) to a copy of \(j\) must meet two conditions. It contains \(i,j\), and its data at \(i,j\) are both within the specified radial range of the respective references. We require one such witness for the core and one for each annulus. Call this the \textbf{endpoint test}.
+
+Suppose we want to use an outer position \(u\) as in Section~\hyperlink{vl-s-1}{1}, common to all labels at a mark. In each fiber take inner positions \(v_i(X)\) that may depend on the label. Assume the endpoint test in each fiber has density bound \(B\) with \(b\) annuli and gap \(K\). Allow reference positions throughout the inner space. Use the same dilation as before, now above all inner distances, and put \[
+                        p_i(X)=(u(X),v_i(X)).
+\] For the combined test we use references \(p_i(Z)\), where \(Z\) is a mark, possibly different at every copy of \(i\). We assign unused data at missing labels arbitrarily before choosing \(R\) and the dilation. This suffices for the \href{Voronoi/Endpoint/Distance.lean}{test used in the count}.
+
+\textbf{Endpoint lemma.} With \(b+1+c\) annuli and gap \(16K\) the combined test has density at most \(O(B+AD)\), with the implied constant depending just on the outer space.
+
+\textbf{Proof.} Split at index \(b+1\) as before. In the first case, both references for an edge agree in their outer coordinate with its core mark and all of its first \(b\) witnesses. Thus each incident vertex belongs to a single fiber. Apply the inner bound separately on each fiber and add.
+
+In the second case the last \(c\) annuli use only \(u\). There is one difficulty. Even after projecting to \(u\), the references are different at different vertices. We need a single center to use the outer bound.
+
+For each edge \(e\) choose its core mark and write \(x_e\) for its outer position. The \(x_e\) of all edges at a vertex are in one ball of radius \(\delta\), about the vertex's outer reference. Partition the \(x_e\) into sets of diameter at most \(\delta\) so that a ball of radius \(\delta\) meets only a bounded number of sets. For example take a maximal \(\delta/2\)-separated subset and assign to nearest representatives. Packing in a ball of radius \(3\delta/2\) gives the bound.
+
+Within one part take the position \(x_e\) of any one of its edges as center. Every edge in the part has a core witness within \(\delta\) of that center, and each incident reference is within \(2\delta\). Hence a witness at radial distance in \([L,U]\) in one of the last \(c\) annuli now lies in \[
+                   [L-2\delta,U+2\delta]\subseteq[L/2,6U].
+\] The intervals on the right, with core radius \(2\delta\), still have gaps of factor \(K\). So the distinct pairs of original labels in this part have density at most \(D\). \href{Voronoi/ContactOrder/Grid.lean}{Grouping} · \href{Voronoi/Mount/References.lean}{Recentering} · \href{Voronoi/Mount/View.lean}{Using the test}
+
+To lift the bound to copies, give label \(i\) the total weight \(W_i\) of its copies in this part. The edges projecting to \(ij\) have total weight at most \(A W_i\) by their multiplicity at each copy of \(i\), and likewise at most \(A W_j\). Apply the weighted bound on original labels. This costs \(AD\) times the sum of the weights at the copies in the part. Each copy is counted in only boundedly many parts, proving the lemma. \href{Voronoi/ContactOrder/Weights.lean}{Projection to labels} · \href{Voronoi/Mount/Outside.lean}{Outer estimate}
+
+The bound also holds when the inner test compares \textbf{motions from the core marks} on each edge. At the same vertex the core data of two edges are within \(2\delta\). By the triangle inequality the distance from a core mark to its witness is between \(L-\delta\) and \(U+\delta\). We can therefore use any motion length between this distance and three times this distance, with the same enlargement to \([L/2,6U]\) and core radius \(2\delta\). \href{Voronoi/Banded/Inside.lean}{Inside.lean} · \href{Voronoi/Mount/Divide.lean}{Divide.lean}
+
+\clearpage
+\section[3. Application to lines]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Application to lines}\label{application-to-lines}
+
+A mark is the center \(X\) of an empty sphere with radius \(r_X\) and a specified set of tangent lines. Suppose a common position \(u(X)\) determines the dyadic band of \(r_X\). Within each fiber divide the spatial coordinates and radii by the lower end of that band. Thus all radii in the fiber lie in \([1,2]\).
+
+Write \(q_i(X)\) for the orthogonal projection of \(X\) onto a tangent line \(i\) and \(n_i(X)=(X-q_i(X))/r_X\) for the unit normal towards the center. In these scaled coordinates use \[
+                  v_i(X)=(q_i(X),n_i(X)).
+\] These data have two properties we need.
+
+\begin{itemize}
+\tightlist
+\item
+  For two marks \(X,Y\) on a common pair, the distances between their data at the two ends of the pair are comparable. Indeed \[
+   |q_i(X)-q_i(Y)|^2+r_X r_Y|n_i(X)-n_i(Y)|^2
+                 =|X-Y|^2-(r_X-r_Y)^2.
+  \] The left side lies between one and five times the squared maximum distance. The right side is independent of the end. On different fibers, the distances in the product data at the two ends are equal by the dilation. \href{Voronoi/Mount/Transfer.lean}{Transfer.lean}
+\item
+  In one fiber, the displacement of interest from a core mark \(X\) to a witness \(Y\) is \[
+  Y-X-(r_Y-r_X)n_i(X)=q_i(Y)-q_i(X)+r_Y(n_i(Y)-n_i(X)).
+  \] The terms on the right are perpendicular. Thus the length is between one and three times the distance in the inner data. The last paragraph of Section~\hyperlink{vl-s-2}{2} applies. \href{Voronoi/ContactOrder/Motion.lean}{Motion.lean}
+\end{itemize}
+
+We also need uniqueness \textbf{on a pair}. Equal data at one end imply equal data at both ends by the first property. At a fixed end the two centers then differ by the radius change times the common unit normal. The two ends have different normals because the contacts are distinct. Hence the radii and centers coincide. In the exact case the set of winners is determined. In the application with extra ties we require uniqueness at a fixed pair and center explicitly. \href{Voronoi/ContactOrder/Compare.lean}{Compare.lean}
+
+The \href{ENDPOINTS.pdf\#vl-s-7}{single-band test} uses precisely the relative motions just described. It bounds the density of graphs with the required lists of witnesses, including the permitted copies of each label. This point matters. A bound on the \textbf{number of marks} in each fiber would allow us to charge the same pair once per fiber. Applying the endpoint lemma before counting gives a single test, hence a single charge per pair.
+
+\href{Voronoi/Mount/Count.lean}{Mount/Count.lean} gives the resulting count. \href{Voronoi/Crown/Spatial.lean}{Crown/Spatial.lean} supplies the single-band test with variable length. \href{Voronoi/Tandem/Spatial.lean}{Tandem/Spatial.lean} first combines two common positions as in Section~\hyperlink{vl-s-1}{1}. In \href{Voronoi/Road/Outer.lean}{Road/Outer.lean} they describe spatial location and normal direction. Only the sum of the three test lengths plus two enters the endpoint test. All spaces used here have fixed dimension.
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

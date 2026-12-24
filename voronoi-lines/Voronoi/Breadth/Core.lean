@@ -65,6 +65,11 @@ theorem Pin.clear (p : Setup c ε η J) (e : Pin S ε s D i x y z)
   linarith only [e.small,mul_le_mul_of_nonneg_left low pc.le,
     mul_le_mul_of_nonneg_right (p.small.trans p.cube) u.le,mul_pos p.pe u]
 
+/-- A comparison on two visits of the same pair. A large turn at
+the later visit can replace the radius comparison. Only the core
+and annular visits of this pair will be used. -/
+def Clearance (c s r R : ℝ) (X Y : R3) := r ≤ 2*R ∨ 2*s ≤ c*R*‖X-Y‖
+
 open Polar
 
 theorem Pin.usable (p : Setup c ε η J) (dir : Aligned S c) (high : 100*c ≤ δ)
@@ -73,14 +78,24 @@ theorem Pin.usable (p : Setup c ε η J) (dir : Aligned S c) (high : 100*c ≤ �
     (a₀ : Swing c E (S.r j) (normal S j z') N a b)
     (small : 100*(a-b) ≤ c*c*c*‖normal S i z-N‖)
     (cap : ‖normal S i z-N‖ ≤ c) (pos : 0 < ‖normal S i z-N‖)
-    (or₀ : c*D ≤ 4*S.r i*‖normal S i z-N‖ ∨ S.r j ≤ 2*S.r i) :
+    (or₀ : c*D ≤ 4*S.r i*‖normal S i z-N‖ ∨
+      Clearance c s (S.r j) (S.r i) (normal S j z') (normal S i z)) :
     Witness S N δ i x y ∧
     ‖normal S i z-N‖/10 ≤ β S N i ∧ β S N i ≤ 4*‖normal S i z-N‖ := by
   obtain ⟨q,u⟩ := e₀.core p size a₀ small pos
   refine e.polar p dir high unit pos cap ?_ u
   rcases or₀ with v|v
   · exact e.clear p d v
-  linarith only [q,mul_le_mul_of_nonneg_right v (mul_pos p.pos pos).le]
+  rcases v with v|v
+  · linarith only [q,mul_le_mul_of_nonneg_right v (mul_pos p.pos pos).le]
+  have z₀ : ‖normal S j z'-N‖ ≤ ‖normal S i z-N‖ := by
+    apply le_of_mul_le_mul_left _ p.pos
+    linarith only [a₀.lo,small,mul_le_mul_of_nonneg_right (p.cube.trans p.sq) pos.le,
+      mul_pos p.pos pos]
+  have h : ‖normal S j z'-normal S i z‖ ≤ 2*‖normal S i z-N‖ := by
+    linarith only [z₀,norm_sub_le_norm_sub_add_norm_sub (normal S j z') N (normal S i z),
+      norm_sub_rev N (normal S i z)]
+  linarith only [v,mul_le_mul_of_nonneg_left h (mul_pos p.pos (S.positive_r _ e.hit.mem)).le]
 
 end
 end Voronoi.Breadth

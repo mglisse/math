@@ -19,7 +19,8 @@ open Short Polar Count Angular AngularScale
 /-- Widen the original intervals before moving any sites. Use
 the perturbed offsets to order the endpoints, and the original
 records to locate the steps that may be lost in each test. -/
-theorem angles (d : ℕ) : Nonempty (Short.Angles (some d)) := by
+theorem constant_angles (d : ℕ) :
+    ∃ Z : Short.Angles (some d), ∃ l, Z.labels = fun _ => l := by
   obtain ⟨decomp⟩ := RealAlgebra.Context.angular 1
   obtain ⟨p,sc⟩ := scales decomp
   obtain ⟨m,h,w⟩ := frames Frame.euclidean p.pos
@@ -68,7 +69,10 @@ theorem angles (d : ℕ) : Nonempty (Short.Angles (some d)) := by
     ⟨p.δ/2,half_pos p.pos,by linarith only [p.small],4*p.G,by linarith only [p.large],
       b,l,Nat.succ_pos _,fun u S N unit a c pos valid gap =>
         (g u S N unit a c pos valid gap).grow (Nat.le_mul_of_pos_right _ (Budget.levels_pos _))⟩
-  exact ⟨family,fun _ => l,Slow.const _,g⟩
+  exact ⟨⟨family,fun _ => l,Slow.const _,g⟩,l,rfl⟩
+
+theorem angles (d : ℕ) : Nonempty (Short.Angles (some d)) :=
+  (constant_angles d).nonempty
 
 end
 end Voronoi.Exposure

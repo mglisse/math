@@ -91,16 +91,20 @@ theorem plan {c : Finset S.label → ℕ}
   choose u pos a using make
   exact ⟨⟨c,u,pos,fun i m => a _ i m rfl⟩,rfl⟩
 
-theorem costs (m : ℕ) (f : ℕ → ℕ) (s : Slow f) :
-    Guard.Bound (χ:=χ) (fun S => Schedule S m (f (levels S.n))) := by
-  obtain ⟨l,h,v⟩ := Banded.compose χ m (Repetition.Small.costs s)
+theorem costs_at {J : ℕ} (m : ℕ) (f : ℕ → ℕ) (s : Agreement.Bound J f) :
+    Guard.Bound (χ:=χ) (fun S => Schedule S m (f (levels S.n))) (Agreement.Bound J) := by
+  obtain ⟨l,h,v⟩ := Banded.compose_at J χ m s
   refine ⟨l,h,?_⟩
   rintro S ⟨c,b,t⟩
   obtain ⟨p,rfl⟩ := plan b
   exact v p t
 
-theorem count_cover (a : ℕ) {Q : Sample R3 χ → Prop} (d : Guard.Bound (χ:=χ) Q) :
-    Guard.Bound (χ:=χ) (Cover Q a) := by
+theorem costs (m : ℕ) (f : ℕ → ℕ) (s : Slow f) :
+    Guard.Bound (χ:=χ) (fun S => Schedule S m (f (levels S.n))) := by
+  exact (costs_at m f s.iterated).classical_rate
+
+theorem count_cover {Λ : (ℕ → ℕ) → Prop} [Costs Λ] (a : ℕ) {Q : Sample R3 χ → Prop} (d : Guard.Bound (χ:=χ) Q Λ) :
+    Guard.Bound (χ:=χ) (Cover Q a) Λ := by
   refine d.partition a ?_
   rintro S ⟨z,b,t⟩
   refine ⟨ℕ,z,?_,?_⟩

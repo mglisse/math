@@ -11,6 +11,18 @@ example :
       (1 + Real.log (1 + Real.log (n:ℝ)))^k :=
   Voronoi.kinetic_delaunay_double_log
 
+open scoped Classical in
+example : ∀ r : ℕ,
+    ∃ C : ℝ, 0 < C ∧
+    ∀ n : ℕ, 1 ≤ n → ∀ a b : Fin n → EuclideanSpace ℝ (Fin 2),
+    let E := {x : ℝ × EuclideanSpace ℝ (Fin 2) |
+      FlipAt (fun i s => a i + s • b i) x.1 x.2}
+    E.Finite ∧ (E.ncard : ℝ) ≤ C * (n:ℝ)^2 * ((fun x : ℝ => 1 + Real.logb 2 x)^[r] (max 2 (n:ℝ))) :=
+  Voronoi.kinetic_delaunay_iterated
+
+#print axioms Voronoi.Ranges.breadth
+#print axioms Voronoi.Flips.by_breadth
+#print axioms Voronoi.kinetic_delaunay_iterated
 #print axioms Voronoi.kinetic_delaunay_double_log
 
 #print axioms Voronoi.Flips.scaled_cd

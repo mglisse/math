@@ -11,9 +11,10 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Conta
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v : S.label}
 variable {N O Z X Y U V Q W : R3} {b d r s c θ τ ε δ σ A B C D E H T K M R ρ κ η J L : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F : S.label → S.label → Prop}
 variable {I : Finset (Finset S.label)} {w : Finset S.label → ℝ}
 variable {f : ℕ → ℕ}
 variable {N₀ : ℕ}
@@ -30,10 +31,10 @@ open Paths
 theorem Range.sub (p : Range S a H) (h : I ⊆ S.M) :
     Range (S.within I h) a H := fun _ m => p _ (h m)
 
-def Narrow (c J : ℝ) (S : Sample R3) := ∃ H a t, Group S c J a t ∧ 0 < H ∧ Range S a H
+def Narrow (c J : ℝ) (S : Sample R3 χ) := ∃ H a t, Group S c J a t ∧ 0 < H ∧ Range S a H
 
-theorem narrow (V : Motion) (P : Angles) (h : Setup c ε η J)
-    (g : 100*c ≤ (P.atQ 0).δ) (c₀ : 128000000*c ≤ 1) : Guard.Bound (χ:=none) (Narrow c J) := by
+theorem narrow (V : Motion χ) (P : Angles χ) (h : Setup c ε η J)
+    (g : 100*c ≤ (P.atQ 0).δ) (c₀ : 128000000*c ≤ 1) : Guard.Bound (χ:=χ) (Narrow c J) := by
   let C := 10000000000000000*J*1000000/η
   obtain ⟨k,l⟩ := plenty h.ph C
   refine (ready V P h g).layers (shades_small k) ?_

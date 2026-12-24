@@ -1,0 +1,162 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Counting pairs that change names},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.0}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 23 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Counting pairs that change names\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+\textbf{The idea.} Change the name of the edge as we move through the traversal. As long as names are used on disjoint ranges of times, the only cost of a new name is the additive contribution of one more edge. We will also see how to get such names when the record is \emph{below} the time node, even if a pair returns to the same part of the tree many times.
+\vspace{0.9em}
+
+{\small \textbf{The issue.} A pair can have several records in a spatial tree. Different records work for it in different parts of a traversal. We would like to test a recurring edge only over steps using the same record, while charging events at its two original endpoints.\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+
+\section[1. The repetition bound]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. The repetition bound}\label{the-repetition-bound}
+
+In the \href{REPETITIONS.pdf\#vl-s-1}{repetition theorem} allow one edge to have several names, used on successive disjoint time ranges. Events are still assigned to the original vertices. Replace the number of edges in the estimate by the number \(M\) of names. In the graph hypothesis require an edge to occur with \textbf{one and the same name} in all the tested intervals.
+
+\textbf{\href{Voronoi/Runs/Erase.lean}{Repetition with names}.} Fix \(a\ge2\). Suppose the graph of these recurring edges in any \(a\) disjoint intervals has at most \(D|S|\) edges on any vertex set \(S\). At \(m\le n^3\) times choose occurrences so that between any two choices of the same name there is an event at each endpoint, counting both ends. With \(E\) events in total, the number of choices is at most \[
+                     C_a (M+D E)(1+\log(1+\log n))^{k_a}.
+\]
+
+\textbf{Proof by matchings.} This is a direct consequence of \emph{any} estimate \(XM+YDE\) for the ordinary problem with \(M\) distinct edges at the same number of times. The constants stay the same. In fact the names may have overlapping ranges if the graph test counts \textbf{all recurring names}, with multiplicity. For disjoint ranges there is no difference, since two names of the same pair cannot both occur in the first two intervals.
+
+Fix an order for the endpoints of each pair. Make \(q=M+1\) copies of each vertex and of all its events, numbering the copies modulo \(q\). Give the names different residues \(s\). Replace a name of \(xy\) by the matching \[
+                  (x,i)(y,i+s),\qquad i\in\mathbb Z/q\mathbb Z.
+\] Give each of these edges all the chosen times of the name. The matchings have disjoint edge sets. Separation holds on every copy.
+
+To check the graph test, take any set of copied vertices. Write \(w_x\) for the number of copies of \(x\) in it. Each recurring edge comes from a recurring name, and a matching for \(xy\) contributes at most \(\min(w_x,w_y)\) edges. Summing the original graph bound over the sets \(\{x:w_x\ge j\}\) for positive integers \(j\) bounds the total by \(D\sum_x w_x\), as required.
+
+The numbers of choices, distinct edges and events in the new problem are all \(q\) times the original counts of choices, names and events. Divide the ordinary estimate by \(q\).
+
+\href{Voronoi/Runs/Lift.lean}{Matching proof} · \href{VerifyListing.lean}{Axiom checks} · \href{Voronoi/Runs/Count.lean}{Direct proof with the original cut lists} · \href{Voronoi/Runs/Prices.lean}{Forgetting names in the price bound} · \href{VerifyRuns.lean}{Checks}
+
+\textbf{An order inside each time.} Suppose each time represents an ordered block of marks. For each of these inner orders assume the ordinary graph hypothesis on the physical pairs. Then the estimate of this section applies, with possibly larger constants, to choices in the full order separated by events at both endpoints between choices of the same physical pair.
+
+Indeed contract each block to one time, retaining one choice per pair and one event per label when present. The separation condition still holds, in particular on each name. The estimate now bounds the sum over blocks of the numbers of distinct chosen physical pairs. Apply the ordinary repetition bound within blocks and sum as in \href{INTERVALS.pdf\#vl-s-3}{the composition of orders}. This also works for a bounded depth of inner orders. In particular the \href{INTERVALS.pdf\#vl-s-2}{price and rounding argument} gives directed intervals on the full order with small outgoing lists and \(M\) times a small factor intervals if \(D\) is small. Here small means bounded by a fixed polynomial in \(1+\log(1+\log n)\).
+
+\section[2. Two rules for a traversal]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. Two rules for a traversal}\label{two-rules-for-a-traversal}
+
+Use preorder on a finite rooted tree. Take any subsequence of nodes as times. At some of these times a fixed pair occurs. It has a list of \(k\) nodes called records. Ancestor and descendant include equality.
+
+\textbf{\href{Voronoi/Depths/Above.lean}{Records above}.} Suppose each occurrence node has at least one record among its ancestors. Assign its nearest such record. Start a new name when this assignment changes, even if returning to a previous record. This uses at most \(2k+1\) names. Every record's subtree is an interval in preorder. Between any two consecutive occurrences with different assignments, we have entered or left at least one such interval.
+
+\textbf{\href{Voronoi/Depths/Names.lean}{Records below}.} Suppose instead each occurrence node has at least one record among its descendants. Name the occurrence by the entire nonempty subset of descendant records. Any two occurrences with the same name are comparable since both are ancestors of a common record. Every intermediate occurrence has this name too. Indeed, it is in the subtree of the higher occurrence. Every record below it is also below the lower occurrence, making the intermediate occurrence an ancestor of the lower one by preorder. Thus the names have disjoint ranges, and each covers a chain. There are at most \(2k\) different names, since their subsets are nested or disjoint. This is the \href{BRANCHES.pdf\#vl-s-3}{same count as for common ancestors}.
+
+An important point about the second rule is that the \textbf{record used by a mark} can change without changing the name. The records of any two occurrences with the same name both lie below the finer node.
+
+\section[3. Bounding changes of scale]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Bounding changes of scale}\label{bounding-changes-of-scale}
+
+Here is a useful addition to the second rule. Give nodes integer levels \(j\), strictly decreasing from parent to child. A level can stand for a physical scale \(16^j\). Let \(G\) run over positive integer powers of two, including 1.
+
+\textbf{Two depths lemma.} With \(k\) records, at most \(96k\) pairs \((v,G)\) have all the following properties.
+
+\begin{itemize}
+\tightlist
+\item
+  The level \(j\) of \(v\) is a multiple of \(G\).
+\item
+  A descendant record has level in \([j-103G,j-99G]\).
+\item
+  Another descendant record has level in \([j-90G,j]\).
+\end{itemize}
+
+No assumption is made on branching, the total number of levels or the distances between occupied levels.
+
+\textbf{Proof.} Give the records a distance. From each of two records climb to their lowest common ancestor, measuring the change in level. Take the larger of the two climbs. This satisfies the triangle inequality. Indeed the common ancestors for pairs \(a,b\) and \(b,c\) are comparable. The higher one is also a common ancestor of \(a,c\), and the extra climb between the two ancestors is bounded by the climb from \(b\).
+
+Write \(P(G)\) for the \href{Voronoi/Depths/Packing.lean}{maximum number of records} at mutual distances at least \(G\). We will bound the number of nodes at one scale by \[
+                  12\big(P(G)-P(256G)\big).
+\] Fix a residue of \(j/G\) modulo six. At each qualifying node pick a deep record \(a\) and a shallow record \(b\) as in the statement. Their distance is between \(9G\) and \(103G\). The deep records chosen at distinct nodes are at least \(2G\) apart. At distinct levels the difference in levels of the records alone is at least \(6G-4G\). At one level the common ancestor must be above the two distinct nodes.
+
+Choose a set \(R\) of \(P(256G)\) records at separation \(256G\). We can \href{Voronoi/Depths/Drop.lean}{enlarge this set} in two ways if we require only separation \(G\).
+
+\begin{itemize}
+\tightlist
+\item
+  For every chosen \(a\) at distance at least \(G\) from \(R\), add \(a\).
+\item
+  Starting again from \(R\), for every other \(a\) add its companion \(b\). Indeed such an \(a\) is within distance strictly less than \(G\) of a record \(r\) in \(R\). These \(r\) are all distinct. Each \(b\) lies between \(8G\) and \(104G\) from its \(r\), so the new records clear all of \(R\) and one another.
+\end{itemize}
+
+Thus each group costs at most \(P(G)-P(256G)\). Adding over the six residues gives the claimed factor 12. \href{Voronoi/Depths/Scales.lean}{Summing over powers of two} telescopes, leaving at most eight terms of size at most \(12k\).
+
+\section[4. An increasing index on each chain]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. An increasing index on each chain}\label{an-increasing-index-on-each-chain}
+
+Assume every occurrence at a node \(v\) of level \(j\) uses a single value of \(G\) for which \(j\) is a multiple of \(G\) and there is a record below it in the deeper range \([j-103G,j-99G]\). Suppose different values of \(G\) differ by a factor at least 16, and for fixed \(G\) distinct levels in use differ by at least \(16G\).
+
+Call each occurrence counted by the two depths lemma exceptional. Use the names for records below with one extra rule. Put a tag at each exceptional node and include it in the name of every \textbf{strict} ancestor. The tag is absent at the exceptional node itself. The proof in Section~\hyperlink{vl-s-2}{2} still works, with nested or disjoint subsets of at most \(97k\) objects, so we use at most \(194k\) names.
+
+\href{Voronoi/Depths/Index.lean}{Inside a name}, as levels increase, \(G\) increases \textbf{strictly}. Indeed take levels \(j<j'\) in the name, with parameters \(G,G'\). The deeper record of the second occurrence is also below the first. If \(G'=G\), its level is at least \(j+16G-103G>j-90G\). If \(G'<G\), its level is at least \(j'-103G/16>j-90G\). In either case the finer occurrence would be exceptional. Its tag would belong only to the coarser node's name, a contradiction.
+
+There is also a quantitative restriction. If \(j_0\) is any earlier, smaller level in the same name, then \[
+                               j-j_0\le 103G .
+\] Indeed the record at \(j\) is below the node at \(j_0\). This restriction is useful when comparing the indices of different edges using the same steps.
+
+\section[5. Counting triples at a time]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-5}{}}5. Counting triples at a time}\label{counting-triples-at-a-time}
+
+Here is a version that uses only a local count inside each time. Take a family of distinct triples, each assigned to one time. Suppose that \textbf{every} subfamily at one time has size at most \(K\) times its number of different pairs, for small \(K\). For every pair at every time where it occurs, either a directed interval of that pair is already provided covering that time, or we ask for it there. Assume the given intervals have small outgoing lists at every time. For the requests suppose we have the graph hypothesis of Section~\hyperlink{vl-s-1}{1} with small \(D\), using \(M\) names. Write \(L\) for the number of given intervals.
+
+\textbf{Claim.} There are at most \((M+L)\) times a small factor triples. If each triple has at least one pair already provided, we do not need the local count.
+
+\textbf{Proof.} Give each pair its own position in each time block. Request it only there, however many triples use it at that time. The \href{INTERVALS.pdf\#vl-s-2}{price argument} now applies unchanged. Indeed, \href{Voronoi/Runs/Expand.lean}{contracting each block} preserves every choice, preserves separation and can only reduce the number of events. So Section~\hyperlink{vl-s-1}{1} gives the required price bound. We obtain directed intervals with small outgoing lists and at most \(M\) times a small factor intervals.
+
+\href{Voronoi/Runs/Compress.lean}{Return to the old times} by taking the union of the outgoing lists at the first and last positions of each block. For each interval store one row giving its direction and its starting block. This row buys the pair at that block. It also covers every later block reached by the interval. Indeed, it is visible at the last position of the starting block, at both ends of all intervening blocks and at the first position of the last block reached.
+
+Include the given intervals in the same form. In any triple with a covering interval, \href{Voronoi/Runs/Delete.lean}{delete the head} of the direction starting earliest among such intervals. Store the remaining pair's row as the description of this triple. If that pair uses an interval, the deleted direction is visible at its start. If it uses a purchase, the direction is visible at the time of the purchase. In either case the tail is one of the two remaining labels. Each row describes at most twice the outgoing list bound in triples.
+
+For \href{Voronoi/Runs/Local.lean}{all remaining triples} every pair has been bought at the triple's time. Apply the local count and sum over times. This last step is unnecessary if every triple has at least one pair already provided.
+
+\textbf{Verification.} \href{VerifyRuns.lean}{The Lean checks} include the repetition estimate with names and the simultaneous triple count, including the case without a local count. \href{VerifyDepths.lean}{The tree checks} cover the traversal rules, packing estimate and increasing indices.
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

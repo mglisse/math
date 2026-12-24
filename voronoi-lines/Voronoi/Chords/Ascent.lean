@@ -10,9 +10,10 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
@@ -43,7 +44,7 @@ theorem ready (p : Reserved S F W₀ c δ B A K R) (hi : Above S F W₀ c)
   linarith only [a,mul_le_mul_of_nonneg_left (b f).1 (sq_nonneg c),
     mul_pos (pow_pos pos 2) (p.mixed f t).pw]
 
-theorem ascent (P : Angles) (q : ℕ) {W₀ : Table S ((P.atQ 0).b+2)}
+theorem ascent (P : Angles χ) (q : ℕ) {W₀ : Table S ((P.atQ 0).b+2)}
     (p : Reserved S F W₀ c (P.atQ 0).δ B A K R) (hi : Above S F W₀ c)
     (small : c ≤ 1/4) (rise : Rise (c/2) (P.atQ 0).δ (P.atQ 0).K R)
     (e : F x y) (b : Band (S:=S) F (width S) H) (box : Cluster S F c H (S.L x).p)
@@ -61,7 +62,7 @@ theorem ascent (P : Angles) (q : ℕ) {W₀ : Table S ((P.atQ 0).b+2)}
     linarith only [ratio j.property t]
   exact Fixed.test_graph (S:=S.inUnits (S.L x).p one_pos) (F:=F) (z:=a.steps) P q g rise
 
-theorem above_band (P : Angles) {W₀ : Table S ((P.atQ 0).b+2)}
+theorem above_band (P : Angles χ) {W₀ : Table S ((P.atQ 0).b+2)}
     (p : Reserved S F W₀ c (P.atQ 0).δ B A K R) (hi : Above S F W₀ c)
     (small : c ≤ 1/4) (rise : Rise (c/2) (P.atQ 0).δ (P.atQ 0).K R)
     (left : ∀ x y, π₀ (name x y) = x)

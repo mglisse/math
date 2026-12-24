@@ -22,44 +22,28 @@ variable {tag : Keys S n} {axis : Fin n → R3}
 variable {b : Frame R3} {B₁ B₂ : Site R3} {D₀ : R3} {α β γ : ℝ}
 variable {F₀ : Finset (Finset S.label)} {r₀ : Finset S.label → Finset S.label}
 
+/-- The properties of an assignment used by the order argument.
+The root is allowed to be outside the set of marks being counted. -/
 structure Kept (S : Sample R3 χ) (c ε η J δ : ℝ) (a t g : Finset S.label → ℝ)
-    (I : Finset (Finset S.label)) (root : Finset S.label → Finset S.label) (n : ℕ) : Prop
-    extends Falling.Ordinary S c ε η J δ a t g, Plateaus.Selection S η δ S.d g I root n
-
-theorem reach (h : Reach (Plateaus.Step S δ S.d g) k n i) :
-    Reach (Paths.Link S 2 δ S.d) k n i := by
-  induction h with
-  | start => exact .start _
-  | step _ e ih => exact .step ih e.toLink
+    (I : Finset (Finset S.label)) (root : Finset S.label → Finset S.label) : Prop
+    extends Falling.Ordinary S c ε η J δ a t g where
+  inside : I ⊆ S.M
+  mem : ∀ {i}, i ∈ I → root i ∈ S.M
+  smaller : ∀ {i}, i ∈ I → i ≠ root i → g i < g (root i)
+  follows : ∀ {i x}, i ∈ I → x ∈ i → ∃ z, Link S i (root i) x z
+  apart : ∀ {i j x}, i ∈ I → j ∈ I → g (root i) < g (root j) →
+    Guard.band S i = Guard.band S j → x ∈ i → x ∈ j →
+    J*S.d (root i) ≤ ‖S.Q i x-S.Q j x‖ ∨
+    J*(t (root i)/2) ≤ S.r i*‖normal S i x-normal S j x‖
 
 namespace Kept
-variable (d₀ : Kept S c ε η J δ a t g I root n)
+variable (d₀ : Kept S c ε η J δ a t g I root)
 include d₀
 
 theorem large : 1000000000000 ≤ J := by
   have h : c ≤ 1/100000000 := by linarith only [d₀.choice,d₀.setup.pos]
   have z := mul_le_mul h h d₀.setup.pos.le (by norm_num)
   linarith only [d₀.setup.band,mul_le_mul_of_nonneg_right z d₀.setup.jp.le]
-
-theorem cost_bound : 100000000*(n*δ) ≤ 1 := by
-  linarith only [d₀.cost,d₀.setup.eh,d₀.setup.ec,d₀.choice,d₀.setup.pos]
-
-theorem follows (mi : i ∈ I) (mx : x ∈ i) : ∃ z, Link S i (root i) x z := by
-  obtain ⟨mk,r⟩ := d₀.path _ mi
-  obtain ⟨z,h,C,l,m,_⟩ := d₀.toOrdinary.steps.follow mk (reach r) mx
-  have v := d₀.inside mi
-  have u := d₀.equal mi
-  have b := d₀.cost_bound
-  have d := S.positive_d _ mk
-  have y := mul_le_mul_of_nonneg_right b d.le
-  refine ⟨z,v,mk,mx,h,within_band mk v u.symm,within_band v mk u,?_,?_⟩
-  · have a₀ : ‖S.Q i x-S.Q (root i) z‖ ≤ n*δ*S.d (root i) := (l.span _ m).near
-    rw [norm_sub_rev]
-    linarith only [y,a₀]
-  have a₀ : 32*1*S.r (root i)*‖normal S i x-normal S (root i) z‖ ≤ n*δ*S.d (root i) :=
-    l.normal (i,x) m
-  rw [norm_sub_rev]
-  linarith only [y,a₀,d]
 
 theorem short (mi : i ∈ I) (ne : i ≠ root i) :
     10000000000000000*S.d i ≤ δ*S.d (root i) := by

@@ -18,17 +18,19 @@ variable {P Q W : ℕ → Sample R3 χ → Prop} {u v : ℕ}
 
 namespace Feasible
 
+variable {U₀ : (ℕ → ℕ) → Prop}
+
 def BandTest (Q : Sample R3 χ → Prop) (q b l : ℕ) (K : ℝ) (S : Sample R3 χ) :=
   ∃ f : Finset S.label → ℝ, (∀ i ∈ S.M, 0 < f i) ∧
     (∀ i ∈ S.M, ∀ j ∈ S.M, Dyadic.idx (f i) < Dyadic.idx (f j) → K*f i < f j) ∧
     (∀ B : Series S f b K, Sparse univ B.record q l) ∧
     ∀ U, ∀ h : U ⊆ S.M, OneBand U f → Represents Q (S.within U h)
 
-theorem group (next : Feasible a Q)
+theorem group (next : Feasible a Q U₀)
     (plan : ∀ q S, P q S → ∃ (x : Finset S.label → R3) (a : Finset S.label → ℝ),
       (∀ i ∈ S.M, 0 < a i) ∧
       ∀ (c : Finset S.label → ℕ × ℕ) i, i ∈ S.M →
-      ∀ g, Grouping.Class (S.piece c i).M x a g → Q q (S.piece c i)) : Feasible (a+1) P := by
+      ∀ g, Grouping.Class (S.piece c i).M x a g → Q q (S.piece c i)) : Feasible (a+1) P U₀ := by
   obtain ⟨D,pack⟩ := Spatial.packing R3 4000
   refine next.split 1 (D*2+1) ?_
   intro q S s
@@ -40,13 +42,13 @@ theorem group (next : Feasible a Q)
   congr 2
   exact Subsingleton.elim _ _
 
-theorem bands (next : Feasible a Q) (K : ℝ) (b : ℕ) (pl : Slow l)
+theorem bands [Costs U₀] (next : Feasible a Q U₀) (K : ℝ) (b : ℕ) (pl : U₀ l)
     (plan : ∀ q S, P q S → ∃ f : Finset S.label → ℝ, (∀ i ∈ S.M, 0 < f i) ∧
       (∀ B : Series S f b K, Sparse univ B.record q (l (levels S.n))) ∧
       ∀ U, ∀ h : U ⊆ S.M, OneBand U f → Represents (Q q) (S.within U h)) :
-    Feasible a P := by
+    Feasible a P U₀ := by
   obtain ⟨J,gap⟩ := pow_unbounded_of_one_lt K (by norm_num : (1:ℝ) < 2)
-  have grouped : Feasible a (fun q S => BandTest (Q q) q b (l (levels S.n)) K S) := by
+  have grouped : Feasible a (fun q S => BandTest (Q q) q b (l (levels S.n)) K S) U₀ := by
     refine next.ordered b pl ?_
     intro q S h
     obtain ⟨f,pos,apart,cover,leaf⟩ := h
@@ -76,11 +78,11 @@ theorem bands (next : Feasible a Q) (K : ℝ) (b : ℕ) (pl : Slow l)
   · intro V h w
     exact leaf V (h.trans sub) w
 
-theorem mesh (next : Feasible a Q) (K : ℝ) (p : 0 < δ)
+theorem mesh (next : Feasible a Q U₀) (K : ℝ) (p : 0 < δ)
     (plan : ∀ q S, P q S → ∃ f : Finset S.label → R3,
       (∀ i ∈ S.M, ‖f i‖ ≤ K) ∧
       ∀ U, ∀ h : U ⊆ S.M, (∀ i ∈ U, ∀ j ∈ U, ‖f i-f j‖ < δ) →
-        Represents (Q q) (S.within U h)) : Feasible a P := by
+        Represents (Q q) (S.within U h)) : Feasible a P U₀ := by
   obtain ⟨m,c,t⟩ := Exponent.mesh R3 K p
   refine next.fixed_partition m ?_
   intro q S s
@@ -118,8 +120,8 @@ theorem classes (S : Sample R3 χ) (η : ℝ) :
     intro j hj hx
     exact (lt_of_not_ge (fun e => z ((eq j hj).symm.trans (decide_eq_true ⟨x,hx,rfl,e⟩)))).le
 
-theorem classify (η : ℝ) (next : Feasible a (fun q S => P q S ∧ Classified η S))
-    (sub : ∀ q S, P q S → ∀ U, ∀ h : U ⊆ S.M, P q (S.within U h)) : Feasible a P := by
+theorem classify (η : ℝ) (next : Feasible a (fun q S => P q S ∧ Classified η S) U₀)
+    (sub : ∀ q S, P q S → ∀ U, ∀ h : U ⊆ S.M, P q (S.within U h)) : Feasible a P U₀ := by
   refine next.fixed_partition 16 ?_
   intro q S s
   obtain ⟨β,z,sz,g⟩ := classes S η

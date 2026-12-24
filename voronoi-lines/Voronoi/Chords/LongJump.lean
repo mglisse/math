@@ -10,16 +10,17 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
 /-- The factor a can be much smaller than the fixed lower bound c
 for the large contact. The two line directions need not fall in
 matching boxes across edges. -/
-structure Tall (S : Sample R3) (c a θ E : ℝ) (i : Finset S.label) (x y : S.label) : Prop
+structure Tall (S : Sample R3 χ) (c a θ E : ℝ) (i : Finset S.label) (x y : S.label) : Prop
     extends Thin S a θ E i x y where
   slack : a ≤ c
   strong : 3*c*aperture S i ≤ aim S i y

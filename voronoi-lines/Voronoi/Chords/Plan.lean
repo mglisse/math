@@ -10,27 +10,28 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
-def Useful (S : Sample R3) (c B ε : ℝ) (i : Finset S.label) (x y : S.label) :=
+def Useful (S : Sample R3 χ) (c B ε : ℝ) (i : Finset S.label) (x y : S.label) :=
   (‖S.Q i x‖ ≤ ε*S.d i → Ready S c B ε i x y) ∧
   (‖S.Q i y‖ ≤ ε*S.d i → Ready S c B ε i y x)
 
 namespace Parameters
-variable (d : Parameters P c B A K R) (V : Motion)
+variable (d : Parameters P c B A K R) (V : Motion χ)
 
-def code (S : Sample R3) (W₀ : Table S n) (ε : ℝ) (a : Keys (Fin d.patches)) (t : Fin n)
+def code (S : Sample R3 χ) (W₀ : Table S n) (ε : ℝ) (a : Keys (Fin d.patches)) (t : Fin n)
     (x y : S.label) :=
   match a with
   | none => ¬‖S.Q (W₀ t x y) x‖ ≤ ε*S.d (W₀ t x y) ∧ ¬‖S.Q (W₀ t x y) y‖ ≤ ε*S.d (W₀ t x y)
   | some (true,l) => ‖S.Q (W₀ t x y) x‖ ≤ ε*S.d (W₀ t x y) ∧ d.cell (view S (W₀ t x y)) = l
   | some (false,l) => ‖S.Q (W₀ t x y) y‖ ≤ ε*S.d (W₀ t x y) ∧ d.cell (view S (W₀ t x y)) = l
 
-theorem cover (S : Sample R3) (W₀ : Table S n) (ε : ℝ) (t : Fin n) (x y : S.label) :
+theorem cover (S : Sample R3 χ) (W₀ : Table S n) (ε : ℝ) (t : Fin n) (x y : S.label) :
     ∃ a, d.code S W₀ ε a t x y := by
   by_cases e : ‖S.Q (W₀ t x y) x‖ ≤ ε*S.d (W₀ t x y)
   · exact ⟨some (true,d.cell (view S (W₀ t x y))),e,rfl⟩
@@ -101,10 +102,26 @@ theorem trial (g : Geometry c (P.atQ 0).δ B S)
   intro b
   exact d.price V pos ((g.shift O).sub h) b left (l.sub h) (v.sub h)
 
-theorem count (d : Parameters P c B A K R) (V : Motion) : Guard.Bound (χ:=none) (Geometry c (P.atQ 0).δ B) := by
-  refine Copies.reduce V P d.room.pk (d.slow_cost V) (R:=R) (n:=d.size V) ?_
+theorem cost_at {j₀ : ℕ} (d : Parameters P c B A K R) (V : Motion χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) :
+    Agreement.Bound j₀ (d.cost V) := by
+  have p := (OneBand.density pz).mul (Agreement.Bound.const (2*(d.endsN*2)))
+  have a : Agreement.Bound j₀ d.toRegular.cost :=
+    (p.mul (.const _)).add ((p.mul (.const _)).mul (.const _))
+  have b : Agreement.Bound j₀ (fastFee V P) :=
+    (Agreement.Bound.const _).mul (pv.add pz)
+  have f : Agreement.Bound j₀ (d.branch V) :=
+    (a.add (OneBand.density b)).mul (.const _)
+  exact ((OneBand.density pv).add (f.add f)).mul (.const _)
+
+theorem count_at {j₀ : ℕ} (d : Parameters P c B A K R) (V : Motion χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) : Guard.Bound (χ:=χ) (Geometry c (P.atQ 0).δ B) (Agreement.Bound j₀) := by
+  refine Copies.reduce_at V P pv pz d.room.pk (d.cost_at V pv pz) (R:=R) (n:=d.size V) ?_
   intro S g
   exact ⟨slope S,volume S,fun _ h _ _ _ _ e l v => d.trial V (g.sub h) e l v⟩
+
+theorem count (d : Parameters P c B A K R) (V : Motion χ) : Guard.Bound (χ:=χ) (Geometry c (P.atQ 0).δ B) := 
+  (d.count_at V (V.slow _).iterated P.slow.iterated).classical_rate
 
 end Parameters
 

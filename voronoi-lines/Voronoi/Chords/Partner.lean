@@ -10,16 +10,17 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
-def Tiny (S : Sample R3) (c : ℝ) (i : Finset S.label) (x : S.label) :=
+def Tiny (S : Sample R3 χ) (c : ℝ) (i : Finset S.label) (x : S.label) :=
   ‖S.Q i x‖ ≤ c^2/10000*S.d i
 
-structure Partner (S : Sample R3) (c : ℝ) (i : Finset S.label) (x z : S.label) : Prop where
+structure Partner (S : Sample R3 χ) (c : ℝ) (i : Finset S.label) (x z : S.label) : Prop where
   hit : S.Hit i x z
   far : 4*c*S.d i ≤ ‖S.Q i z‖
   cap : slope S x z ≤ 1/2
@@ -56,7 +57,7 @@ theorem arm_sq (m : Mixed S c i x y) (n : Mixed S c j x y) (j₀ : Jump c (S.d i
     have d := pow_le_one₀ m.pc.le m.cap (n:=3)
     unfold Jump at j₀
     linarith only [m.arm_bound p.hit.right,j₀,mul_le_mul_of_nonneg_right d n.pd.le,m.pd]
-  linarith only [pow_le_pow_left₀ (mul_nonneg (by norm_num) (leg_pos p.hit.ne).le) e 2]
+  linarith only [pow_le_pow_left₀ (mul_nonneg (by norm_num) (arm_nonneg S x z)) e 2]
 
 theorem bound {T₀ : ℝ} (m : Mixed S c i x y) (n : Mixed S c j x y)
     (a : Tiny S c j x) (j₀ : Jump c (S.d i) (S.d j)) (b : 1 ≤ B)

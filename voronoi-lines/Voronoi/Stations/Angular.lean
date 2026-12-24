@@ -48,7 +48,7 @@ theorem First.both (d : First S b c ε η J s w F A₀) (test : AngleTest (χ:=�
   obtain ⟨side,l⟩ := d.sides
   refine test q S ε η J s w F ⟨d.setup,d.dir,d.cap,d.size,fun i e => A₀ i e.val.1 e.val.2,
     fun _ e => e.val.1,b.e,b.norme,fun i e => d.pin i e.property,?_,
-    fun _ _ lt e => d.same lt e.property⟩
+    fun _ _ lt e => .inl (d.same lt e.property)⟩
   rintro i j lt u ⟨⟨x,y⟩,a⟩ ⟨⟨z,v⟩,p⟩ h k
   change F x y at a
   change F z v at p

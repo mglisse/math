@@ -1,0 +1,34 @@
+import Voronoi.Strides.Forest
+
+#print axioms Voronoi.Strides.Range.positive
+#print axioms Voronoi.Strides.Range.later_bound
+#print axioms Voronoi.Strides.Range.jump
+#print axioms Voronoi.Strides.Range.costs
+#print axioms Voronoi.Strides.Range.signed
+#print axioms Voronoi.Strides.Range.compare
+#print axioms Voronoi.Strides.signs
+#print axioms Voronoi.Strides.Predicts.close
+#print axioms Voronoi.Strides.discount
+#print axioms Voronoi.Strides.fails
+#print axioms Voronoi.Strides.join
+#print axioms Voronoi.Strides.Joined.replace
+#print axioms Voronoi.Strides.compare
+#print axioms Voronoi.Strides.Rows.pin
+#print axioms Voronoi.Strides.Rows.chord
+#print axioms Voronoi.Strides.Rows.same
+#print axioms Voronoi.Strides.Rows.stay
+#print axioms Voronoi.Strides.Rows.select
+#print axioms Voronoi.Strides.between
+#print axioms Voronoi.Strides.Rows.left
+#print axioms Voronoi.Strides.Rows.right
+#print axioms Voronoi.Strides.Rows.angular
+#print axioms Voronoi.Strides.fee_slow
+#print axioms Voronoi.Strides.sparse
+#print axioms Voronoi.Strides.graph
+#print axioms Voronoi.Strides.translate
+#print axioms Voronoi.Strides.Repeat.translate
+#print axioms Voronoi.Strides.Branch.near
+#print axioms Voronoi.Strides.Branch.root
+#print axioms Voronoi.Strides.Branch.reverse
+#print axioms Voronoi.Strides.Branch.extract
+#print axioms Voronoi.Strides.forest

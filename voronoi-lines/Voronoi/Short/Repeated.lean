@@ -54,30 +54,31 @@ theorem keep_series {F : S.label → S.label → Prop} {U : Finset (Finset S.lab
 number and spacing of blocks may depend on P but neither on the input
 size nor on q. We can therefore apply the test after choosing an axis
 from the witnesses of the common graph. -/
-def Repeated (P : Sample R3 χ → Prop) : Prop :=
-  ∃ (K : ℝ) (b : ℕ) (f : ℕ → ℕ), Slow f ∧
+def Repeated (P : Sample R3 χ → Prop) (cost : (ℕ → ℕ) → Prop := Slow) : Prop :=
+  ∃ (K : ℝ) (b : ℕ) (f : ℕ → ℕ), cost f ∧
     ∀ q S, P S → ∀ A : Series S S.d b K, Sparse univ A.record q (f (levels S.n))
 
 namespace Repeated
+variable {Λ : (ℕ → ℕ) → Prop}
 
 variable {P Q W : Sample R3 χ → Prop}
 
-theorem count (test : Repeated P) {a : ℕ}
-    (leaf : Feasible a (fun _ S => P S ∧ OneBand S.M S.d))
+theorem count [Costs Λ] (test : Repeated P Λ) {a : ℕ}
+    (leaf : Feasible a (fun _ S => P S ∧ OneBand S.M S.d) Λ)
     (sub : ∀ S, P S → ∀ U, ∀ h : U ⊆ S.M, P (S.within U h)) :
-    Feasible a (fun _ => P) := by
+    Feasible a (fun _ => P) Λ := by
   obtain ⟨K,b,_,slow,t⟩ := test
   exact leaf.bands K b slow fun q S p =>
     ⟨S.d,S.positive_d,t q S p,fun _ h v => represents ⟨sub S p _ h,v⟩⟩
 
-theorem mono (test : Repeated Q) (h : ∀ S, P S → Q S) : Repeated P := by
+theorem mono (test : Repeated Q Λ) (h : ∀ S, P S → Q S) : Repeated P Λ := by
   obtain ⟨K,b,_,slow,t⟩ := test
   exact ⟨K,b,_,slow,fun q S p => t q S (h S p)⟩
 
-theorem either (p : Repeated P) (r : Repeated Q) : Repeated (fun S => P S ∨ Q S) := by
+theorem either [Costs Λ] (p : Repeated P Λ) (r : Repeated Q Λ) : Repeated (fun S => P S ∨ Q S) Λ := by
   obtain ⟨K,b,_,slow,t⟩ := p
   obtain ⟨R,k,_,small,u⟩ := r
-  refine ⟨max K R,b+k,_,slow.add small,?_⟩
+  refine ⟨max K R,b+k,_,Costs.add slow small,?_⟩
   rintro q S (h|h) A
   · have m := Nat.le_add_right b k
     have g := le_max_left K R
@@ -88,13 +89,13 @@ theorem either (p : Repeated P) (r : Repeated Q) : Repeated (fun S => P S ∨ Q 
 
 /-- Apply a fixed partition to the witnesses after the order is chosen.
 Color each common pair by the word of parts witnessing it. -/
-theorem partition (next : Repeated Q) (m : ℕ)
+theorem partition [Costs Λ] (next : Repeated Q Λ) (m : ℕ)
     (plan : ∀ S, P S → ∃ (β : Type) (z : Finset S.label → β),
       (S.M.image z).card ≤ m ∧ ∀ i ∈ S.M, Q (S.piece z i)) :
-    Repeated P := by
+    Repeated P Λ := by
   obtain ⟨K,b,f,slow,test⟩ := next
   let l := m*b+1
-  refine ⟨K,l,_,(Slow.const (m^l)).mul slow,?_⟩
+  refine ⟨K,l,_,Costs.mul (Costs.constant (m^l)) slow,?_⟩
   intro q S h A
   obtain ⟨β,z,sz,good⟩ := plan S h
   let B := S.M.image z
@@ -122,8 +123,8 @@ theorem partition (next : Repeated Q) (m : ℕ)
   exact (test q _ (good i hi) (D.take (Nat.le_succ _) le_rfl)).mono fun _ _ g =>
     (r g).take _ _
 
-theorem classify (η : ℝ) (next : Repeated (fun S => P S ∧ Classified η S))
-    (sub : ∀ S, P S → ∀ U, ∀ h : U ⊆ S.M, P (S.within U h)) : Repeated P := by
+theorem classify [Costs Λ] (η : ℝ) (next : Repeated (fun S => P S ∧ Classified η S) Λ)
+    (sub : ∀ S, P S → ∀ U, ∀ h : U ⊆ S.M, P (S.within U h)) : Repeated P Λ := by
   refine next.partition 16 ?_
   intro S s
   obtain ⟨β,z,sz,g⟩ := Feasible.classes S η

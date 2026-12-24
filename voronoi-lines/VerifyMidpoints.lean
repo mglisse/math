@@ -1,0 +1,34 @@
+import Voronoi.Midpoints.Track
+
+#print axioms Voronoi.Midpoints.projected
+#print axioms Voronoi.Midpoints.along
+#print axioms Voronoi.Midpoints.other
+#print axioms Voronoi.Midpoints.bound
+#print axioms Voronoi.Midpoints.chord_vector
+#print axioms Voronoi.Midpoints.perpendicular
+#print axioms Voronoi.Midpoints.foot
+#print axioms Voronoi.Midpoints.identity
+#print axioms Voronoi.Midpoints.span
+#print axioms Voronoi.Midpoints.projection
+#print axioms Voronoi.Midpoints.transverse
+#print axioms Voronoi.Midpoints.View.upper
+#print axioms Voronoi.Midpoints.View.pos
+#print axioms Voronoi.Midpoints.View.one
+#print axioms Voronoi.Midpoints.View.gap
+#print axioms Voronoi.Midpoints.View.turn_le
+#print axioms Voronoi.Midpoints.View.width_le
+#print axioms Voronoi.Midpoints.View.close
+#print axioms Voronoi.Midpoints.View.midpoint
+#print axioms Voronoi.Midpoints.View.vector
+#print axioms Voronoi.Midpoints.View.widths
+#print axioms Voronoi.Midpoints.View.track
+#print axioms Voronoi.Midpoints.View.contacts
+#print axioms Voronoi.Midpoints.choose_sign
+#print axioms Voronoi.Midpoints.positive_turn
+#print axioms Voronoi.Midpoints.turn
+#print axioms Voronoi.Midpoints.gap_dot
+#print axioms Voronoi.Midpoints.axial
+#print axioms Voronoi.Midpoints.ratio_vector
+#print axioms Voronoi.Midpoints.orthogonal
+#print axioms Voronoi.Midpoints.difference
+#print axioms Voronoi.Stations.Link.signed_at

@@ -1,0 +1,168 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Two contacts in one ball},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.0}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 22 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Two contacts in one ball\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+\textbf{The idea.} Compare a single spatial scale to the thickness of the triangle across the lines. When the triangle is thinner than the ball, one range of shapes may occur at many sizes. If the range is too wide to use a common length, each pair going to the distant contact can use only one of these ranges. This gives us a budget for the repetitions of the close pair.
+\vspace{0.9em}
+
+{\small \textbf{The issue.} In a triple of nearest lines, two points of tangency can be extremely close while the third is very far away. The \href{LENGTHS.pdf}{shortest chord bound} loses a factor when the ratio of these lengths is too small. Here we pay for the \emph{place} where the two contacts occur.\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+
+\section[1. Statement]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Statement}\label{statement}
+
+Take a family of distinct exact nearest triples on \(n\ge1\) pairwise skew lines in three dimensions. Choose a witness \(X\) for each triple. Call it a mark. Write \(q_i(X)\) for the orthogonal projection of \(X\) on winning line \(i\). These contacts lie on an empty sphere of radius \(r_X\). Write \[
+ d=\max_{i,j}|q_i-q_j|,\qquad
+ h=\max_{i,j}\mathrm{dist}(q_i,j),\qquad
+ \alpha=h/d,\qquad t=d^2/h
+\] at a mark, with the maxima over its three lines. Call \(t\) the pressure length. Use subscripts to distinguish different marks. Let \(P\) denote the number of different unordered pairs used.
+
+\textbf{Theorem.} Fix a ball of radius \(s>0\) and a constant \(K\ge1\). Suppose that at every mark two of the contacts lie in the ball and \(s\le Kt\). Then the number of marks is at most \[
+                C_K P(1+\log(1+\log n))^{k_K}.
+\] In particular there is no restriction on the shortest chord or the direction gap of its lines.
+
+\textbf{Application.} Take the \href{TILTED.pdf\#vl-s-2}{paths of spatial cells} from scale \(10^{25}t\) down to the length of the shortest chord. At a node of scale \(z\) on a path the two close contacts are in the ball of radius \(50z\) around the node center, with \(50z\le 50\cdot10^{25}t\). Thus the theorem applies to \textbf{all marks visiting one node}. It does not yet yield the same estimate if the three pairs can use three different nodes of a mark's path. We return to this issue in Section~\hyperlink{vl-s-5}{5}.
+
+We call an absolute constant times a fixed power of \(1+\log(1+\log n)\) a small factor, allowing dependence on \(K\). Write \(\ll\) when the ratio can be required to be sufficiently small.
+
+\subsection{Preliminary reductions}\label{preliminary-reductions}
+
+Put the origin at the ball center. Marks with \(d\le M s\) for any fixed \(M\) are covered by \href{TRAVEL.pdf\#vl-s-1}{a common travel length} using \(s/K\). Thus we can take \(s\ll d\). Give the close contacts roles \(x,y\) and the distant contact role \(z\). Keep a constant fraction with labels in consistent roles. Each pair is now a strict nearest pair within its two roles, and we still have all the original lines for empty ball comparisons.
+
+Use the \href{POWERS.pdf\#vl-s-5}{cap and band reductions}. We may assume \(\alpha\) arbitrarily small. Orient the lines in a small cap. At each mark the distances between winning directions are at most \(8\alpha\). The inward normals \(m_i=(X-q_i)/r_X\) lie in a small cap common to all marks. For the dyadic bands of radii keep one residue class of exponents at a time, so that different retained bands have gaps by any required constant factor. In particular \(10^{16}\) suffices for the \href{STATIONS.pdf\#vl-s-4}{station comparison}.
+
+\section[2. Width much greater than the ball radius]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. Width much greater than the ball radius}\label{width-much-greater-than-the-ball-radius}
+
+Here assume \(s\ll h\). Order the marks by radius band. By the \href{GUARDS.pdf\#vl-s-2}{composition rule} and \href{ENDPOINTS.pdf\#vl-s-7}{the count within a band}, it suffices to check a graph of pairs. Take two roles and many disjoint successive intervals of bands. Draw an edge for every pair with a mark in each interval. Choose one such mark of the pair at each step. We need a small factor times the number of labels as a bound for the edges, also on every restriction of labels. The number of steps can be a large absolute constant.
+
+Each tested pair has a role in the ball. Fix one such role, writing \(S_X\) for its contact and \(m_X\) for the inward normal there. At a mark \(X\) use the \href{ASPECT.pdf\#vl-s-4}{weighted obstacle comparison}, with \(X\) itself as obstacle and transverse unit \(32\alpha_X\). For an observation \(Y\) on any later step the distance \(|S_Y-S_X|\le 2s\) is sufficiently small even in the transverse units of \(X\), since \(s\ll h_X\). Thus (U5) gives a unit vector \(V_X\) independent of \(Y\) such that \[
+  r_X |m_X-m_Y|\ge t_X/32000,\qquad
+        V_X\cdot(m_X-m_Y)\ge |m_X-m_Y|/8 .
+\] The comparison requires the transverse unit only at \(X\), as detailed in \href{SCALES.pdf\#vl-s-3}{(S6)--(S7)}. In particular \(X,Y\) may belong to disjoint pairs. Partition edges by the sequence of small boxes of \(V_X\), then retain enough steps with a single box in each class. There are only constantly many classes and we can use a fixed \(V\) with \(1/16\) in place of \(1/8\).
+
+\textbf{An offset at the distant line.} The \href{BREADTH.pdf\#vl-s-4}{common direction argument} now applies, with one change. The distance of a tested line to the origin may exceed \(s\). We give the details.
+
+Use the scalar coordinates \(V\cdot m_X\), strictly decreasing by step. Select a core of two steps with scalar span \(w\), a normal \(N\) on the second step of the core and many other steps in separated annuli about \(V\cdot N\). The inner radii are as large a constant times \(w\) as needed. Thus \(b_X=|m_X-N|\) on those steps is in separated ranges and \(w\ll b_X\). Before the core we have \(t_X\le32000r_X b_X\), hence \textbf{both} tested contacts have norm at most \(s+d_X\ll r_Xb_X\).
+
+After the core take the observation \(Y\) of the same edge on the first core step. We have \[
+ |m_Y-N|\le16 w,\qquad t_Y\le 512000r_Y w.
+\] For either tested direction \(u\) this gives \(|u\cdot N|\le 16w+d_Y/r_Y=O(w)\). Subtract the direction of the tested line through \(S_X\), which annihilates \(m_X\). The direction cap then gives \(|u\cdot m_X|\ll b_X\) as in (B8). The offset of this line of direction \(u\) is at most \(s+d_Y\ll r_X b_X\) since \(r_Y\le r_X\). Projecting \(S_X+r_Xm_X\) bounds the norm of its contact by \[
+                 2s+d_Y+r_X|u\cdot m_X|\ll r_X b_X .
+\] Thus before and after the core we have both small contacts for the \href{ANGULAR.pdf}{angular test}. Indeed the height of \(X\) along \(N\) lies between \(r_X/2\) and \(2r_X\) and its horizontal distance lies between \(r_X b_X/3\) and \(2r_X b_X\). This proves the required graph bound.
+
+\section[3. An intermediate range of widths]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. An intermediate range of widths}\label{an-intermediate-range-of-widths}
+
+It remains to consider \(h\le C s\) for a fixed sufficiently large \(C\). First suppose \(d\ge s/\sqrt\alpha\). We have \[
+                  \frac{d^2}{Cs}\le t\le \frac{d^3}{s^2}.
+\] This alone suffices, even without the ball condition on the contacts.
+
+Here is the input to the \href{STATIONS.pdf\#vl-s-5}{station proof}. As in \href{PRECISION.pdf\#vl-s-2}{the square range argument} put \(L\) of order \(1+\log n\) with \(2^L\) larger than the number of marks. Separate occupied dyadic rows of \(d\) by factors greater than \(FL\), using \(O(1+\log L)\) residue classes. If the lower endpoint of the row is \(d^0\), group the intervals \([M d^0,t)\) by repeatedly taking all remaining intervals starting before the smallest remaining right endpoint. Here \(M\) is a sufficiently large fixed constant and thinness ensures nonempty intervals. Work with every third group.
+
+Let \(X,Y\) be in increasing retained groups. Take \(U,W\) realizing the smallest right endpoints of the two groups directly preceding that of \(Y\), in the original grouping. Then \[
+ FLd_X\le d_U,\qquad
+ \frac{d_U^2}{Cs}\le t_U\le M d_W,\qquad
+ \frac{d_W^2}{Cs}\le t_W\le M d_Y .
+\] The first inequality holds because the grouping takes entire rows in order. Consequently \[
+           d_Y\ge \frac{d_U^4}{(MC)^3 s^3}\ge
+                 \frac{(FL)^4}{(MC)^3}\, t_X ,
+\] where \(d_X\ge s\). This gives the required \(BLt_X\le d_Y\) for any fixed \(B\) chosen before \(F\). It is exactly \href{PRECISION.pdf\#vl-s-2}{condition (P2)}. Sections~\hyperlink{vl-s-5}{5} and 6 of the station proof give the count.
+
+\section{\texorpdfstring{4. Width smaller than \(s^2/d\)}{4. Width smaller than s\^{}2/d}}\label{width-smaller-than-s2d}
+
+Finally suppose \(d<s/\sqrt\alpha\). Equivalently \(h<s^2/d\). By \href{POWERS.pdf\#vl-s-2}{the long chord reduction} we may assume that the transverse width \[
+             W_{uv}=\max(\mathrm{dist}(q_u,v),\mathrm{dist}(q_v,u))
+\] is at least \(h/18\) on both \(xz\) and \(yz\). Indeed a mark not already counted by \href{OPPOSITE.pdf\#vl-s-1}{the short chord and angle theorem} has just one possible deficient pair with chord less than \(d/4\), necessarily \(xy\).
+
+\textbf{Two orders.} Use indices \(b\) with \(A=2^{2^b}\) and \(A\le1/\alpha<A^2\). Work with one residue modulo four at a time, so \(A'\ge A^{16}\) for any higher retained index. We may assume \(A\) sufficiently large. The scale inequalities are \[
+     s\le d < s A,\qquad
+     s/A^2\le h < s/\sqrt A,\qquad
+     s A\le t < s A^3 .                                             \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-1}{}}1}
+\] In particular pressures increase by very large factors across indices.
+
+Each long pair occurs at \textbf{just one index}. Suppose \(xz\) occurs at \(X,Y\) of indices increasing from \(A\) to \(A'\). Both contacts move by at most \(2s+d_X+d_Y\). A point moving along a line changes its distance to another line by at most the direction gap times the displacement. Hence \[
+ h_X/18\le W_{xz}(X)\le h_Y+8\alpha_Y(2s+d_X+d_Y)
+          \le 9s/\sqrt{A'}+8s(2+A)/A' ,
+\] contrary to \hyperlink{vl-e-1}{(1)}. The argument for \(yz\) is identical.
+
+At each close role fix the sign of the \href{STATIONS.pdf\#vl-s-4}{station comparison (S6)} by partitioning the marks. At a shared close label the contact moves at most \(2s\ll d\). For two marks \(X,Y\) with increasing indices at this label their radius bands cannot decrease. Indeed if \(r_X\gg r_Y\), (S6) in reverse gives \(r_Y\Delta\ge t_Y/100\) for the distance \(\Delta\) between the normals at that label. By \hyperlink{vl-e-1}{(1)} this exceeds \(10^9t_X\), so (S6) applies forwards with the opposite strict conclusion.
+
+\textbf{Paying for a band shared by several indices.} Separate the marks into two accounts.
+
+\begin{itemize}
+\tightlist
+\item
+  If the short pair does not occur at a lower index in this same radius band, count the mark by index, using the \href{PRECISION.pdf\#vl-s-2}{square range estimate}.
+\item
+  Otherwise count it by radius band, using \href{ENDPOINTS.pdf\#vl-s-7}{the single band estimate}.
+\end{itemize}
+
+Each estimate costs a small factor times the number of different pairs in the group. In the first account the sum of long pair counts is at most \(P\). The same holds in the second. To see it, take a mark of the second account with short pair \(xy\) and index \(b\). There is a lower-index observation of \(xy\) in this band. Consequently at both \(x,y\) this is the \textbf{first} band occupied at \(b\), by the order at a shared label. This determines the band from \(xz\) alone, since \(xz\) determines \(b\). The same holds for \(yz\).
+
+\textbf{Paying for the short pairs.} In each account retain one representative per short pair and group. For the second account these representatives also have at most one occurrence per short pair and \textbf{index}, since the band is the first occupied there at \(x\). In either account, with representatives ordered by index, repetitions of one short pair have strictly increasing radius bands. The first account uses the definition, the second the choice of representatives, and both use the order at a shared label.
+
+At each close label put one event at every index using this label. Each such event uses a long pair and each long pair has just one index, so there are at most \(P\) events. Apply the \href{REPETITIONS.pdf\#vl-s-1}{ordered repetition theorem} to each account in index order, omitting unused indices. Every occurrence has an event at both ends. We check the graph required there.
+
+Take enough disjoint intervals of indices and choose a representative of every recurring pair at every step. Keep every other step. For observations \(X,Y\) on increasing retained steps sharing a label, the radius of \(Y\) is now much larger than that of \(X\). Indeed at an intermediate step on the edge of \(Y\) the band is no lower than at \(X\) and strictly lower than at \(Y\). At the shared label (S6) therefore gives \[
+    \sigma V\cdot(m_X-m_Y)\ge0.9 |m_X-m_Y|,\qquad
+    r_X |m_X-m_Y|\ge t_X/100 ,
+\] where \(\sigma\) is the fixed sign of its role. Changing both observations to the other close role costs at most \(2s/r_X+2s/r_Y\ll t_X/r_X\). The role signs agree by applying the inequalities to one repeated edge at both ends. Thus \href{SYNCHRONY.pdf\#vl-s-3}{the angular graph test with local comparisons} applies using the normals at role \(x\), the signed axis \(\sigma V\) and lengths \(t_X\). The two offsets and the chosen contact have norm at most \(s\ll t_X\). This proves the required density bound and completes the count of representatives.
+
+\section[5. What can be charged to a spatial cell]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-5}{}}5. What can be charged to a spatial cell}\label{what-can-be-charged-to-a-spatial-cell}
+
+The proof allows the following use in the \href{BRANCHES.pdf\#vl-s-4}{two traversal argument}. For each pair store a list of cells, with \(U\) pair and cell entries altogether. If each triple has a \textbf{single} node on its path listed by all three of its pairs, assign it to one such node. Applying the theorem there and summing gives \(U\) times a small factor.
+
+The available construction can instead give one node per pair, with all three nodes on the same path. The estimate just proved has no multiplier for the length of one path, yet summing it over the three choices separately could charge a pair for many cells where it has no entry. This is the remaining distinction.
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

@@ -41,14 +41,16 @@ theorem gaps (Z : Angles χ) (R : ℝ) :
   exact ⟨K,i,by linarith only [j],by linarith only [(div_le_iff₀ Z.pos).mp l],
     by linarith only [(div_le_iff₀ p).mp r]⟩
 
-theorem LongTest.test (g : LongTest χ) (M : Motion χ) (Z : Angles χ) : Test χ := by
+theorem LongTest.test_with (g : LongTest χ) (M : Motion χ) (Z : Angles χ)
+    {B : (ℕ → ℕ) → Prop}
+    (valid : ∀ C n L, B (fun h => C + fee M Z (need M Z) L h * (2*(n*2)))) : Test χ B := by
   obtain ⟨n,d⟩ := Spatial.packing Data (3+1)
   intro L
   obtain ⟨m,C,R,pm,pr,h⟩ := g L
   obtain ⟨K,r,q,l,t⟩ := gaps Z R
   let b := need M Z + need M Z
   have p : 0 < b := Nat.add_pos_left (Nat.succ_pos _) _
-  have slow := (Slow.const C).add ((fee_slow M Z (need M Z) L).mul (Slow.const (2*(n*2))))
+  have slow := valid C n L
   refine ⟨m+b,K,_,Nat.add_pos_left pm _,pr.trans r,slow,?_⟩
   intro S H P v
   let T := P.pick (first (le_refl (m+b)))
@@ -79,6 +81,10 @@ theorem LongTest.test (g : LongTest χ) (M : Motion χ) (Z : Angles χ) : Test �
   change T.D e ≤ scale Z.δ*W.A.lo i/2
   linarith only [lt_of_not_ge x,mul_le_mul_of_nonneg_left f (scale_pos Z.pos).le,
     mul_le_mul_of_nonneg_right t (T.A.hi_pos j).le]
+
+theorem LongTest.test (g : LongTest χ) (M : Motion χ) (Z : Angles χ) : Test χ :=
+  g.test_with M Z (fun C n L =>
+    (Slow.const C).add ((fee_slow M Z (need M Z) L).mul (Slow.const (2*(n*2)))))
 
 end
 end Voronoi.ContactOrder

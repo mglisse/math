@@ -5,11 +5,11 @@
 **Theorem.** Let $n$ points move in the Euclidean plane, each with a constant velocity. The maximum number of transverse empty cocircularities, counted by center and time, satisfies
 ```math
   \frac{n^2\alpha(n)}{30}\ \le\ F(n)\ \le\
-  C n^2 (1+\log H)^k,\qquad H=1+\log n ,
+  n^2 B(n),\qquad B(n)=E(E((s+2)^C)),\quad E(x)=2^x ,
 ```
-for all sufficiently large $n$. Here $C,k$ are absolute constants and $\alpha$ inverts the diagonal of Mathlib's Ackermann function. The lower bound holds with all selected times different. The speeds may differ.
+for all sufficiently large $n$. Here $C$ is an absolute constant, $s=\log^\ast n$ counts binary logarithms to reach one or less and $\alpha$ inverts the diagonal of Mathlib's Ackermann function. The lower bound holds with all selected times different. The speeds may differ.
 
-**Two connections.** For the lower bound we show how to read an arbitrary cubic in the position of a moving point's circumcircle. Repeating the test on neighboring stationary points multiplies the length of a cubic envelope by the number of copies. For the upper bound we compress the spatial coordinates of the space-time lines. Their contacts with an empty ball are then nearly at the same height, so we can use a stronger bound for lines.
+**Two connections.** For the lower bound we show how to read an arbitrary cubic in the position of a moving point's circumcircle. Repeating the test on neighboring stationary points multiplies the length of a cubic envelope by the number of copies. For the upper bound we compress the spatial coordinates of the space-time lines. Each event gives an isolated Voronoi feature. Section 4 applies the general bound for lines. Section 5 uses the heights of the four contacts to give a shorter proof of the upper bound.
 
 ## 1. The events
 
@@ -95,13 +95,13 @@ Take a transverse event. At $\delta=0$ the equations $`D_2-D_1=D_3-D_1=0`$ deter
 
 By the implicit function theorem there is a [nearby isolated solution](Voronoi/Moving/Branch.lean) for each sufficiently small positive $\delta$. All remaining sites are strictly farther by continuity. Any nearby point with the same set of nearest lines must solve the same equations. Thus the point forms a [singleton feature](Voronoi/Moving/Singleton.lean) in the Voronoi diagram. This argument also permits repeated trajectories among inactive sites.
 
-For any finite sample of events, choose disjoint neighborhoods of the different center-time pairs and then one sufficiently small $\delta$ for them all. The rescaling $(q,t)\mapsto(\delta q,t)$ is injective. The resulting lines therefore have at least as many features as the size of the sample. The [general bound for lines](COMBINED.pdf) gives finiteness and an upper bound with an extra factor of $H$.
+For any finite sample of events, choose disjoint neighborhoods of the different center-time pairs and then one sufficiently small $\delta$ for them all. The rescaling $(q,t)\mapsto(\delta q,t)$ is injective. The resulting lines therefore have at least as many features as the size of the sample. The [general bound for lines](LOGSTAR.md) gives the upper bound on every finite sample and hence on the full set of events. We can shorten the proof by keeping track of the contact points.
 
-## 5. Why we can save a logarithm
+## 5. A direct count of quartets
 
-The feet of the four lifted lines almost lie in one horizontal plane. The lines themselves are nearly vertical. This puts **every** event in the setting of [the distant-contact theorem](BREADTH.md). We recall the statement we need.
+Why would the lift be easier to count than an arbitrary family of lines? The four contacts almost lie in one horizontal plane. The lines themselves are nearly vertical. The two farthest contacts therefore give a pair for which each contact is far from the other line. In this case [the distant-contact argument](BREADTH.md) counts quartets directly. This avoids the choice of common origins in the general triple bound. With the costs in [Section 5 of LOGSTAR.md](LOGSTAR.md#5-the-geometric-estimates-used-more-than-once) this gives the following [estimate](Voronoi/Breadths/Count.lean).
 
-> Among $n$ pairwise skew lines, consider different sets of four nearest lines. Require that for each set there is a witnessing center where some contact has distance at least half the contact diameter from another winning line. The number of such sets is at most $C P(1+\log H)^k$, where $P$ counts the distinct pairs used in them.
+> Among $n$ pairwise skew lines, consider different sets of four nearest lines. Require that for each set there is a witnessing center where some contact has distance at least half the contact diameter from another winning line. The number of such sets is at most $P B(n)$, where $P$ counts the distinct pairs used in them.
 
 There are two details here. The theorem counts sets of labels, and the space-time trajectories might fail to be skew.
 
@@ -115,11 +115,11 @@ For a pair of labels, the determinant of their initial position difference and t
 
 **The contacts.** At the continued event $`(q_\delta,t_\delta)`$, the closest point on line $i$ has time $t_\delta+O(\delta^2)$. This follows by projecting the horizontal displacement onto the line, as in Section 4. Subtract the common vector $(0,0,t_\delta)$ from the four contacts and divide by $\delta$. In these coordinates the [contacts](Voronoi/Flips/Feet.lean) tend to the original points $(P_i(t),0)$ and the lines become vertical. For a pair realizing the original diameter, the distance from the first contact to the second line therefore tends to that diameter, which is positive. For small $\delta$ this distance is [at least half](Voronoi/Flips/Limit.lean) the new diameter.
 
-All the comparisons hold [simultaneously](Voronoi/Flips/Count.lean) for a finite sample. Apply the quoted theorem and multiply by four. Since $P\le n^2$, the asserted bound holds for every finite sample, hence for the full set of events.
+All the comparisons hold [simultaneously](Voronoi/Flips/Count.lean) for a finite sample. Apply the quoted theorem and absorb a factor of four by increasing $C$. Since $P\le n^2$, the asserted bound holds for every finite sample, hence for the full set of events.
 
 ## Verification
 
-[KineticLower.lean](KineticLower.lean) and [Flips.lean](Voronoi/Flips.lean) prove the two bounds. [Moving.lean](Voronoi/Moving.lean) proves the direct transfer of Section 4. [KineticStatement.lean](KineticStatement.lean) gives just the statements. See [README.md](README.md) for check commands. The interpretation as a diagonal change, generic perturbation and convex hull bound are on paper.
+[KineticLower.lean](KineticLower.lean) proves the lower bound. [Moving/Count.lean](Voronoi/Moving/Count.lean) gives the lift in Section 4. The theorem `kinetic_delaunay_two_exp` in [Circles.lean](Voronoi/Circles.lean) proves the upper bound by Section 5, using the contact estimates from [Flips.lean](Voronoi/Flips.lean). [KineticStatement.lean](KineticStatement.lean) includes the definitions and the statements with their proofs omitted. See [README.md](README.md) for check commands. The interpretation as a diagonal change, generic perturbation and convex hull bound are on paper.
 
 ## Acknowledgments
 

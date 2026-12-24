@@ -1,0 +1,224 @@
+\def\DoNotLoadEpstopdf{}
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,top=22mm,bottom=22mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs,tikz}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Selecting separated scales in a tree traversal},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.0}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 24 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Selecting separated scales\\in a tree traversal\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+\textbf{Problem.} Think of a table with one column for each pair of lines. An entry records one visit to a cell of a spatial tree. A row is a time interval in a traversal of the tree. Different pairs can be seen at different times in that interval.
+\vspace{0.9em}
+
+{\small We would like to compare the visits at \(b\) very different scales, with \textbf{the same scale ranges for all pairs}. A general way to find \(b\) separated annuli can require exponentially many rows. This note gives a linear selection when the cells of each column stay close to some point at their own scale. The points can be different in different columns.\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+
+\vspace{2ex}
+{\large\sffamily\bfseries\color{ink}Why the middle row matters}\par
+\begin{center}
+\begin{tikzpicture}[x=1.05cm,y=1cm,font=\small,line cap=round]
+\definecolor{clay}{HTML}{AB431D}
+\fill[teal!7] (2,.34) rectangle (12.55,3.54);
+\draw[teal,thick] (2,3.30)--(2,3.54)--(12.55,3.54)--(12.55,3.30);
+\node[above,teal,font=\sffamily\small\bfseries] at (7.28,3.54) {subtree rooted at \(P\)};
+\draw[ink,->] (-.15,1.66)--(14,1.66);
+\foreach \x/\y/\lab/\shade in {.3/3.95/first/ink,4.7/8.9/middle/clay,9.65/13.6/last/ink}{
+ \fill[\shade,opacity=.10] (\x,1.18) rectangle (\y,2.14);
+ \draw[\shade,thick] (\x,1.08)--(\x,.84)--(\y,.84)--(\y,1.08);
+ \node[below=2pt,text=\shade] at ({(\x+\y)/2},.84) {\lab\ row};
+}
+\foreach \x in {.45,1.05,1.61,2.52,3.8,4.87,5.56,6.1,7.53,8.48,9.81,10.45,11.67,12.37,12.84,13.3}
+  \fill[ink!66] (\x,1.66) circle[radius=1.8pt];
+\foreach \x/\lab in {3.15/A,6.9/B,11.03/C}{
+  \fill[clay] (\x,1.66) circle[radius=3.1pt];
+  \node[above=5pt,clay] at (\x,1.66) {\(\lab\)};
+}
+\fill[teal] (2,1.66) circle[radius=3pt];
+\node[teal,above=5pt] at (2,1.66) {\(P\)};
+\draw[teal,->] (2,2.43) to[out=72,in=112] (3.15,2.43);
+\draw[teal,->] (2,2.43) to[out=14,in=166] (11.03,2.43);
+\node[ink,below,font=\sffamily\small] at (7,-.02) {traversal order};
+\end{tikzpicture}
+\end{center}
+The marked cells \(A,B,C\) have the same ancestor \(P\) at the chosen
+scale. The visits to \(A\) and \(C\) force every cell in the middle row
+to be a strict descendant of \(P\). The first and last rows may extend
+outside the subtree.
+\clearpage
+
+\textbf{Two uses.} In \href{LOGSTAR.pdf}{the proof for lines}, this locality sometimes follows from a common contact, or from contacts known to be close. Elsewhere we have to find the point. In that case select whole blocks of rows at once. A pair that escapes the proposed center in every block is counted by a short test. On all remaining pairs one can use linear selection inside a block. This lets a short test and a much longer one share the same traversal.
+
+A final observation lets a time order serve as one more spatial coordinate. This costs just one extra annulus.
+
+\section[1. Why few rows can cross a scale]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Why few rows can cross a scale}\label{why-few-rows-can-cross-a-scale}
+
+A cell \(A\) has a center \(c(A)\) and a radius \(r(A)=s_h\) at height \(h\). The scales \(s_h\) are positive and grow by a factor of 16 at every step up the tree. All intermediate levels are present. Think of the locations as points \[
+                  (c(A),r(A))\in\mathbb R^3\times\mathbb R
+\] with the maximum of the two distances. Even cells with the same center at different heights are distinct points. We use two properties of the \href{Voronoi/SpatialTree/Levels.lean}{nested nets}.
+
+\begin{itemize}
+\tightlist
+\item
+  A descendant's center is within twice the ancestor's radius of the ancestor's center.
+\item
+  Two distinct cells of radii at least \(s_t\) have locations at distance at least \(s_t\). At the same height this is net separation. At different heights the radii alone give the separation.
+\end{itemize}
+
+Visit ancestors before descendants and keep each subtree consecutive. All cells in one row must be visited strictly before every cell in the next. There is no order requirement within a row. A row can have repeated entries, and can meet several subtrees.
+
+\subsection{The crossing bound}\label{the-crossing-bound}
+
+Fix \(H,K\ge 1\) and a point \(O\). Call a cell close if \(d(c(A),O)\le H r(A)\). Take \(D\) such that at most \(2D\) points at mutual distances at least \(s\) can lie in any ball of radius \((HK+2)s\) in the product space. This constant is independent of \(s>0\). Use \(s=s_t\) at any height \(t\) of the tree.
+
+\textbf{At most \(4D\) rows can contain both} a close cell of radius at most \(Ks\) and a cell of radius at least \(s\). These two cells may be the same.
+
+For each such row take one close cell of radius at most \(Ks\). If it is finer than level \(t\), go up to its ancestor at level \(t\). Otherwise keep it. The resulting location is within \((HK+2)s\) of \((O,0)\). Thus there are at most \(2D\) resulting cells. If there are more than \(4D\) rows, some cell \(P\) occurs three times.
+
+Since the first and last chosen cells were distinct, \(P\) has height exactly \(t\). The traversal puts the entire middle row in the subtree of \(P\), strictly after \(P\). Every cell of this row therefore has radius less than \(s\), a contradiction.
+
+\textbf{The useful extra conclusion.} If the rows only satisfy the first condition, with no lower bound on their largest cell, the same proof finds a whole row strictly below one such \(P\). We will use this to locate a center. \href{Voronoi/Strips/Packing.lean}{Packing.lean} · \href{Voronoi/Strips/Middle.lean}{Middle.lean} · \href{Voronoi/Strips/Inside.lean}{Inside.lean}
+
+\clearpage
+\section[2. Sorting by the largest cell]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. Sorting by the largest cell}\label{sorting-by-the-largest-cell}
+
+Group the columns in any way. For each group \(G\) assume there is a fixed point \(O_G\) such that every cell of this group is close to \(O_G\). Every row contains a cell for every column.
+
+\textbf{Selection lemma.} From \((b+1)(4D+1)\) rows one can choose positive numbers \(s_0',\ldots,s_b'\) such that each of the \(b\) intervals \[
+                         [K s_{j-1}',s_j']
+                   \qquad (1\le j\le b)
+\] contains the radii of an entire group in one row, for every group. The chosen row can depend on the group and on \(j\). Also, some whole row is strictly below a cell of radius at most \(s_0'\).
+
+\textbf{Proof.} Give each row the radius of its largest cell. Sort by this number, breaking ties arbitrarily. Form consecutive blocks of \(4D+1\) rows. Let \(s_j'\) be the largest number in block \(j\), numbering from zero.
+
+Fix a group and look at block \(j\ge1\). Every row there has a cell of radius at least \(s_{j-1}'\), possibly in another group. If every row has a cell of our group with radius at most \(K s_{j-1}'\), the crossing bound at \(O_G\) fails. Thus in some row the whole group has radii above this threshold. The upper bound \(s_j'\) holds by construction.
+
+For block zero use the extra conclusion of Section~\hyperlink{vl-s-1}{1} with any one column. The proof of the crossing bound always reads the selected rows in their original traversal order, regardless of how they were grouped. \href{Voronoi/Strips/Peaks.lean}{Peaks.lean} · \href{Voronoi/Strips/Series.lean}{Series.lean}
+
+\subsection{When contacts are covered}\label{when-contacts-are-covered}
+
+Suppose each pair forms its own group. Each of its cells covers \textbf{all} the recorded contacts of that pair within 100 times its radius. For the anchor take one such contact. Apply the lemma with \(H=100\) and \(K=640000R\) for \(R>1\).
+
+Let \(P\) be the cell found using block zero. For every pair, a cell strictly below \(P\) covers all its contacts. Thus \textbf{every contact of every pair} lies within \(T=102s_0'\) of \(c(P)\). Every selected radius is at least \(RT\), and every radius from a later interval is at least \(R\) times each earlier radius.
+
+If, for a given pair, its cells are ancestors of a common descendant, increasing radii read that branch backwards in the traversal. This holds separately on each pair, just what the \href{Voronoi/Compass/Select.lean}{short-pair}, \href{Voronoi/Gain/Repeated.lean}{return} and \href{Voronoi/Ramp/Launch.lean}{coarse-cell} arguments need. \href{Voronoi/Strips/Horizon.lean}{Horizon.lean} · \href{Voronoi/Strips/Reverse.lean}{Reverse.lean}
+
+\clearpage
+\section[3. When the center is unknown]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. When the center is unknown}\label{when-the-center-is-unknown}
+
+A visit now has two cells, an ancestor \(P\) and a descendant \(Q\), possibly equal. The traversal separates entire rows, including both cells. Write \(X,Y\) for the two contacts of the pair, \(L\) for a bound on their separation, and \(U\) for a second length, often an enlarged diameter. Assume \[
+   r(Q)\le L\le 16r(Q),\qquad d(X,c(Q)),d(Y,c(Q))\le 3L,
+   \qquad U\le32r(P).
+\] These data may be different on every visit. Fix \(R\ge1\) and put \(K=32\cdot10^6 R\). A list of intervals \([l_j,u_j]\) is separated if \(l_j>0\) and \(l_{j+1}\ge K u_j\).
+
+\textbf{Two graph tests.} Each test gives a bound on edge density, also valid after restricting the graph. Use the equivalent weighted form for these applications. Give each vertex weight \(p(x)\ge0\) and bound \(\sum_{xy}\min(p(x),p(y))\) by the stated price times \(\sum_x p(x)\).
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Motion} costs \(D_0\). Each edge has visits in \(a\) common ranges of distances from some \(O\), with a factor greater than 100 between consecutive ranges. Both contacts lie in the prescribed range at each visit.
+\item
+  \textbf{Two scales} cost \(D_1\). Each edge has visits for \(b\) common separated intervals and a common \(O\). On the visit for \([l,u]\) require \(U\le32u\) and the following bounds for both \(Z=X,Y\). \[
+            L\le32u,\qquad l\le d(Z,O)+3L,\qquad d(Z,O)\le u+3L. \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-1}{}}1}
+  \] The second test may also require properties of the individual visits, provided they already hold in the original table.
+\end{itemize}
+
+\textbf{Claim.} Use a \href{Voronoi/Exponent/Packing.lean}{packing constant} \(D\) large enough for both Section~\hyperlink{vl-s-1}{1} with \(H=64\) and the ordinary annulus extraction below. Both use the same fixed ratio \(64K+2\). It suffices to have \[
+                  2(3+8D)^{a+1}\,(4D+1)(b+1)
+\] rows. The price is at most \(D_0+2aD_1\). Only the length \(a\) of the motion test enters exponentially.
+
+\subsection{Select blocks first}\label{select-blocks-first}
+
+Partition the rows in traversal order into blocks of \((4D+1)(b+1)\) rows. Treat the block as a single row containing \textbf{all} its cells \(Q\), with columns now indexed by a pair and an offset within the block. The ordinary \href{Voronoi/SpatialTree/Rings.lean}{annulus extraction} with the \href{Voronoi/Rates/Recursion.lean}{length bound} gives \(a\) whole blocks, a common \(O\) and a separated interval for each block, satisfying \hyperlink{vl-e-1}{(1)} throughout that block. No bound on \(U\) is needed yet. \href{Voronoi/Early/Bands.lean}{Bands.lean}
+
+\clearpage
+\section[4. Which edges still need the long test?]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. Which edges still need the long test?}\label{which-edges-still-need-the-long-test}
+
+Call a contact small if its distance from \(O\) is at most \(L/100\).
+
+\textbf{An escape in every block.} Keep those edges for which each of the \(a\) selected blocks has a visit with neither contact small. Choose such a visit separately on each edge. From \hyperlink{vl-e-1}{(1)}, the distances to \(O\) of both contacts are in \[
+                             [l/400,128u].
+\] Indeed \(l\le d(Z,O)+3L\le301d(Z,O)\), while \(d(Z,O)\le u+3L\le97u\). These new ranges have gaps greater than 100 by the choice of \(K\). This is precisely the motion test, so the price is at most \(D_0\). \href{Voronoi/Early/Motion.lean}{Motion.lean} · \href{Voronoi/TwoScales/Table.lean}{Table.lean}
+
+\textbf{A block with no escape.} For each remaining edge choose a selected block in which every visit has at least one small contact. The chosen contact may change at each visit. Fix one block and restrict to the edges assigned to it.
+
+On every visit in this table the small contact puts \(c(Q)\) within \(3.01L\le49r(Q)\) of \(O\). Since \(d(c(P),c(Q))\le2r(P)\), both cells are close to \(O\) with \(H=64\). Also both contacts are within \(2L\) of \(O\), by the bound on their separation. \href{Voronoi/Early/Local.lean}{Local.lean}
+
+Apply Section~\hyperlink{vl-s-2}{2} to the cells \(P,Q\) of all these edges, in \textbf{one group}. For each of the \(b\) new intervals \([l,u]\) a single row works throughout the table. Both radii are in the interval. This gives \[
+                     U\le32u,\qquad l\le L\le16u .
+\] Together with \(d(Z,O)\le2L\) this implies \hyperlink{vl-e-1}{(1)} for the new interval. We kept the original \(O\). Only cell radii were used to select the rows. The two-scale test now gives price \(D_1\) for the edges assigned to this block. \href{Voronoi/Early/Inner.lean}{Inner.lean}
+
+Sum over the blocks and the escaping edges. This even gives \(D_0+aD_1\) with a disjoint assignment. The general \href{Voronoi/Copies/Collect.lean}{collection lemma} in the formal proof allows a factor of two. \href{Voronoi/Early/Cost.lean}{Cost.lean} · \href{Voronoi/Early/Count.lean}{Count.lean}
+
+The applications are the \href{Voronoi/Transit/Short.lean}{short pairs}, \href{Voronoi/Transit/Long.lean}{long pairs}, \href{Voronoi/Transit/Pair.lean}{pairs observed along paths} and \href{Voronoi/Transit/Contact.lean}{inner counts}. In the last one set \(P=Q\) and \(U=0\).
+
+\clearpage
+\section[5. A time order is a spatial coordinate]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-5}{}}5. A time order is a spatial coordinate}\label{a-time-order-is-a-spatial-coordinate}
+
+One other operation saves an exponential in the length. Suppose each mark \(i\) has a time \(t_i\in\mathbb N\), with simultaneous marks allowed. Suppose every set of edges that all occur in each of \(b\) common disjoint ordered time intervals has weighted price at most \(D\).
+
+We would like to use this estimate as the inner spatial test in \url{OVERLAY.md}. That test looks at distances from a point. If one uses time itself for the coordinate, each distance range has two sides. Different edges can use different sides.
+
+\textbf{Place mark \(i\) at \(2^{t_i}\) on the real axis.} Equal positions still identify equal times, so any information determined by time can be recovered on each fiber. In the application this information is the dyadic band of the empty ball radius.
+
+\textbf{Claim.} Suppose a set of edges all have marks in each of \(b+1\) annuli about a mark position \(x\), with inner and outer radii \(l_j,u_j\) satisfying \[
+                0 <l_j\le u_j,\qquad 3u_j\le l_{j+1}.
+\] Then these edges have price at most \(D\). There is no additional factor depending on \(b\).
+
+\textbf{Proof.} We can assume there is an edge. A point in the first annulus differs from \(x\), so its distance from \(x\) is at least \(x/2\). Indeed positions below \(x\) are at most \(x/2\) and those above are at least \(2x\). Thus the second annulus starts at distance at least \(3x/2\), and the same holds for all subsequent ones. No positive point to the left of \(x\) reaches any of them.
+
+After dropping the first annulus, each remaining annulus therefore reads just the interval \([x+l_j,x+u_j]\) of positions. Their order agrees with time. This gives the required \(b\) common disjoint time intervals. \href{Voronoi/Dates/Order.lean}{Order.lean} · \href{Voronoi/Dates/Limit.lean}{Limit.lean}
+
+\subsection{What this buys}\label{what-this-buys}
+
+Suppose a spatial test of length \(a\) leaves a time test of length \(b\) on each fiber. Convert the second test as above and use \href{Voronoi/Overlay/Pieces.lean}{the product lemma}. The combined spatial test needs only \(a+b+2\) annuli. This allows a single application of the spatial counting theorem even if the order on a fiber depends on the fiber. \href{Voronoi/Dates/Tail.lean}{Tail.lean} · \href{Voronoi/Platforms/Borrowers.lean}{Borrowers.lean}
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

@@ -12,11 +12,12 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Timeline
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
 variable {α β γ ι κ : Type} [Fintype α] [LinearOrder α] [Fintype β]
 variable {F G : α → α → Prop} {M N : Finset (Finset α)} {p : β → α} {v : α → α → β}
 variable {a b k n q m D L : ℕ}
 
-variable {S : Sample R3} {B : ℝ} {J : ℕ}
+variable {S : Sample R3 χ} {B : ℝ} {J : ℕ}
 
 def tags (B : ℝ) (s t : α → α → ℝ) (i : Finset α) (x : α) :=
   (field B s i x,field B t i x)

@@ -10,20 +10,21 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
-theorem leg_view (S : Sample R3) (x z : S.label) (i : Finset S.label) :
+theorem leg_view (S : Sample R3 χ) (x z : S.label) (i : Finset S.label) :
     inner ℝ (leg S x z) (S.X i) = inner ℝ (S.L z).p (S.X i) -
       inner ℝ (S.L x).p (S.X i) + (S.L z).station (S.L x).p * (S.L z).station (S.X i) := by
   rw [leg,Site.foot,Site.atStation,inner_sub_left,inner_add_left,real_inner_smul_left]
   unfold Site.station
   ring
 
-theorem scalar (S : Sample R3) (x z : S.label) (i : Finset S.label) :
+theorem scalar (S : Sample R3 χ) (x z : S.label) (i : Finset S.label) :
     4*((S.L z).station (S.L x).p) * (S.L z).station (S.X i) ≤
       4*‖(S.L x).p‖^2 + ((S.L z).station (S.X i))^2 := by
   have t := abs_real_inner_le_norm (S.L z).u (S.L x).p

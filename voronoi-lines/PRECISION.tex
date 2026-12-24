@@ -85,20 +85,20 @@ On skew lines choose one witnessing center \(X\) for each exact set of interest.
 
 \textbf{Square range lemma.} Suppose \(A\le Q_X\le 2A^2\) for all the marks, for some \(A\ge1\). There are at most \(CP J(n)^k\) marks with absolute \(C,k\). In particular the cost is uniform even as \(A\) tends to infinity.
 
-\textbf{What we use from the station proof.} We recall the \href{STATIONS.pdf\#vl-s-5}{grouping step} to specify exactly which inequalities are needed. As there, the marks of bounded ratio have the estimate by \href{BREADTH.pdf}{transverse width}, and for the remaining marks we can take \(Q_X\) larger than any prescribed absolute constant. Use the same caps for normals and directions, and the same radius colors. Put marks in rows by dyadic diameter, with \(D_X\le d_X<2D_X\) for a power of two \(D_X\). Separate the rows by coloring their indices by residues so the ratio of diameters in different rows of one color exceeds \(FL\), for a large fixed \(F\). This costs \(O(J(n))\) colors.
+\textbf{What we use from the station proof.} We recall the \href{STATIONS.pdf\#vl-s-5}{grouping step} to specify exactly which inequalities are needed. As there, the marks of bounded ratio have the estimate by \href{BREADTH.pdf}{transverse width}, and for the remaining marks we can take \(Q_X\) larger than any prescribed absolute constant. Use the same caps for normals and directions, and the same radius colors. Put marks in rows by dyadic diameter, with \(D_X\le d_X<2D_X\) for a power of two \(D_X\). Separate the rows by coloring their indices by residues so the ratio of diameters in different rows of one color exceeds a large fixed \(F\). This costs a constant number of colors.
 
 For a fixed large \(M\), group the intervals \[
                        [b_X,t_X),\qquad b_X=MD_X.
 \] Take as one group all remaining intervals starting before the smallest remaining right endpoint. Remove these and repeat. Each group consists of whole rows and has \(\max d\le (2/M)\min t\). Use groups of the same index modulo three. To apply the station proof it suffices to show \[
-                           H L t_X\le d_Y                            \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-P2}{}}P2}
-\] when \(X\) is in an earlier retained group than \(Y\). Here \(H\) can be any large constant fixed before \(F\). In particular no monotonicity of pressures within groups is required. The rest of the proof uses \hyperlink{vl-e-P2}{(P2)} for the paths and the two graph tests of \href{STATIONS.pdf\#vl-s-5}{Sections 5--6}. The \href{Voronoi/Stations/Intervals.lean}{formal reduction} isolates this input.
+                           H t_X\le d_Y                            \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-P2}{}}P2}
+\] when \(X\) is in an earlier retained group than \(Y\). Here \(H\) can be any large constant fixed before \(F\). In particular no monotonicity of pressures within groups is required. The rest of the proof uses \hyperlink{vl-e-P2}{(P2)} for the \href{STATIONS.pdf\#vl-s-5.1}{cell coloring} and the two \href{STATIONS.pdf\#vl-s-6}{graph tests}. The \href{Voronoi/Stations/Intervals.lean}{formal reduction} isolates this input.
 
 \textbf{Two gaps.} Choose marks \(U,V\) giving the minimum right endpoints of the two groups immediately preceding the group of \(Y\), in that order. Then \[
         A d_U\le t_U\le b_V\le M d_V,\qquad
         A d_V\le t_V\le b_Y\le M d_Y .
 \] The group of \(U\) is later than that of \(X\). Consequently \[
-           FL t_X\le 2 A^2 FL d_X\le 2 A^2 d_U\le 2 M^2 d_Y .
-\] This proves \hyperlink{vl-e-P2}{(P2)} for \(F\ge 2M^2 H\) and proves the lemma. \href{Voronoi/Precision/Square.lean}{Two gaps in Lean} · \href{Voronoi/Falling/Intervals.lean}{Grouping}
+           F t_X\le 2 A^2 F d_X\le 2 A^2 d_U\le 2 M^2 d_Y .
+\] This proves \hyperlink{vl-e-P2}{(P2)} for \(F\ge 2M^2 H\) and proves the lemma. With \href{RANGES.pdf\#vl-s-1}{the iterated estimates} the bound here improves to \(O_r(P L_r(n))\) for each fixed \(r\). \href{Voronoi/Precision/Square.lean}{Two gaps in Lean} · \href{Voronoi/Falling/Intervals.lean}{Grouping}
 
 \clearpage
 \section[3. Charging each pair separately]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Charging each pair separately}\label{charging-each-pair-separately}
@@ -188,7 +188,7 @@ Append to each mark a distinct real number, the same at all its labels. Use maxi
 
 \subsection{Where strict comparisons enter}\label{where-strict-comparisons-enter}
 
-All choices of groups, paths and scales use the original marks. In the \href{STATIONS.pdf\#vl-s-2}{station comparison}, the support inequality (S3) holds with extra winners. There is one use of skewness to check. At a nonzero station \(T\), the difference of the two points on competing lines is \[
+All choices of groups, cells and scales use the original marks. In the \href{STATIONS.pdf\#vl-s-2}{station comparison}, the support inequality (S3) holds with extra winners. There is one use of skewness to check. At a nonzero station \(T\), the difference of the two points on competing lines is \[
                   (p_j-p_i)+T(u_j-u_i),
 \] where here \(p_i,p_j\) denote the points closest to the origin. This difference is needed to be nonzero only when one summand has norm at least twice the other. If they cancel, both vanish and the lines coincide. \href{Voronoi/Stations/Station.lean}{Station comparison}
 

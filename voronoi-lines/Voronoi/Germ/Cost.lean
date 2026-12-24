@@ -67,8 +67,16 @@ theorem Records.lists (t : Records L G) : ListCost L (256*limit*G) := by
     letI : LinearOrder V := LinearOrder.lift' (Fintype.equivFin V) (Fintype.equivFin V).injective
     have f : Distinct (sample L V) :=
       fun i j d => lines i j (fun e => d (Subtype.ext e))
+    have iso (U) (u : U ∈ M) : Isolated (ties (sample L V) U) (X U) := by
+      have q := ((h _ (g _ (sub u))).data _ (r _ (sub u))).basic.2.2.2.2
+      filter_upwards [q] with y eq m
+      apply eq
+      intro i mi j mj
+      obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp mi
+      obtain ⟨j,hj,rfl⟩ := Finset.mem_image.mp mj
+      exact m i hi j hj
     have z := t (β:=↥V) ⟨Subtype.val,Subtype.val_injective⟩
-      (by rwa [Fintype.card_coe] : 1 ≤ Fintype.card V) f _ _ _ a
+      (by rwa [Fintype.card_coe] : 1 ≤ Fintype.card V) f _ _ _ a iso
     rw [Fintype.card_coe] at z
     refine (appearances h).trans ?_
     change D.card * limit ≤ _

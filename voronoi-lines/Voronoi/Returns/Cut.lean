@@ -10,9 +10,10 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Conta
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z z' x' y' : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z z' x' y' : S.label}
 variable {N O Z X Y U V Q W : R3} {d r s c θ τ ε δ σ A B C D E H T K M R ρ κ η J L : ℝ}
-variable {n q l₀ n₀ k₀ b₀ m : ℕ} {P : Angles} {F : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ m : ℕ} {P : Angles χ} {F : S.label → S.label → Prop}
 variable {I : Finset (Finset S.label)} {a t h w p g : Finset S.label → ℝ}
 variable {f : ℕ → ℕ} {root : Finset S.label → Finset S.label}
 open Breadth Paths
@@ -47,7 +48,7 @@ theorem gap (size : A₀.card ≤ 4) (m₀ : x₀ ∈ A₀) (m₁ : y₀ ∈ A�
 
 /-- All winners on opposite sides have distances to one contact
 differing by a third of the width or more. -/
-structure Cut (S : Sample R3) (a : Finset S.label → ℝ) (i : Finset S.label)
+structure Cut (S : Sample R3 χ) (a : Finset S.label → ℝ) (i : Finset S.label)
     (z : S.label) (A : Finset S.label) : Prop where
   mem : z ∈ A
   sub : A ⊆ i

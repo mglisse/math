@@ -34,15 +34,20 @@ namespace Tuning
 variable (p : Tuning P A H B K c M γ ρ)
 include p
 
-theorem height (V : Motion χ) :
-    ∃ b f, Slow f ∧ HeightTest (χ:=χ) (spanC B) H K γ b f := by
+theorem height_cost {Λ : (ℕ → ℕ) → Prop} [Costs Λ] (V : Motion χ)
+    (pv : Λ (V.price V.need)) (pz : Λ P.labels) :
+    ∃ b f, Λ f ∧ HeightTest (χ:=χ) (spanC B) H K γ b f := by
   obtain ⟨k,pk,step⟩ := Flags.length_exists (P.atQ 0) (by norm_num : (1:ℝ) < 9)
   let n := V.need
   let m := P.b*k
-  refine ⟨2*Flags.count n m,_,flag_cost V P n m,?_⟩
+  refine ⟨2*Flags.count n m,_,Costs.add (Costs.mul (Costs.constant (m^n)) pv) (Costs.mul (Costs.constant n) pz),?_⟩
   intro q S sm small N t z close tiny D
   have data := ByAxis.data (P.atQ q) z p.big sm p.wide p.cap close tiny small p.cut p.gap p.enough
   exact (flags V P D data (by norm_num) le_rfl pk le_rfl step).mono fun _ _ h => ⟨trivial,h⟩
+
+theorem height (V : Motion χ) :
+    ∃ b f, Slow f ∧ HeightTest (χ:=χ) (spanC B) H K γ b f := 
+  height_cost p V (V.slow _) P.slow
 
 theorem pair_growth (w : Cluster A H γ S)
     (z : Axis S N (spanC B)) (a : CloseAxis S N δ)

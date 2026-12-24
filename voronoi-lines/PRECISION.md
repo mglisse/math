@@ -40,7 +40,7 @@ The maxima are over the winners. Skewness gives $0<h_X\le d_X$. Let $P$ be the n
 
 **Square range lemma.** Suppose $A\le Q_X\le 2A^2$ for all the marks, for some $A\ge1$. There are at most $CP J(n)^k$ marks with absolute $C,k$. In particular the cost is uniform even as $A$ tends to infinity.
 
-**What we use from the station proof.** We recall the [grouping step](STATIONS.md#5-leaving-gaps-and-assigning-roots) to specify exactly which inequalities are needed. As there, the marks of bounded ratio have the estimate by [transverse width](BREADTH.md), and for the remaining marks we can take $Q_X$ larger than any prescribed absolute constant. Use the same caps for normals and directions, and the same radius colors. Put marks in rows by dyadic diameter, with $D_X\le d_X\lt 2D_X$ for a power of two $D_X$. Separate the rows by coloring their indices by residues so the ratio of diameters in different rows of one color exceeds $FL$, for a large fixed $F$. This costs $O(J(n))$ colors.
+**What we use from the station proof.** We recall the [grouping step](STATIONS.md#5-leaving-gaps-and-assigning-roots) to specify exactly which inequalities are needed. As there, the marks of bounded ratio have the estimate by [transverse width](BREADTH.md), and for the remaining marks we can take $Q_X$ larger than any prescribed absolute constant. Use the same caps for normals and directions, and the same radius colors. Put marks in rows by dyadic diameter, with $D_X\le d_X\lt 2D_X$ for a power of two $D_X$. Separate the rows by coloring their indices by residues so the ratio of diameters in different rows of one color exceeds a large fixed $F$. This costs a constant number of colors.
 
 For a fixed large $M$, group the intervals
 ```math
@@ -48,9 +48,9 @@ For a fixed large $M$, group the intervals
 ```
 Take as one group all remaining intervals starting before the smallest remaining right endpoint. Remove these and repeat. Each group consists of whole rows and has $\max d\le (2/M)\min t$. Use groups of the same index modulo three. To apply the station proof it suffices to show
 ```math
-                           H L t_X\le d_Y                            \qquad\text{(P2)}
+                           H t_X\le d_Y                            \qquad\text{(P2)}
 ```
-when $X$ is in an earlier retained group than $Y$. Here $H$ can be any large constant fixed before $F$. In particular no monotonicity of pressures within groups is required. The rest of the proof uses (P2) for the paths and the two graph tests of [Sections 5–6](STATIONS.md#6-the-graph-tests). The [formal reduction](Voronoi/Stations/Intervals.lean) isolates this input.
+when $X$ is in an earlier retained group than $Y$. Here $H$ can be any large constant fixed before $F$. In particular no monotonicity of pressures within groups is required. The rest of the proof uses (P2) for the [cell coloring](STATIONS.md#51-assigning-roots-at-a-constant-cost) and the two [graph tests](STATIONS.md#6-the-graph-tests). The [formal reduction](Voronoi/Stations/Intervals.lean) isolates this input.
 
 **Two gaps.** Choose marks $U,V$ giving the minimum right endpoints of the two groups immediately preceding the group of $Y$, in that order. Then
 ```math
@@ -59,9 +59,9 @@ when $X$ is in an earlier retained group than $Y$. Here $H$ can be any large con
 ```
 The group of $U$ is later than that of $X$. Consequently
 ```math
-           FL t_X\le 2 A^2 FL d_X\le 2 A^2 d_U\le 2 M^2 d_Y .
+           F t_X\le 2 A^2 F d_X\le 2 A^2 d_U\le 2 M^2 d_Y .
 ```
-This proves (P2) for $F\ge 2M^2 H$ and proves the lemma. [Two gaps in Lean](Voronoi/Precision/Square.lean) · [Grouping](Voronoi/Falling/Intervals.lean)
+This proves (P2) for $F\ge 2M^2 H$ and proves the lemma. With [the iterated estimates](RANGES.md#1-counting-conventions) the bound here improves to $O_r(P L_r(n))$ for each fixed $r$. [Two gaps in Lean](Voronoi/Precision/Square.lean) · [Grouping](Voronoi/Falling/Intervals.lean)
 
 ## 3. Charging each pair separately
 
@@ -142,7 +142,7 @@ Append to each mark a distinct real number, the same at all its labels. Use maxi
 
 ### Where strict comparisons enter
 
-All choices of groups, paths and scales use the original marks. In the [station comparison](STATIONS.md#2-passing-from-one-end-to-the-other), the support inequality (S3) holds with extra winners. There is one use of skewness to check. At a nonzero station $T$, the difference of the two points on competing lines is
+All choices of groups, cells and scales use the original marks. In the [station comparison](STATIONS.md#2-passing-from-one-end-to-the-other), the support inequality (S3) holds with extra winners. There is one use of skewness to check. At a nonzero station $T$, the difference of the two points on competing lines is
 ```math
                   (p_j-p_i)+T(u_j-u_i),
 ```

@@ -11,9 +11,10 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v : S.label}
 variable {N T X Y U V : R3} {a b d m r s c θ τ ε δ σ h A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F : S.label → S.label → Prop}
 variable {f : ℕ → ℕ} {w : Finset S.label → ℝ}
 
 /-- A mark-wise condition which may use one number per ordered pair.
@@ -27,18 +28,18 @@ structure FamilyTag (τ : ℝ) where
 namespace FamilyTag
 variable {κ : ℝ} {H : FamilyTag τ}
 
-def InPatch (H : FamilyTag τ) (κ : ℝ) (S : Sample R3) :=
+def InPatch (H : FamilyTag τ) (κ : ℝ) (S : Sample R3 χ) :=
   ∃ price : S.label → S.label → ℝ,
   ∃ a : ℝ, 0 < a ∧ a ≤ κ ∧ ∃ N : R3, ‖N‖ = 1 ∧
   ∀ i ∈ S.M, (∀ x ∈ i, gap (S.L x).u N ≤ 4*a) ∧
     ∃ s, s ∈ Set.Icc a (2*a) ∧ H.test price S.L i (S.X i) s (S.d i)
 
-def InRange (H : FamilyTag τ) (κ : ℝ) (S : Sample R3) :=
+def InRange (H : FamilyTag τ) (κ : ℝ) (S : Sample R3 χ) :=
   ∃ price : S.label → S.label → ℝ,
   ∃ a : ℝ, 0 < a ∧ a ≤ κ ∧
     ∀ i ∈ S.M, ∃ s, s ∈ Set.Icc a (2*a) ∧ H.test price S.L i (S.X i) s (S.d i)
 
-theorem by_caps (t : Guard.Bound (χ:=none) (InPatch H κ)) : Guard.Bound (χ:=none) (InRange H κ) := by
+theorem by_caps (t : Guard.Bound (χ:=χ) (InPatch H κ)) : Guard.Bound (χ:=χ) (InRange H κ) := by
   obtain ⟨D,pack⟩ := Spatial.packing R3 4
   refine parts t (4*D) ?_
   rintro S ⟨price,a,p,l,u⟩
@@ -74,12 +75,12 @@ theorem by_caps (t : Guard.Bound (χ:=none) (InPatch H κ)) : Guard.Bound (χ:=n
   obtain ⟨h,e⟩ := mem_fiber.mp m
   exact ⟨e ▸ near j h,u j h⟩
 
-def SmallAngles (H : FamilyTag τ) (κ : ℝ) (S : Sample R3) :=
+def SmallAngles (H : FamilyTag τ) (κ : ℝ) (S : Sample R3 χ) :=
   ∃ price : S.label → S.label → ℝ,
   ∀ i ∈ S.M, ∃ s, s ≤ κ ∧ H.test price S.L i (S.X i) s (S.d i)
 
-theorem by_range (p : 0 < τ) (t : Guard.Bound (χ:=none) (InRange H κ)) :
-    Guard.Bound (χ:=none) (SmallAngles H κ) := by
+theorem by_range (p : 0 < τ) (t : Guard.Bound (χ:=χ) (InRange H κ)) :
+    Guard.Bound (χ:=χ) (SmallAngles H κ) := by
   obtain ⟨J,g⟩ := pow_unbounded_of_one_lt τ⁻¹ (by norm_num : (1:ℝ) < 2)
   refine parts t (J+1) ?_
   rintro S ⟨price,h⟩
@@ -114,7 +115,7 @@ theorem by_range (p : 0 < τ) (t : Guard.Bound (χ:=none) (InRange H κ)) :
   obtain ⟨l,e⟩ := mem_fiber.mp u
   exact ⟨s j,Dyadic.band (H.pos (w j l)) e,w j l⟩
 
-def Good (H : FamilyTag τ) (S : Sample R3) :=
+def Good (H : FamilyTag τ) (S : Sample R3 χ) :=
   ∃ price : S.label → S.label → ℝ,
   ∀ i ∈ S.M, ∃ s, H.test price S.L i (S.X i) s (S.d i)
 
@@ -127,8 +128,8 @@ theorem large (p : 0 < τ) (l : 0 < κ) (m : i ∈ S.M)
   rw [gap_sq (S.L x).unit (S.L y).unit] at b
   exact ⟨x,e.left,y,e.right,across (by positivity) (S.L x).unit (S.L y).unit (by linarith only [b])⟩
 
-theorem count (V : Motion) (P : Angles) (p : 0 < τ) (l : 0 < κ)
-    (t : Guard.Bound (χ:=none) (InPatch H κ)) : Guard.Bound (χ:=none) (Good H) := by
+theorem count (V : Motion χ) (P : Angles χ) (p : 0 < τ) (l : 0 < κ)
+    (t : Guard.Bound (χ:=χ) (InPatch H κ)) : Guard.Bound (χ:=χ) (Good H) := by
   have small := by_range p (by_caps t)
   refine small.split (Guard.turning V P (by positivity : 0 < 4/((τ*κ)^2/2))) ?_
   rintro S ⟨price,h⟩
@@ -160,12 +161,12 @@ namespace ScaleTag
 
 variable {κ : ℝ} {H : ScaleTag τ}
 
-def InPatch (H : ScaleTag τ) (κ : ℝ) (S : Sample R3) :=
+def InPatch (H : ScaleTag τ) (κ : ℝ) (S : Sample R3 χ) :=
   ∃ a : ℝ, 0 < a ∧ a ≤ κ ∧ ∃ N : R3, ‖N‖ = 1 ∧
   ∀ i ∈ S.M, (∀ x ∈ i, gap (S.L x).u N ≤ 4*a) ∧
     ∃ s, s ∈ Set.Icc a (2*a) ∧ H.test S.L i (S.X i) s (S.d i)
 
-def Good (H : ScaleTag τ) (S : Sample R3) :=
+def Good (H : ScaleTag τ) (S : Sample R3 χ) :=
   ∀ i ∈ S.M, ∃ s, H.test S.L i (S.X i) s (S.d i)
 
 def lift (H : ScaleTag τ) : FamilyTag τ where
@@ -173,10 +174,10 @@ def lift (H : ScaleTag τ) : FamilyTag τ where
   pos p := H.pos p
   angle p := H.angle p
 
-theorem count (V : Motion) (P : Angles) (p : 0 < τ) (l : 0 < κ)
-    (t : Guard.Bound (χ:=none) (InPatch H κ)) : Guard.Bound (χ:=none) (Good H) := by
+theorem count (V : Motion χ) (P : Angles χ) (p : 0 < τ) (l : 0 < κ)
+    (t : Guard.Bound (χ:=χ) (InPatch H κ)) : Guard.Bound (χ:=χ) (Good H) := by
   obtain ⟨f,s,d⟩ := t
-  have g : Guard.Bound (χ:=none) (H.lift.InPatch κ) := ⟨f,s,by rintro S ⟨_,h⟩; exact d S h⟩
+  have g : Guard.Bound (χ:=χ) (H.lift.InPatch κ) := ⟨f,s,by rintro S ⟨_,h⟩; exact d S h⟩
   obtain ⟨j,r,h⟩ := FamilyTag.count V P p l g
   exact ⟨j,r,fun S z => h S ⟨fun _ _ => 0,z⟩⟩
 

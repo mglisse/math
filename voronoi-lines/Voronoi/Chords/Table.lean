@@ -10,24 +10,25 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
-abbrev Table (S : Sample R3) (n : ℕ) :=
+abbrev Table (S : Sample R3 χ) (n : ℕ) :=
   Fin n → S.label → S.label → Finset S.label
 
 variable {W₀ : Table S n}
 
 def pass (W₀ : Table S n) (r : Fin q → Fin n) : Table S q := W₀ ∘ r
 
-def Gaps (S : Sample R3) (F : S.label → S.label → Prop) (W₀ : Table S n) (R : ℝ) :=
+def Gaps (S : Sample R3 χ) (F : S.label → S.label → Prop) (W₀ : Table S n) (R : ℝ) :=
   ∀ ⦃x y u v⦄, F x y → F u v → ∀ ⦃t s⦄, t < s →
     R*S.d (W₀ t x y) ≤ S.d (W₀ s u v)
 
-structure Run (S : Sample R3) (F : S.label → S.label → Prop) (W₀ : Table S n)
+structure Run (S : Sample R3 χ) (F : S.label → S.label → Prop) (W₀ : Table S n)
     (c δ R : ℝ) : Prop where
   mixed : ∀ ⦃x y⦄, F x y → ∀ t, Mixed S c (W₀ t x y) x y
   narrow : ∀ ⦃x y⦄, F x y → 402*slope S x y ≤ δ*c

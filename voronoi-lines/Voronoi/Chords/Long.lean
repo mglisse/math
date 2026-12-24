@@ -10,9 +10,10 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
@@ -24,25 +25,25 @@ theorem arm_bound (h : z ∈ i) : arm S x z ≤ 202*S.d i := by
   linarith only [arm_fits S x z,((S.L z).sizes _).1.trans (p.size _ h),
     p.left,mul_le_mul_of_nonneg_right p.cap p.pd.le,p.pd]
 
-theorem ray_at_scaled (h : z ∈ i) (e : x ≠ z) (m : 0 < M)
+theorem ray_at_scaled (h : z ∈ i) (e : 0 < arm S x z) (m : 0 < M)
     (hx : ‖S.Q i x‖ ≤ d) (hz : ‖S.Q i z‖ ≤ d) (small : 2*M*d^2 ≤ 100000*(S.d i)^2) :
     |inner ℝ (ray S x z) (view S i)| ≤ 100000 * mass S i / (M*arm S x z) := by
-  rw [le_div_iff₀ (mul_pos m (leg_pos e)),mul_comm,mul_assoc,← abs_of_pos (leg_pos e),
+  rw [le_div_iff₀ (mul_pos m e),mul_comm,mul_assoc,← abs_of_pos e,
     ← abs_mul,ray_dot _ e]
   apply le_of_mul_le_mul_left _ p.length
   rw [mul_left_comm _ (100000:ℝ),p.moment]
   linarith only [mul_le_mul_of_nonneg_left (win_cost p h hx hz) m.le,small]
 
-theorem ray_at (h : z ∈ i) (d : x ≠ z) :
+theorem ray_at (h : z ∈ i) (d : 0 < arm S x z) :
     |inner ℝ (ray S x z) (view S i)| ≤ 100000 * mass S i / arm S x z := by
-  rw [le_div_iff₀ (leg_pos d),mul_comm,← abs_of_pos (leg_pos d),← abs_mul,ray_dot _ d]
+  rw [le_div_iff₀ d,mul_comm,← abs_of_pos d,← abs_mul,ray_dot _ d]
   exact win_dot p h
 
-theorem ray_other_scaled (d : x ≠ z) (b : 1 ≤ M)
+theorem ray_other_scaled (d : 0 < arm S x z) (b : 1 ≤ M)
     (small : 10*M*‖S.Q i x‖^2 ≤ 4*S.d i^2) :
     inner ℝ (ray S x z) (view S i) ≤ mass S i / (M*arm S x z) + M*arm S x z / ‖S.X i‖ := by
   have pm := zero_lt_one.trans_le b
-  have pg := mul_pos pm (leg_pos d)
+  have pg := mul_pos pm d
   apply le_of_mul_le_mul_left _ pg
   rw [mul_assoc,ray_dot _ d,mul_add,mul_div_cancel₀ _ pg.ne',← mul_div_assoc,← sq]
   have s : 10*M*‖S.Q i x‖^2/‖S.X i‖ ≤ 4*mass S i := by
@@ -56,7 +57,7 @@ theorem ray_other_scaled (d : x ≠ z) (b : 1 ≤ M)
     mul_div_assoc (4:ℝ),← mul_assoc M (10:ℝ),mul_comm M (10:ℝ)] at t
   linarith only [t,s,u,mul_nonneg (mul_pos pm p.length).le (sq_nonneg (aim S i z))]
 
-theorem ray_other (d : x ≠ z) :
+theorem ray_other (d : 0 < arm S x z) :
     inner ℝ (ray S x z) (view S i) ≤ mass S i / arm S x z + arm S x z / ‖S.X i‖ := by
   have w : ‖S.Q i x‖ ≤ (1/10)*S.d i := p.tiny.trans
     (mul_le_mul_of_nonneg_right (by linarith only [p.cap]) p.pd.le)
@@ -67,19 +68,19 @@ end Mixed
 
 /-- A unit direction and a usable length. The usual choice is a
 relative offset divided by its norm, with this norm as the length. -/
-structure ArmTest (S : Sample R3) (i : Finset S.label) (x : S.label) (U : R3) (H : ℝ) : Prop where
+structure ArmTest (S : Sample R3 χ) (i : Finset S.label) (x : S.label) (U : R3) (H : ℝ) : Prop where
   pos : 0 < H
   top : H ≤ 202*S.d i
   unit : ‖U‖ = 1
   perp : 2*|inner ℝ (S.L x).u U| ≤ 1
   own : |inner ℝ U (view S i)| ≤ 100000 * mass S i / H
 
-def AtView (S : Sample R3) (j : Finset S.label) (U : R3) (H : ℝ) :=
+def AtView (S : Sample R3 χ) (j : Finset S.label) (U : R3) (H : ℝ) :=
   inner ℝ U (view S j) ≤ mass S j / H + H / ‖S.X j‖
 
 /-- A direction measured at a moving projection may also incur a
 small proportion of the turn itself. -/
-def Across (S : Sample R3) (i j : Finset S.label) (U : R3) (H : ℝ) :=
+def Across (S : Sample R3 χ) (i j : Finset S.label) (U : R3) (H : ℝ) :=
   inner ℝ U (view S j) ≤ 10*(aperture S i+aperture S j +
     (mass S i+mass S j)/H + H/‖S.X j‖) + change S i j/1000
 
@@ -91,13 +92,13 @@ theorem AtView.across (h : AtView S j U H) (p : Pose S i) (q : Pose S j)
   linarith only [h,p.ap,q.ap,div_pos p.ma pos,div_pos q.ma pos,div_pos pos q.length,
     norm_nonneg (view S i-view S j)]
 
-theorem Mixed.test (p : Mixed S c i x y) (l : u ∈ i) (d : x ≠ u)
+theorem Mixed.test (p : Mixed S c i x y) (l : u ∈ i) (d : 0 < arm S x u)
     (s : Chords.slope S x u ≤ 1/2) : ArmTest S i x (ray S x u) (arm S x u) :=
-  ⟨leg_pos d,p.arm_bound l,ray_unit _ d,by linarith only [ray_perp _ d,s],p.ray_at l d⟩
+  ⟨d,p.arm_bound l,ray_unit _ d,by linarith only [ray_perp _ d,s],p.ray_at l d⟩
 
 /-- Two tests at different steps on a fixed edge. The box condition
 concerns their directions from the same reference point. -/
-structure Aligned (S : Sample R3) (c : ℝ) (i j : Finset S.label) (x y : S.label)
+structure Aligned (S : Sample R3 χ) (c : ℝ) (i j : Finset S.label) (x y : S.label)
     (U V : R3) (H L : ℝ) : Prop where
   a : Mixed S c i x y
   b : Mixed S c j x y
@@ -148,7 +149,7 @@ end Aligned
 
 /-- Only the estimate in diameter order is used to rule out a
 sequence of repeated observations. -/
-structure Long (S : Sample R3) (c : ℝ) (i j : Finset S.label) (x y : S.label)
+structure Long (S : Sample R3 χ) (c : ℝ) (i j : Finset S.label) (x y : S.label)
     (H L : ℝ) : Prop where
   a : Mixed S c i x y
   b : Mixed S c j x y
@@ -165,7 +166,7 @@ theorem Aligned.long (p : Aligned S c i j x y U V H L) : Long S c i j x y H L :=
   ⟨p.a,p.b,p.l.pos,p.l.top,p.r.pos,p.r.top,fun _ => p.bound⟩
 
 /-- A bound on the full turn using only the earlier test length. -/
-def Direct (S : Sample R3) (i j : Finset S.label) (H : ℝ) :=
+def Direct (S : Sample R3 χ) (i j : Finset S.label) (H : ℝ) :=
   S.d i ≤ S.d j →
     change S i j ≤ 2*aperture S i+2*aperture S j+(mass S i+mass S j)/H
 

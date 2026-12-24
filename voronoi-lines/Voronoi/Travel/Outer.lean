@@ -66,10 +66,11 @@ theorem Range.cover (P : Angles χ) (Y : Sample R3 χ)
   intro i m j n a
   exact (e i).symm.trans ((k _ m _ n a).trans (e j))
 
-theorem outer (V : Motion χ) (P : Angles χ) :
-    Guard.Bound (χ:=χ) (fun S => ∃ T D U, Range (P.atQ (levels S.n)) S T D U) := by
-  obtain ⟨m,b,g,sl,d⟩ := schedule V P
-  refine Ribbon.spatial_radius R3 V (a:=2) (b:=b) (m:=m) (R:=2) (Slow.const 1) sl ?_
+theorem outer_at {j₀ : ℕ} (V : Motion χ) (P : Angles χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) :
+    Guard.Bound (χ:=χ) (fun S => ∃ T D U, Range (P.atQ (levels S.n)) S T D U) (Agreement.Bound j₀) := by
+  obtain ⟨m,b,g,sl,d⟩ := schedule_at V P pv pz
+  refine Ribbon.spatial_at R3 V pv (a:=2) (b:=b) (m:=m) (R:=2) (Agreement.Bound.const 1) sl ?_
   rintro S ⟨T,D,U,v⟩
   have gauge : Gauge S id (fun _ => D) :=
     ⟨fun _ _ => v.pos,(ordinary S).expand,(ordinary S).along,
@@ -82,6 +83,10 @@ theorem outer (V : Motion χ) (P : Angles χ) :
     exact False.elim (by linarith only [v.pos,e])
   intro I sub O _ fit
   exact Range.cover P _ (v.sub sub) d (O:=O) fit
+
+theorem outer (V : Motion χ) (P : Angles χ) :
+    Guard.Bound (χ:=χ) (fun S => ∃ T D U, Range (P.atQ (levels S.n)) S T D U) := 
+  (outer_at V P (V.slow _).iterated P.slow.iterated).classical_rate
 
 end
 end Voronoi.Travel

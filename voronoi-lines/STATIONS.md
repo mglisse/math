@@ -15,19 +15,19 @@ Consider a family of distinct exact nearest triples and quartets on $n\ge1$ pair
 ```
 with the maxima over winners. These are the diameter, transverse width and pressure scale. We have $0<h_X\le d_X\le t_X\le 2r_X$.
 
-**[Theorem](Voronoi/Stations.lean).** Fix $K\ge 2$. Suppose for every two marks
+**[Theorem](Voronoi/Stations/Intervals.lean).** Fix $K\ge 2$ and an integer $m\ge 1$. Put $L_0(n)=\max(2,n)$ and $L_{j+1}(n)=1+\log_2 L_j(n)$. Suppose for every two marks
 ```math
                     Kd_X\le d_Y\quad\Longrightarrow\quad t_X\le K t_Y .
 ```
 If $P$ distinct unordered pairs occur, there are at most
 ```math
-                      C P (1+\log(1+\log n))^k
+                      C P L_m(n)
 ```
-marks, with $C,k$ depending only on $K$.
+marks, with $C$ depending only on $K$ and $m$.
 
 In particular the transverse width can both increase and decrease by unbounded factors. The [earlier result](WINDOWS.md) with the same restriction on pressure also required bounded decreases of width. The [argument for decreasing width](FALLING.md) used the width of the small mark to predict the sign of a turn. Here we can use **only the larger mark**. This gives a comparison along one shared line when the two contacts on it are close. Section 2 shows how to use comparisons at only one end when the contacts at the other end are far apart.
 
-We use the [counting rule](BREADTH.md#1-statement) and [cap and band reductions](PATHS.md#2-leaving-gaps-between-scales). A small factor means at most a constant times a fixed power of $1+\log(1+\log n)$. The constants can depend on fixed thresholds in the proofs. We take all line directions in a small cap, after orientation. Likewise all contact normals, pointing toward the centers, are in a small cap. We can make both diameters at most $10^{-8}$, and $d_X/t_X=h_X/d_X$ as small as needed. Distinct radius bands have large constant gaps.
+We use the [counting rule](BREADTH.md#1-statement) and [cap and band reductions](PATHS.md#2-leaving-gaps-between-scales). Use [the iterated estimates](RANGES.md#1-counting-conventions) for the repetition, synchronization and moving pairs arguments throughout, including within the cited lemmas. A small factor means at most a constant times a fixed power of $L_m(n)$. The constants can depend on $m$ and the fixed thresholds in the proofs. Applying this bound at $m+1$ absorbs any fixed power into $O(L_m(n))$. We take all line directions in a small cap, after orientation. Likewise all contact normals, pointing toward the centers, are in a small cap. We can make both diameters at most $10^{-8}$, and $d_X/t_X=h_X/d_X$ as small as needed. Distinct radius bands have large constant gaps.
 
 ## 2. Passing from one end to the other
 
@@ -186,7 +186,7 @@ Also $|W\cdot m|\le50\Delta$ and $|Z\cdot m|=\Delta/2$. In our caps both vectors
 
 ## 5. Leaving gaps and assigning roots
 
-Set $L$ to a positive integer of order $1+\log n$ with $2^L$ larger than the number of marks. Color the dyadic exponents of $d$ modulo an integer of order $1+\log L$ so that distinct bands have gaps by factors greater than $FL$, where $F>K$ is a sufficiently large constant. Work in a single color. Call the diameter bands rows. No subdivision by pressure is needed.
+Color the dyadic exponents of $d$ by residues modulo a fixed integer so that distinct bands in the same class have gaps by factors greater than $F$, for a sufficiently large constant $F>K$. Work in a single color. Call the diameter bands rows. No subdivision by pressure is needed.
 
 We use [the interval grouping](FALLING.md#2-a-gap-between-different-lengths). Let $D_X^0$ be the lower endpoint of the row of $X$. Associate to $X$ the interval
 ```math
@@ -197,14 +197,37 @@ for sufficiently small fixed $\rho$, nonempty by thinness. Remove as one group a
            l_G=\min_{X\in G}d_X,\qquad
            D_G=\max_{X\in G}d_X\le 2\rho\min_{X\in G}t_X .
 ```
-Moreover if $X,Y$ lie in strictly increasing retained groups, then $BLt_X\le d_Y$ for any large constant $B$ chosen before $F$. Indeed every mark in the first skipped group is in a later row than $X$, so its pressure is at least $t_X/K$ by hypothesis. All diameters in the second skipped group are then at least $\rho t_X/K$. The gap to the next row suffices if $F\rho>BK$. This is the **only** use of the pressure hypothesis. [Interval ranks](Voronoi/Paths/Levels.lean) · [Gap after two skipped groups](Voronoi/Falling/Intervals.lean)
+Moreover if $X,Y$ lie in strictly increasing retained groups, then $Bt_X\le d_Y$ for any large constant $B$ chosen before $F$. Indeed every mark in the first skipped group is in a later row than $X$, so its pressure is at least $t_X/K$ by hypothesis. All diameters in the second skipped group are then at least $\rho t_X/K$. The gap to the next row suffices if $F\rho>BK$. This is the **only** use of the pressure hypothesis. [Interval ranks](Voronoi/Paths/Levels.lean) · [Gap after two skipped groups](Voronoi/Falling/Intervals.lean)
 
-Use the [same paths](FALLING.md#2-a-gap-between-different-lengths) in ordinary distances. In decreasing order of diameter, grow a ball about an unprocessed root $A$ using marks in strictly earlier groups of the same radius band. Keep the ball just before its first failure to double, discard the next layer and repeat. Keep at least half the marks. All that was used in (F2) and (F3) was the gap $BLt_X\le d_Y$ across groups. Thus we have (S5) for each contact of each kept mark with its assigned root. Also, if $X,Y$ have roots $A,A'$ in strictly increasing groups and the radius bands agree, on any shared line
+### 5.1. Assigning roots at a constant cost
+
+A mark in group $G$ can use a root from a later group if its contacts are close to a contact of the root. We want (S5) and an additional separation property. Suppose $X,Y$ have assigned roots $A,A'$ in strictly increasing groups and the radius bands agree. On any shared line we want
 ```math
   |q_X-q_Y|\ge J D \quad\text{or}\quad
-            r_X |n_X-n_Y|\ge J t_A                                  \qquad\text{(S8)}
+            r_X |n_X-n_Y|\ge J t_A .                                \qquad\text{(S8)}
 ```
-for any sufficiently large fixed $J$ chosen before $B$. Here $D=d_A$, and $q,n$ refer to that line. [Path estimates](Voronoi/Falling/Ordinary.lean) · [Contacts near a root](Voronoi/Stations/Kept.lean)
+Here $D=d_A$, and $q,n$ refer to that line. Fix $\gamma=10^{-8}$ and choose the large constant $J$ before $B$. We will partition into boundedly many classes, keeping (S8) within each class. The roots themselves can be outside the class.
+
+The difficulty is that the desired separation $Jt_A$ can be arbitrarily large compared with the permitted error $\gamma d_A$ in (S5). We use the construction for [assigning a larger diameter](BREADTH.md#2-giving-a-mark-a-larger-diameter), with a different scale for testing conflicts. **A small cell can look all the way up to the next occupied scale.**
+
+Work separately in each band $[R,2R)$. Replace each contact by the datum $(q,Rn)$ in the maximum product metric on $\mathbb R^3\times\mathbb R^3$. Their diameter at one mark is exactly $d_X$ since $R\le r_X$. Use the bounded family of [nested grids](ANCHORS.md#2-a-small-ball-meeting-every-marked-set-of-contacts). Partition by a grid in which the data of $X$ are together in one cell of scale at most $128d_X$. Cell radii are at most twice their scale and centers at any one scale are separated by at least that scale. Scales increase by factors of 16. The finest scale can be taken arbitrarily small.
+
+Each group $G$ gets **one** scale $s_G$, the largest grid scale at most $\gamma l_G/8$. The gap between groups lets us arrange, whenever $X$ is in an earlier group than $G$,
+```math
+                    128d_X \lt s_G,\qquad Jt_X\le s_G .
+```
+Indeed $`s_G\ge\gamma l_G/128`$ and $`l_G\ge B t_X`$. At every datum of every mark in $G$, claim its cell at $s_G$. Keep the maximal claimed cells. They are disjoint.
+
+* If any datum of $X$ is in a cell claimed by a later group, the cell contains **all** its data by nesting. For the root $A$ take a mark claiming the maximal such cell. Every datum of $X$ is within $4s_G$ of the claiming datum, where $G$ is the group of $A$. Since $r_A\le 2R$, this gives (S5).
+* Otherwise use $X$ itself as root. All its data are in maximal cells at its own group scale, possibly in different cells.
+
+[The assignment](Voronoi/Lending/Claim.lean) · [The contact estimate](Voronoi/Lending/Contact.lean)
+
+**Coloring the cells.** Work from large cells to small ones. For a cell $C$ of scale $s$, let $u$ be the next larger group scale, skipping empty groups. Avoid the colors of all larger cells with any point within distance $u$ of a point of $C$. If there is no larger group, no colors are forbidden.
+
+Only boundedly many colors are forbidden, regardless of $u/s$. Indeed choose one nearby point from each conflicting cell and take its cell at scale $u$. This lies inside the conflicting cell, since the latter has scale at least $u$. All these cells at $u$ are distinct. Their centers are $u$-separated and lie in a ball of radius $2s+3u$ about the center of $C$. This proves the claim by packing in fixed dimension. [Coloring above a cell](Voronoi/Breadth/Cells.lean) · [Choosing the level](Voronoi/Lending/Levels.lean)
+
+Give each mark the word of cell colors of its contacts, indexed by the line roles, distinct at each mark. The same palette is used in each radius band. Restricting to one word ensures that on a shared line the cell colors agree. For roots in different groups the two data must therefore be at distance at least $u\ge Jt_A$. Since $`d_A\le t_A`$ and $R\le r_X$, this gives (S8). This completes the [bounded partition](Voronoi/Lending/Choose.lean).
 
 Count [roots and borrowers](Voronoi/Stations/Pieces.lean) separately. If the assigned root $A$ is in group $G$ use the following reported sizes and lengths in Section 3.
 ```math

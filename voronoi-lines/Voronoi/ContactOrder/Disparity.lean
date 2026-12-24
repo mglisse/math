@@ -39,7 +39,8 @@ theorem cap_diameter (p : 0 ≤ r) (s : r ≤ R)
 
 end Balls
 
-variable {S : Sample R3} {i j : Finset S.label} {x y : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j : Finset S.label} {x y : S.label}
 
 theorem avoids_contact (a : j ∈ S.M) (i : Finset S.label) (x : S.label) :
     S.r j ≤ ‖S.X j-S.Q i x‖ := by
@@ -66,10 +67,10 @@ theorem disparity (a : i ∈ S.M) (b : j ∈ S.M) (s : S.r i ≤ S.r j) :
 
 /-- The nonnegative square root of the invariant in (E1).
 No triangle inequality is assumed for this function. -/
-def displacement (S : Sample R3) (i j : Finset S.label) :=
+def displacement (S : Sample R3 χ) (i j : Finset S.label) :=
   Real.sqrt (‖S.X i-S.X j‖^2-(S.r i-S.r j)^2)
 
-theorem displacement_nonneg (S : Sample R3) (i j : Finset S.label) :
+theorem displacement_nonneg (S : Sample R3 χ) (i j : Finset S.label) :
     0 ≤ displacement S i j := Real.sqrt_nonneg _
 
 theorem radius_diff (a : i ∈ S.M) (b : j ∈ S.M) :

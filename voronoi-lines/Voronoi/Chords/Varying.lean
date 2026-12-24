@@ -10,9 +10,10 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
@@ -55,7 +56,7 @@ theorem turn (d : δ ≤ 1) (r₀ : Fall a δ K R) (t e f) :
     (z.cap d _ _ _ _) r₀ (z.last t e f) (p.compare d r₀ t e f)
 
 omit p in
-theorem test_graph (P : Angles) (q : ℕ) {z : Steps S F (P.atQ 0).δ R (P.atQ 0).b}
+theorem test_graph (P : Angles χ) (q : ℕ) {z : Steps S F (P.atQ 0).δ R (P.atQ 0).b}
     (p : Varying c a θ E z) (r₀ : Fall a (P.atQ 0).δ (P.atQ 0).K R) :
     Sparse univ F q (P.labels (levels S.n)) := by
   by_cases used : ∃ x y, F x y

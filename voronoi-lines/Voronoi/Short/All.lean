@@ -15,9 +15,12 @@ variable {α β γ ι κ : Type} {s t r d n m k b h q j a L : ℕ}
 variable {f g l : ℕ → ℕ} {S : Sample R3 χ} {G : TestGraph S q} {N : R3}
 variable {K H p ξ C c η δ M R : ℝ} {D : ℕ}
 
-theorem large_diameter (V : Motion χ) (big : 1 ≤ C) : Feasible (χ:=χ) 0 (fun _ => LargeDiameter C) := by
-  have one : Feasible (χ:=χ) 0 (fun _ => LargeDiameter.Close C) := by
-    refine (bounded_terminal (χ:=χ) big).bands 80400 (2*V.need) (V.slow V.need) ?_
+variable {U₀ : (ℕ → ℕ) → Prop}
+
+theorem large_diameter_cost [Costs U₀] (V : Motion χ) (pv : U₀ (V.price V.need))
+    (big : 1 ≤ C) : Feasible (χ:=χ) 0 (fun _ => LargeDiameter C) U₀ := by
+  have one : Feasible (χ:=χ) 0 (fun _ => LargeDiameter.Close C) U₀ := by
+    refine (bounded_terminal (χ:=χ) big U₀).bands 80400 (2*V.need) pv ?_
     intro q S s
     refine ⟨S.d,S.positive_d,?_,fun U h w =>
       represents (show BoundedBand C (S.within U h) from ⟨s.1.sub h,w⟩)⟩
@@ -30,11 +33,16 @@ theorem large_diameter (V : Motion χ) (big : 1 ≤ C) : Feasible (χ:=χ) 0 (fu
   intro _ S s
   exact ⟨LargeDiameter.view S,s.bounded,fun _ h near => represents ⟨s.sub h,near⟩⟩
 
-theorem cutoff_with {T : Sample R3 χ → Prop} (V : Motion χ) (big : 1 ≤ C)
-    (small : Feasible (χ:=χ) a (fun _ S => T S ∧ SmallDiameter C S))
+theorem large_diameter (V : Motion χ) (big : 1 ≤ C) :
+    Feasible (χ:=χ) 0 (fun _ => LargeDiameter C) :=
+  large_diameter_cost V (V.slow _) big
+
+theorem cutoff_cost [Costs U₀] {T : Sample R3 χ → Prop} (V : Motion χ)
+    (pv : U₀ (V.price V.need)) (big : 1 ≤ C)
+    (small : Feasible (χ:=χ) a (fun _ S => T S ∧ SmallDiameter C S) U₀)
     (hered : ∀ S U h, T S → T (S.within U h)) :
-    Feasible (χ:=χ) a (fun _ S => T S ∧ Positioned S) := by
-  refine ((large_diameter V big).grow (Nat.zero_le a)).dichotomy small ?_
+    Feasible (χ:=χ) a (fun _ S => T S ∧ Positioned S) U₀ := by
+  refine ((large_diameter_cost V pv big).grow (Nat.zero_le a)).dichotomy small ?_
   rintro _ S ⟨t,s⟩
   let c := fun i => decide (S.r i ≤ C*S.d i)
   refine ⟨c,?_⟩
@@ -49,6 +57,12 @@ theorem cutoff_with {T : Sample R3 χ → Prop} (V : Motion χ) (big : 1 ≤ C)
     intro j hj
     have e : c j = c i := (S.inside (f:=c) (i:=i) (j:=j)).mp hj |>.2
     exact lt_of_not_ge (of_decide_eq_false (e.trans (decide_eq_false a)))
+
+theorem cutoff_with {T : Sample R3 χ → Prop} (V : Motion χ) (big : 1 ≤ C)
+    (small : Feasible (χ:=χ) a (fun _ S => T S ∧ SmallDiameter C S))
+    (hered : ∀ S U h, T S → T (S.within U h)) :
+    Feasible (χ:=χ) a (fun _ S => T S ∧ Positioned S) :=
+  cutoff_cost V (V.slow _) big small hered
 
 theorem cutoff (V : Motion χ) (big : 1 ≤ C) (small : Feasible (χ:=χ) 1 (fun _ => SmallDiameter C)) :
     Feasible (χ:=χ) 1 (fun _ => Positioned) := by

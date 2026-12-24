@@ -1,0 +1,419 @@
+\def\DoNotLoadEpstopdf{}
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,top=22mm,bottom=22mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs,tikz}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={A bound with any fixed number of logarithms},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.0}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 24 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 A bound with any fixed\\number of logarithms\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+\textbf{Theorem.} For \(n\ge1\) distinct lines in Euclidean three-space the combined number of connected Voronoi features, memberships of minimizing lines and ordered closure incidences is \(O_j(n^2 L_j(n))\) for every fixed \(j\ge1\). Here \(L_0(n)=\max(2,n)\) and \(L_{j+1}(n)=1+\log_2 L_j(n)\). We allow arbitrary positions.
+\vspace{0.9em}
+
+{\small \textbf{Idea.} A pair of lines can occur on many empty spheres. At a line we would like to link the observations still to come, even through changes of partner. Order the observations so that one inequality against the old partner stays useful along the whole path. This makes it possible to choose a common origin \emph{after} reducing the problem to a few lines.\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+
+\vfill
+\begin{center}
+\begin{tikzpicture}[x=1.03cm,y=1.36cm,font=\small,line cap=round,line join=round]
+\definecolor{clay}{HTML}{AB431D}
+\fill[teal!7] (0,1) rectangle (14,2);
+\draw[ink!70,->] (0,0)--(0,2.50) node[right,ink]{signed position on the line};
+\draw[ink!70,->] (0,0)--(14.20,0) node[below left,ink]{steps along the path};
+\draw[teal,dashed] (0,1) node[left]{$A$}--(14,1);
+\draw[teal,dashed] (0,2) node[left]{$2A$}--(14,2);
+\foreach \p in {(0.65,.76),(1.3,1.26),(1.9,1.05),(2.6,1.42),(3.25,1.62),
+ (4.36,.41),(5.10,.81),(5.85,.68),(6.51,1.13),(7.13,.97),(7.76,1.17),
+ (8.85,.86),(9.57,1.35),(10.21,1.08),(10.84,1.42),(11.5,1.6),
+ (12.65,.32),(13.28,.56),(13.8,.47)}\fill[teal] \p circle[radius=2.2pt];
+\draw[teal,line width=.95pt] (0.65,.76)--(1.3,1.26)--(1.9,1.05)--(2.6,1.42)--(3.25,1.62);
+\draw[teal,line width=.95pt] (4.36,.41)--(5.10,.81)--(5.85,.68)--(6.51,1.13)--(7.13,.97)--(7.76,1.17);
+\draw[teal,line width=.95pt] (8.85,.86)--(9.57,1.35)--(10.21,1.08)--(10.84,1.42)--(11.5,1.6);
+\draw[teal,line width=.95pt] (12.65,.32)--(13.28,.56)--(13.8,.47);
+\foreach \x/\y/\a/\b in {3.25/1.62/4.36/.41,7.76/1.17/8.85/.86,11.50/1.60/12.65/.32}
+  \draw[ink,line width=1.12pt,->,shorten >=2.4pt] (\x,\y)--(\a,\b);
+\draw[clay,thick,dashed] (7.76,1.17)--(8.85,2.33);
+\draw[clay,very thick] (8.85,2.33) ++(-3pt,-3pt)--++(6pt,6pt)
+                      (8.85,2.33) ++(-3pt,3pt)--++(6pt,-6pt);
+\node[clay,right] at (9.0,2.33){excluded by the old partner};
+\node[teal] at (1.97,.31){small jumps};
+\node[ink] at (8.32,.42){large jump};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Why the length of the path disappears.}
+A run of small jumps stays in a single cell, so it can add at most $A$ in total.
+A large jump has enough reach for the original comparison to force its endpoint
+back below $A$. The starting bound is thus restored as often as needed. See
+Section~\hyperlink{vl-s-5}{5}.\par}
+\vspace*{5mm}
+\clearpage
+
+This is a guide to the geometry of the \href{LOGSTAR.pdf}{stronger uniform bound}. For the shorter proof of the exponent see \url{GUIDE.pdf} and \url{EXPONENT.pdf}. The \href{CUBICS.pdf}{example with many vertices} gives \(\Omega(n^2\alpha(n))\), with \(\alpha\) the inverse Ackermann function. The dependence of our constant on \(j\) matters. We cannot substitute a growing \(j\) in this theorem to get a uniform bound.
+
+\section[1. The count that suffices]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. The count that suffices}\label{the-count-that-suffices}
+
+A \textbf{feature} is a connected component of the set where the set of minimizing lines is exactly prescribed. Each line in that set contributes one membership. Count \((A,B)\) if the closure of feature \(A\) meets feature \(B\), including \(A=B\). See the \href{AllIteratesStatement.lean}{standalone statement} and \href{Voronoi/AllIterates.lean}{proved theorem}.
+
+First consider pairwise skew lines. Take a collection of distinct triples, each of which is the \textbf{exact} set of nearest lines somewhere. At one such point put a mark. It is the center of an empty ball tangent to the three lines. Let \(P\) count the different unordered pairs used in the triples. Our main estimate is \[
+                  \#\{\text{marks}\}\le P\,D(n),\qquad
+                  D(n)=O_j(L_j(n)).                               \qquad (1)
+\] We need this for \textbf{any subcollection}, even if \(P\) is much smaller than \(n^2\). The \href{Voronoi/AllIterates/Pairs.lean}{version in Lean} also covers exact sets of four nearest lines.
+
+\subsection{Why the factor per pair is useful}\label{why-the-factor-per-pair-is-useful}
+
+Here is the entire extra counting argument to go from triples to quartets. Take any family of exact nearest quartets using \(P\) pairs. Call its different three-element subsets faces. Retain each input line independently with probability \(1/2\). For each face fix a witnessing quartet. With probability \(1/16\) we keep this face and lose the fourth line. Then the face is an exact nearest triple in the sample. All successful faces together use at most \(P\) pairs. By (1) on smaller samples and linearity of expectation there are at most \(16PD(n)\) faces.
+
+Some pair therefore lies in at most \(48D(n)\) faces. A quartet through that pair is specified by two of these faces. Erase all such quartets and repeat. The estimate on faces still holds with the \textbf{remaining} number of pairs. Each step removes a pair, so the number of quartets is \(O(PD(n)^2)\). See \href{Voronoi/Shadow/Bound.lean}{the removal lemma}.
+
+In general position the total feature count is bounded by a constant times the sum of \(n^2\) and the two counts of label sets, by \href{Voronoi/Features/Generic.lean}{the generic feature estimate}. The \href{FEATURES.pdf}{transfer by minima} already gives the same feature bound at arbitrary positions. For the other two counts a stronger input to (1) is needed. We return to this in Section~\hyperlink{vl-s-7}{7}.
+
+\subsection{Keeping track of losses}\label{keeping-track-of-losses}
+
+Fix a depth \(j\). Call a quantity \textbf{small} if bounded by \(C L_j(n)^k\) for fixed \(C,k\). Both can depend on \(j\). A finite sum or product of small quantities is small. We will say we have \textbf{paid for} a list or family when we have bounded its size by \(P\) times a small quantity. At the end run the proof at depth \(j+1\). Every fixed power of \(1+\log_2 x\) is \(O(x)\) on \(x\ge2\). This gives (1) and absorbs the square in the quartet argument as well. A monotone majorant taken at \(n\) works simultaneously for the smaller samples. See \href{Voronoi/AllIterates/Samples.lean}{Samples.lean}.
+
+\clearpage
+\section[2. What the observations tell us]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. What the observations tell us}\label{what-the-observations-tell-us}
+
+Consider a mark \(X\) of radius \(r\). Each winning line \(i\) has a contact \(q_i\), the orthogonal projection of \(X\) onto \(i\). Let \(u_i\) be a unit direction of \(i\) and \(m_i=(X-q_i)/r\) the unit normal towards the center. For two of the lines, \[
+       r\,m_i\cdot u_k=(q_k-q_i)\cdot u_k,\qquad
+       2r\,m_i\cdot(q_k-q_i)=|q_k-q_i|^2 .                         \qquad (2)
+\] The first identity uses orthogonality at \(k\), the second tangency at both contacts. We call \(m_i\cdot u_k\) the \textbf{reading} on the other line. A long chord almost parallel to \(k\) gives a large reading relative to a short chord at the same mark.
+
+Use the shortest contact chord for the roles \(x,y\) and call the remaining line \(z\). Its two pairs with \(x,y\) are the long pairs. We separate roles into disjoint sets of labels, at constant cost by coloring. Write \[
+ \begin{aligned}
+ d&=\max_{i,k}|q_i-q_k|, &h&=\max_{i,k}\mathrm{dist}(q_i,k),\\
+ Q&=d/h,                 &t&=dQ,\qquad \theta=t/r,\\
+ \ell&=|q_x-q_y|,        &\sigma&=|u_x-u_y|,\qquad H=\ell/\sigma .
+ \end{aligned}
+\] Orient nearly parallel directions consistently. Use \(H=+\infty\) when \(\sigma=0\). The estimates below only need marks with positive \(r,d,h\).
+
+\subsection{Why these scales?}\label{why-these-scales}
+
+On one line a turn of the normal through chordal distance \(\Delta\) changes its scalar product with an old chord by at most \(\Delta h\). Indeed the normal stays perpendicular to the line. For a chord of length comparable to \(d\), the second identity of (2) sets the size of that scalar product at order \(d^2/r\). Their balance gives the angle \(\theta\). Similarly the first identity makes the short reading of order \(\ell/r\) when the chord is nearly parallel to its partner. Its change is bounded by \(\sigma\Delta\). Its own angular scale is therefore \(H/r\). The ratio of the two scales is \(H/t\).
+
+\subsection{Input from the earlier proof}\label{input-from-the-earlier-proof}
+
+We use the following reduction. Its purpose is to isolate the cost of following a very close pair across many different radii. A \textbf{band} means a dyadic range of radii. We can retain bands with large fixed gaps between them by working in a constant number of parts.
+
+\begin{itemize}
+\tightlist
+\item
+  Within one band each subfamily is paid for in terms of \textbf{its own} pairs. See \href{RECURSION.pdf\#vl-s-7}{the single band estimate}.
+\item
+  It suffices to treat the case where \(Q\) is as large as needed, \(\ell/d,\sigma\le Q^{-100}\), both long chords have length at least \(d/2\), and the directions and normals lie in two fixed tiny caps. Thus the short chord is already much shorter than the transverse width \(h\).
+\item
+  There is a tree of spatial cells for \(q_x\). Both long pairs at a mark can be given the same cell \(C\) of scale \(W\), with \(d\ll W\ll t\). All names consisting of a long pair with \(C\) are paid for. A short pair has a paid list of finer spatial names. The names can be used to group observations with nearby stations. In the case \(H\ge\Lambda t\) we also have lists giving the normal to within \(O(\theta)\), where \(\Lambda\) is a sufficiently large absolute constant.
+\end{itemize}
+
+Here and below \(\ll\) means separation by a sufficiently large fixed factor, and \(\lesssim\) hides a fixed multiplier. For the precise input see \href{DOUBLE.pdf\#vl-s-2}{Sections 2--7 of DOUBLE.md}, \href{RANGES.pdf\#vl-s-1}{the costs in RANGES.md}, \href{SUFFIX.pdf\#vl-s-2}{the fine names} and \href{NORMALS.pdf}{the normal lists}. \href{Voronoi/Gate/Goal.lean}{Gate/Goal.lean} gives the reduction in Lean.
+
+The older approach still needed a common spatial origin. A short pair can visit many of the coarse cells, and assigning origins from the tree can cost nearly a double logarithm, even with \href{RADIX.pdf}{several origins per cell}. The \href{PARITY.pdf}{example in PARITY.md} shows a limitation of that information alone. We will use the \textbf{relative order of turns} to find origins only for the few comparisons where they are needed.
+
+\clearpage
+\section[3. What we ask of an ordering]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. What we ask of an ordering}\label{what-we-ask-of-an-ordering}
+
+Time will mean a number we assign to a mark. Several marks can have the same time. A \textbf{row} is a pair with a name. For instance, different cells \(C\) on one long pair give different rows. Give a mark one row on each of its three pairs. A row is incident to its two labels, with the far label \(z\) always carrying the common cell \(C\) as part of its identity.
+
+Here is the extra information we use. At a line \(a\) and cutoff time \(i\), keep only the marks on that line with time at least \(i\). Link marks that use the same row at \(a\) and take connected components. On moving the cutoff earlier, components can merge. In the applications we sometimes add more links, or keep just one component at a far label.
+
+\subsection{The graph test}\label{the-graph-test}
+
+Fix a sufficiently large constant number of disjoint time intervals in increasing order. Take a bipartite graph on \textbf{copies} of lines in two roles. At each copy fix a reference mark. An edge specifies a row on its two lines, with at most a fixed number of edges of that row at each copy. On each edge require an observation in every time interval, meaning a mark on that row. Impose one more requirement.
+
+\begin{itemize}
+\tightlist
+\item
+  At the time of the last observation on an edge, at each end the reference is still present and in the component of this observation.
+\end{itemize}
+
+The same then holds at all earlier cutoffs. The test asks us to bound the number of edges by a small factor times the number of copies. It is enough here to prove a \textbf{linear} bound. For each of the two orders we need one test on long rows and one on short rows.
+
+Why use copies? A line can have many unrelated groups of contacts. Even if the same physical pair appears more than once in the graph, at a particular copy the repeated observations can be compared through the reference. For example, take the penultimate observation on one incident edge and the last on a second. They are connected in the component at the earlier of those times. Every mark on the connecting path is still in the suffix. This is the geometric information we gain from the test.
+
+\subsection{From the test to a count}\label{from-the-test-to-a-count}
+
+We use two consequences of \href{JOINT.pdf\#vl-s-2}{the selection lemma}. On any one line, traverse the forest of suffix components, visiting the marks at a cutoff before the smaller components within it. A row appears in chronological order at each end, even when the two orders on all the marks are very different. If selected uses of the same row are separated by prescribed events in \textbf{both} orders, the total number selected is at most the number of rows plus the number of events, times a small factor.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{First count.} Suppose a short row and time specify at most one mark. With all three graph tests, one on each pair of roles, the marks are paid for if the rows are. This is \href{JOINT.pdf\#vl-s-3}{Rule A}. We apply it to a set of representatives on the short pairs.
+\item
+  \textbf{Second count.} Give each mark a key specifying its short pair and its band. Link uses of a key at each short end. Use just the two long rows. Give a mark the interval from its time to the last use of its key. Suppose overlapping intervals on a row imply the same band, and there is just one component per far vertex in each nonempty suffix. With both long tests, paid rows and paid keys suffice. This is \href{JOINT.pdf\#vl-s-4}{Rule B}. For the angular order we use the version with a common far slot described below.
+\end{enumerate}
+
+One point of the second rule deserves emphasis. A key need only identify a \textbf{band}. We can make a joint choice on the two long rows. Either they both contribute records of the band, or both give time intervals on which the short endpoints can be looked up at the far vertex. In the first case we have all three pairs with their band and use the single band estimate. In the second, the later start is known from one interval and belongs to both. It lets us read the missing label from a small list. \href{JOINT.pdf\#vl-s-5}{Section 5 of JOINT.md} proves the simultaneous choice and bounds the lists.
+
+\clearpage
+\section[4. Two orders]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. Two orders}\label{two-orders}
+
+The same short comparison can succeed in two ways. If a normal might turn enough to cancel its reading on a short partner, make the turn go the other way. If the short directions are so close that any permitted turn barely changes the reading, check the change using the accuracy of the normal lists.
+
+\subsection{Order by a coordinate of the normal}\label{order-by-a-coordinate-of-the-normal}
+
+Let \(H<\Lambda t\). On a common line the normals move on the unit circle in its normal plane. All the turns are nearly parallel, up to sign, to a fixed unit vector \(V\) perpendicular to the centers of the two caps of Section~\hyperlink{vl-s-2}{2}. Split the marks into constantly many parts.
+
+\textbf{Middle range.} Suppose \(dQ^{0.95}<H<\Lambda t\). Choose the sign of \(V\) so that increasing \(m_x\cdot V\) increases the absolute reading on the short partner, when this reading is small relative to \(\sigma\). Otherwise all turns in the cap are too small to matter. Use a time slightly \textbf{before} the observed coordinate. This lets a mark of low accuracy participate in a suffix only if its normal has advanced by enough to compensate for that uncertainty.
+
+More precisely, round down the coordinate and subtract a fixed multiple of the rounding unit, of order \(g=dQ^{0.54}/r\). The key is the physical pair \(xy\) with a rounded value of \(H/r\). We have \[
+                  W/r\ll g\ll H/r,\qquad H/r\le\Lambda\theta .
+\] After the bounded partitions of \href{SUFFIX.pdf\#vl-s-3}{Section 3 of SUFFIX.md}, a key fixes a band. The chosen representatives have at most one mark at a given time on the same short pair. Along that pair \(H/r\) increases rapidly. This gives the uniqueness in the first count. Short rows of bounded station variation are formed by \href{SUFFIX.pdf\#vl-s-2}{grouping the fine names}.
+
+For the second count let \(X,Y\) lie on a long row, in that time order, with \(Y\) no later than the last use \(T\) of the key of \(X\). On the common line the stations at \(X,T\) are close. Two one-sided station bounds, from \(X\) to \(Y\) and from \(Y\) to \(T\), put the station of \(Y\) close to both. On the other hand, the normals are then too close to allow different bands without a substantial station change. This proves the \href{SUFFIX.pdf\#vl-s-5}{overlap condition} for Rule B. Notice that \(T\) can use a different long row.
+
+\textbf{Small range.} For \(H\le dQ^{0.95}\), \href{BARRIERS.pdf\#vl-s-2}{the short pair with its band} is already paid for. Use that as the key. We need only Rule B. Choose the rounding scale of order \(dQ^{0.955}/r\), now \textbf{larger} than \(H/r\). Uses of the key are so close in angle that a different time on the long row cannot intervene before its last use. See \href{ACCURACY.pdf\#vl-s-2}{Section 2 of ACCURACY.md}.
+
+\subsection{Order by accuracy}\label{order-by-accuracy}
+
+Let \(H\ge\Lambda t\). Give a mark an angular cube containing its normal, of side comparable to \(\theta\). Use the level of this cube as time, with finer cubes later. The row names are chosen so the cubes on a row form a chain, using the normal lists of Section~\hyperlink{vl-s-2}{2}. Indeed the subset of a list lying in a cube is a name. Only nonempty subsets occur and they are nested or disjoint, so there are at most twice as many names as list entries. The cubes of any one name contain a common point.
+
+On each short pair and band, choose representatives in order of increasing \(\theta\). Keep a mark if its normal is separated from those already chosen by more than a sufficiently small fixed multiple of the sum of their angular scales. Give each rejected mark to the representative that first excludes it. The representative identifies the key. The first count works because a short row and level determine a cube and the \href{ACCURACY.pdf\#vl-s-4}{separation estimates} allow just one chosen mark there.
+
+Here is the change for the second count. One long row and level fix the band. At the common far vertex both long rows of a mark see the \textbf{same slot} in the traversal. At a short end the last use of a key gives an event within the component at the time of the mark. On going to a later use of the long row, that event is outside the new component. Indeed otherwise both uses would be close in normal to the key at the required accuracies, contradicting \href{ACCURACY.pdf\#vl-s-3}{the three-mark comparison}. The event separates the two requests in one of two traversals of the component tree, obtained by reversing the order of the children. This gives the needed selection estimate with single slots, as proved in \href{ACCURACY.pdf\#vl-s-5}{Section 5 of ACCURACY.md}.
+
+In this order the angle of a turn in the final test is at most a fixed multiple of \(\theta\). Hence its effect on the reading is \(O(\sigma\theta)=O(\ell/(\Lambda r))\). This is precisely where a large \(\Lambda\) helps.
+
+\clearpage
+\section[5. Using a path of arbitrary length]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-5}{}}5. Using a path of arbitrary length}\label{using-a-path-of-arbitrary-length}
+
+Here is the geometric reason for the suffixes. On a given line a \textbf{station} is the coordinate along its unit direction \(u\). Fix an old mark \(E\), its contact \(q\) on this line and its short partner of direction \(v\). An arriving observation on the first line has contact \(q+s u\). It can have a completely different partner. Let \(m,n\) be the old and new contact normals and \(r,R\) the radii.
+
+\subsection{A one-sided comparison}\label{a-one-sided-comparison}
+
+Let \(p\) be the vector from \(q\) to its projection onto the old partner. Put \(\Delta=|n-m|\), \(\xi=n\cdot v\), \(\lambda=\ell/r\), and let \(G\) bound both perpendicular offsets of the old short chord. We want to use \(\xi\) to control \(s\). In the scalar order put \(k=\sigma\). In the accuracy order with turns bounded by \(2\alpha\) put \(k=\lambda/(2\alpha)\). In both cases \(\sigma\le k\ll1\). Set \[
+           B=\ell+G/k,\qquad D=\max(\lambda,k\Delta).
+\] The parameter \(k\) balances two errors. We have both \(G\le kB\) and \(G\Delta\le BD\).
+
+\textbf{Station lemma.} If \(\epsilon=\pm1\) with \(D\le8\epsilon\xi\), then \[
+                \epsilon s\le 10^4 B
+           \quad\text{provided}\quad B+|s|\le R D/k.              \qquad (3)
+\] The order supplies the lower bound on the reading with a common sign for the arrivals used in a test. In the small range the turn dominates the old reading, in the middle range it preserves or increases its size up to a constant factor, and in the accuracy order it changes very little.
+
+\textbf{Proof.} The point of the old partner closest to the new contact differs from that contact by \(p-s(u-(u\cdot v)v)\). The arriving open ball misses this point. Expanding the squared distance to its center gives \[
+       n\cdot p+s(u\cdot v)\xi
+         \le \frac{(G+|s|\sigma)^2}{2R}
+         \le \frac{kD}{2}(B+|s|).
+\] By tangency at the old mark, \(2r|m\cdot p|\le\ell^2\). Thus \(|n\cdot p|\le\ell\lambda/2+G\Delta\le 3BD/2\). When \(\epsilon s>0\), use \(u\cdot v\ge1/2\) and absorb the small multiple of \(|s|D\) to obtain (3). For certain large \(B\) we can choose one end of the chord where \(n\cdot p\) has a definite positive lower bound. Then the conclusion improves to \(\epsilon s\le-cB\) for an absolute \(c>0\). This choice works for the entire suffix. See \href{ACCURACY.pdf\#vl-s-9}{the precise station lemma}.
+
+\subsection{Why an inequality with a distance restriction can propagate}\label{why-an-inequality-with-a-distance-restriction-can-propagate}
+
+Fix \(E\) throughout. Suppose a path in the suffix starts where (3) applies. Each jump along this path has a size \(J\) that bounds its displacement up to a constant. We use two properties.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  At the arrival the available distance \(R D/k\) dominates \(J\) by a sufficiently large factor.
+\item
+  Any run of jumps of sizes at most \(b\) has net displacement \(O(b)\), independently of its length.
+\end{enumerate}
+
+For the second property the spatial tree matters. Each jump has a cell containing its two positions at the indicated scale. Consecutive cells intersect, hence one contains the other. The largest cell on a run contains all its positions. The small changes from the stored positions to the actual contacts cost \(O(b)\) only at the two ends. For both properties see \href{ACCURACY.pdf\#vl-s-8}{the check for each kind of jump}.
+
+Write \(A=10^4 B\). Choose a small constant \(\kappa\) so a run of jumps smaller than \(\kappa B\) costs at most \(A\). After any such run starting below \(A\), the signed station is at most \(2A\). Consider the next jump of size \(J\ge\kappa B\). If its arrival were above \(A\), its signed station would lie between \(A\) and \(2A+O(J)\). Hence \(B+|s|=O_\kappa(J)\) and (3) applies, a contradiction. Each large jump therefore restores the bound. The same proof with a smaller \(\kappa\) preserves a negative upper bound \(-cB\) up to a factor two.
+
+The key is that we only need the available distance at a jump that \textbf{would cross} the bound. We never add the errors from all jumps. See \href{SUFFIX.pdf\#vl-s-4}{the propagation lemma} and \href{Voronoi/Propagation/Bound.lean}{its formal proof}.
+
+\clearpage
+\section[6. The four graph estimates]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-6}{}}6. The four graph estimates}\label{the-four-graph-estimates}
+
+At this point both counting arguments have the same outstanding obligation. A graph may contain many rows, each seen in many successive time intervals. Why must it be sparse?
+
+\subsection{From time to angle}\label{from-time-to-angle}
+
+Extract a fixed long list of steps. On each step each row has a selected observation. We now have a common pole \(N\) for the comparison, with actual angles \(\alpha=|m-N|\) in a range for each step. The ranges have large gaps. At each observation \(w=r\alpha\) is much larger than its row scale. Here are the two ways of getting these facts.
+
+\begin{itemize}
+\tightlist
+\item
+  In the scalar order choose an interval near which several others approach at separated distances. For an edge use its own observation in the central interval to measure the difference. Comparing normals \textbf{on the same line} makes a scalar difference control the true angle. \href{SUFFIX.pdf\#vl-s-6}{Section 6 of SUFFIX.md} bounds the cost of making this central pole common.
+\item
+  In the accuracy order, a smaller common cube supplies the pole. A bound on the error of approximation alone allows angle zero. Use two consecutive steps. On a given row the actual normals are separated by a fixed multiple of the finer accuracy. At least one of the two makes a sufficiently large angle with the pole. \href{ACCURACY.pdf\#vl-s-6}{Section 6 of ACCURACY.md} explains how to choose it so \(w\) is large too.
+\end{itemize}
+
+The directions can now be ordered by their scalar products with \(N+tT\), with \(T\) a common direction of turn and \(t\) a slope in the range of a step. Each pair of these affine functions changes order at most once. Thus a comparison at a median step persists on at least one half. On all but a bounded number of steps for a given pair the comparison also holds at the actual normals. This is the \href{SUFFIX.pdf\#vl-s-6}{regularity argument}.
+
+\subsection{The last test uses four physical lines}\label{the-last-test-uses-four-physical-lines}
+
+Here we use \textbf{letters for lines}. Suppose there is a path of rows \(ab,cb,cd\) in the order \(a\le c\le b\le d\) on many steps. In the frame just described, suppose there is a point \(Z\) with the following property at every outside observation.
+
+\begin{itemize}
+\tightlist
+\item
+  On \(ab\), both contacts and line \(c\) are close to \(Z\).
+\item
+  On \(cd\), both contacts and line \(b\) are close to \(Z\).
+\end{itemize}
+
+Close here means within a sufficiently small fixed multiple of the observation's own \(w\). The \href{AXIAL.pdf\#vl-s-3}{four-line lemma} rules this out when the two outside pairs each beat the two other lines strictly at their respective observations. Thus we can argue by finding just one such point on a path of our choice.
+
+\subsection{Long rows in either order}\label{long-rows-in-either-order}
+
+Two edges meeting at a copy have a path through their final observations, as in Section~\hyperlink{vl-s-3}{3}. Propagate (3) along this path in each direction. At a shared short end the contact positions are then within a constant times the \textbf{larger} row scale. At the far end the edges already use the same spatial cell. These estimates also help bound the number of copies of one physical neighbor at a vertex.
+
+After this multiplicity bound a high edge count gives the ordered path by the \href{AXIAL.pdf\#vl-s-2}{median rule}. At \(b\) the edges \(ab,cb\) use the same cell. Write \(W_b\) for its scale and \(W_d\) for the scale on \(cd\). If \(W_b\le W_d\), take as \(Z\) a contact on \(c\) from the middle edge. The proximity bounds suffice.
+
+If \(W_b>W_d\), take \(Z\) on \(c\) from the smaller row \(cd\). The missing fact is that \textbf{line} \(b\) passes within \(O(W_d)\) of \(Z\). Two observations on \(cd\) bracket a middle observation on \(cb\). Projecting to the normal plane of \(c\), a linear inequality valid at both bracketing normals holds between them. The sphere on \(cb\) has to miss the whole line \(d\). This improves the scale to \(W_d\). The \href{SUFFIX.pdf\#vl-s-7}{comparison and multiplicity proof} gives the details, with \href{STABLE.pdf\#vl-s-6}{the angular version} using the same interpolation. This proves the two long tests.
+
+\subsection{Short rows in either order}\label{short-rows-in-either-order}
+
+Here is a useful further role of the far line \(z\). Its reading is much larger in absolute value than that of the short partner. On one side of a chosen angle this remains true in the quantitative form needed to bound the short chord at another observation. The \href{SHORTROWS.pdf\#vl-s-3}{chord comparison} lets the short partner change. Applied on four steps it bounds \href{SHORTROWS.pdf\#vl-s-4}{multiplicity}.
+
+Now (3) along a path gives one sign of the station comparison. A spare step on the neighboring edge gives the other. When \(B\) is much larger than \(\ell\), one end has the negative bound of Section~\hyperlink{vl-s-5}{5}. There, \(B\) itself is at most a constant times the \textbf{neighbor's} row scale, by combining the two signs.
+
+Use the median rule again. This time retain one extra edge, obtaining \(a_0b,ad,cb,cd\) with \(a_0\le c\), \(a\le c\) and \(b\le d\). Use the four-line lemma on \(a_0b,cb,cd\), with an origin at a contact minimizing \(B\) on \(cb\). It forces a single observation on one of the outside edges to have row scale much smaller than \textbf{every} \(B\) on \(cb\). For \(B=O(\ell)\) the chord comparison rules this out.
+
+Otherwise orient the roles so the second end has the negative bound. The small outside observation can only be on \(cd\). Take its contact on \(c\) as a new origin. All the contacts on \(a\) on the extra edge \(ad\) are now close to this point because \(d\) is the strong end for both. Two outside normals from \(ad\) bracket two middle normals from \(cb\) after projection into the normal plane of \(c\). They force both middle contacts close to the same point. But on two separated steps on \(cb\) the displacement must be at least a constant times the sum of the two allowances \(B\). This contradiction proves the two short tests. See \href{SHORTROWS.pdf\#vl-s-5}{Sections 5--7 of SHORTROWS.md}.
+
+To see why two angles suffice, let \(u,v\) be the directions of \(c,a\) and let \(p\) go from the new origin on \(c\) to its projection onto \(a\). Let \(M\) bound twice the distances to the origin of the contacts on \(a\). For each of the two outer projections \(n\) we get \[
+                          -n\cdot p\le 2M(-n\cdot v).
+\] This bound is homogeneous in \(n\). So it holds for both intervening normals \(m\) on \(c\). The opposite comparison comes from the ball touching \(c\) and missing \(a\). It bounds the station in the direction where (3) alone gives no information. \href{SHORTROWS.pdf\#vl-s-7}{Section 7 of SHORTROWS.md} shows why the quadratic errors in these comparisons are small.
+
+
+\begin{center}
+\begin{tikzpicture}[font=\small,line cap=round,line join=round]
+\definecolor{clay}{HTML}{AB431D}
+\begin{scope}[x=1.45cm,y=1cm]
+  \node[ink,font=\small\sffamily\bfseries] at (2,1.95){The four rows};
+  \draw[ink!75,thick] (0,1.15)--(1,-1.15);
+  \draw[teal,line width=1.5pt] (1,-1.15)--(2,1.15);
+  \draw[ink!75,thick] (2,1.15)--(3,-1.15);
+  \draw[clay,line width=1.5pt] (3,-1.15)--(4,1.15);
+  \foreach \x/\lab in {0/a_0,2/c,4/a}{
+    \fill[ink] (\x,1.15) circle[radius=2.45pt];
+    \node[ink,above] at (\x,1.15){$\lab$};
+  }
+  \foreach \x/\lab in {1/b,3/d}{
+    \fill[ink] (\x,-1.15) circle[radius=2.45pt];
+    \node[ink,below] at (\x,-1.15){$\lab$};
+  }
+  \node[teal,anchor=west] at (1.52,-.30){middle};
+  \node[clay,anchor=west] at (3.53,-.30){extra};
+\end{scope}
+\begin{scope}[shift={(10.95cm,-1.18cm)}]
+  \node[ink,font=\small\sffamily\bfseries] at (0,3.13){The normal plane of $c$};
+  \fill[teal!7] (0,0)--(32:2.60) arc (32:148:2.60)--cycle;
+  \foreach \t/\lab in {32/1,148/4}{
+    \draw[clay,line width=1.25pt,->] (0,0)--(\t:2.60);
+    \node[clay] at (\t:2.98){$n_{\lab}$};
+  }
+  \foreach \t/\lab in {66/2,112/3}{
+    \draw[teal,line width=1.25pt,->] (0,0)--(\t:2.32);
+    \node[teal] at (\t:2.69){$m_{\lab}$};
+  }
+  \fill[ink] (0,0) circle[radius=2.20pt];
+  \node[ink,below] at (0,-.05){$m_i=\lambda_i n_1+\mu_i n_4,\quad\lambda_i,\mu_i>0$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Why keep the extra edge?}
+The first three rows locate one observation on $cd$ at a very small scale.
+The shared end $d$ then brings $a$ close to its contact on $c$. The orange
+arrows are projections of normals from $a$ at two steps of the extra edge.
+The two green normals on $c$ inherit a linear inequality from the orange ones.
+The labels show the order of the four chosen angles, with the angular gaps
+exaggerated. The proof allows $a=a_0$.\par}
+
+The \href{Voronoi/Merger/Tests.lean}{four tests together} discharge the hypotheses of Section~\hyperlink{vl-s-3}{3}. Thus Section~\hyperlink{vl-s-4}{4} counts the marks in each range, proving (1).
+
+\clearpage
+\section[7. Arbitrary positions]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-7}{}}7. Arbitrary positions}\label{arbitrary-positions}
+
+Return to the diagrams in Section~\hyperlink{vl-s-1}{1}. The feature count has already been handled. A perturbation that uncovers one feature at a multiple tie may fail to account for all the minimizing line memberships there. The \href{EXCEPTIONS.pdf}{reduction for large ties} keeps the original centers and asks for a bound on certain \textbf{records} on every smaller sample. The following is exactly the form we use.
+
+The lines have four colors. A record gives four lines with different colors minimizing at its center, with distinct contacts. Other lines may also minimize there. The sets of four labels are distinct and a pair at one center occurs in at most one record. Finally take a test of \(s\) lines in two colors. Except at a bounded number of centers depending on \(s\), each recorded pair in the test is exposed among all tied lines in the test. This means some linear functional ties its two contacts strictly above all the other tied contacts in the test. A tested triple has the same properties with three labels in place of four.
+
+\subsection{Keeping the same geometric proof}\label{keeping-the-same-geometric-proof}
+
+The geometric estimate (1) holds for tested triples. Work on one assignment of colors to the three roles at a time. Almost all the proof uses weak comparisons. For example, the station estimate only requires that no line enter the \textbf{open} ball, even if the arriving mark has extra ties.
+
+For the bounded tests needing strict comparisons, use \href{EXCEPTIONS.pdf\#vl-s-3}{the simultaneous perturbation}. Keep the original data for the ordering of marks, components, station comparisons and estimates with weak inequalities. The order of directions in the median argument can use the perturbed data. By finiteness the corresponding weak comparisons then hold on the original data. At a fixed test there are only boundedly many exceptional centers. Different steps on one row have distinct centers, so these cost only a bounded number of steps. On the other steps use strict wins on the tested lines. For the last four-line comparison, include all original contact points as possible origins before making the perturbation. It suffices to preserve the geometric margins for this finite list.
+
+See \href{QUARTETS.pdf\#vl-s-4}{the checks for the earlier reductions}, \href{SUFFIX.pdf\#vl-s-7}{the long test} and \href{SHORTROWS.pdf\#vl-s-6}{the short test}.
+
+\subsection{Counting the records}\label{counting-the-records}
+
+Take any subfamily of the recorded quartets. Partition its faces by missing color and choose one containing quartet per face. Keep its original center. The conditions on tested triples hold within each part. In particular two faces sharing a pair at one center have the same containing quartet and the same deleted color. They coincide. The exposure tests are inherited without changing the input. Thus we have at most \(4PD(n)\) faces by (1).
+
+Apply the deletion argument of Section~\hyperlink{vl-s-1}{1} to these records. Their number on \(m\le n\) lines is \(O(m^2 D(n)^2)\). The same bound on generic features and this bound on records give \(O(n^2 D(n)^2)\) for all three counts together by \href{Voronoi/Shadow/Transfer.lean}{the transfer theorem}. Taking one more logarithm as in Section~\hyperlink{vl-s-1}{1} proves the result.
+
+\clearpage
+\section{Where to check the proof}\label{where-to-check-the-proof}
+
+\subsection{A route through the detailed arguments}\label{a-route-through-the-detailed-arguments}
+
+Start with \href{JOINT.pdf\#vl-s-1}{Section 1 of JOINT.md} for the two precise counting rules. Their proofs can wait. Read \url{SUFFIX.md} first for one complete use of both rules, in the middle range. It includes the choices of constants, how a pole for measuring angles can be shared and the graph test for the long pairs. Its Sections~\hyperlink{vl-s-4}{4}--\hyperlink{vl-s-5}{5} explain the difference between propagating a bound on a path and using the comparison just twice to check an overlap.
+
+For the other ranges use \url{ACCURACY.md}. Sections~\hyperlink{vl-s-2}{2}--\hyperlink{vl-s-5}{5} explain what changes in the count. Sections~\hyperlink{vl-s-6}{6}--9 bring the graph tests into the same geometric setting as before. \url{SHORTROWS.md} gives the common short graph argument, including the last four angles in Section~\hyperlink{vl-s-6}{6}. The earlier approaches \url{BARRIERS.md}, \url{STABLE.md} and \url{SHIFTS.md} give more background. The long pair comparison in Section~\hyperlink{vl-s-6}{6} of \url{STABLE.md} is useful for the accuracy order.
+
+For the inputs to Section~\hyperlink{vl-s-2}{2} start with \url{DOUBLE.md} through Section~\hyperlink{vl-s-7}{7}, with the refinements of \url{RANGES.md}. \url{SPOTS.md} and \url{NORMALS.md} describe what information about a contact can be recovered from just two lines.
+
+\subsection{A route through Lean}\label{a-route-through-lean}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{The statement.} The last example of \url{Verify.lean} spells out the three sets in Mathlib and applies the theorem in \href{Voronoi/AllIterates.lean}{AllIterates.lean} directly. \url{VerifyAllIterates.lean} checks several intermediate statements and lists the axioms.
+\item
+  \textbf{Working backwards.} \href{Voronoi/AllIterates/Combined.lean}{Combined.lean} combines the transfer theorem, the bound for tested triples on all smaller samples in \href{Voronoi/AllIterates/Samples.lean}{Samples.lean} and the \href{Voronoi/Ranges/Majorant.lean}{estimate at the next depth}. The latter uses integer logarithms, compared with real ones in \href{Voronoi/Ranges/Logs.lean}{Logs.lean}.
+\item
+  \textbf{The geometric input.} \href{Voronoi/Latch/Finish.lean}{Latch/Finish.lean} gives the triple estimate. The parameter \(\chi\) selects the comparison hypotheses. With \texttt{none} we have strict comparisons on skew lines, with \texttt{some\ Germ.limit} we have tested ties. The latter suffices even for the separate \href{Voronoi/AllIterates/Pairs.lean}{bound per pair}.
+\item
+  \textbf{Counting.} \href{Voronoi/Joint/Cost.lean}{Joint/Cost.lean}, \href{Voronoi/Lookup/Views.lean}{Lookup/Views.lean}, \href{Voronoi/Deadline/Total.lean}{Deadline/Total.lean} and \href{Voronoi/LastLeaf/Result.lean}{LastLeaf/Result.lean} separate selection, the two counts and the version using an event outside a component.
+\end{itemize}
+
+\subsection{The remaining gap}\label{the-remaining-gap}
+
+The \href{LOGSTAR.pdf}{uniform bound} controls these constants with \href{FASTWALKS.pdf}{shorter walks} and \href{STAIRCASE.pdf}{a new recursion estimate}. For further progress, squaring the price of triples may matter again. \url{RULINGS.md} gives a different transfer that uses this price only once.
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

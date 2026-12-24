@@ -10,13 +10,14 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
-structure HighRow (S : Sample R3) (c B A : ℝ) (i j k : Finset S.label) (x y : S.label) : Prop where
+structure HighRow (S : Sample R3 χ) (c B A : ℝ) (i j k : Finset S.label) (x y : S.label) : Prop where
   size : Sizes c B A
   start : HighPair S c i j x y
   stop : HighPair S c j k x y
@@ -65,7 +66,7 @@ theorem slope_bound (h : z ∈ i) (d : x ≠ z) :
       mul_pos p.size.pa p.stop.last.ap]
   apply le_of_mul_le_mul_right _ p.stop.last.ap
   have l := mul_le_mul_of_nonneg_left p.stop.turns.1
-    (mul_pos p.size.pc (slope_pos S d)).le
+    (mul_nonneg p.size.pc.le (slope_nonneg S x z))
   unfold mass at l
   linarith only [l,mul_le_mul_of_nonneg_right n p.stop.first.pw.le]
 

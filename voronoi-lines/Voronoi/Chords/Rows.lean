@@ -10,30 +10,31 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
 variable {W₀ : Table S n} {t₁ t₂ t₃ : Fin n}
 
-def Below (S : Sample R3) (F : S.label → S.label → Prop) (W₀ : Table S n) (c : ℝ) :=
+def Below (S : Sample R3 χ) (F : S.label → S.label → Prop) (W₀ : Table S n) (c : ℝ) :=
   ∀ ⦃x y u v⦄, F x y → F u v → ∀ t,
     Low S c x y (W₀ t u v) ∧ 2*width S x y ≤ allowance (c/400)*slope S x y*S.d (W₀ t u v)
 
-def Above (S : Sample R3) (F : S.label → S.label → Prop) (W₀ : Table S n) (c : ℝ) :=
+def Above (S : Sample R3 χ) (F : S.label → S.label → Prop) (W₀ : Table S n) (c : ℝ) :=
   ∀ ⦃x y u v⦄, F x y → F u v → ∀ t, High S c x y (W₀ t u v)
 
-def ShortLegs (S : Sample R3) (c : ℝ) (F : S.label → S.label → Prop) (W₀ : Table S n)
+def ShortLegs (S : Sample R3 χ) (c : ℝ) (F : S.label → S.label → Prop) (W₀ : Table S n)
     (bound : Fin n → S.label → S.label → ℝ) :=
   ∀ ⦃x y⦄, F x y → ∀ t z, z ∈ W₀ t x y → x ≠ z →
     Partner S c (W₀ t x y) x z ∧ arm S x z ≤ bound t x y
 
-def lowCap (S : Sample R3) (W₀ : Table S n) (B : ℝ) (t : Fin n) (x y : S.label) :=
+def lowCap (S : Sample R3 χ) (W₀ : Table S n) (B : ℝ) (t : Fin n) (x y : S.label) :=
   B*slope S x y*S.d (W₀ t x y)
 
-def highCap (S : Sample R3) (B : ℝ) (_ : Fin n) (x y : S.label) := B*width S x y
+def highCap (S : Sample R3 χ) (B : ℝ) (_ : Fin n) (x y : S.label) := B*width S x y
 
 namespace Block
 variable (p : Block S F W₀ c δ B A K R)

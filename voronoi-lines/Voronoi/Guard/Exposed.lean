@@ -32,13 +32,14 @@ competing marks could make a previously exposed contact protected. -/
 def Exposed (A H J γ ρ : ℝ) (S : Sample R3 χ) :=
   Patch A H S ∧ ∀ (O : R3) (i j : Finset S.label), ¬ Clash (S.inUnits O one_pos) J γ ρ i j
 
-theorem exposed_count (p : Tuning P A H B K c M γ ρ) (V : Motion χ) :
-    Feasible (χ:=χ) 0 (fun _ => Exposed A H (4*K) γ ρ) := by
+theorem exposed_count {Λ : (ℕ → ℕ) → Prop} [Costs Λ] (p : Tuning P A H B K c M γ ρ) (V : Motion χ)
+    (pv : Λ (V.price V.need)) (pz : Λ P.labels) :
+    Feasible (χ:=χ) 0 (fun _ => Exposed A H (4*K) γ ρ) Λ := by
   let T (S : Sample R3 χ) := Patch A H S ∧ ∀ i j, ¬Clash S (4*K) γ ρ i j
-  refine count_with V P (U:=T) ?_ ?_
+  refine count_with_cost V P pv pz (U:=T) ?_ ?_
   · intro S w O F sub
     exact ⟨(w.1.shift O).sub sub,fun i j e => w.2 _ _ _ e.extend⟩
-  obtain ⟨R,b,f,a,h⟩ := diameter_test p V
+  obtain ⟨R,b,f,a,h⟩ := diameter_test p V pv pz
   refine ⟨R,b,f,a,?_⟩
   rintro q S ⟨g,w,r⟩ D
   exact h q _ (w.window g) D (fun _ _ _ _ _ _ _ => r _ _)

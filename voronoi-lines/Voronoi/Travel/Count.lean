@@ -1,3 +1,4 @@
+import Voronoi.Exposure.Standard
 import Voronoi.Travel.Caps
 
 /-!
@@ -10,9 +11,12 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Conta
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v : S.label}
+attribute [local instance] Exposure.geometry
+
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v : S.label}
 variable {N O Z X Y U V Q W : R3} {b d r s c θ τ ε δ σ A B C D E H T K M R ρ κ η J L : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F : S.label → S.label → Prop}
 variable {I : Finset (Finset S.label)} {w : Finset S.label → ℝ}
 variable {f : ℕ → ℕ}
 variable {N₀ : ℕ}
@@ -25,10 +29,11 @@ variable {p : Polar.Test R3 q} {g : Finset S.label → Finset S.label}
 variable {z₀ : Finset S.label → R3} {b₁ : ℕ}
 variable {r₁ : ℝ} {a₁ : Annuli b₁ K}
 
-def wide (R : ℝ) (S : Sample R3) := ∃ D, ∀ i ∈ S.M, D ≤ S.d i ∧ S.d i ≤ R*D
+def wide (R : ℝ) (S : Sample R3 χ) := ∃ D, ∀ i ∈ S.M, D ≤ S.d i ∧ S.d i ≤ R*D
 
-theorem wide_count (V : Motion) (P : Angles) (h : 0 < R) : Guard.Bound (χ:=none) (wide R) := by
-  refine Guard.Bound.of_feasible ((Width.band_count V P).bands R 2 (Slow.const 1) ?_)
+theorem wide_count_at {j₀ : ℕ} (V : Motion χ) (P : Angles χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) (h : 0 < R) : Guard.Bound (χ:=χ) (wide R) (Agreement.Bound j₀) := by
+  refine Guard.Bound.from_feasible ((Width.band_cost V P pv pz).bands R 2 (Agreement.Bound.const 1) ?_)
   rintro q S ⟨D,u⟩
   refine ⟨S.d,S.positive_d,?_,fun I sub b => represents b⟩
   intro A
@@ -38,15 +43,18 @@ theorem wide_count (V : Motion) (P : Angles) (h : 0 < R) : Guard.Bound (χ:=none
   exact False.elim (b.not_ge ((u _ (A.sub _ l)).2.trans
     (mul_le_mul_of_nonneg_left (u _ (A.sub _ m)).1 h.le)))
 
+theorem wide_count (V : Motion χ) (P : Angles χ) (h : 0 < R) : Guard.Bound (χ:=χ) (wide R) := 
+  (wide_count_at V P (V.slow _).iterated P.slow.iterated h).classical_rate
+
 def between (K : ℝ) : Paths.Rule where
   ok d h M := ∃ T : ℝ, 0 < T ∧ ∀ i ∈ M, d i ≤ K*T ∧ T*h i ≤ d i^2
   sub f s := by
     obtain ⟨T,p,t⟩ := f
     exact ⟨T,p,fun _ m => t _ (s m)⟩
 
-theorem bound (pk : 1 ≤ K) : Guard.Bound (χ:=none) (between K).applies := by
-  obtain ⟨V⟩ := LinearSlice.motion
-  obtain ⟨P⟩ := AngularScale.angles
+theorem bound_at (j₀ : ℕ) (pk : 1 ≤ K) : Guard.Bound (χ:=χ) (between K).applies (Agreement.Bound j₀) := by
+  obtain ⟨V,pv⟩ := Interleave.motion χ j₀
+  obtain ⟨P,pz⟩ := Interleave.angles χ
   let p := P.atQ 0
   let c := min 1 p.δ / 1000
   have v := p.pos
@@ -59,8 +67,8 @@ theorem bound (pk : 1 ≤ K) : Guard.Bound (χ:=none) (between K).applies := by
   have fee : 64 ≤ L*c := (div_le_iff₀ pc).mp (le_max_right _ _)
   have pl : 0 < L := by linarith only [cut,Width.pos_cut p]
   have kp : 0 < K := by linarith only [pk]
-  refine (limited V P g (show 100*c ≤ p.δ by linarith only [high,pc])).split
-    (wide_count V P (mul_pos kp pl)) ?_
+  refine (limited_at V P (pv _) (pz _) g (show 100*c ≤ p.δ by linarith only [high,pc])).split
+    (wide_count_at V P (pv _) (pz _) (mul_pos kp pl)) ?_
   rintro S ⟨d,h,q,T,pt,b⟩
   obtain ⟨a,z,e⟩ := Paths.measurements q
   let D := T/L
@@ -91,6 +99,9 @@ theorem bound (pk : 1 ≤ K) : Guard.Bound (χ:=none) (between K).applies := by
   change D ≤ S.d j ∧ S.d j ≤ K*L*D
   rw [mul_assoc,eq,← (q _ (sub m)).1]
   exact ⟨(lt_of_not_ge r).le.trans_eq (q _ (sub m)).1.symm,(b _ (sub m)).1⟩
+
+theorem bound (pk : 1 ≤ K) : Guard.Bound (χ:=χ) (between K).applies := 
+  (bound_at 1 pk).classical_rate
 
 end
 end Voronoi.Travel

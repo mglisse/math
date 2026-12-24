@@ -10,9 +10,10 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
@@ -25,7 +26,7 @@ namespace RayGrid
 
 variable (d : RayGrid) {W₀ : Table S n}
 
-def tag (S : Sample R3) (c : ℝ) (W₀ : Table S n) (b : Fin n → S.label → S.label → ℝ)
+def tag (S : Sample R3 χ) (c : ℝ) (W₀ : Table S n) (b : Fin n → S.label → S.label → ℝ)
     (a : Option (Option (Fin d.n))) (t : Fin n) (x y : S.label) :=
   match a with
   | none => ∀ z ∈ W₀ t x y, x ≠ z → Partner S c (W₀ t x y) x z ∧ arm S x z ≤ b t x y
@@ -45,9 +46,15 @@ theorem cover (p : Reserved S F W₀ c δ B A K R) (b : Fin n → S.label → S.
     · exact ⟨none,fun z i m => ⟨h z i m,s z i m⟩⟩
     push Not at s
     obtain ⟨z,i,m,g⟩ := s
-    exact ⟨some (some (d.cell (ray S x z))),_,_,(p.mixed e t).test i m (h z i m).cap,
-      fun a => AtView.across ((p.mixed e a).ray_other m) (p.mixed e t).toPose
-        (p.mixed e a).toPose (leg_pos m),g.le,rfl⟩
+    have pos : 0 < arm S x z := by
+      have m := p.mixed e t
+      apply lt_trans _ g
+      rcases lim with rfl|rfl
+      · exact mul_pos (mul_pos p.bound.pb m.ps) m.pd
+      exact mul_pos p.bound.pb m.pw
+    exact ⟨some (some (d.cell (ray S x z))),_,_,(p.mixed e t).test i pos (h z i m).cap,
+      fun a => AtView.across ((p.mixed e a).ray_other pos) (p.mixed e t).toPose
+        (p.mixed e a).toPose pos,g.le,rfl⟩
   · exact ⟨some (some (d.cell U)),U,H,u,v,by rcases lim with rfl|rfl; exact l; exact r,rfl⟩
   exact ⟨some none,H,u,m,v,by rcases lim with rfl|rfl; exact l; exact r⟩
 

@@ -10,13 +10,14 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
-def ends (S : Sample R3) (x y : S.label) := ((S.L x).p,(S.L y).p)
+def ends (S : Sample R3 χ) (x y : S.label) := ((S.L x).p,(S.L y).p)
 
 omit [Fintype β] in
 theorem around_ends (c₀ : 0 < c) (left : ∀ x y, π₀ (name x y) = x)
@@ -51,7 +52,7 @@ theorem group_ends (c₀ : 0 < c) (left : ∀ x y, π₀ (name x y) = x)
     Price π₀ name F (q*(2*(n*2))) :=
   boxes (by positivity) pack (around_ends (S:=S) c₀ left wide) pay
 
-structure Cluster (S : Sample R3) (F : S.label → S.label → Prop) (c H : ℝ) (O : R3) : Prop where
+structure Cluster (S : Sample R3 χ) (F : S.label → S.label → Prop) (c H : ℝ) (O : R3) : Prop where
   pc : 0 < c
   cap : c ≤ 1
   ph : 0 < H

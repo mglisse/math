@@ -48,7 +48,7 @@ def recorded (S : Sample R3) : Sample R3 (some 0) where
 def asRecord {S : Sample R3} (P : ListData S b K) : ListData (recorded S) b K :=
   ⟨P.A,P.base,P.next⟩
 
-theorem Test.exact_case (t : Test (some 0)) : Test := by
+theorem Test.exact_case {B : (ℕ → ℕ) → Prop} (t : Test (some 0) B) : Test none B := by
   intro L
   obtain ⟨b,K,f,p,g,l,w⟩ := t L
   refine ⟨b,K,f,p,g,l,?_⟩

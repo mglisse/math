@@ -10,13 +10,14 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
-structure Schedule (S : Sample R3) (F : S.label → S.label → Prop) (W₀ : Table S n) (R : ℝ) :
+structure Schedule (S : Sample R3 χ) (F : S.label → S.label → Prop) (W₀ : Table S n) (R : ℝ) :
     Prop where
   hit : ∀ ⦃x y⦄, F x y → ∀ t, S.Hit (W₀ t x y) x y
   step : Gaps S F W₀ R
@@ -37,7 +38,7 @@ theorem take (e : ∀ ⦃x y⦄, G x y → F x y) {r : Fin q → Fin n} (j : Str
 theorem swap : Schedule S (fun x y => F y x) (fun t x y => W₀ t y x) R :=
   ⟨fun _ _ h t => (p.hit h t).symm,fun _ _ _ _ h k _ _ l => p.step h k l⟩
 
-def Located (S : Sample R3) (F : S.label → S.label → Prop) (W₀ : Table S n) :=
+def Located (S : Sample R3 χ) (F : S.label → S.label → Prop) (W₀ : Table S n) :=
   ∀ ⦃x y⦄, F x y → ∀ t z, z = x ∨ z = y → ‖S.Q (W₀ t x y) z‖ ≤ 201*S.d (W₀ t x y)
 
 omit p in
@@ -49,7 +50,7 @@ theorem shrink (l : r ≤ R) : Schedule S F W₀ r :=
   ⟨p.hit,fun _ _ _ _ e h t _ lt =>
     (mul_le_mul_of_nonneg_right l (S.positive_d _ (p.hit e t).mem).le).trans (p.step e h lt)⟩
 
-theorem motion (V : Motion) (q : ℕ) (size : V.need ≤ n) (pe : 0 < ε) (le : ε ≤ 1)
+theorem motion (V : Motion χ) (q : ℕ) (size : V.need ≤ n) (pe : 0 < ε) (le : ε ≤ 1)
     (step : 20100 < ε*R) (a : Located S F W₀)
     (both : ∀ ⦃x y⦄, F x y → ∀ t, ¬‖S.Q (W₀ t x y) x‖ ≤ ε*S.d (W₀ t x y) ∧
       ¬‖S.Q (W₀ t x y) y‖ ≤ ε*S.d (W₀ t x y)) :
@@ -65,14 +66,14 @@ theorem motion (V : Motion) (q : ℕ) (size : V.need ≤ n) (pe : 0 < ε) (le : 
 
 end Schedule
 
-structure Parameters (P : Angles) (c B A K R : ℝ) extends Tests P c B K R where
+structure Parameters (P : Angles χ) (c B A K R : ℝ) extends Tests P c B K R where
   room : Room c (P.atQ 0).δ B A K R
   patches : ℕ
   cell : R3 → Fin patches
   close : ∀ X Y, ‖X‖ ≤ 1 → ‖Y‖ ≤ 1 → cell X = cell Y → ‖X-Y‖ < (P.atQ 0).δ/4
 
 namespace Parameters
-variable (d : Parameters P c B A K R) (V : Motion)
+variable (d : Parameters P c B A K R) (V : Motion χ)
 
 def span := V.need + (2*d.rows V+1)
 def size := Fintype.card (Keys (Fin d.patches))*d.span V+1

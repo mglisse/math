@@ -24,20 +24,22 @@ variable {m l₀' : ℕ}
 def Enlarged (c ε η J : ℝ) (n : ℕ) (S : Sample R3 χ) :=
   ∃ w, ∃ tag : Keys S n, ∃ val φ, Small S c ε η J w tag val φ
 
-theorem enlarged (V : Motion χ) (p : Setup c ε η J) (s : Slow f) (t : Trial (χ:=χ) c ε η J n m f) :
-    Guard.Bound (χ:=χ) (Enlarged c ε η J n) := by
+theorem enlarged {j₀ : ℕ} (V : Motion χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (p : Setup c ε η J) (s : Agreement.Bound j₀ f) (t : Trial (χ:=χ) c ε η J n m f) :
+    Guard.Bound (χ:=χ) (Enlarged c ε η J n) (Agreement.Bound j₀) := by
   obtain ⟨a,cut⟩ := boxes p t
-  refine Ribbon.spatial_radius (R3 × R3) V (a:=steps V m) (b:=m+1) (m:=a) (R:=20100/η)
-    (price_slow V s) s.density ?_
+  refine Ribbon.spatial_at (R3 × R3) V pv (a:=steps V m) (b:=m+1) (m:=a) (R:=20100/η)
+    (price_at V pv s) (OneBand.density s) ?_
   rintro S ⟨w,tag,val,φ,h⟩
   refine ⟨φ,w,h.tasks V t _ (fun _ _ _ => trivial),?_⟩
   exact fun _ sub Z => cut _ _ _ _ _ Z (h.sub sub)
 
-theorem tracked (V : Motion χ) (P : Angles χ) (p : Setup c ε η J) (g : 100*c ≤ (P.atQ 0).δ)
-    {Q : Sample R3 χ → Prop} (d : ∀ (S : Sample R3 χ), Q S → Track S c ε η J n) : Guard.Bound (χ:=χ) Q := by
-  obtain ⟨m,f,s,t⟩ := pinned P p g n
+theorem tracked {j₀ : ℕ} (V : Motion χ) (P : Angles χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) (p : Setup c ε η J) (g : 100*c ≤ (P.atQ 0).δ)
+    {Q : Sample R3 χ → Prop} (d : ∀ (S : Sample R3 χ), Q S → Track S c ε η J n) : Guard.Bound (χ:=χ) Q (Agreement.Bound j₀) := by
+  obtain ⟨m,f,s,t⟩ := pinned P pz p g n
   have test : Trial (χ:=χ) c ε η J n m f := t
-  refine (original V P s test).split (enlarged V p s test) ?_
+  refine (original V P pv pz s test).split (enlarged V pv p s test) ?_
   intro S h
   obtain ⟨w,tag,val,φ,v⟩ := d S h
   let r := fun i => decide (S.d i = w i)
@@ -50,10 +52,11 @@ theorem tracked (V : Motion χ) (P : Angles χ) (p : Setup c ε η J) (g : 100*c
   exact .inr ⟨w,tag,val,φ,v.sub sub,fun j l => (v.kind _ (sub l)).resolve_left
     (fun z => e ((eq j l).symm.trans (decide_eq_true z)))⟩
 
-theorem started (V : Motion χ) (P : Angles χ) (p : Setup c ε η J) (g : 100*c ≤ (P.atQ 0).δ) :
-    Guard.Bound (χ:=χ) (Start c J) := by
+theorem started {j₀ : ℕ} (V : Motion χ) (P : Angles χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) (p : Setup c ε η J) (g : 100*c ≤ (P.atQ 0).δ) :
+    Guard.Bound (χ:=χ) (Start c J) (Agreement.Bound j₀) := by
   obtain ⟨n,d⟩ := begin_course p
-  exact tracked V P p g d
+  exact tracked V P pv pz p g d
 
 end
 end Voronoi.Breadth

@@ -28,18 +28,18 @@ theorem RadiusPlan.sub (p : RadiusPlan S T w a b m R f g) {I} (u : I ⊆ S.M) :
     RadiusPlan (S.within I u) T w a b m R f g :=
   ⟨p.task.sub u,fun _ e => p.leaf _ (e.trans u)⟩
 
-theorem spatial_radius (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E]
-    (V : Motion χ) {Q : Sample R3 χ → Prop} (outer : Slow f) (inner : Slow g)
-    (plan : ∀ (S : Sample R3 χ), Q S → ∃ T : R3 → E, ∃ w, RadiusPlan S T w a b m R f g) : Guard.Bound (χ:=χ) Q := by
+theorem spatial_at {J : ℕ} (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E]
+    (V : Motion χ) (pv : Agreement.Bound J (V.price V.need)) {Q : Sample R3 χ → Prop} (outer : Agreement.Bound J f) (inner : Agreement.Bound J g)
+    (plan : ∀ (S : Sample R3 χ), Q S → ∃ T : R3 → E, ∃ w, RadiusPlan S T w a b m R f g) : Guard.Bound (χ:=χ) Q (Agreement.Bound J) := by
   let n := 2*(V.need+a)+1
   let K := 4000*max 1 R+1
   have gap : 4000*max 1 R < K := lt_add_one _
-  have fee := ((Slow.const (2^n)).mul ((V.slow V.need).add outer)).density
+  have fee := OneBand.density ((Agreement.Bound.const (2^n)).mul (pv.add outer))
   obtain ⟨D,pck⟩ := Spatial.packing (E × ℝ) (8*K+2)
   obtain ⟨B,pack⟩ := Spatial.packing (E × ℝ) 4000
-  obtain ⟨f₀,v,pay⟩ := count_cover m (costs (Orders.Space.need D n*(b+1)+1) _ (fee.add inner))
+  obtain ⟨f₀,v,pay⟩ := count_cover m (costs_at (Orders.Space.need D n*(b+1)+1) _ (fee.add inner))
   have placed : Guard.Bound (χ:=χ) (fun S => ∃ T : R3 → E, ∃ w z u,
-      RadiusPlan S T w a b m R f g ∧ Places S T w z u) := by
+      RadiusPlan S T w a b m R f g ∧ Places S T w z u) (Agreement.Bound J) := by
     refine ⟨f₀,v,?_⟩
     rintro S ⟨T,w,z,u,p,h⟩
     letI : DecidableEq (E × ℝ) := Classical.typeDecidableEq _
@@ -79,6 +79,11 @@ theorem spatial_radius (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] [Pr
   intro i _
   have sub : (S.piece d i).M ⊆ S.M := fun _ h => (mem_fiber.mp h).1
   exact ⟨T,w,x,r,p.sub sub,p.task.toGauge.sub sub,z.restrict i,fun j hj => ⟨_,(h j (sub hj)).1,rfl⟩⟩
+
+theorem spatial_radius (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E]
+    (V : Motion χ) {Q : Sample R3 χ → Prop} (outer : Slow f) (inner : Slow g)
+    (plan : ∀ (S : Sample R3 χ), Q S → ∃ T : R3 → E, ∃ w, RadiusPlan S T w a b m R f g) : Guard.Bound (χ:=χ) Q := by
+  exact (spatial_at E V (V.slow _).iterated outer.iterated inner.iterated plan).classical_rate
 
 end
 end Voronoi.Ribbon

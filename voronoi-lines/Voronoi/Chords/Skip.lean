@@ -10,15 +10,16 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
 def base (c : ℝ) := c^2/100000000000000
 
-def Escape (S : Sample R3) (F : S.label → S.label → Prop) (W₀ : Table S n) (c : ℝ) :=
+def Escape (S : Sample R3 χ) (F : S.label → S.label → Prop) (W₀ : Table S n) (c : ℝ) :=
   ∀ ⦃x y⦄, F x y → ∀ ⦃t u⦄, t < u →
     c*S.d (W₀ t x y) ≤ 1000000000000*slope S x y*S.d (W₀ u x y)
 
@@ -69,7 +70,7 @@ theorem jump_gaps {W₀ : Table S (10*n)} (p : 0 < c) (k : 1 ≤ R) (b : margin 
     mul_le_mul_of_nonneg_left l₀ (by positivity : 0 ≤ base c^8),
     mul_le_mul_of_nonneg_left m₀ (pow_pos pa 8).le]
 
-theorem escapes (V : Motion) (P : Angles) (q : ℕ) {W₀ : Table S (10*fastRows V P)}
+theorem escapes (V : Motion χ) (P : Angles χ) (q : ℕ) {W₀ : Table S (10*fastRows V P)}
     (p : 0 < c) (sc : c ≤ 1) (k : 1 ≤ R) (b : margin (P.atQ 0).K ≤ R*base c^8)
     (run : Run S F W₀ c (P.atQ 0).δ R) (h : Escape S F W₀ c) :
     Sparse univ F q (fastFee V P (levels S.n)) := by

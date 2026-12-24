@@ -80,17 +80,17 @@ end
 /-- Apply the spatial reduction in a measuring space which preserves
 distances on each individual line. Each child inherits the actual
 winning sets and may translate its origin to one of the contacts. -/
-theorem by_width (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E]
-    (V : Motion χ) {Q P : Sample R3 χ → Prop} (terminal : Feasible (χ:=χ) 0 (fun _ => P))
-    (small : Slow f) (plan : ∀ q S, Q S →
+theorem by_width_cost {Λ : (ℕ → ℕ) → Prop} [Costs Λ] (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E]
+    (V : Motion χ) (pv : Λ (V.price V.need)) {Q P : Sample R3 χ → Prop} (terminal : Feasible (χ:=χ) 0 (fun _ => P) Λ)
+    (small : Λ f) (plan : ∀ q S, Q S →
       ∃ T : R3 → E, ∃ w, Tasks S T w P q n f R) :
-    Feasible (χ:=χ) 0 (fun _ => Q) := by
+    Feasible (χ:=χ) 0 (fun _ => Q) Λ := by
   let b := 2*(V.need+n)+1
   let K := 4000*max 1 R+1
   have g : 4000*max 1 R < K := lt_add_one _
-  have costs := (Slow.const (2^b)).mul ((V.slow V.need).add small)
+  have costs := Costs.mul (Costs.constant (2^b)) (Costs.add pv small)
   have grouped : Feasible (χ:=χ) 0 (fun q S => ∃ T : R3 → E, ∃ w x u,
-      Tasks S T w P q n f R ∧ Places S T w x u) := by
+      Tasks S T w P q n f R ∧ Places S T w x u) Λ := by
     refine terminal.spatial_in (E × ℝ) (K:=K) (by unfold K; positivity) b costs ?_
     rintro q S ⟨T,w,x,u,t,a⟩
     refine ⟨reprPt T w x u,fun _ hi A => a.tally hi t g V (Nat.lt_succ_self _) A,?_⟩
@@ -110,19 +110,27 @@ theorem by_width (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSp
   have sub : (S.piece c i).M ⊆ S.M := fun _ h => (mem_fiber.mp h).1
   exact ⟨T,w,x,g,t.sub sub,t.toGauge.sub sub,t₀,fun j hj => ⟨_,(h j (sub hj)).1,rfl⟩⟩
 
+theorem by_width (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E]
+    (V : Motion χ) {Q P : Sample R3 χ → Prop} (terminal : Feasible (χ:=χ) 0 (fun _ => P))
+    (small : Slow f) (plan : ∀ q S, Q S →
+      ∃ T : R3 → E, ∃ w, Tasks S T w P q n f R) :
+    Feasible (χ:=χ) 0 (fun _ => Q) := 
+  by_width_cost E V (V.slow _) terminal small plan
+
 theorem ordinary (S : Sample R3 χ) : Gauge S id S.d :=
   ⟨S.positive_d,fun _ _ => le_rfl,fun _ _ _ _ _ _ _ => rfl,
     fun _ m => (S.s.mark _ m).spread⟩
 
 /-- The spatial reduction works for any test of separated diameters in
 one translated frame. The global and local assumptions can differ. -/
-theorem count_at (V : Motion χ) (P : Angles χ) {Q U : Sample R3 χ → Prop}
+theorem count_at_cost {Λ : (ℕ → ℕ) → Prop} [Costs Λ] (V : Motion χ) (P : Angles χ)
+    (pv : Λ (V.price V.need)) (pz : Λ P.labels) {Q U : Sample R3 χ → Prop}
     (keep : ∀ S, Q S → ∀ i ∈ S.M, ∀ x ∈ i, ∀ F (m : F ⊆ S.M),
       U ((S.inUnits (S.Q i x) one_pos).within F m))
-    (trial : Repeated (χ:=χ) (fun S => Positioned S ∧ U S)) :
-    Feasible (χ:=χ) 0 (fun _ => Q) := by
+    (trial : Repeated (χ:=χ) (fun S => Positioned S ∧ U S) Λ) :
+    Feasible (χ:=χ) 0 (fun _ => Q) Λ := by
   obtain ⟨R,n,f,s,t⟩ := trial
-  refine by_width R3 V (n:=n) (R:=R) (Width.band_count V P) s ?_
+  refine by_width_cost R3 V pv (n:=n) (R:=R) (Width.band_cost V P pv pz) s ?_
   intro q S h
   refine ⟨id,S.d,ordinary S,?_,?_⟩
   · intro i hi x hx F m pos A
@@ -139,6 +147,20 @@ theorem count_at (V : Motion χ) (P : Angles χ) {Q U : Sample R3 χ → Prop}
     exact a₀ A
   intro _ _ _ _ F m b _
   exact represents (P:=fun T => OneBand T.M T.d) (S:=S.within F m) b
+
+theorem count_at (V : Motion χ) (P : Angles χ) {Q U : Sample R3 χ → Prop}
+    (keep : ∀ S, Q S → ∀ i ∈ S.M, ∀ x ∈ i, ∀ F (m : F ⊆ S.M),
+      U ((S.inUnits (S.Q i x) one_pos).within F m))
+    (trial : Repeated (χ:=χ) (fun S => Positioned S ∧ U S)) :
+    Feasible (χ:=χ) 0 (fun _ => Q) := 
+  count_at_cost V P (V.slow _) P.slow keep trial
+
+theorem count_with_cost {Λ : (ℕ → ℕ) → Prop} [Costs Λ] (V : Motion χ) (P : Angles χ)
+    (pv : Λ (V.price V.need)) (pz : Λ P.labels) {Q U : Sample R3 χ → Prop}
+    (keep : ∀ S, Q S → ∀ O F (m : F ⊆ S.M), U ((S.inUnits O one_pos).within F m))
+    (trial : Repeated (χ:=χ) (fun S => Positioned S ∧ U S) Λ) :
+    Feasible (χ:=χ) 0 (fun _ => Q) Λ :=
+  count_at_cost V P pv pz (fun S h _ _ _ _ => keep S h _) trial
 
 theorem count_with (V : Motion χ) (P : Angles χ) {Q U : Sample R3 χ → Prop}
     (keep : ∀ S, Q S → ∀ O F (m : F ⊆ S.M), U ((S.inUnits O one_pos).within F m))

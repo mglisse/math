@@ -20,8 +20,9 @@ variable {P : Angles χ} {F : Finset (Finset S.label)}
 variable (p : Tuning P A H B K c M γ ρ)
 include p
 
-theorem across_test (V : Motion χ) : Test (χ:=χ) (4*K) γ ρ (Cluster A H γ) := by
-  obtain ⟨R,b,f,slow,test⟩ := chart_test p V
+theorem across_test {Λ : (ℕ → ℕ) → Prop} [Costs Λ] (V : Motion χ)
+    (pv : Λ (V.price V.need)) (pz : Λ P.labels) : Test (χ:=χ) (4*K) γ ρ (Cluster A H γ) Λ := by
+  obtain ⟨R,b,f,slow,test⟩ := chart_test p V pv pz
   refine ⟨max 1 R,b+2,f,slow,?_⟩
   intro q S h D sep
   by_cases ne : ∃ x y, D.record x y
@@ -36,9 +37,10 @@ theorem across_test (V : Motion χ) : Test (χ:=χ) (4*K) γ ρ (Cluster A H γ)
     ((sep.sub (Z:=W) _ inc sub').take _ _)
   exact t.mono fun _ _ g => (r g).take _ _
 
-theorem diameter_test (V : Motion χ) : Test (χ:=χ) (4*K) γ ρ (Nearby.Window A H) := by
-  have large := large_foot_test V p.pg (by linarith only [p.short,p.low])
-  refine ((across_test p V).either (Test.free large)).partition 2 ?_
+theorem diameter_test {Λ : (ℕ → ℕ) → Prop} [Costs Λ] (V : Motion χ)
+    (pv : Λ (V.price V.need)) (pz : Λ P.labels) : Test (χ:=χ) (4*K) γ ρ (Nearby.Window A H) Λ := by
+  have large := large_foot_test_cost V pv p.pg (by linarith only [p.short,p.low])
+  refine ((across_test p V pv pz).either (Test.free large)).partition 2 ?_
   intro S w
   let f := fun i => decide (∃ x ∈ i, ‖S.Q i x‖ ≤ γ*S.d i)
   refine ⟨Bool,f,(card_le_univ _).trans (by decide),?_⟩

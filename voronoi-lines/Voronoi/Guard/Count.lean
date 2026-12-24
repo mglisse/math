@@ -59,25 +59,44 @@ theorem Pays.layers (h : Pays W f) (u : ℕ → ℕ)
   rw [sum_const,smul_eq_mul] at l
   exact c.le.trans (l.trans ((Nat.mul_le_mul_right _ sz).trans_eq (by ring)))
 
-theorem Bound.either (a : Bound (χ:=χ) Q) (b : Bound (χ:=χ) W) : Bound (χ:=χ) (fun S => Q S ∨ W S) := by
+instance : Costs Small where
+  constant := Small.const
+  add := Small.add
+  mul := Small.mul
+  repetition := Small.price
+
+theorem Bound.classical_rate (a : Bound (χ:=χ) Q (Agreement.Bound 1)) : Bound (χ:=χ) Q := by
+  obtain ⟨f,s,h⟩ := a
+  exact ⟨f,s.small,h⟩
+
+variable {Λ : (ℕ → ℕ) → Prop} [Costs Λ]
+
+theorem Bound.from_feasible (a : Feasible (χ:=χ) 0 (fun _ => Q) Λ) : Bound (χ:=χ) Q Λ := by
+  obtain ⟨B,f,p,posf,t⟩ := a
+  refine ⟨_,Costs.mul (Costs.constant B) (Costs.fee p),?_⟩
+  intro S w
+  have b := (t (levels S.n) S rfl w).count (posf _) S.small S.s.size
+  exact b.trans_eq (by ring)
+
+theorem Bound.either (a : Bound (χ:=χ) Q Λ) (b : Bound (χ:=χ) W Λ) : Bound (χ:=χ) (fun S => Q S ∨ W S) Λ := by
   obtain ⟨f,s,h⟩ := a
   obtain ⟨g,t,v⟩ := b
-  exact ⟨_,s.add t,Pays.either (f:=f) (g:=g) h v⟩
+  exact ⟨_,Costs.add s t,Pays.either (f:=f) (g:=g) h v⟩
 
-theorem Bound.layers (a : Bound (χ:=χ) W) (g : Small u)
+theorem Bound.layers (a : Bound (χ:=χ) W Λ) (g : Λ u)
     (plan : ∀ S, Q S → ∃ (β : Type) (z : Finset S.label → β),
-      (S.M.image z).card ≤ u (levels S.n) ∧ ∀ i ∈ S.M, W (S.piece z i)) : Bound (χ:=χ) Q := by
+      (S.M.image z).card ≤ u (levels S.n) ∧ ∀ i ∈ S.M, W (S.piece z i)) : Bound (χ:=χ) Q Λ := by
   obtain ⟨f,s,h⟩ := a
-  exact ⟨_,g.mul s,Pays.layers (f:=f) h u plan⟩
+  exact ⟨_,Costs.mul g s,Pays.layers (f:=f) h u plan⟩
 
-theorem Bound.partition (a : Bound (χ:=χ) W) (b : ℕ)
+theorem Bound.partition (a : Bound (χ:=χ) W Λ) (b : ℕ)
     (plan : ∀ S, Q S → ∃ (β : Type) (z : Finset S.label → β),
-      (S.M.image z).card ≤ b ∧ ∀ i ∈ S.M, W (S.piece z i)) : Bound (χ:=χ) Q :=
-  a.layers (Small.const b) plan
+      (S.M.image z).card ≤ b ∧ ∀ i ∈ S.M, W (S.piece z i)) : Bound (χ:=χ) Q Λ :=
+  a.layers (Costs.constant b) plan
 
-theorem Bound.split (a : Bound (χ:=χ) W) (b : Bound (χ:=χ) U₀)
+theorem Bound.split (a : Bound (χ:=χ) W Λ) (b : Bound (χ:=χ) U₀ Λ)
     (plan : ∀ S, Q S → ∃ z : Finset S.label → Bool, ∀ i ∈ S.M, W (S.piece z i) ∨ U₀ (S.piece z i)) :
-    Bound (χ:=χ) Q := by
+    Bound (χ:=χ) Q Λ := by
   refine (a.either b).partition 2 ?_
   intro S p
   obtain ⟨z,g⟩ := plan S p

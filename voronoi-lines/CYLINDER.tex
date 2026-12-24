@@ -1,0 +1,241 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Repeated pairs with contacts in one ball},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.06}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 18 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Repeated pairs with contacts in one ball\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+\textbf{The idea.} Bound the travel times the separation of the two contacts. Three edges forming a path suffice. A late observation on its middle edge places those two lines close together at the scale of \textbf{each} earlier outside observation. The two outside edges can have very different spreads of directions. We keep those spreads separate until we have compared the heights of the two sphere centers.
+\vspace{0.9em}
+
+{\small \textbf{The issue.} Watch a pair of lines touch empty spheres. At some observations the contacts can be very far along the two lines compared with the transverse distance we see. Can we still recognize the few pairs that keep returning through a long angular sweep?\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+\clearpage
+\section[1. Statement]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Statement}\label{statement}
+
+Fix a point \(O\), a unit vector \(N\) and a length \(H>0\). Take \(n\) distinct lines in three dimensions. At a point \(X\) where exactly lines \(i,j\) are nearest, write \(q_i(X),q_j(X)\) for the orthogonal projections onto the lines. Write \[
+  r=|X-q_i(X)|>0,\qquad
+  \theta=\left|\frac{X-q_i(X)}{r}-N\right|,\qquad
+  d=|q_j(X)-q_i(X)|.
+\] Here \(\theta\) measures the turn of the first inward normal from the pole \(N\) by chord distance on the unit sphere.
+
+\textbf{\href{Voronoi/Cylinder.lean}{Theorem}.} There are absolute constants \(\epsilon>0\), \(K\ge2\), \(m\ge1\) and \(C\) with the following property. Take \(m\) closed intervals \([l_k,z_k]\) in \((0,\epsilon]\) with \(K z_k\le l_{k+1}\). Count the ordered pairs admitting an observation with \(\theta\) in \textbf{each} interval and \[
+           |q_i(X)-O|\le H,\qquad r\theta\le H,\qquad
+                       H d\le\epsilon(r\theta)^2 .              \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-1}{}}1}
+\] Their number is at most \(Cn\). The lines may meet or be parallel. \href{VerifyCylinder.lean}{Expanded statement and checks}
+
+Section~\hyperlink{vl-s-6}{6} shows that the quadratic scale is sharp.
+
+\textbf{How to use the estimate.} Suppose a mark at radius \(r\) reports contact diameter \(D\ge d\) and angle \(A=D/r\). We would like to allow spatial resolution to increase quadratically with angular resolution. For example, take any one positive multiplier \(M\) and use width \(M a^2\) at angle \(a\). If \(M A^2\le D\), a block with \(\theta\ge a\) and \(H\le\epsilon M a^2\) satisfies \[
+                     H d\le\epsilon M\theta^2 D
+                          \le\epsilon(r\theta)^2 .
+\] The same argument works for different \(D,A\) at every observation. The remaining two bounds in \hyperlink{vl-e-1}{(1)} say that we have a contact in a fixed ball and the transverse length is at most its radius. For \(r\theta\) many times larger than \(H\), one can often use \href{ANGULAR.pdf}{the usual angular test} directly. The use of a common ball here differs from \href{DEPARTURE.pdf\#vl-s-10}{the estimate with a common angular scale}. Here the allowable ratio \(d/r\) depends on the individual observation.
+
+\section[2. A path and one late observation]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. A path and one late observation}\label{a-path-and-one-late-observation}
+
+We give the proof for nonparallel directions first. We use a frame \(N,T,e\) with two horizontal unit vectors \(T,e\), and orient each line by its unit direction \(u_i\) close to \(e\). Section~\hyperlink{vl-s-5}{5} gives the reduction to such a frame. At a witness read at the first contact we have \[
+                  X-q_i(X)=R(N+tT+xe).
+\] Here \(R>0\) is the height, \(t\) is a positive slope comparable to \(\theta\) and \(|x|\) is small compared with \(t\). Write \(W=Rt\). We use the following working bounds, with the same \(S\) throughout and \(\gamma>0\) an arbitrarily small absolute constant. \[
+  |q_i(X)-O|,\ |q_j(X)-O|,\ W\le S,\qquad S d\le\gamma W^2.       \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-2}{}}2}
+\] In particular \(d\le\gamma W\). The observations of each pair can be read in either order. The slope intervals are now \([A,B]\subset(0,1]\) with \(4A\le t\le B/4\) at each observation. We have \(|u_i-e|\le\delta\) and \(|u_i\cdot N|\le\delta A\) for all active lines. Use \(\delta\) sufficiently small for \href{AXIAL.pdf}{the angular test with a moving origin} and then \(\gamma\) sufficiently small compared with \(\delta\).
+
+\textbf{The three edges.} Write \(v_t(p)=p\cdot(N+tT)\). At each step order the directions by \(v_{4A}(u_i)\). By \href{AXIAL.pdf\#vl-s-2}{the endpoint count} it suffices to exclude a path \(a,b,c,d\) with three edges \(ab,cb,cd\) in the order \[
+                            a\le c\le b\le d
+\] throughout sufficiently many steps. The count takes at most \(12n\) ordered edges in a frame. Briefly, after orienting at the median slope, reserve the lowest incoming neighbor at each right endpoint. Two more edges from one left endpoint give a path, using the reserved edge at one of their right endpoints. Each median comparison persists on at least half the list since the projections are affine. \href{Voronoi/Axial/Path.lean}{Path rule} · \href{Voronoi/Cylinder/Density.lean}{Count}
+
+\textbf{Good slopes.} Put \(Z_i=q_i(O)\) and \(p_{ij}=q_j(Z_i)-Z_i\). For each of \(ab,ac,cb,bd,cd\) omit at most two steps so that for both \(p=u_j-u_i\) and \(p=p_{ij}\), throughout each retained interval, \[
+             |p\cdot N|+t|p\cdot T|\le2|v_t(p)|,\qquad
+                       t|p|\le3|v_t(p)| .                        \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-3}{}}3}
+\] Indeed the two monomials can have comparable size in at most one interval for each vector. The second estimate follows because the vectors are perpendicular to \(u_i+u_j\) and \(u_j\) respectively. See \href{DEPARTURE.pdf\#vl-s-3}{the projection estimates}. In particular \(D_{ij}(t)=v_t(u_j-u_i)\) is positive throughout a good interval if \(i\) precedes \(j\) in our path order. The order is strict there. \href{Voronoi/Cylinder/Chart.lean}{Intervals} · \href{Voronoi/Cylinder/Path.lean}{Five comparisons}
+
+\textbf{The observation to keep.} Reserve a final good step and take a witness on \(cb\) there, read at \(c\) with slope \(s\). We claim that at any earlier good step, at the actual slope \(t\) of an outside witness \(ij=ab\) or \(cd\), \[
+ \begin{aligned}
+     \mathrm{dist}(Z_c,b)&\le400\gamma W,\\
+        S |u_b-u_c|,\quad S |u_j-u_i|&\le6\gamma W.
+ \end{aligned}                                                    \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-4}{}}4}
+\] Here \(W\) belongs to the \textbf{outside witness}. Its height need bear no relation to the height at the reserved step. These inequalities are the central point of the proof.
+
+\section[3. Why the outside observations can see the middle pair]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Why the outside observations can see the middle pair}\label{why-the-outside-observations-can-see-the-middle-pair}
+
+\textbf{Direction budget.} At any of the witnesses with \(i\) below \(j\) the unit normal on \(i\) is perpendicular to \(u_i\), and its distance from the normal on \(j\) is \(d/r\). More precisely \[
+  u_j\cdot(q_j(X)-q_i(X))=R (u_j-u_i)\cdot(N+tT+xe).
+\] By \hyperlink{vl-e-3}{(3)}, dropping \(xe\) costs at most \(3|x|D_{ij}(t)/t\), a small fraction of \(D_{ij}(t)\). Consequently \[
+  R D_{ij}(t)\le 2d,\qquad
+  S D_{ij}(t)\le 2\gamma Wt,\qquad
+  S |u_j-u_i|\le6\gamma W.                                    \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-5}{}}5}
+\] The second bound uses \(Sd\le\gamma W^2\). At either outside witness the middle gap \(D_{cb}(t)\) is no greater than \(D_{ij}(t)\), giving the second line of \hyperlink{vl-e-4}{(4)}. \href{Voronoi/Cylinder/Contact.lean}{Contact.lean}
+
+\textbf{Offset at the last observation.} The signed distance \(z\) along \(c\) from \(Z_c\) to the contact has absolute value at most \(S\). This uses the projection of \(O\) and \hyperlink{vl-e-2}{(2)}. Let \(R_*\) be the height here and \(W_*=R_*s\). Apply \href{DEPARTURE.pdf\#vl-s-5}{the station comparison at a tie} to obtain \[
+ \begin{aligned}
+  |v_s(p_{cb})|&\le10(|z|+R_*D_{cb}(s))D_{cb}(s)
+                     \le30S D_{cb}(s),\\
+             s |p_{cb}|&\le90S D_{cb}(s).
+ \end{aligned}                                                    \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-6}{}}6}
+\] For clarity, that comparison asks for \(|p_{cb}|\) and \(|z|\,|u_b-u_c|\) small compared with \(W_*\). The latter follows from \hyperlink{vl-e-5}{(5)}. For the former, go back the same signed distance \(z\) on \(b\) starting at the other contact. This gives \[
+                     |p_{cb}|\le d+|z|\,|u_b-u_c|\le7\gamma W_* .
+\] We used \(R_*D_{cb}(s)\le2d\le2S\) in \hyperlink{vl-e-6}{(6)}. The last inequality in \hyperlink{vl-e-6}{(6)} is \hyperlink{vl-e-3}{(3)} for the offset. In particular we need the projected comparison only at this one tie. \href{Voronoi/Departure/Tie.lean}{Tie estimate}
+
+\textbf{Pass back to each outside observation.} Since \(t\le s\), \hyperlink{vl-e-3}{(3)} at \(t\) gives \[
+                  tD_{cb}(s)\le 2sD_{cb}(t).
+\] Combine \hyperlink{vl-e-6}{(6)} and \hyperlink{vl-e-5}{(5)} at the outside observation. \[
+       t |p_{cb}|\le180 S D_{cb}(t)
+                        \le180 S D_{ij}(t)\le360\gamma Wt .
+\] This proves \hyperlink{vl-e-4}{(4)}. \href{Voronoi/Cylinder/Later.lean}{Later.lean}
+
+\section[4. Two spreads of directions]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. Two spreads of directions}\label{two-spreads-of-directions}
+
+Set \(Z=Z_c\) and turn the axis from \(e\) to \(u_c\) as in \href{AXIAL.pdf\#vl-s-3}{Section 3 of AXIAL.md}. Use primes for the rotated frame. Define \[
+     \eta_1=|u_b-u_c|+|u_a-u_c|,\qquad
+     \eta_2=|u_b-u_c|+|u_d-u_c|.
+\] The first bounds the spread in the triple \(a,c,b\), the second in \(c,b,d\). At an \(ab\) witness we have \(S\eta_1\le18\gamma W\) by \hyperlink{vl-e-4}{(4)} and the triangle inequality. Likewise \(S\eta_2\le18\gamma W\) at a \(cd\) witness. We may have no useful bound for \(S\eta_2\) at the first witness or for \(S\eta_1\) at the second.
+
+\textbf{Locating the lines.} At either witness the distance from \(Z\) to \(c\) is zero and the distance to \(b\) is at most \(400\gamma W\). For the third line of the relevant triple use the same shift of station on the two winning lines as in Section~\hyperlink{vl-s-3}{3}. Indeed \(|Z-O|\le S\) by the reserved observation, so the distance to \(Z\) from either contact is at most \(2S\). The shift therefore costs at most \(2S|u_j-u_i|\) in transverse error. Including the chord, each line in the triple passes within \(500\gamma W\) of \(Z\).
+
+\textbf{Changing the coordinates.} Measure from \(Z\), writing \[
+                 X-Z=\rho(N'+vT'+ye').
+\] Let \(\eta\) stand for the spread of the appropriate triple and put \(J=4S\). With sufficiently small initial constants, at both witnesses \[
+ \begin{gathered}
+     \rho>0,\quad t/4\le v\le4t,\quad
+          |\rho y|\le J,\qquad \eta J\le\lambda\rho v,\\
+      \mathrm{dist}(Z,k)\le\lambda\rho v
+                     \quad\text{for the three relevant lines }k.   \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-7}{}}7}
+ \end{gathered}
+\] Here \(\lambda\) is the fixed tolerance of the four-line argument. To see the bounds, let \(z\) be the signed station of the first contact from the projection of \(Z\) on its line. Subtract \(ze'\) from \(X-Z\). Travel contributes at most \(2S\eta\), and the offset is at most \(500\gamma W\). Rotation changes \(T\) by at most \(2\delta\) and \(N\) by at most \(2\delta t\). Thus the remaining vector differs from \(R(N'+tT')\) by an arbitrarily small fraction of \(W\). In particular \(\rho v\) is comparable to \(W\), and \(|z|\le2S\), \(W\le S\) give the absolute bound in \hyperlink{vl-e-7}{(7)}. \href{Voronoi/Cylinder/Axis.lean}{Axis.lean} · \href{Voronoi/Cylinder/Hit.lean}{Hit.lean} · \href{Voronoi/Cylinder/Trials.lean}{Trials.lean}
+
+\textbf{Keeping the two spreads separate.} In \href{AXIAL.pdf\#vl-s-4}{the continuous selection} keep the two extra inequalities \(|\rho y|\le J\) and \(\eta J\le\lambda\rho v\). These are polynomial inequalities of bounded format. In each selection \(\eta\) is its own constant. We keep the strict losses of both other labels at each witness. Select one good step for both continuous selections as there. This uses the same order because \href{Voronoi/Axial/Tilt.lean}{the rotation check} applies to each comparison. \href{Voronoi/Axial/Formula.lean}{Formula} · \href{Voronoi/Axial/Windows.lean}{Selection}
+
+In \href{AXIAL.pdf\#vl-s-6}{the comparison of heights}, start at the \(ab\) witness at the central slope \(v_0\), height \(\rho_1\). Only if the entire second selection has height \(\rho_2\ge4\rho_1\) do we need to follow the segment along \(c\) to that selection. At any such second witness the slope satisfies \(v\ge v_0/2\), so \[
+             \eta_1|\rho_2 y_2|\le\eta_1 J
+                    \le\lambda\rho_1v_0\le\lambda\rho_2 v.
+\] This gives the required station bound on the second selection using just the spread of the \textbf{first} triple. The middle line is \(c\). The argument in reverse uses \(b\) and \(\eta_2\). Thus the heights are comparable. \href{Voronoi/Axial/Middle.lean}{Middle.lean} · \href{Voronoi/Axial/Track.lean}{Track.lean}
+
+After the comparison, both heights lie between \(L\) and \(U\) with \(U/L\) bounded. For either selection at slope \(v\), \[
+      \max(\eta_1,\eta_2)|\rho y|\le\max(\eta_1,\eta_2)J
+                                         \le\lambda U v .
+\] Now both witnesses fit the same strip, and we have all four offset bounds on this scale. The \href{AXIAL.pdf\#vl-s-7}{flow contradiction} is unchanged. This excludes the path. \href{Voronoi/Axial/Crossing.lean}{Crossing.lean} · \href{Voronoi/Axial/Contest.lean}{Contest.lean} · \href{Voronoi/Cylinder/Alternation.lean}{Alternation.lean}
+
+\section[5. From normal turns to slope intervals]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-5}{}}5. From normal turns to slope intervals}\label{from-normal-turns-to-slope-intervals}
+
+Here are the reductions for the statement in Section~\hyperlink{vl-s-1}{1}. First assume that the directions are pairwise nonparallel. At each observation take \(Q=q_i(X)\), let \(h\) be the component of \(X-Q\) along \(N\), and \(w\) the length of the component perpendicular to \(N\). The distance from \(X-Q\) to \(rN\) is \(r\theta\). For \(\theta\le1/2\) this gives \[
+           r/2\le h\le r,\qquad
+           r\theta/2\le w\le r\theta,\qquad
+           \theta/4\le w/h\le2\theta .
+\] For the lower bound on \(w\), use \(h=r(1-\theta^2/2)\) and \(w^2=r^2-h^2\). Both contacts lie within \(2H\) of \(O\) since \(d\le\epsilon r\theta\). The product \((2H)d\) is at most \(8\epsilon w^2\). \href{Voronoi/Cylinder/Turn.lean}{Turn.lean}
+
+\textbf{One frame.} Use the \href{AXIAL.pdf\#vl-s-2}{mesh of horizontal directions} of the vectors \(X-Q\). Partition the edges by the sequence of mesh boxes of their observations. Keep enough steps in a single box and choose \(T\) in that box. Use a much earlier step to get \(|u_i\cdot N|\) arbitrarily small compared with the first retained slope for every active line. Perpendicularity at a later observation then makes \(|u_i\cdot T|\) small too. This puts all oriented directions within \(\delta\) of the common axis \(e\). The mesh, length of the list and number of words depend only on the fixed tolerances. \href{Voronoi/Cylinder/Pole.lean}{Pole.lean} · \href{Voronoi/Cylinder/Frame.lean}{Frame.lean} · \href{Voronoi/Cylinder/Mesh.lean}{Mesh.lean}
+
+Read the radius vector from either contact. This changes the vector by at most \(d\le2\epsilon w\). In the frame coordinates of Section~\hyperlink{vl-s-2}{2}, the transverse component \(W\) along \(T\) is between \(w/4\) and \(2w\). Its axial component is arbitrarily small compared with \(W\) by the choice of mesh and tolerance. We can take \(S=4H\) in \hyperlink{vl-e-2}{(2)}, since \(S d\le256\epsilon W^2\). For input slope interval \([l,z]\) of \(w/h\) take \(A=l/32\) and \(B=D z\), with \(D\) a fixed large constant sufficient for the selection. We have \(4A\le t\le B/4\). The initial cap makes \(B\le1\) and the initial gaps supply those required after enlargement. \href{Voronoi/Cylinder/Read.lean}{Read.lean} · \href{Voronoi/Cylinder/Arbitrary.lean}{Arbitrary.lean}
+
+\textbf{Arbitrary lines.} Use \href{DEPARTURE.pdf\#vl-s-8}{the perturbation argument} to retain all strict pair observations, allowing the points \(X\) to move. The radius is positive, so the turn is continuous. Enlarge the intervals to \([l_k/2,2z_k]\), the travel bound to \(2H\) and the tolerance to \(4\epsilon\). The three inequalities \hyperlink{vl-e-1}{(1)} now hold strictly at the original observations, even when the two contacts coincide. This leaves an open neighborhood for each observation. The argument for nonparallel directions applies after one simultaneous perturbation of all lines. \href{Voronoi/Cylinder/Perturb.lean}{Perturb.lean} · \href{Voronoi/Cylinder.lean}{Final bound}
+
+\section[6. Why the quadratic scale is sharp]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-6}{}}6. Why the quadratic scale is sharp}\label{why-the-quadratic-scale-is-sharp}
+
+The restriction \(H d\le\epsilon(r\theta)^2\) in \hyperlink{vl-e-1}{(1)} is sharp as a growth rate. Even an arbitrarily slowly growing extra factor can give a graph of density proportional to \(\log n\). The same example applies to \href{DEPARTURE.pdf\#vl-s-10}{the quadratic bound with a common angle}.
+
+\textbf{\href{Voronoi/Flip.lean}{Construction}.} Fix \(0<\epsilon\le1\), any gap \(K\ge2\) and any finite number of angular windows. Let \(n=2^m\). We can choose a length \(A>1\), the angular windows and \(mn/2\) different unordered pairs of labels so that the following holds for every \(M\ge1\). There are \(n\) pairwise skew lines, one for each label, and one angular scale \(H_0>0\). Each chosen pair has a strict observation in every window satisfying \[
+ \begin{gathered}
+   M H_0<\theta,\qquad d<\epsilon r H_0,\qquad
+   |q_i| < A,\qquad r\theta < A,\\
+   A H_0 < A^3 r\theta^2,\qquad
+   |q_i|\,|u_i-u_j|<\epsilon r\theta .                       \tag{\raisebox{48pt}[0pt][0pt]{\hypertarget{vl-e-7}{}}7}
+ \end{gathered}
+\] Here the origin is zero, \(u_i,u_j\) are the oriented unit directions, and we specify one order \(ij\) for each pair. The windows lie in \((0,\epsilon]\) with successive gaps by factors at least \(K\). The lines and \(H_0\) can depend on \(M\). The factor \(A^3\) is \textbf{fixed before} we choose \(M\). \href{VerifyFlip.lean}{Expanded statement and checks}
+
+\textbf{Consequence.} Take any function \(F\) tending to infinity. In \hyperlink{vl-e-1}{(1)} let \(H=A\) and weaken the product test to \[
+               A d\le\epsilon (r\theta)^2 F(r\theta/d).
+\] By \hyperlink{vl-e-7}{(7)}, \(A d<\epsilon A^3(r\theta)^2\) and \(r\theta/d>M\). Choose \(M\) so that \(F\) exceeds \(A^3/\epsilon\) beyond \(M\). Then all our pairs pass this test. They also pass the test with common angular scale \(H_0\) if its travel bound is relaxed to \[
+               |q_i| H_0\le\epsilon r\theta^2 F(\theta/H_0).
+\] Thus neither graph bound survives its respective enlargement. This holds even with the last condition of \hyperlink{vl-e-7}{(7)}, which controls transverse drift using just the direction gap of the observed pair. It says nothing about the direction of a third line. This distinction matters in \hyperlink{vl-e-4}{(4)}.
+
+\subsection{Creating independent crossings}\label{creating-independent-crossings}
+
+Draw lines \(y=a_i+b_i x\) in a plane. Give each selected pair \(ij\) a negative abscissa \(x\) and a positive number \(w\) with \[
+ \begin{aligned}
+ a_i+xb_i &= a_j+xb_j,\qquad 0<100(a_j-a_i)<\epsilon w,\\
+              |a_k+xb_k-(a_i+xb_i)| &>10w \qquad (k\ne i,j).
+ \end{aligned}
+\] Keep all intercepts distinct. We build one perfect matching for each bit of the labels. Start with one line. To add a bit, take a second copy of the whole family, adding \(t\) to its intercepts and \(1/t\) to its slopes, with \(t>0\) very small.
+
+\begin{itemize}
+\tightlist
+\item
+  Within either copy every old crossing still works. At its fixed negative \(x\), the entire other copy has moved away by \(|t+x/t|\), which tends to infinity.
+\item
+  Each line and its own copy agree at \(x=-t^2\). Use \(w=200t/\epsilon\). The other gaps there tend to nonzero intercept differences, while \(w\) tends to zero.
+\end{itemize}
+
+Only finitely many inequalities need to hold at each doubling, so we can use the same \(t\) throughout that doubling. The two copies duplicate the old edges and add one edge for each old line. This gives \(m2^{m-1}\) edges after \(m\) doublings for \(m\ge1\). \href{Voronoi/Flip/Shift.lean}{Crossings} · \href{Voronoi/Flip/Pattern.lean}{Count}
+
+\subsection{Narrow the drawing and lift the centers}\label{narrow-the-drawing-and-lift-the-centers}
+
+Use coordinates in the order of the axes \(e,T,N\). Multiply every intercept and slope by the same small \(s>0\). Put the lines in the plane of height zero. At each designated crossing we want a disk tangent to the two lines, with radius \(sw\). Put \[
+ c_k=\sqrt{1+s^2 b_k^2},\qquad
+ \xi=x+\frac{w(c_j-c_i)}{b_i-b_j},\qquad
+ \eta=a_i+\xi b_i+w c_i .
+\] The disk center is \((\xi,s\eta,0)\). Indeed \(\eta=a_j+\xi b_j+w c_j\) too, and the signed distance to line \(k\) equals \[
+                   s(\eta-a_k-\xi b_k)/c_k .
+\] For \(k\ne i,j\) its absolute value divided by \(s\) tends to a number at least \(9w\). Thus the other lines lose strictly for small \(s\). \href{Voronoi/Flip/Center.lean}{Center} · \href{Voronoi/Flip/Winner.lean}{Strict inequalities}
+
+For a window parameter \(B\ge1\) lift the center by \(sw\sqrt{B^2-1}\) along \(N\). The squared distance to every line increases by the same amount. The projections stay fixed, and \[
+                    r=swB,\qquad 1\le B\theta\le2 .
+\] Indeed after multiplying the difference of the two unit vectors by \(B\), the horizontal part has length one and the vertical part has length \(B-\sqrt{B^2-1}\le1\). Use windows \((1/(2B),3/B)\), decreasing \(B\) by a factor \(8K\) each time and keeping even the last \(B\) at least \(8/\epsilon\). \href{Voronoi/Flip/Height.lean}{Height} · \href{Voronoi/Flip/Steps.lean}{Windows}
+
+\textbf{A common budget.} Take \(A>1\) so large that for all chosen crossings and windows \[
+          |x| < A,\qquad |b_i-b_j|<\epsilon A,\qquad B < Aw .
+\] Use \(H_0=As\). For sufficiently small \(s\), we have \(M H_0<1/(2B)\), \(|q_i|<A\) and \(r\theta<A\). Both the unit directions and the inward planar normals differ by at most \(s|b_i-b_j|\), by \href{Voronoi/Flip/Change.lean}{normalizing vectors of length at least one}. Thus \[
+         d\le sw\cdot s|b_i-b_j|<\epsilon r H_0 .
+\] Also \(A^3 r\theta^2\ge A^3sw/B>A^2s=A H_0\). Finally \(|q_i|\) tends to \(|x|\), and \(|x||b_i-b_j|=a_j-a_i<\epsilon w/100\). This proves the last inequality in \hyperlink{vl-e-7}{(7)} since \(r\theta\ge sw\). \href{Voronoi/Flip/Room.lean}{Scale bounds} · \href{Voronoi/Flip/Window.lean}{All observations}
+
+The two contacts of any designated pair are distinct, since their slopes differ and the disk has positive radius. All inequalities are strict, so \href{Voronoi/Flip/Perturb.lean}{one small perturbation} gives skew lines while preserving the ties at nearby centers. The construction concerns repetitions of pairs. It gives no superquadratic lower bound for the diagram.
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

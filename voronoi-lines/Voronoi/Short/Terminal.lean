@@ -20,11 +20,12 @@ open Log
 
 open Local
 
-theorem one_chart (big : 1 ≤ K) : Voronoi.Short.Feasible (χ:=χ) 0 (fun _ => OneChart K) := by
+theorem one_chart (big : 1 ≤ K) (U₀ : (ℕ → ℕ) → Prop := Slow) [Costs U₀] :
+    Voronoi.Short.Feasible (χ:=χ) 0 (fun _ => OneChart K) U₀ := by
   obtain ⟨n,l,κ,g⟩ := Geometry.chart (χ:=χ) big
   let Single (S : Sample R3 χ) := ∀ i ∈ S.M, ∀ j ∈ S.M, S.X j = S.X i
-  have simple : Voronoi.Short.Feasible (χ:=χ) 0 (fun _ => Single) := Voronoi.Short.Feasible.one_center fun _ _ t => t
-  refine simple.spatial (g 0).pos n (Slow.const l) ?_
+  have simple : Voronoi.Short.Feasible (χ:=χ) 0 (fun _ => Single) U₀ := Voronoi.Short.Feasible.one_center fun _ _ t => t
+  refine simple.spatial (g 0).pos n (Costs.constant (B:=U₀) l) ?_
   rintro q S ⟨s,B,h⟩
   refine ⟨S.Y s,?_,?_⟩
   · intro i hi A
@@ -42,8 +43,9 @@ theorem one_chart (big : 1 ≤ K) : Voronoi.Short.Feasible (χ:=χ) 0 (fun _ => 
     have eq := congrArg s.physical (ae.trans je.symm)
     simpa only [Sample.Y,s.physical_chart] using eq
 
-theorem bounded_terminal (big : 1 ≤ C) : Voronoi.Short.Feasible (χ:=χ) 0 (fun _ => BoundedBand C) := by
-  refine (one_chart (show 1 ≤ 405+2*C by linarith only [big])).normalize ?_
+theorem bounded_terminal (big : 1 ≤ C) (U₀ : (ℕ → ℕ) → Prop := Slow) [Costs U₀] :
+    Voronoi.Short.Feasible (χ:=χ) 0 (fun _ => BoundedBand C) U₀ := by
+  refine (one_chart (show 1 ≤ 405+2*C by linarith only [big]) U₀).normalize ?_
   rintro _ S ⟨a,D,p,w⟩
   refine S.represents_inUnits 0 p (LargeDiameter.standard Frame.euclidean big ⟨a.1.scaled p,?_⟩
     (fun _ hi => normal_band p (w _ hi)))
@@ -51,13 +53,14 @@ theorem bounded_terminal (big : 1 ≤ C) : Voronoi.Short.Feasible (χ:=χ) 0 (fu
   rw [Sample.scaled_r,Sample.scaled_d,← mul_div_assoc]
   exact div_le_div_of_nonneg_right (a.2 _ hi) p.le
 
-theorem tall_heights (big : 1 ≤ K) : Voronoi.Short.Feasible (χ:=χ) 0 (fun _ => Tall.AllHeights K) := by
+theorem tall_heights (big : 1 ≤ K) (U₀ : (ℕ → ℕ) → Prop := Slow) [Costs U₀] :
+    Voronoi.Short.Feasible (χ:=χ) 0 (fun _ => Tall.AllHeights K) U₀ := by
   obtain ⟨B,n,l,g⟩ := Geometry.tall (χ:=χ) K
-  have terminal : Voronoi.Short.Feasible (χ:=χ) 0 (fun _ => Tall.Terminal K) := by
-    refine (one_chart (show 1 ≤ 4*(4*K^2) by nlinarith only [big])).normalize ?_
+  have terminal : Voronoi.Short.Feasible (χ:=χ) 0 (fun _ => Tall.Terminal K) U₀ := by
+    refine (one_chart (show 1 ≤ 4*(4*K^2) by nlinarith only [big]) U₀).normalize ?_
     rintro _ S ⟨N,b,H,p,w⟩
     exact b.chart p w
-  refine terminal.bands B n (Slow.const l) ?_
+  refine terminal.bands B n (Costs.constant (B:=U₀) l) ?_
   rintro q S ⟨N,d⟩
   refine ⟨S.Z N,fun _ hi => d.pos hi,?_,fun _ h band => represents ⟨N,d.sub h,band⟩⟩
   intro A

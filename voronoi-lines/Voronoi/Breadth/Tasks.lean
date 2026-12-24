@@ -42,10 +42,11 @@ theorem Course.tasks (p : Course S c ε η J w tag val φ)
 def Original (c ε η J : ℝ) (n : ℕ) (S : Sample R3 χ) :=
   ∃ w, ∃ tag : Keys S n, ∃ val φ, Course S c ε η J w tag val φ ∧ ∀ i ∈ S.M, S.d i = w i
 
-theorem original (V : Motion χ) (P : Angles χ) (s : Slow f) (t : Trial (χ:=χ) c ε η J n m f) :
-    Guard.Bound (χ:=χ) (Original c ε η J n) := by
-  refine Guard.Bound.of_feasible
-    (by_width (R3 × R3) V (n:=steps V m) (R:=20100/η) (Width.band_count V P) (price_slow V s) ?_)
+theorem original {j₀ : ℕ} (V : Motion χ) (P : Angles χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) (s : Agreement.Bound j₀ f) (t : Trial (χ:=χ) c ε η J n m f) :
+    Guard.Bound (χ:=χ) (Original c ε η J n) (Agreement.Bound j₀) := by
+  refine Guard.Bound.from_feasible
+    (by_width_cost (R3 × R3) V pv (n:=steps V m) (R:=20100/η) (Width.band_cost V P pv pz) (price_at V pv s) ?_)
   rintro q S ⟨w,tag,val,φ,p,g⟩
   refine ⟨φ,w,p.tasks V t q ?_⟩
   rintro F h ⟨d,l,b⟩

@@ -1,0 +1,33 @@
+import Voronoi.Spans.Count
+
+#print axioms Voronoi.Spans.choose_visits
+#print axioms Voronoi.Spans.visits
+#print axioms Voronoi.Spans.Visits.small
+#print axioms Voronoi.Spans.le_last
+#print axioms Voronoi.Spans.active
+#print axioms Voronoi.Spans.is_copy
+#print axioms Voronoi.Spans.ends_size
+#print axioms Voronoi.Spans.points_size
+#print axioms Voronoi.Spans.whole
+#print axioms Voronoi.Spans.without_arcs
+#print axioms Voronoi.Spans.book_size
+#print axioms Voronoi.Spans.add_head
+#print axioms Voronoi.Spans.read_points
+#print axioms Voronoi.Spans.read_pair
+#print axioms Voronoi.Spans.arcs_mono
+#print axioms Voronoi.Spans.recover
+#print axioms Voronoi.Spans.decode_size
+#print axioms Voronoi.Spans.decoded
+#print axioms Voronoi.Spans.combine
+#print axioms Voronoi.Spans.slice_sum
+#print axioms Voronoi.Spans.weighted
+#print axioms Voronoi.Spans.Apart.pay
+#print axioms Voronoi.Spans.charges
+#print axioms Voronoi.Spans.Required.charged
+#print axioms Voronoi.Spans.one_color
+#print axioms Voronoi.Spans.inner
+#print axioms Voronoi.Spans.Visits.limit
+#print axioms Voronoi.Spans.Visits.budget
+#print axioms Voronoi.Spans.count
+#print axioms Voronoi.Spans.by_color
+#print axioms Voronoi.Spans.toll_small

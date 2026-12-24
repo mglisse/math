@@ -17,13 +17,13 @@ variable {i j a s l : Finset S.label} {x y : S.label}
 variable {A J ρ ζ γ θ α : ℝ}
 variable {P : Angles χ} {F : Finset (Finset S.label)}
 
-theorem Test.partition {W T : Sample R3 χ → Prop} (next : Test (χ:=χ) J γ ρ W) (m : ℕ)
+theorem Test.partition {Λ : (ℕ → ℕ) → Prop} [Costs Λ] {W T : Sample R3 χ → Prop} (next : Test (χ:=χ) J γ ρ W Λ) (m : ℕ)
     (plan : ∀ S, T S → ∃ (β : Type) (z : Finset S.label → β),
       (S.M.image z).card ≤ m ∧ ∀ i ∈ S.M, W (S.piece z i)) :
-    Test (χ:=χ) J γ ρ T := by
+    Test (χ:=χ) J γ ρ T Λ := by
   obtain ⟨K,b,f,slow,test⟩ := next
   let l := m*b+1
-  refine ⟨K,l,_,(Slow.const (m^l)).mul slow,?_⟩
+  refine ⟨K,l,_,Costs.mul (Costs.constant (m^l)) slow,?_⟩
   intro q S h A apart
   obtain ⟨β,z,sz,good⟩ := plan S h
   let B := S.M.image z

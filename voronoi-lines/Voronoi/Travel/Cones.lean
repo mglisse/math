@@ -1,4 +1,5 @@
 import Voronoi.Travel.Switch
+import Voronoi.Agreement.Weak
 
 /-!
 # Synchronized scalar coordinates control ordinary distances
@@ -87,26 +88,26 @@ def take (t : Fin n) : Fin (keep n) := ⟨2*t.val+1,by unfold keep; omega⟩
 
 abbrev Tests (m : ℕ) := Bool × Option (Fin m)
 
-theorem synchronize (h : Cap S U) (p : Net m)
-    {r₀ : Ribbon.Rows S F (keep (5*n))} {size : Fin (keep (5*n)) → Edges F → ℝ}
+theorem synchronize {j₀ : ℕ} (h : Cap S U) (p : Net m)
+    {r₀ : Ribbon.Rows S F (keep (Agreement.need (j₀+1) n))} {size : Fin (keep (Agreement.need (j₀+1) n)) → Edges F → ℝ}
     (g : SetUp S signs F r₀ size)
     (sparse : ∀ G, Steps S G n U signs → Sparse univ G q N₀) :
-    Sparse univ F q (loss (Fintype.card (Tests m)) n (levels S.n) * N₀) := by
+    Sparse univ F q (Agreement.fees (Fintype.card (Tests m)) (j₀+1) n (levels S.n) * N₀) := by
   let R := fun t => r₀ (take t)
   let a := fun k : Tests m => fun t e => read (view p U k.2) (signs k.1) (spot S R t e k.1)
   let b := fun k t e => a k t e + 10000*size (take t) e
-  refine weak (card_univ.symm.trans_le S.rank_size) a b ?_ ?_ ?_
+  refine Agreement.weak (r:=j₀+1) (b:=n) (card_univ.symm.trans_le S.rank_size) a b ?_ ?_ ?_
   · intro k t e
     exact le_add_of_nonneg_right (mul_nonneg (by norm_num) (g.pos _ _).le)
   · intro k t u lt x e f v z
-    let j : Fin (keep (5*n)) := ⟨2*t.val+2,by unfold keep; omega⟩
+    let j : Fin (keep (Agreement.need (j₀+1) n)) := ⟨2*t.val+2,by unfold keep; omega⟩
     exact g.local_order (h.test p k.2) (a:=⟨0,by unfold keep; omega⟩) (b:=take t) (c:=j) (d:=take u)
       (show 0 < 2*t.val+1 from by omega) (by simp [take,j]) (by simp [take,j]; omega) v z k.1
   intro D good
   let G := fun x y => ∃ a : F x y, D ⟨(x,y),a⟩
   let E (e : Edges G) : Edges F := ⟨e.val,e.property.choose⟩
-  let r := fun t (e : Edges G) => R (slot t 0) (E e)
-  let d := fun t (e : Edges G) => size (take (slot t 0)) (E e)
+  let r := fun t (e : Edges G) => R (Agreement.kept (j₀+1) t) (E e)
+  let d := fun t (e : Edges G) => size (take (Agreement.kept (j₀+1) t)) (E e)
   refine sparse G ⟨h.unit,r,fun _ _ => g.hit _ _,d,fun _ _ => g.pos _ _,
     fun _ _ _ _ => g.range _ _ _ _,?_⟩
   intro i j lt e f x y

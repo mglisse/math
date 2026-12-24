@@ -48,13 +48,14 @@ structure Route (S : Sample R3 χ) (U : R3) (F : S.label → S.label → Prop) (
 def Direct (n : ℕ) (f : ℕ → ℕ) :=
   ∀ q (S : Sample R3 χ) U F, Route S U F n → Sparse univ F q (f (levels S.n))
 
-theorem direct (V : Motion χ) : ∃ n f, Slow f ∧ Direct (χ:=χ) (n+1) f := by
+theorem direct_at {j₀ : ℕ} (V : Motion χ) (pv : Agreement.Bound j₀ (V.price V.need)) :
+    ∃ n f, Agreement.Bound j₀ f ∧ Direct (χ:=χ) (n+1) f := by
   obtain ⟨m,move₀⟩ := move V
   obtain ⟨b,⟨p⟩⟩ := net
-  let l := 2*(5*m)+1
+  let l := 2*(Agreement.need (j₀+1) m)+1
   let n := Fintype.card (Bool → Bool)*l
-  let f := (loss_slow (Fintype.card (Tests b)) m).mul (V.slow V.need)
-  refine ⟨n,_,(Slow.const 16).mul ((Slow.const (Fintype.card (Bool → Bool)^(n+1))).mul f),?_⟩
+  let f := (Agreement.Bound.sync (Fintype.card (Tests b)) j₀ m).mul pv
+  refine ⟨n,_,(Agreement.Bound.const 16).mul ((Agreement.Bound.const (Fintype.card (Bool → Bool)^(n+1))).mul f),?_⟩
   rintro q S U F ⟨cap,A,σ,sep,ok⟩
   refine Sample.by_roles (S:=S) ?_ ?_
   · intro x y g
@@ -84,10 +85,15 @@ theorem direct (V : Motion χ) : ∃ n f, Slow f ∧ Direct (χ:=χ) (n+1) f := 
     have eq : σ (i t e) (label e b) = k b := by cases b <;> [exact a t e; exact z t e]
     rw [eq] at d
     exact d
-  exact synchronize cap p h₀ (fun G => move₀ q S G U k)
+  exact synchronize (j₀:=j₀) cap p h₀ (fun G => move₀ q S G U k)
 
-theorem trial (V : Motion χ) : ∃ n f, Slow f ∧ Trial (χ:=χ) (n+1) f := by
-  obtain ⟨n,f,h,d⟩ := direct V
+theorem direct (V : Motion χ) : ∃ n f, Slow f ∧ Direct (χ:=χ) (n+1) f := by
+  obtain ⟨n,f,h,d⟩ := direct_at V (V.slow _).iterated
+  exact ⟨n,f,h.slow,d⟩
+
+theorem trial_at {j₀ : ℕ} (V : Motion χ) (pv : Agreement.Bound j₀ (V.price V.need)) :
+    ∃ n f, Agreement.Bound j₀ f ∧ Trial (χ:=χ) (n+1) f := by
+  obtain ⟨n,f,h,d⟩ := direct_at V pv
   refine ⟨n,f,h,?_⟩
   rintro q S T U F ⟨small,cap,A,sep,ok⟩
   choose! σ move using small
@@ -95,6 +101,10 @@ theorem trial (V : Motion χ) : ∃ n f, Slow f ∧ Trial (χ:=χ) (n+1) f := by
   intro r l lt i mi j mj x a b
   have v := (sep lt _ mi _ mj).compare _ a b
   exact ⟨v.first,v.last,a,b,move _ v.first _ a _ v⟩
+
+theorem trial (V : Motion χ) : ∃ n f, Slow f ∧ Trial (χ:=χ) (n+1) f := by
+  obtain ⟨n,f,h,d⟩ := trial_at V (V.slow _).iterated
+  exact ⟨n,f,h.slow,d⟩
 
 end
 end Voronoi.Travel

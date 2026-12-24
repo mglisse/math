@@ -1,0 +1,150 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Longer walks in the order lemma},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.0}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 23 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Longer walks in the order lemma\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+\begin{itemize}
+\tightlist
+\item
+  Would the inequalities on paths of three edges imply a linear bound if they held on one common layer? Even with both orientations of every inequality, the sharp answer on one layer is of order \(n\log\log n\).
+\item
+  What further restriction follows from the actual order test on longer paths? For each fixed length we can exclude the corresponding \textbf{fast walks} of Tardos. The reason is that two paths expanding outwards from a common edge must take turns passing each other's endpoints.
+\end{itemize}
+\vspace{0.9em}
+
+{\small \textbf{Scope.} These are consequences and limitations of the \href{LOG.pdf\#vl-s-F.2}{order lemma in F.2}. It counts the pairs that return in several separated ranges of foot norms.\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+
+Here \(n\) counts vertices on the two sides together. The example concerns only a part of the proof. Whether the full order lemma has a linear bound remains open.
+
+\section[1. The inequalities]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. The inequalities}\label{the-inequalities}
+
+Supply each vertex \(v\) with an interval \((s_v,t_v)\) of length \(S_v\). Every edge \(xy\), with \(x\) on the first side and \(y\) on the second, satisfies \[
+                 s_x<s_y<t_x<t_y.
+\] Give it an overlap length \(d(xy)=t_x-s_y\) and a position \(s_y<z(xy)<t_x\). Require distinct positions. At a shared vertex the other endpoints have distinct ranks, given by \(t\) on the first side and \(s\) on the second.
+
+Write \(e=uv\), \(f=wv\) and \(g=wy\). The inequalities we impose are \[
+\begin{aligned}
+  t_u<t_w &\Longrightarrow t_u\le z(f),\\
+  s_y<s_v &\Longrightarrow z(g)\le s_v,\\
+  t_u<t_w,\quad s_y<s_v &\Longrightarrow z(g)\le s_u .
+\end{aligned}
+\] Each of the first two rules only uses two edges. Include the rules obtained by exchanging sides and reflecting the coordinate. The extra three-edge rule then reads \[
+  t_u > t_w,\quad s_y > s_v\quad\Longrightarrow\quad z(e)\ge t_y .
+\]
+
+On any successful test in F.2 the first two conclusions follow in the order of the edge positions. They force that order to agree with the order of the \(t\) or \(s\) coordinates, respectively, so they hold in the form above. The third is the step giving (F1). In particular \(d(e)<d(f)<d(g)\) implies \(d(g)>S_u\).
+
+\textbf{A matrix interpretation.} Put the first vertices in order of increasing \(t\) and the second in order of decreasing \(s\). Suppose two rows \(u,w\) in that order share a column \(v\). Every other column \(y\) of row \(w\) lies outside the full span of row \(u\). Indeed if \(s_y<s_v\), then \(s_y<z(g)\le s_u\) by the third rule. If \(s_y>s_v\), then \(t_u\le z(f)\le s_y\) by the first two. Exchanging sides gives the transpose restriction. Thus the incidence matrix avoids both patterns \[
+ \begin{pmatrix}1&\cdot&1\\1&1&\cdot\end{pmatrix},
+ \qquad
+ \begin{pmatrix}1&\cdot&1\\\cdot&1&1\end{pmatrix}
+\] and their transposes. Dots are unrestricted. Reversing the row order gives the last family in \href{https://users.renyi.hu/~tardos/matrix.pdf}{Tardos, Table 3, p.~23}. We can adapt his lower bound to the stronger inequalities with actual positions.
+
+\section[2. A sharp bound for the inequalities]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. A sharp bound for the inequalities}\label{a-sharp-bound-for-the-inequalities}
+
+\textbf{Upper bound.} Replace all the endpoints and positions by their ranks, keeping equalities. There are \(O(n^2)\) ranks, and the hypotheses still hold. Use \href{LOG.pdf\#vl-s-F.2}{the grouping in F.2} with just one layer, after splitting by the larger endpoint length and exchanging sides and reflecting when needed. This costs \(O(1+\log\log(4n))\) groups. In each group put aside the first edge at every second vertex. If three remaining edges meet at a first vertex, each has an earlier edge at its opposite end, and the argument of F.2 gives a contradiction using just the displayed inequalities. This gives the upper bound.
+
+\textbf{Lower bound.} We use the construction of \href{https://users.renyi.hu/~tardos/matrix.pdf}{Tardos, Theorem 4.5, p.~24} with a larger base. Take \(m\) vertices on each side and give them integer coordinates \(t_x\) on the first side and \(s_y\) on the second, each from 1 to \(m\). Join them if \[
+            t_x-s_y=8^j,\qquad 0\le j < q,
+            \qquad q=1+\lfloor\log_8(m/2)\rfloor .
+\] There are at least \(mq/2\) edges. The color \(j+1\) is a proper edge coloring. Use \href{https://users.renyi.hu/~tardos/locplan.pdf}{Tardos's thinning theorem, p.~11} to keep \(\Omega(m\log q)\) edges with no four-edge walk whose lengths satisfy \[
+                       d_2<d_3<d_4\le d_1.
+\] The walk may start on either side. Give each nonisolated vertex \(v\) an interval of length \(S_v=2D_v\), where \(D_v\) is its largest incident length among the retained edges. This fixes the unspecified endpoint. Omit isolated vertices or give them arbitrary intervals. For each edge put \[
+                  z(xy)=(t_x+s_y)/2+\eta_{xy},
+                  \qquad |\eta_{xy}|<1/16,
+\] with perturbations chosen to separate the positions. All the interval requirements hold. At a common endpoint the smaller length is at most an eighth of the larger one. This proves both two-edge rules.
+
+For the third rule we have \(d(e)<d(f)<d(g)\). The forbidden walk starting with a longest edge at \(u\) and continuing through \(e,f,g\) gives \(D_u<d(g)\), hence \(D_u\le d(g)/8\). More precisely, if \(D_u\ge d(g)\) the longest edge is different from \(e\) and the walk is forbidden. Therefore \[
+ \begin{aligned}
+    z(g)&\le s_v+d(f)-d(g)/2+1/16
+                  <s_v-d(g)/4,\\
+    s_u&=s_v+d(e)-2D_u > s_v-d(g)/4 .
+ \end{aligned}
+\] The same argument in reverse proves the final rule. Even if we require \(S_x\ge S_y\) for all edges we can keep half, by exchanging sides and reflecting if needed.
+
+The example has \(\Omega(n\log\log n)\) edges. Its coordinates use only polynomially many ranks. It supplies neither the global reference orders required by the full lemma nor an example of returning lines.
+
+\section[3. Two paths from a common edge]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Two paths from a common edge}\label{two-paths-from-a-common-edge}
+
+Return to one successful test of \href{LOG.pdf\#vl-s-F.2}{F.2}, including all reference edges. In addition to the preceding inequalities, each vertex has a first occurrence at or before \(s_v\) and a last occurrence at or after \(t_v\). In either class two different vertices cannot occur alternately. The positions and references in this section only need to work on the tested edges.
+
+\textbf{Lemma.} For \(k\ge2\) there is no walk of \(2k\) tested edges with overlap lengths satisfying \[
+           d_1 > d_2 > \cdots > d_k
+            <d_{k+1}<\cdots<d_{2k}\le d_1.
+\] This is the condition excluding a \href{https://users.renyi.hu/~tardos/locplan.pdf}{fast walk of order \(k\), pp.~11--12}. Equal lengths of adjacent distinct edges are already excluded.
+
+\textbf{Proof.} From the shortest edge follow the two halves of the walk outwards. Along either half, each edge extends the interval \((s_y,t_x)\) of its predecessor, changing one endpoint. The changed end alternates. Exchange sides and reflect if necessary so that the last edge of the longer half extends to the right.
+
+Call the shortest edge \(R_0=L_0=X_0Y_0\). At distance \(i\) from this edge there are two edges for \(1\le i<k\), one extending to the right and one to the left. Name their new endpoints \(X_i,Y_i\), respectively. The two edges are \[
+               R_i=X_iY_{i-1},\qquad L_i=X_{i-1}Y_i .
+\] At level \(k\) there is just \(R_k\). The first edge of the original walk is \(R_{k-1}\). The halves follow alternate letters, since \(R_i\) extends \(L_{i-1}\) and \(L_i\) extends \(R_{i-1}\).
+
+We claim that the \(R\) positions increase and the \(L\) positions decrease. Also the \(t_{X_i}\) strictly increase and the \(s_{Y_i}\) strictly decrease. This holds for the first step by the two-edge rules. For \(i\ge2\), those rules first give \[
+                    z(R_i)\ge t_{X_{i-2}} > z(R_{i-2}).
+\] The second vertices \(Y_{i-1},Y_{i-2}\) are distinct by induction. Read the three positions \[
+                 z(L_{i-1})<z(L_{i-2})<z(R_i).
+\] Their second vertices are \(Y_{i-1},Y_{i-2},Y_{i-1}\). A last reference of \(Y_{i-2}\) beyond \(z(R_i)\) would complete an alternation. Hence \[
+     t_{X_i} > z(R_i)\ge t_{Y_{i-2}} > t_{X_{i-1}} > z(R_{i-1}).
+\] The penultimate inequality uses \(R_{i-1}\). Reflection and exchange of sides give the other half of the induction when \(L_i\) is present.
+
+In particular \[
+         d(R_k)=t_{X_k}-s_{Y_{k-1}} > 
+                  t_{Y_{k-2}}-s_{Y_{k-2}}=S_{Y_{k-2}} > d(R_{k-1}).
+\] This contradicts the last comparison of the proposed walk.
+
+\textbf{Quantifiers.} For each fixed \(k\), include the references of the \(2k\) edges and take a union bound over the four-edge tests. Thus each specified walk is excluded on all but a bounded number of layers. The exceptional layers can depend on the walk. The order of the lengths also depends on the layer. An improvement along this route would have to count with both dependencies present.
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

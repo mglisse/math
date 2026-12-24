@@ -10,23 +10,24 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
-structure Limits (c δ B : ℝ) (S : Sample R3) : Prop where
+structure Limits (c δ B : ℝ) (S : Sample R3 χ) : Prop where
   far : ∀ i ∈ S.M, 201*S.d i < S.r i
   trim : ∀ ⦃i x y⦄, S.Hit i x y → 20*B*slope S x y ≤ c
   narrow : ∀ ⦃i x y⦄, S.Hit i x y → 402*slope S x y ≤ δ*(c/2)
 
-structure Geometry (c δ B : ℝ) (S : Sample R3) : Prop extends Limits c δ B S where
+structure Geometry (c δ B : ℝ) (S : Sample R3 χ) : Prop extends Limits c δ B S where
   sep : ∀ ⦃i x y⦄, S.Hit i x y → 5*c*S.d i ≤ dist (S.Q i x) (S.Q i y)
 
 /-- Data at one selected edge. Further winners can use the second
 alternative if they are too close to the small contact. -/
-structure ReadyAt (S : Sample R3) (c B : ℝ) (limit : Finset S.label → ℝ)
+structure ReadyAt (S : Sample R3 χ) (c B : ℝ) (limit : Finset S.label → ℝ)
     (i : Finset S.label) (x y : S.label) : Prop where
   long : 5*c*S.d i ≤ dist (S.Q i x) (S.Q i y)
   small : ‖S.Q i x‖ ≤ limit i
@@ -34,7 +35,7 @@ structure ReadyAt (S : Sample R3) (c B : ℝ) (limit : Finset S.label → ℝ)
     (∀ t, Mixed S c (I t) x y) → (∀ t, ‖S.Q (I t) x‖ ≤ limit (I t)) →
     Alternatives S c B i x y I
 
-abbrev Ready (S : Sample R3) (c B ε : ℝ) :=
+abbrev Ready (S : Sample R3 χ) (c B ε : ℝ) :=
   ReadyAt S c B (fun i => ε*S.d i)
 
 namespace Limits

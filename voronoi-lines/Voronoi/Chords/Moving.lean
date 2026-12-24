@@ -10,15 +10,16 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
 variable {W₀ : Table S n}
 
-theorem moving_table (V : Motion) (q : ℕ) (need : V.need ≤ n) (p : 0 < r)
+theorem moving_table (V : Motion χ) (q : ℕ) (need : V.need ≤ n) (p : 0 < r)
     (tiny : r ≤ 1) (g : Gaps S F W₀ R) (large : 20100 < r*R)
     (select : ∀ ⦃x y⦄, F x y → ∀ t, S.Hit (W₀ t x y) x y ∧
       LiftedSlice.Band S (W₀ t x y) x y (r*S.d (W₀ t x y)) (201*S.d (W₀ t x y))) :
@@ -46,7 +47,7 @@ theorem moving_table (V : Motion) (q : ℕ) (need : V.need ≤ n) (p : 0 < r)
   exact ⟨(mul_le_mul_of_nonneg_left (lo t e (mem_univ _)) p.le).trans w.1,
     w.2.trans (mul_le_mul_of_nonneg_left (hi t e (mem_univ _)) (by norm_num))⟩
 
-theorem Run.moving (V : Motion) (q : ℕ) (need : V.need ≤ n) (p : 0 < a) (l : a ≤ c)
+theorem Run.moving (V : Motion χ) (q : ℕ) (need : V.need ≤ n) (p : 0 < a) (l : a ≤ c)
     (t₀ : Run S F W₀ c δ R) (large : 1000000 ≤ a*R)
     (out : ∀ ⦃x y⦄, F x y → ∀ t, a/10*S.d (W₀ t x y) ≤ ‖S.Q (W₀ t x y) x‖)
     (sc : c ≤ 1) : Sparse univ F q (V.price n (levels S.n)) := by

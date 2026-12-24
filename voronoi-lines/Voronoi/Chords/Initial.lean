@@ -10,9 +10,10 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Short Transverse Bundl
 open scoped Classical
 noncomputable section
 
-variable {S : Sample R3} {i j k l : Finset S.label} {x y u v z : S.label}
+variable {χ : Option ℕ}
+variable {S : Sample R3 χ} {i j k l : Finset S.label} {x y u v z : S.label}
 variable {N T X Y U V W O : R3} {a b d m r s c θ τ ε δ σ h t A B C D E H K M R : ℝ}
-variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles} {F G : S.label → S.label → Prop}
+variable {n q l₀ n₀ k₀ b₀ : ℕ} {P : Angles χ} {F G : S.label → S.label → Prop}
 variable {f g : ℕ → ℕ} {w : Finset S.label → ℝ}
 variable {β : Type} [Fintype β] {π₀ : β → S.label} {name : S.label → S.label → β}
 
@@ -50,7 +51,7 @@ theorem full : 1000000000000000*402 ≤ c^3*R := by
 
 end Room
 
-structure BasePoint (S : Sample R3) (c δ B : ℝ) (x y : S.label) (d : ℝ) : Prop where
+structure BasePoint (S : Sample R3 χ) (c δ B : ℝ) (x y : S.label) (d : ℝ) : Prop where
   left : ‖(S.L x).p‖ ≤ d
   right : ‖(S.L y).p‖ ≤ d
   adjust : ‖(S.L x).p‖ ≤ δ/20*d

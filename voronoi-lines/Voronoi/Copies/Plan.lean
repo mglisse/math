@@ -12,19 +12,20 @@ open Finset Exponent Exponent.Count Nearest Budget Orders Timeline
 open scoped Classical
 noncomputable section
 
+variable {χ : Option ℕ}
 variable {α β γ ι κ : Type} [Fintype α] [LinearOrder α] [Fintype β]
 variable {F G : α → α → Prop} {M N : Finset (Finset α)} {p : β → α} {v : α → α → β}
 variable {a b k n q m D L : ℕ}
 
 open Short Transverse
 
-variable {S : Sample R3} {j : Finset S.label} {X₀ : Finset S.label → R3}
+variable {S : Sample R3 χ} {j : Finset S.label} {X₀ : Finset S.label → R3}
 variable {g₀ : Finset S.label → Finset S.label} {K R : ℝ} {cost : ℕ → ℕ}
 variable {π₀ : β → S.label} {name : S.label → S.label → β}
 
 /-- The assignment of copies is fixed before a new spatial origin
 and a subfamily of witnesses are selected. -/
-def Trial (S : Sample R3) (π₀ : β → S.label) (name : S.label → S.label → β)
+def Trial (S : Sample R3 χ) (π₀ : β → S.label) (name : S.label → S.label → β)
     (n : ℕ) (R : ℝ) (cost : ℕ → ℕ) :=
   ∀ O U, ∀ h : U ⊆ S.M, Positioned ((S.inUnits O one_pos).within U h) →
     ∀ A : Series ((S.inUnits O one_pos).within U h) S.d n R,
@@ -34,7 +35,7 @@ theorem Trial.sub (t : Trial S π₀ name n R cost) {U} (m : U ⊆ S.M) :
     Trial (S.within U m) π₀ name n R cost :=
   fun O _ h => t O _ (h.trans m)
 
-theorem Trial.price (t : Trial S π₀ name n R cost) (V : Motion)
+theorem Trial.price (t : Trial S π₀ name n R cost) (V : Motion χ)
     (gap : 4000*max 1 R < K) (many : 2*(V.need+n) < b)
     (a : Places S id S.d X₀ g₀) (hj : j ∈ S.M) (A : Annuli b K) :
     Price π₀ name (A.record (occurrences S.M) (reprPt id S.d X₀ g₀) j)

@@ -65,12 +65,21 @@ def Roots (P : Angles χ) (c ε η J : ℝ) (S : Sample R3 χ) :=
 def Borrowers (c ε η J : ℝ) (S : Sample R3 χ) := ∃ B, Plan S c ε η J B ∧
   (∀ i ∈ S.M, B.size i ≤ B.diam i) ∧ (∀ i ∈ S.M, S.d i ≤ (η/100000)*B.size i)
 
-theorem roots (V : Motion χ) (P : Angles χ) (p₀ : Setup c ε η J) (test : AngleTest (χ:=χ) c n f)
-    (slow : Slow f) : Guard.Bound (χ:=χ) (Roots P c ε η J) := by
+theorem loss_at {j₀ : ℕ} (m : ℕ) (s : Agreement.Bound j₀ f) :
+    Agreement.Bound j₀ (loss m f) :=
+  (Agreement.Bound.const _).mul ((Agreement.Bound.const 16).mul s)
+
+theorem outer_at {j₀ : ℕ} (m : ℕ) (s : Agreement.Bound j₀ f) :
+    Agreement.Bound j₀ (outer m f) :=
+  loss_at _ ((Agreement.Bound.const _).mul ((Agreement.Bound.const _).add s))
+
+theorem roots {j₀ : ℕ} (V : Motion χ) (P : Angles χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (pz : Agreement.Bound j₀ P.labels) (p₀ : Setup c ε η J) (test : AngleTest (χ:=χ) c n f)
+    (slow : Agreement.Bound j₀ f) : Guard.Bound (χ:=χ) (Roots P c ε η J) (Agreement.Bound j₀) := by
   obtain ⟨M,u⟩ := spacing 2 p₀.pe
-  obtain ⟨l,m,g,sl,travel⟩ := Travel.schedule V P
-  refine Ribbon.spatial_radius R3 V (a:=steps V (needed n)) (b:=m) (m:=l) (R:=M)
-    (price_slow V (outer_slow n slow)) sl ?_
+  obtain ⟨l,m,g,sl,travel⟩ := Travel.schedule_at V P pv pz
+  refine Ribbon.spatial_at R3 V pv (a:=steps V (needed n)) (b:=m) (m:=l) (R:=M)
+    (price_at V pv (outer_at n slow)) sl ?_
   rintro S ⟨B,h,leaf⟩
   refine ⟨id,B.size,h.tasks V test u,?_⟩
   intro I sub O band fit
@@ -83,12 +92,13 @@ theorem roots (V : Motion χ) (P : Angles χ) (p₀ : Setup c ε η J) (test : A
   rw [← eq _ mj]
   exact fit _ mj _ hx
 
-theorem borrowers (V : Motion χ) (p₀ : Setup c ε η J) (test : AngleTest (χ:=χ) c (n+1) f)
-    (slow : Slow f) : Guard.Bound (χ:=χ) (Borrowers c ε η J) := by
+theorem borrowers {j₀ : ℕ} (V : Motion χ)
+    (pv : Agreement.Bound j₀ (V.price V.need)) (p₀ : Setup c ε η J) (test : AngleTest (χ:=χ) c (n+1) f)
+    (slow : Agreement.Bound j₀ f) : Guard.Bound (χ:=χ) (Borrowers c ε η J) (Agreement.Bound j₀) := by
   obtain ⟨M,u⟩ := spacing 2 p₀.pe
   obtain ⟨l,cut⟩ := smaller_balls R3 (Scales.fine p₀)
-  refine Ribbon.spatial_radius R3 V (a:=steps V (needed (n+1))) (b:=count n+1) (m:=l) (R:=M)
-    (price_slow V (outer_slow (n+1) slow)) (loss_slow n slow).density ?_
+  refine Ribbon.spatial_at R3 V pv (a:=steps V (needed (n+1))) (b:=count n+1) (m:=l) (R:=M)
+    (price_at V pv (outer_at (n+1) slow)) (OneBand.density (loss_at n slow)) ?_
   rintro S ⟨B,h,below,short⟩
   refine ⟨id,B.size,h.tasks V test u,?_⟩
   intro F sub Z band fit
