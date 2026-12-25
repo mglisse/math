@@ -38,7 +38,7 @@ structure Draw (s : Scene f) (rep : Finset S.label → Finset S.label)
 theorem two (h : Batch.Data f I .stable n) (w : Pupil.Chosen f I)
     (mi : i ∈ I) (mj : j ∈ I) (p : f.R.short i = f.R.short j)
     (v : time I f i < time I f j) (q : theta f j ≤ theta f i)
-    (x : 10^21*ang f c i ≤ theta f i) (y : 10^21*ang f c j ≤ theta f j) :
+    (x : 10^21*ang f c i ≤ theta f i) (y : 2*10^19*ang f c j ≤ theta f j) :
     theta f j ≤ 10^21*ang f c i ∧ S.r j ≤ S.r i := by
   have b : i ≠ j := fun z => v.ne (congrArg (time I f) z)
   have m : delta f false i j ≤ ang f c i + ang f c j := Tripod.triangle ..

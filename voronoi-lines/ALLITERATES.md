@@ -6,7 +6,7 @@
 
 **Idea.** A pair of lines can occur on many empty spheres. At a line we would like to link the observations still to come, even through changes of partner. Order the observations so that one inequality against the old partner stays useful along the whole path. This makes it possible to choose a common origin *after* reducing the problem to a few lines.
 
-This is a guide to the geometry of the [stronger uniform bound](LOGSTAR.md). For the shorter proof of the exponent see [GUIDE.pdf](GUIDE.pdf) and [EXPONENT.pdf](EXPONENT.pdf). The [example with many vertices](CUBICS.md) gives $\Omega(n^2\alpha(n))$, with $\alpha$ the inverse Ackermann function. The dependence of our constant on $j$ matters. We cannot substitute a growing $j$ in this theorem to get a uniform bound.
+This is a guide to the geometry of the [stronger uniform bound](SINGLEEXP.md). For the shorter proof of the exponent see [GUIDE.pdf](GUIDE.pdf) and [EXPONENT.pdf](EXPONENT.pdf). The [example with many vertices](CUBICS.md) gives $\Omega(n^2\alpha(n))$, with $\alpha$ the inverse Ackermann function. The dependence of our constant on $j$ matters. We cannot substitute a growing $j$ in this theorem to get a uniform bound.
 
 ## 1. The count that suffices
 

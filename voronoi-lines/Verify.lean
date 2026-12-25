@@ -6,9 +6,10 @@ import Voronoi.Radix
 import Voronoi.AllIterates
 import Voronoi.LogStar
 import Voronoi.TwoExp
+import Voronoi.SingleExp
 
 /-!
-Run `lake build Voronoi.Bounds Voronoi.DoubleLogSum Voronoi.Ranges Voronoi.Rulings Voronoi.Radix Voronoi.AllIterates Voronoi.LogStar Voronoi.TwoExp` followed by `lake env lean Verify.lean`.
+Run `lake build Voronoi.Bounds Voronoi.DoubleLogSum Voronoi.Ranges Voronoi.Rulings Voronoi.Radix Voronoi.AllIterates Voronoi.LogStar Voronoi.TwoExp Voronoi.SingleExp` followed by `lake env lean Verify.lean`.
 The examples restate the theorems using Mathlib definitions alone.
 The proofs use definitional equality, so this tests what is being counted.
 -/
@@ -896,6 +897,26 @@ example : ∃ C : ℕ,
 
 #check Voronoi.line_voronoi_two_exp
 #print axioms Voronoi.line_voronoi_two_exp
+
+example : ∃ C : ℕ,
+    ∀ L : Finset (AffineSubspace ℝ (EuclideanSpace ℝ (Fin 3))), L.Nonempty →
+    (∀ i ∈ L, Module.finrank ℝ i.direction = 1) →
+    let nearest (x : EuclideanSpace ℝ (Fin 3)) :=
+      {i | i ∈ L ∧ ∀ j ∈ L, Metric.infDist x (i : Set _) ≤ Metric.infDist x (j : Set _)}
+    let diagram : Set (Set (EuclideanSpace ℝ (Fin 3))) :=
+      {S | ∃ x, S = connectedComponentIn {y | nearest y = nearest x} x}
+    let memberships : Set (Set (EuclideanSpace ℝ (Fin 3)) × AffineSubspace ℝ _) :=
+      {p | p.1 ∈ diagram ∧ ∃ x ∈ p.1, p.2 ∈ nearest x}
+    let incidences : Set (Set (EuclideanSpace ℝ (Fin 3)) × Set (EuclideanSpace ℝ (Fin 3))) :=
+      {p | p.1 ∈ diagram ∧ p.2 ∈ diagram ∧ ∃ x ∈ p.2, x ∈ closure p.1}
+    let s := sInf {j : ℕ | L.card ≤ hyperoperation 4 2 j}
+    diagram.Finite ∧ memberships.Finite ∧ incidences.Finite ∧
+      diagram.ncard + memberships.ncard + incidences.ncard ≤
+        L.card^2 * 2^((s+2)^C) :=
+  Voronoi.line_voronoi_single_exp
+
+#check Voronoi.line_voronoi_single_exp
+#print axioms Voronoi.line_voronoi_single_exp
 
 #check Voronoi.line_voronoi_double_log_sum
 #print axioms Voronoi.line_voronoi_double_log_sum

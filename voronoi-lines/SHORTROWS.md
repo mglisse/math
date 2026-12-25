@@ -213,6 +213,8 @@ It suffices to leave two steps at the beginning in angle, so the spare step also
 
 Partition by the word recording the direction of turn and, for large observations, the strong end. This costs a constant factor since we use a fixed number of steps. Keep a long sublist on which these choices are constant. All observations are now small, meaning $B\le 10^{12}\ell$, or all are large with the same strong end. In the latter case make this the second role. Take the positive station direction on the lines to make $\epsilon=+1$ at the first role. Changing the orientation of all lines preserves the station comparisons with the corresponding sign changes.
 
+For the application with [a different frame on each short path](LOCALFORKS.md#6-consistent-signs-and-ends) we allow overlap. The proof for small observations works up to $`B\le 10^{13}\ell`$ by the same comparisons with the larger fixed constant. The large case still starts at $`10^{12}\ell`$. This allows the choice to remain fixed if changing the frame changes $B$ by a factor of four. [The two alternatives](Voronoi/Aperture/Modes.lean)
+
 ### The ordered edges
 
 Order the oriented directions by the slope statistics of [Section 6 of SUFFIX.md](SUFFIX.md#6-common-angles-in-the-graph-test). We use the [median rule](Voronoi/Medians/Bound.lean) with the multiplicity estimate of Section 4. To get the desired linear bound in vertex weights it suffices to exclude a long list of steps with four edges

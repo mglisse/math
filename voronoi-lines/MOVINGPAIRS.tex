@@ -1,0 +1,206 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Moving pairs and a finite list of separators},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.06}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 24 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Moving pairs and a finite list of separators\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+How many pairs of lines can remain neighbors as both points of contact move through a succession of widely separated shells? The centers of the witnessing balls can be unrelated, even for consecutive observations of the same pair.
+\vspace{0.9em}
+
+{\small \par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+\clearpage
+\section[1. Statement]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Statement}\label{statement}
+
+Let \(G\) be a simple bipartite graph on \(N\) pairwise skew lines in Euclidean three-space. Choose a common origin. Fix \(b\) nonempty closed intervals \([l_i,u_i]\) of nonnegative radii, with \(l_{i+1}>100u_i\).
+
+For every edge \(xy\) and every \(i\), suppose some point \(X\) has exactly \(x,y\) as its nearest lines among all \(N\). The orthogonal projections of \(X\) onto these lines are the \textbf{feet} of this witness. Require the distances of both feet from the origin to lie in \([l_i,u_i]\).
+
+Write \(T_0=1\), \(T_{j+1}=2^{T_j}\) and \(s=\log^* N=\min\{j:N\le T_j\}\).
+
+\textbf{Theorem.} There is an absolute integer \(C\) such that \[
+ b\ge (s+2)^C\qquad\Longrightarrow\qquad
+                  |E(G)|\le 2^{(s+2)^C}N .
+\] More generally, for any nonnegative integer weights \(w\) on the vertices, \[
+ \sum_{xy\in E(G)}\min(w(x),w(y))
+       \le 2^{(s+2)^C}\sum_x w(x).
+\] Indeed, apply the first bound to the graph induced by weights at least \(j\) and sum over positive integers \(j\). The hypotheses persist upon restriction. \href{Voronoi/MovingPairs/Graph.lean}{Graph.lean} · \href{Voronoi/MovingPairs/Weighted.lean}{Weighted.lean}
+
+This removes one exponential from the density in \href{LOGSTAR.pdf\#vl-s-2}{the earlier lemma}. The number of observations is still polynomial in \(s+2\). We also get the estimate for the local tests used in the proof for arbitrary positions. Section~\hyperlink{vl-s-5}{5} explains the distinction between those tests and the theorem above.
+
+\subsection{What changes in the proof?}\label{what-changes-in-the-proof}
+
+The \href{SLICES.pdf\#vl-s-1}{choice of direction} splits the problem in two. Orient each line in the direction in which its feet travel. To do so, record on each edge the signs of both feet along their lines, relative to the points closest to the origin. Group by the word of signs and pass to steps with the same two signs. After dropping the first such step, the unit vectors toward the feet are within \(1/40\) of the oriented line directions. From a fixed finite set choose an axis making absolute scalar product at least \(1/2\) with both directions. Group by this choice and the two signs of the scalar products.
+
+\begin{itemize}
+\tightlist
+\item
+  For equal signs, a plane perpendicular to the axis moves past the feet in succession. The \href{PIVOTS.pdf\#vl-s-5}{common direction argument} already gives the theorem in this case. It compares horizontal coordinates that are affine functions of height.
+\item
+  For opposite signs, the plane through the origin perpendicular to the axis separates the feet. The \href{LOG.pdf\#vl-s-F.3}{lifted slice} gives us real coordinates on this plane, ordered by direction. These coordinates can depend on arbitrarily chosen paths. Even bounding the number of changes in a single comparison between observations looks difficult.
+\end{itemize}
+
+Here is the way around this difficulty. We only need a \textbf{cut between two sets of path values}. Each set lies in a much simpler set of possible values at the given height. We can choose the cut from a fixed finite list of functions of height, even though the path values can vary arbitrarily inside the simple sets. We will fix the choices of just two such functions per edge. A cancellation then leaves only comparisons of functions from these lists.
+
+\section[2. A separator for arbitrary subsets]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. A separator for arbitrary subsets}\label{a-separator-for-arbitrary-subsets}
+
+Let \(P(a,t,z)\) be a fixed semialgebraic condition with parameters \(a\) and two real variables. Think of \(t\) as height and \(z\) as position in a linearly ordered slice. Write \(P_{a,t}=\{z:P(a,t,z)\}\).
+
+\textbf{Separator lemma.} There are constants \(n,m\) and functions \(F_1(a,t),\dots,F_n(a,t)\) with the following properties.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  For each \(a,t\) and each subset \(S\subseteq P_{a,t}\) there is a single index \(j\) such that for every \(y\notin P_{a,t}\) strictly to the right of every point of \(S\), \[
+                        x\le F_j(a,t)\le y
+                        \qquad (x\in S).
+  \]
+\item
+  For any parameters \(a,a'\) and indices \(j,j'\), the truth of \[
+                   F_j(a,t)\le F_{j'}(a',t)
+  \] is constant on each open interval complementary to a set of at most \(m\) exceptional heights. Values at those heights are unrestricted.
+\end{enumerate}
+
+\textbf{Proof.} Take finitely many polynomial signs determining \(P\), and include all derivatives in \(z\). For fixed \(a,t\) each sign vector defines an interval, possibly a point or empty. Indeed, work from the highest derivatives downwards. On an interval of fixed derivative sign the next polynomial is monotone, so prescribing its sign leaves an interval. Intersect over the polynomials. \href{Voronoi/RealAlgebra/Thom.lean}{Thom.lean}
+
+For each collection of sign vectors take the supremum of the union of their intervals, using zero if that union is empty or unbounded above. These are the functions \(F_j\). Given \(S\), take the vectors actually met by \(S\). Every selected interval is contained in \(P_{a,t}\). If \(y\) is as in part 1, none of these intervals can extend beyond \(y\), since it contains a point of \(S\) and misses \(y\). This proves part 1, including the vacuous cases. \href{Voronoi/ThomCuts/Fibers.lean}{Fibers.lean}
+
+The least upper bound condition is a first-order formula over the reals. The number of polynomials, variables and quantifiers is bounded independently of \(a,t,S\). By quantifier elimination each comparison in part 2 is determined by finitely many polynomial signs in \(t\), of uniformly bounded degrees. Use the real roots of the nonzero specialized polynomials for the exceptional heights. \href{Voronoi/ThomCuts/Formula.lean}{Formula.lean} · \href{Voronoi/ThomCuts/Comparison.lean}{Comparison.lean} · \href{Voronoi/ThomCuts/Choices.lean}{Choices.lean}
+
+For instance, take \(P_{a,t}=[0,1]\cup[3,4]\) and let \(S\) be a nonempty subset of the first interval. The cut \(1\) works however complicated \(S\) may be. Taking the supremum of the whole fiber would fail for \(y=2\). This is precisely where a choice among several functions helps.
+
+\section[3. Where to put the cuts]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Where to put the cuts}\label{where-to-put-the-cuts}
+
+We describe exactly what we use from \href{LOG.pdf\#vl-s-F.3}{the lifted slice}. For opposite travel directions the separating plane is already available, so we skip the rank splits at the start of that proof.
+
+Lift a point \(Q\) to \((Q,\|Q\|^2)\). The segment joining the lifted feet crosses the vertical extension of the separating plane. This gives a point in the plane and a height, the interpolation of the two squared norms. The \(i\)th observation gives a band of heights \([l_i^2,u_i^2]\). Use the upper end \(H_i=u_i^2\) for the slice.
+
+Reserve an earlier observation to fix a point \(O\) on the plane and a support bound there. The coordinate \(z\) is the stereographic coordinate of the direction from \(O\) to the crossing. Choose a common pole as in the lifted slice proof. The data used to describe a \textbf{visit} of an edge are fixed across all remaining observations. They consist of the lines under test, the station signs, the plane, \(O\), the support bound and the coordinate frame. A visit must satisfy the strict two-site test against these lines, the prescribed sides and signs, the support bound and the pole restriction. \href{Voronoi/Log/Visit.lean}{Visit.lean}
+
+For distinct edges \(e,f\) use just their endpoints as labels. At height \(t\) consider two kinds of sets.
+
+\begin{itemize}
+\tightlist
+\item
+  \(P_{ef}(t)\) consists of all \(z\) attained by visits of \(e\) at height \(t\). This set makes no reference to a particular witness. The two sets \(P_{ef}(t),P_{fe}(t)\) are disjoint by \href{Voronoi/Log/Visit.lean}{uniqueness in the lifted slice}, even for edges sharing a vertex.
+\item
+  \(S_{ef}(i)\) consists of \(z\) at \(H_i\) attained on admissible paths for \(e\) in the two-edge test at observation \(i\). These are paths through the current witness with nondecreasing crossing height, covering the whole band. In particular \(S_{ef}(i)\subseteq P_{ef}(H_i)\).
+\end{itemize}
+
+We recall the two conclusions of \href{LOG.pdf\#vl-s-F.3}{the path argument}.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Whenever both path sets are nonempty, one is strictly to the left of the other. The order is independent of the choices of paths. Use it as the comparison between \(e,f\) on this layer, completing missing comparisons arbitrarily.
+\item
+  On any set of at most four edges, outside at most \(k_0\) layers, there are simultaneous positions \(z(e)\) in all the corresponding path sets. They are in the prescribed strict order. On either side of the bipartition the list of endpoints in this order contains no alternating subsequence \(u,v,u,v\) with \(u\ne v\). The constant \(k_0\) is absolute. The failed layers can depend on the set.
+\end{enumerate}
+
+For a pair ordered with \(e\) first, apply the separator lemma to \(P_{ef}\) and \(S_{ef}(i)\). Every point of \(S_{fe}(i)\) is outside \(P_{ef}(H_i)\) and strictly to the right of \(S_{ef}(i)\). The cut therefore satisfies \[
+                  z(e)\le p_i(e,f)\le z(f)
+\] on \textbf{every} successful test containing this pair. One choice works simultaneously for the different tests.
+
+The lemma applies because membership in \(P_{ef}(t)\) has a fixed semialgebraic description. Quantify the center of the witness and compute the projections, interpolation, normalization and stereographic coordinate. Norms are specified by their squares and nonnegativity. There are at most four labels. \href{Voronoi/PlaneCuts/Value.lean}{Value.lean} · \href{Voronoi/Log/Test.lean}{Test.lean}
+
+Thus each pair has a list of \(2n\) functions of height from which to choose its cut, counting the bit for which edge comes first. The comparison bound \(m\) holds even between entries for \textbf{different pairs}. At this stage the choice of entry may vary freely with the layer. \href{Voronoi/PlaneCuts/Choices.lean}{Choices.lean} · \href{Voronoi/PlaneCuts/Lists.lean}{Lists.lean} · \href{Voronoi/PlaneCuts/Layers.lean}{Uniform bound}
+
+\section[4. Paying once for the choices]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. Paying once for the choices}\label{paying-once-for-the-choices}
+
+Rank the distinct cuts on each layer, keeping equal cuts equal. Use the same increasing change of coordinate for the simultaneous positions. Ranks are at most \(N^4\). Take \(r\) with \(N^4\le T_r\) and \(r=O(s+2)\).
+
+We recall the \href{LOG.pdf\#vl-s-F.2}{reference selection}. At each vertex choose four incident reference edges in fixed order, two before and two after each retained edge. They define an interval \((s_v,t_v)\) between the cut of the first pair and the cut of the last pair. Here and below these numbers vary by layer. The references at each vertex are fixed on the retained layers. Two selections, one per side, suffice.
+
+Pass to a common overlap type. Containment gives a linear bound by \href{Voronoi/Overlap/Density.lean}{the two-edge argument}. In the remaining case we can exchange sides and reflect the coordinate so every retained edge \(xy\) satisfies \[
+          s_x<s_y<t_x<t_y,\qquad
+                       t_y-s_y\le t_x-s_x .
+\] Color the edge by the overlap length \(c(xy)=t_x-s_y\) in ranks.
+
+\subsection{Why there are few comparison words}\label{why-there-are-few-comparison-words}
+
+An edge needs the indices of just \textbf{two} entries in the lists of Section~\hyperlink{vl-s-3}{3}, those for \(t_x\) and \(s_y\). There are \(g=(2n)^2\) possible pairs of indices. To keep \(b\) layers, start with more than \(g(b-1)\) layers. For each edge choose \(b\) layers on which the same pair occurs and group by that pair and the chosen subset. With \(a\) available layers this costs a factor at most \(g2^a\) in edge count. \href{Voronoi/ChangingRanks/Indices.lean}{Indices.lean} · \href{Voronoi/ChangingRanks/Select.lean}{Select.lean}
+
+Consider edges \(xy,xz\). In comparing their colors, \(t_x\) cancels. Comparing the remaining ranks is equivalent to comparing the original real cuts, and now the entries of their lists are fixed. The same cancellation works at the other end. A reversal of the coordinate reverses a comparison, and a fixed tie rule determines whether it is strict or weak. Thus each incident comparison is given by the truth of a predicate of height with at most \(m\) exceptional points as in Section~\hyperlink{vl-s-2}{2}. \href{Voronoi/ChangingRanks/Comparison.lean}{Comparison.lean}
+
+On any \(b\) observations, at most \[
+                         p=2\big(4(b+1)^2\big)^m
+\] distinct words of truth are possible. Sort the observations by height. For each exceptional point record the lengths of the two prefixes strictly below it and at or below it, and two bits for the preceding open interval and the point itself. Pad unused slots, and add a final bit for the last interval. This also handles repeated heights. \href{Voronoi/SignWords/Lists.lean}{Lists.lean} · \href{Voronoi/SignWords/Density.lean}{Density.lean}
+
+\subsection{Counting the edges}\label{counting-the-edges}
+
+Use the \href{PIVOTS.pdf\#vl-s-1}{graph theorem for few comparison words}. To check its hypotheses put \[
+  h=11r+1,\qquad q=2h+3,\qquad k=5(9q+1)^4k_0 .
+\] For \(q\) specified edges include the eight references per edge. There are at most \(5(9q+1)^4\) subsets of size at most four. Thus, outside at most \(k\) layers, all their elementary tests succeed. The \href{Voronoi/Overlap/Extend.lean}{extension of the positions} gives one simultaneous order with all the cuts and no alternations. By \href{LOG.pdf\#vl-s-F.2}{the overlap inequalities} and \href{WALKS.pdf\#vl-s-3}{the two paths argument}, the colors are proper and pass the arm comparisons through length \(h\) on these \(q\) edges. In particular we need no extra union bound over walks.
+
+With \[
+ t=916(r+1)+4,\qquad B=(h+1)(24t+4)k,\qquad b=4B+1
+\] retained layers, the graph theorem now gives at most \(2^{1+(2b+t+3)p}N\) edges. Since \(m\) is absolute, the exponent is polynomial in \(r+1\).
+
+For clarity, the number of layers before selecting the references can be taken to be \[
+                  36^2\big(6(g\cdot 4B+k)+k+1\big).
+\] Each selection of four references costs a factor of at most 36 in layers. There are six overlap types, with the extra \(k\) allowances for failed tests. The density cost of the selections is at most exponential in the starting length, by \href{Voronoi/Overlap/Batches.lean}{the reference count} and grouping by subsets of layers. Hence \(O((r+1)^6)\) layers suffice at this stage. \href{Voronoi/MovingCuts/Costs.lean}{Costs.lean} · \href{Voronoi/MovingCuts/Orders.lean}{Orders.lean}
+
+Take only the required number of observations at the outset. The preliminary choices in Sections~\hyperlink{vl-s-1}{1} and \hyperlink{vl-s-3}{3} increase this number by at most a constant factor plus a constant. Splitting by a word of length \(a\) over a fixed alphabet costs at most \(2^{O(a)}\) in density. Adding the common direction case proves the theorem. \href{Voronoi/MovingPairs/Pack.lean}{Combining the cases} · \href{Voronoi/MovingPairs/Exponents.lean}{Exponents.lean}
+
+\section[5. Arbitrary input in the diagram proof]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-5}{}}5. Arbitrary input in the diagram proof}\label{arbitrary-input-in-the-diagram-proof}
+
+In the \href{EXCEPTIONS.pdf\#vl-s-4}{argument for arbitrary positions} we test pairs obtained from the sampled records. A tie may involve many sites, and the proof supplies strict witnesses only on the small sets under test, with a bounded number of extra failed layers per set. Even the current witness may depend on the test. The short paths joining the choices of that witness give the same comparison of path sets as in Section~\hyperlink{vl-s-3}{3}.
+
+For the new separator argument the significant fact is that these tests all use \textbf{one perturbed family of lines}. The frame, support bound and station signs are fixed as well. Hence \(P_{ef}(t)\) still has fixed parameters. Take for \(S_{ef}(i)\) the values supplied by the admissible paths in these tests and use the same lists. Only the constant \(k_0\) changes. \href{Voronoi/Exposure/PassageLayer.lean}{PassageLayer.lean} · \href{Voronoi/MotionBound/Layout.lean}{Layout.lean} · \href{Voronoi/MotionBound/Estimate.lean}{Estimate.lean}
+
+This proves the stronger estimate for the moving pairs test in the full proof. The \href{SINGLEEXP.pdf}{full diagram bound} also uses local \href{LOCALANGLES.pdf}{angular tests} and \href{LOCALWINDOWS.pdf}{counting with an order at each copy}.
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

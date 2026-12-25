@@ -1,0 +1,180 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={One travel scale and two local positions},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.06}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 25 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 One travel scale and two local positions\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+At one observation let \(X\) be the center of an empty ball of radius \(r\). We record three or four lines touching it. Write \(q_i\) for the orthogonal projection of \(X\) onto a recorded line \(i\) and \(n_i=(X-q_i)/r\) for the unit normal toward the center. Use the three lengths \[
+      d=\max_{i,j}|q_i-q_j|,\qquad
+      w=\max_{i,j}\mathrm{dist}(q_i,j),\qquad
+      t=d^2/w .
+\] Here the maxima are over the recorded lines. We assume \(0<w\le d\) and call \(t\) the \textbf{pressure}. When the contacts at one observation lie nearly on a line, \(w\) can be much smaller than \(d\).
+\vspace{0.9em}
+
+{\small \textbf{Theorem.} For fixed exposure there are constants \(A,C\) such that the following holds for the \href{EXCEPTIONS.pdf}{recorded samples} on \(n\) lines. Suppose there is one length \(H>0\) with \[
+                          A d\le H\le t                              \qquad (1)
+\] at every observation. If \(P\) distinct pairs occur in the recorded sets, the number of sets is at most \[
+                         P\,2^{(\log^* n+2)^C}.
+\] In particular this applies to families of different exact nearest triples or quartets on skew lines, with one witnessing ball per set. For sets of size \(k\), color the lines independently and uniformly with \(k\) colors. Each set has distinct colors with probability at least \(1/256\). Retain a coloring achieving this fraction and view the surviving sets as \href{Voronoi/ContactOrder/Weak.lean}{records with zero exceptions}. \href{Voronoi/Short/Marks.lean}{Coloring} The constants are absolute in the exact case. The sample theorem in Lean uses the argument \(h=1+\lfloor\log_2(n^4)\rfloor\) of the cost function, which changes \(\log^* n\) by at most a constant. \href{Voronoi/FreeTravel/Cost.lean}{FreeTravel.cost} · \href{Voronoi/Paths/Measurements.lean}{Measurements}\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+\clearpage
+\textbf{What matters about the common length?} At a single ball choose a contact \(q_i\) and a chord \(F\) from it of length at least \(d/2\). Then \(2r n_i\cdot F=|F|^2\). If the normal changes by \(\Delta\) at this same line, the change in its scalar product with \(F\) is at most \(w|\Delta|\), by orthogonality to the line. Thus the chord should still constrain another ball when \(r|\Delta|\) is small compared with \(t\). We must also control how far the second contact can be from the first.
+
+We use \textbf{two positions per ball}. One locates its contacts within a box small compared with \(H\). The other locates a normal and records its accuracy. For observations close together in the second position, the constraint on the chord forces the contacts to advance along the lines. Two tests are needed for this advance, according as the two ends of a pair travel in the same or in opposite directions.
+
+\section[1. The local test]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. The local test}\label{the-local-test}
+
+Here is the form of the counting principle we use. Write \(s=\log^* h+2\). Assign one position \(p(X)\) to each mark in a fixed finite dimensional normed space. Its value must determine the dyadic band of \(r_X\). We ask for the following test of length \(b\) and price \(J\), with gap \(K\ge1\).
+
+The test graph is bipartite. A vertex is a copy of a line. Each edge \(e\) carries one core mark \(Y_e\) and \(b\) further marks \(X_{ek}\), all recording both labels of \(e\). At a vertex at most \(L\) edges have any one partner label. The graph may use parallel edges. Write \[
+                      R_{ek}=|p(X_{ek})-p(Y_e)|.
+\] Require \(R_{ek}>0\) and, for incident edges \(e,f\) including \(e=f\), \[
+       K|p(Y_e)-p(Y_f)|\le R_{ek},\qquad
+                   K R_{ek}\le R_{fl}\quad(k<l).                  \qquad (2)
+\] We must prove \(|E|\le J|V|\). It suffices to do this for a fixed copy bound \(L\) supplied by the counting principle. If \(Z\) is the finite set of edge indices the test may assume \(\log^*(2|Z|)\le\log^* h+9\). \href{Voronoi/LocalKeys/Rows.lean}{Rows} · \href{Voronoi/LocalKeys/Gaps.lean}{Gaps} · \href{Voronoi/LocalKeys/Tests.lean}{Test}
+
+\textbf{Counting principle.} If the length is polynomial in \(s\) and the price is at most \(2^{s^C}\), we obtain the bound of the theorem, with a possibly larger exponent. The gap is a fixed constant. The copy bound is chosen before the length and price.
+
+This is \href{Voronoi/LocalMount/Fees.lean}{LocalMount.price}. To see the connection with \href{LONGCORE.pdf}{one band of radii}, within each value of the position rescale by the lower end of that band. Store the resulting projection and normal separately at each line. These give the positions for the single-band test. Enlarge distances between different values of the original position beyond the entire spread of the new data. The graph test then splits into the single-band test and (2). Apply the \href{LOCALGRIDS.pdf}{local spatial count} to the combined positions. \href{Voronoi/LocalMount/Keys.lean}{Keys} · \href{Voronoi/LocalMount/Combined.lean}{Combining the tests} · \href{Voronoi/LocalMount/Bound.lean}{Count}
+
+\textbf{Product rule.} We will use the same split on two ordinary positions. Suppose the outer position satisfies the test of length \(b_1\) and price \(J_1\), with no requirement about radii. For every fixed value of that position suppose an inner position determines the band and passes a test of length \(b_2\ge1\) and price \(J_2\). With the larger gap the two positions together use length \(b_2+b_1\) and price \(J_2+J_1\).
+
+Indeed, dilate the outer coordinates so that nonzero outer distances are at least \(R\), with every inner distance below \(R\). Take maximum distance on the product. Classify each edge by whether all of its first \(b_2\) distances are below \(R\). On such an edge the first marks have the outer position of its core. By the first inequality in (2), incident edges in this class have the same outer core position. Thus the inner tests can be added, counting a vertex only once. On every other edge all the last \(b_1\) distances are at least \(R\), by the second inequality in (2). They are outer distances and the outer test applies. \href{Voronoi/LocalKeys/Inside.lean}{Inside} · \href{Voronoi/LocalKeys/Outside.lean}{Outside} · \href{Voronoi/LocalKeys/Pieces.lean}{Product rule}
+
+\textbf{Choosing rows.} If each observation has one of \(m\) codes, \(mb+1\) rows suffice to select \(b\) rows of one code on each edge. Group by the code and the selected indices. This costs a factor at most \(m 2^{mb+1}\), affordable for fixed \(m\) and polynomial \(b\). We use this only a bounded number of times. \href{Voronoi/LocalTilt/Colors.lean}{Selection}
+
+\section[2. Rounding and the outer position]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. Rounding and the outer position}\label{rounding-and-the-outer-position}
+
+For positions \(f_i\) with a positive scale \(a_i\) satisfying \(a_i\le a_j+|f_i-f_j|\), choose a remaining point of least scale and assign to it all remaining points within one thousandth of its scale. Repeat. If \(p_i\) is the representative position, then \[
+\begin{aligned}
+           |p_i-f_i| &\le a_i/1000,\\
+     p_i\ne p_j &\implies a_i\le4000|p_i-p_j|,\\
+        p_i=p_j &\implies a_i\le2a_j.
+\end{aligned}                                                        \qquad (3)
+\] For two representatives chosen in that order, their distance exceeds one thousandth of the earlier scale, hence is at least one two-thousandth of either by the Lipschitz condition. The scale of a point assigned to a representative is at most \(1.001\) times the representative scale. This proves (3). We need no coloring of nearby boxes. \href{Voronoi/Exponent/GroupNet.lean}{Greedy choice} · \href{Voronoi/KeyNet/Rounding.lean}{Rounding}
+
+Fix \(D\ge d_X\) at all marks. Round one contact of each mark at constant scale \(D\). Every contact is within \(2D\) of the resulting outer position. Test this position with \(K\ge10^6\). From a fixed finite set of directions of norm at most one choose \(U\) per observation such that \[
+   U\cdot B\ge |B|/2,\qquad B=p(X_{fl})-p(Y_f).
+\] Use Section~\hyperlink{vl-s-1}{1} to fix the chosen direction. Suppose \(e,f\) are incident, \(k<l\), and take \textbf{any} contact \(P\) at \(X_{ek}\) and \textbf{any} contact \(Q\) at \(X_{fl}\). Then \[
+     |Q-P-B|\le4D+2R_{ek}\le |B|/10.
+\] Indeed \(D\le4000R_{ek}\) by (3), and (2) bounds the earlier displacement and the core difference. Hence \(U\cdot P<U\cdot Q\). We have used no assumptions on line directions. \href{Voronoi/BoxKeys/Sign.lean}{Projection} · \href{Voronoi/BoxKeys/Shift.lean}{Error} · \href{Voronoi/BoxKeys/Compare.lean}{Comparison}
+
+Along a walk of \(j\) changes of edge use an index gap greater than \(j\). For any polynomial number of rows and polynomial walk length we can still do this with polynomially many original rows. The \href{Voronoi/PlaneCopies/Slabs.lean}{moving pairs test on copies} asks for just this ordering of both contacts along one unit direction on short walks. Normalize \(U\) and apply it. Its two polynomial requirements and single exponential price are \href{Voronoi/PlaneCopies/Fees.lean}{here}. This pays for the outer test. \href{Voronoi/BoxKeys/Signed.lean}{Slabs} · \href{Voronoi/BoxKeys/Test.lean}{Selection} · \href{Voronoi/BoxKeys/Fees.lean}{Cost}
+
+\section[3. The normal position]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. The normal position}\label{the-normal-position}
+
+Choose a small angular tolerance \(c>0\) for \href{Voronoi/AngularRows/Graph.lean}{the angular test}. Take \(c\le1\), \(cM\ge10^4\) and \(D\) such that \[
+                     d_X\le D,\qquad 10^6 M D\le H .
+\] We may decrease \(D/H\) further, since \(A\) in (1) is ours to choose. We have \(d_X\le2(w_X/d_X) r_X\) by applying the chord identity to a longest chord. Consequently \(H\le t_X\le 2r_X\) and \(10^5D\le r_X\).
+
+We may suppose the following three properties hold.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  For a common unit vector \(U\) the line directions \(u_i\) have been oriented with \(U\cdot u_i\ge3/4\). At each mark any two of these directions differ by at most \(8w_X/d_X\).
+\item
+  Any two recorded normals differ by at most \(\min(c,1/8)\).
+\item
+  Two radii in different dyadic bands differ by a factor at least four.
+\end{enumerate}
+
+Here is why a bounded partition suffices. At each mark the lines are nearly parallel up to sign, since all the contacts lie within \(w_X\) of each line and some two are \(d_X\) apart. The ratio \(w_X/d_X=d_X/t_X\) can be made arbitrarily small. Select a cap and orient toward it. The normals at one mark differ by at most \(d_X/r_X\). Partition by a cap for one normal per mark, then by the dyadic band index modulo a fixed integer. Costs add over this constant partition. \href{Voronoi/FreeTravel/Directions.lean}{Directions} · \href{Voronoi/FreeTravel/Caps.lean}{Normals and bands} · \href{Voronoi/FreeTravel/Cost.lean}{Constants}
+
+Fix an outer position and translate it to the origin. All contacts now have norm at most \(2D\). Allow the more generous bound \(201D\). Write \(\lambda_X=D/r_X\) and take one contact normal \(n\) per mark. Round \[
+                         f_X=(1+\lambda_X)n
+\] at scale \(\lambda_X\). The scale is 1-Lipschitz since it equals \(|f_X|-1\). The resulting position \(p\) determines the radius band by (3) and property 3. For every recorded line \(i\) we have \[
+                    |n_i(X)-p(X)|\le 3\lambda_X.                    \qquad (4)
+\] \href{Voronoi/KeyNet/Normals.lean}{Normal position} · \href{Voronoi/KeyNet/Bands.lean}{Band}
+
+Use \(K\ge10^{20}M\), increasing it also to meet the fixed gap of the angular test. Omit the first row. If \(e,f\) are incident and \(R=R_{ek}\) is a remaining scale, then \[
+             M\lambda_{Y_f}\le R,\qquad M|p(Y_e)-p(Y_f)|\le R .
+\] Indeed \(\lambda_{Y_f}\) is at most 4000 times the omitted first scale on \(f\), and (2) compares this to \(R\). In particular the left core normals of \(e\) and \(f\) are within \(7R/M\), even if the common vertex is on the right. \href{Voronoi/TurnKeys/Initial.lean}{Core estimates} · \href{Voronoi/TurnKeys/Large.lean}{Comparison}
+
+\section[4. Two ways to pay for a change of position]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. Two ways to pay for a change of position}\label{two-ways-to-pay-for-a-change-of-position}
+
+Put \(X=X_{ek}\), \(R=R_{ek}\). Give the observation one of five codes, one for the first case below and four for the second.
+
+\textbf{Case 1.} Suppose \(M\lambda_X\le R\). Write \(i\) for the left label and \(\theta=|n_i(X)-n_i(Y_e)|\). By (4) and the core estimate, \[
+      |\theta-R|\le 6R/M,\qquad
+      R/2\le\theta\le 2R,\qquad
+      1000D\le c\theta r_X .
+\] Thus the turns are positive and at most \(c\), grow by at least \(K/4\) on incident edges, and each left core normal differs from that on an incident edge by at most \(c\theta\).
+
+Here is the point of measuring a turn even when radii can change arbitrarily. In \href{INWARD.pdf}{the three-edge argument}, take the pole to be the left core normal of the middle edge. Take the inward origin \(O\) there and use also the individual left core contacts as origins. All these points have norm at most \(603D\), since the inward shift is at most one chord. At either origin \[
+      \frac{X-O}{r_X}=n_i(X)+\frac{q_i(X)-O}{r_X},
+      \qquad \frac{|q_i(X)-O|}{r_X}\le 804D/r_X\le c\theta .
+\] Both measured slopes are unchanged by this positive division. The errors in the position of the pole and in the translated foot are small relative to the turn.
+
+Group the directions of the left lines, the directions of the turns, and the signs of the endpoint comparison as in \url{INWARD.md}. A turn of unit normals has component of magnitude \(\theta/2\) along the old normal after normalization. It is perpendicular to the left line. Hence the tangent of the reference frame can be chosen within \(c\) of the reference turn direction. The two translated rays now have slopes between \(\theta/8\) and \(8\theta\) in a common sector. One intermediate row transfers scale separation along the path of three edges. This supplies the two readings for the \href{Voronoi/StarTriples/Project.lean}{angular contradiction}. A constant number of rows suffices and the price is linear in \(L\). \href{Voronoi/BoxAngles/Frame.lean}{Frame} · \href{Voronoi/BoxAngles/Normalize.lean}{Normalization} · \href{Voronoi/BoxAngles/Sight.lean}{Both rays} · \href{Voronoi/AngularRows/Intervals.lean}{Intervals} · \href{Voronoi/AngularRows/Graph.lean}{Whole test}
+
+\textbf{Case 2.} Suppose \(R\le M\lambda_X\). Use the four sign patterns of the \href{TRAVEL.pdf\#vl-s-2}{travel lemma} on the two recorded lines of the edge. For a mark \(Z\) on one of those lines \(i\), the lemma requires \[
+          10^{16}r_X\le r_Z,\qquad
+          1000 r_X |n_i(X)-n_i(Z)|\le H,\qquad
+                           |q_i(X)-q_i(Z)|\le H.                    \qquad (5)
+\] It gives a displacement along \(i\) of at least \(10^6 d_X\) with the sign predicted at \(X\). The hypotheses on \(X\) used there follow from \(H\le t_X\), the small diameter and property 1. \href{Voronoi/FreeTravel/Pressure.lean}{Pressure} · \href{Voronoi/Travel/Stride.lean}{Prediction}
+
+Take \(Z\) on an incident edge \(f\) in an \textbf{earlier} row, with scale \(R'\). By (2) and (3), \[
+         10^{16}\lambda_Z\le10^{16}\cdot4000R'
+            \le 10^{20} R/K\le\lambda_X .
+\] This proves the radius condition. Also \(|p(X)-p(Z)|\le R+R/K+R'\le3R\), so by (4) \[
+           |n_i(X)-n_i(Z)|\le (6+3M)\lambda_X .
+\] This gives the second part of (5). The third follows from the contact box. In fact only \(X\) had to satisfy the small-turn condition. \href{Voronoi/SlowTurns/Rise.lean}{Radii} · \href{Voronoi/SlowTurns/Motion.lean}{Normals} · \href{Voronoi/SlowTurns/Visits.lean}{Visit}
+
+\textbf{Reverse the rows.} On incident edges the common contact now advances with the chosen sign and the radii grow. For equal signs use the \href{Voronoi/StationWalks/Transfer.lean}{walk comparison} and the moving pairs test. For opposite signs use the \href{CENTERSLICE.pdf}{common-height slice}. The former needs polynomially many rows, the latter constantly many. Both prices are at most single exponential. \href{Voronoi/SlowTurns/Reverse.lean}{Reversal} · \href{Voronoi/OpposedRows/Count.lean}{Combined plan}
+
+Finally choose a common code on a common sublist as in Section~\hyperlink{vl-s-1}{1}. The two cases give a polynomial length and a single exponential price for the normal position. The product rule combines it with the outer position \textbf{by addition}. Both bounds keep their required form, proving the theorem. \href{Voronoi/NormalRows/Tags.lean}{Codes} · \href{Voronoi/NormalRows/Fees.lean}{Cost} · \href{Voronoi/TravelBoxes/Combine.lean}{Combination} · \href{Voronoi/TravelBoxes/Price.lean}{Count}
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

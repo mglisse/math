@@ -1,0 +1,204 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={A single exponential for length, width and direction gap},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.06}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 25 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 A single exponential for length, width and direction gap\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+Suppose a line occurs at two tangent spheres, together with a different partner at each. A comparison of the two spheres using just their common line can be weak. But suppose we have seen \textbf{the second pair once before}, between the two spheres. First compare on this pair. Then the turn of the normal is so large that even a loss on going from the first sphere to the intermediate one is affordable. We show how to make this argument work with separate scales and origins on every edge of a graph.
+\vspace{0.9em}
+
+{\small \par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+\clearpage
+\section[1. Statements]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Statements}\label{statements}
+
+On \(n\ge1\) pairwise skew lines in Euclidean three-space take distinct exact nearest sets, each of size three or four. Choose one center \(X\) realizing each set, called a mark. Write \(q_i\) for the orthogonal projection of \(X\) onto a winning line \(i\). For a pair of winners let \[
+   L=|q_i-q_j|,\qquad W=\max(\mathrm{dist}(q_i,j),\mathrm{dist}(q_j,i)),\qquad
+   \sigma=\min(|u_i-u_j|,|u_i+u_j|),
+\] where \(u_i,u_j\) are unit directions. These are the chord length, its transverse width and the direction gap. Put \(d=\max L\), \(h=\max W\), \(\alpha=h/d\) at each mark. Call a pair short if \(2L<d\). A triple has at most one short pair.
+
+\textbf{Theorem.} Let \(P\) count the distinct unordered pairs occurring in the family. For each of the four hypotheses below the number of marks is at most \[
+               F(k)\,P\,2^{(\log^* n+2)^C}
+\] with an absolute integer \(C\). Here \(k\ge1\) is an integer and \(\log^* n\) counts binary logarithms down to one.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \href{Voronoi/PowerRange/Widths.lean}{Triples and quartets}. At each mark there is a real \(R\ge2\) such that \(d/R^k\le W\le 2L/R\) on every pair. Take \(F(k)=\lfloor\log_2 k\rfloor+3\).
+\item
+  \href{Voronoi/PowerRange/Widths.lean}{Triples}. At each mark with a short pair, its width satisfies \(W\ge d(\alpha/2)^k\). Take \(F(k)=\lfloor\log_2(k+5)\rfloor+4\).
+\item
+  \href{Voronoi/PowerRange/Angles.lean}{Triples with either test}. On each short pair, \(W\ge d(\alpha/2)^k\) or \(\sigma\ge(\alpha/2)^k\). Take \(F(k)=\lfloor\log_2(2k+105)\rfloor+4\).
+\item
+  \href{Voronoi/LengthRows/Single.lean}{Triples with a length test}. On each short pair, \(L\ge d(\alpha/2)^k\). Take \(F(k)=\lfloor\log_2(k+1)\rfloor+1\).
+\end{enumerate}
+
+The third test allows an arbitrarily short chord when the direction gap suffices. The fourth allows nearly parallel lines at arbitrarily small transverse separation. By splitting the family, we can allow \textbf{either} length or direction gap to suffice, independently at each mark. The two counts add, and both use at most \(P\) pairs.
+
+\section[2. A path with a return condition]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. A path with a return condition}\label{a-path-with-a-return-condition}
+
+Call a cost small if it is bounded by the exponential in the theorem, with an absolute exponent. Sums and products of a fixed number of small costs are small. We use the \href{Voronoi/PowerBand/Reduce.lean}{cap and band reductions}, including \href{Voronoi/BroadRows.lean}{the estimate for broad configurations}. Thus we work in arbitrarily small fixed caps of directions and inward normals, with the radius bands separated by a sufficiently large fixed factor. Write \(t=d^2/h\) for the pressure scale.
+
+Give a mark a length \(D\ge10^{25}t\) and each of its pairs a length \(L\le w\le d\). Use a spatial path whose top has scale in \([D/16,D]\), with all contacts within \(3D\) of the top center. On the path each pair has an observation of scale in \([w/16,w]\) with both contacts within \(3w\) of the observation center. Impose just the following \href{Voronoi/Powers/Board.lean}{return condition} on repetitions of an ordered pair \(x,y\) at \(X,Y\). \[
+        |q_x(X)-q_x(Y)|\le d_X,\quad D_X\le w_Y
+        \quad\Longrightarrow\quad L_Y\ge10^{16}d_X.                    \qquad (1)
+\]
+
+\textbf{Path lemma.} Assume that for any list of \(U\) records, each a pair and a cell, at most \(lU\) marks meet the list for every pair. Meeting means that the cell lies on the path, and it may differ between pairs. For triples this suffices. For quartets use the corresponding \href{Voronoi/Branches/Bills.lean}{inner count} also for subsets. More precisely, for a list of \(U\) records, store at most \(lU\) subset and cell records that serve every subset of at least two winners whose pairs all meet the list. Serving it requires an entry for that subset somewhere on the path. Pair entries themselves can be copied at cost \(U\) in the triple case. Then the number of marks is at most \((l+1)P\) times a small cost. \href{Voronoi/TopPins/Paths.lean}{Lean proof}
+
+Here is what remains to prove by \href{PATHGRID.pdf\#vl-s-5}{the two scales argument}. Take a bipartite graph on copies of lines, with an initial observation on each edge \(e\) and a fixed number of rows of later observations. Each edge has its own point \(O_e\) in space. We must bound the number of edges by a constant times the number of vertices, with the usual fixed allowance for copies. The \href{Voronoi/TopCost/Price.lean}{reduction} allows us to assume the following for any sufficiently large fixed \(H\). Write \(w_i(e)\) for the assigned length in row \(i\) and use the same convention for the other measurements.
+
+\begin{itemize}
+\tightlist
+\item
+  Both initial contacts and \textbf{one} contact of each row on \(e\) are within \(\min_j w_j(e)/H\) of \(O_e\).
+\item
+  For incident \(e,f\), including \(e=f\), we have \[
+   H|O_e-O_f|\le w_i(e),\qquad
+   \max(Hw_i(e),D_i(e))\le w_j(f)\quad (i<j).                       \qquad (2)
+  \]
+\end{itemize}
+
+In brief, \href{Voronoi/TopPicks/Rows.lean}{disjoint paths for visits of a pair} allow the earlier top scale to be compared with the later displacement. \href{RADIALMOVES.pdf}{Radial motion} pays for edges where both contacts leave the small neighborhood too often. On all remaining edges the later displacement is at most four times the later assigned length. This gives (2) for the \textbf{whole earlier mark}, however short the chord observed there. \href{Voronoi/TopRows/Pinned.lean}{Details}
+
+\section[3. Paying one row for each change of partner]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Paying one row for each change of partner}\label{paying-one-row-for-each-change-of-partner}
+
+At each observation choose a close end as in Section~\hyperlink{vl-s-2}{2} and the sign of the \href{POWERS.pdf\#vl-s-6}{signed turn estimate} there. Of the four possible choices some one occurs on at least a quarter of the rows. Group edges by the choice and the row indices kept. This costs a constant, since the total number of rows here is fixed. Name the close end first and number the retained rows from zero. \href{Voronoi/TopPins/Count.lean}{Selection} · \href{Voronoi/TopPins/Flip.lean}{Exchanging ends}
+
+Suppose \(e,f\) are connected by at most four changes of edge at common vertices. For \(j>i+4\), \[
+  2w_i(e)\le w_j(f),\qquad
+  H|Q-O_e|\le w_i(e)\ \Longrightarrow\ H|Q-O_f|\le w_j(f).
+\] Indeed one extra row pays for each change. Moving to the next origin at most doubles the current distance allowance, by (2). The new allowance at least doubles as well. Use one more row for the first inequality even if there is no change. \href{Voronoi/StationSeries/Walk.lean}{Induction}
+
+This gives two comparisons we need about \textbf{diameters}. \href{Voronoi/TopWalk/Along.lean}{Proof}
+
+\begin{itemize}
+\tightlist
+\item
+  For any first contact or either initial contact \(Q\) on \(e\), and \(j>4\), we have \(H|Q-O_f|\le d_j(f)\). Start at row zero on \(e\). The contact \(Q\) may be from any row there.
+\item
+  For \(j>i+5\), we have \(d_i(e)\le d_j(f)\). First pass from \(d_i(e)\) to \(w_{i+1}(e)\) by (2), then change edges.
+\end{itemize}
+
+In particular any two first contacts on incident edges are within \(d_i(e)/10\) of each other when the first is in row \(i>4\). Apply (1) on the same edge. For all \(4<i<j\) this gives \[
+                     10^{16}d_i(e)\le L_j(e).                         \qquad (3)
+\] Keep rows starting at six and spaced at least seven apart. At a retained row \(j\) apply (3) from its predecessor \(j-1\) on \(f\). In the preceding two comparisons use \(j-1\) in place of \(j\). For any two edges at most four changes apart we obtain \[
+ \begin{aligned}
+           1000|Q-O_f|& < L_j(f),\\
+            100L_i(e)& < L_j(f)\quad\text{for earlier retained rows }i.
+ \end{aligned}                                                       \qquad (4)
+\] These are precisely the length and position hypotheses for the \href{SQUAREBAND.pdf\#vl-s-3.2}{long chords argument}. They allow a common origin to be chosen \textbf{after} identifying the few edges in a comparison. \href{Voronoi/TopWalk/Long.lean}{Length test}
+
+\section[4. Turning at the first line]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. Turning at the first line}\label{turning-at-the-first-line}
+
+At each mark \(X\) on edge \(e\) with first line \(x\), put \(m_X=(X-q_x(X))/r_X\), the inward unit normal. Let \(\tau_X=V\cdot m_X\), where \(V\) is the transverse reference axis with the chosen sign. Two conclusions suffice.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  For retained \(X,Y\) in that order on the same edge, \(r_X\le2r_Y\). Indeed (3) and the \href{Voronoi/Returns/Growth.lean}{return estimate} give \(r_X<10^6r_Y\). The separated radius bands imply the claim. \href{Voronoi/TopTurns/Band.lean}{Proof}
+\item
+  For retained \(X,Y\) in that order at the same first vertex, with possibly different partners, \[
+     \tau_X-\tau_Y\ge \max\big(|m_X-m_Y|/2,\ t_X/(200r_X)\big).
+  \]
+\end{enumerate}
+
+For the second assertion take \(Z\) in the row just after \(X\), on the edge of \(Y\). By (2), \(10^{25}t_X\le D_X\le w_Z\le t_Z\). We have the proximity of the first contacts for the comparisons from \(X\) to \(Z\) and from \(Z\) to \(Y\). Also \(L_Y\ge10^{16}d_Z\) by (3). These are the hypotheses of \href{Voronoi/Returns/Relay.lean}{the intervening observation estimate}. If the first comparison fails to give a turn in the chosen direction, the resulting error is small on the scale \(t_Z\) of the second turn. \href{POWERS.pdf\#vl-s-6}{Argument with constants} · \href{Voronoi/TopTurns/Relay.lean}{Application}
+
+Together with (4) this proves the required density bound by \href{Voronoi/StationBands/Price.lean}{the argument at the opposite vertex}. More explicitly, choose the fixed number \(b\) of rows in \href{Voronoi/TurnStars.lean}{the test for two stars}. Use \(9b+1\) retained rows above, with \(H\) large enough for that test and the cap chosen sufficiently small. The proximity to both initial contacts of an incident edge follows from the first diameter comparison and \(d\le t\). No terms in these choices depend on \(l\) or the ratio \(D/w\). \href{Voronoi/TopTurns/Front.lean}{First vertex} · \href{Voronoi/TopTurns/Price.lean}{Density}
+
+\section[5. Widths and direction gaps]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-5}{}}5. Widths and direction gaps}\label{widths-and-direction-gaps}
+
+The path lemma has kept the linear dependence on \(l+1\). To apply it by coloring subsets as in \href{POWERS.pdf\#vl-s-4}{the proof for widths}, we need two inputs. The number of colors at a pair and cell is controlled by geometry. For one color the required bound uses the \href{SQUAREBAND.pdf}{square range theorem}, now at small cost. These two factors multiply. \href{Voronoi/PowerBand/Bills.lean}{One color} · \href{Voronoi/PowerBand/Cover.lean}{Counting}
+
+\begin{itemize}
+\tightlist
+\item
+  For the first assertion use the \href{POWERS.pdf\#vl-s-3}{enlarged path}, with \(w=d\) on every pair. The return calculation there proves (1), and the meeting calculation gives \(O(1+\log k)\) colors. \href{Voronoi/PowerBand/Uniform.lean}{Bound}
+\item
+  For the second, \href{POWERS.pdf\#vl-s-2}{the reduction for triples} uses the same path for the remaining marks after \href{PAIRPATHS.pdf}{a short chord test} at small cost. The reduction checks the common counting lemma there, which permits two alternatives on each pair of roles. \href{Voronoi/PowerRows/Triple.lean}{Bound}
+\item
+  For the third, apply the second assertion at exponent \(2k+100\) and the short chord test. The remaining triples admit \href{TILTED.pdf\#vl-s-2}{a path down to the short chord}, with \(D=10^{25}t\). Assign \(w=L\) to the short pair and \(w=d\) to a long pair. Then \(2L\ge w\) so (1) is immediate. The \href{TILTED.pdf\#vl-s-3}{comparison at a cell} limits the colors to \(O(1+\log k)\) as before. \href{Voronoi/PowerRows/Gaps.lean}{Bound}
+\end{itemize}
+
+The absolute constants in these comparisons are absorbed into \(C\). The \href{Voronoi/PowerRange/Transfer.lean}{final transfer} uses affine subspaces and orthogonal projections. \href{VerifyPowerRange.lean}{Verification statements}
+
+\section[6. When only the length suffices]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-6}{}}6. When only the length suffices}\label{when-only-the-length-suffices}
+
+Suppose now that only the fourth hypothesis is available. The \href{TILTED.pdf\#vl-s-2}{path to the short chord} still works for the outer count in Section~\hyperlink{vl-s-2}{2}. But the number of colors at a pair and cell is no longer controlled by the angle test. Instead we estimate the number of triples whose three pairs meet a list of \(U\) records. For this we use two applications of the graph argument, one inside the other.
+
+\textbf{A reduction to representatives.} Use \href{LENGTHS.pdf\#vl-s-2}{Sections 2 to 6 of LENGTHS.md}. The comparison with a pair of small width and the initial exceptions there now use Section~\hyperlink{vl-s-5}{5} and \url{PAIRPATHS.md}. The residue classes and signs cost \(O(1+\log(k+1))\) in all. Within one class the \href{LENGTHS.pdf\#vl-s-3}{two accounts} reduce the inner count to the following.
+
+\begin{itemize}
+\tightlist
+\item
+  Use one representative per short pair and index in the first account, and one per short pair and radius band in the second. Apart from \(O(U)\) long pair charges, the number of representatives suffices, up to a small factor. Indeed we may pay separately for each index with \href{SQUAREBAND.pdf}{the square range estimate} and each radius band with \href{Voronoi/RadiusBand/Samples.lean}{the single band estimate}, respectively.
+\item
+  List the ordered short pairs of the representatives at their cells of scale between \(\ell/16\) and \(\ell\), where \(\ell\) is their length. At most \(U\) pairs occur, and a pair cannot occur twice at one cell. In traversal order, \(O(U)\) events on the lines suffice to put an event at \textbf{each} end between any two occurrences of the same pair, endpoints included. This is the \href{LENGTHS.pdf\#vl-s-7}{separation by stored observations}.
+\end{itemize}
+
+\textbf{The inner test.} By \href{Voronoi/CellEvents/Count.lean}{the event estimate} it remains to test the graph of those short pairs. Each occurrence supplies only its cell at the short length. So we may start with \(w=\ell\) and \textbf{omit} \(D_i(e)\) from (2). Formally, use the cell itself as both endpoints of a path. Apply the same radial reduction with the upper bound set to zero. This supplies the remaining conditions in Section~\hyperlink{vl-s-2}{2}. \href{Voronoi/GuideRows/Read.lean}{Occurrence list} · \href{Voronoi/PressureJump/Active.lean}{Keeping the specified pairs}
+
+We recover the missing bound by looking at the midpoint. Take any two rows \(i<j\) on the same edge \(e=xy\). The later length is at least \(201\ell_i\), both contacts at each row are within twice their length of \(O_e\), and at least one of the later contacts is within \(\ell_j/100\) of \(O_e\). We claim that \[
+                          10^{25}t_i\le \ell_j .
+\] Otherwise the two observations qualify as a return in \href{LENGTHS.pdf\#vl-s-3}{the midpoint estimate}. Indeed \(\ell_i\le\ell_j\le t_j\) and both contacts move by at most \(2\ell_i+2\ell_j\), well within \(10^{40}\min(t_i,t_j)\). The estimate bounds the change in the \textbf{sum} of the two contacts by \(\ell_j/2\) in either radius order. But the sum is within \(4\ell_i\) of \(2O_e\) at row \(i\), and at distance at least \(0.98\ell_j\) from \(2O_e\) at row \(j\). This contradiction proves the claim. \href{Voronoi/Annular/Move.lean}{Motion} · \href{Voronoi/Annular/Return.lean}{Pressure}
+
+Now keep alternate rows. For an earlier retained row \(i\) on \(e\) and a later retained row \(j\) on an incident \(f\), use the omitted row \(i+1\) \textbf{on the earlier edge}. It gives \[
+               D_i(e)=10^{25}t_i(e)\le\ell_{i+1}(e)\le\ell_j(f).
+\] This restores all of (2). Sections~\hyperlink{vl-s-3}{3} and \hyperlink{vl-s-4}{4} finish the inner test. \href{Voronoi/PressureJump/Return.lean}{Skipping a row} · \href{Voronoi/PressureJump/Test.lean}{Density}
+
+Thus the representatives cost \(U\) times a small factor. Use the resulting inner count in Section~\hyperlink{vl-s-2}{2} for the outer test. The two small costs multiply and the number of residue and sign classes enters only once. This proves the fourth bound. \href{Voronoi/GuideRows/Estimate.lean}{Representatives} · \href{Voronoi/AccountRows/Count.lean}{Both accounts} · \href{Voronoi/LengthRows/Count.lean}{Removing the partition} · \href{VerifyLengthRows.lean}{Verification statements}
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

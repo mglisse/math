@@ -1,0 +1,184 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Opposite travel and the speed of a chord},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.06}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 24 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Opposite travel and the speed of a chord\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+If two contacts move a long way in \textbf{opposite} directions along nearly parallel lines, what is a good unit for their motion? The diameter of the whole group of contacts can be misleading. A third line may be responsible for almost all of it.
+\vspace{0.9em}
+
+{\small Here is a unit we can read from the two lines alone. Wait for one outward move and divide the length of the new chord by the radius of its empty ball. Call this the \textbf{speed} of the edge. For all later observations the distance traveled by either contact is comparable to the later radius times this speed. More importantly, \textbf{edges meeting at a line have comparable speeds}. This follows by testing one point on a line that has ceased to be a winner.\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+\clearpage
+As a result, we can group all the observations into \href{MOVINGPAIRS.pdf}{moving pairs tests}, using only constantly many groups at each vertex. This handles the other case left by \href{LOCALPLANES.pdf}{the local planes argument}.
+
+\section[1. The graph theorem]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. The graph theorem}\label{the-graph-theorem}
+
+Use a \href{Voronoi/Exponent/Samples.lean}{marked sample} on \(n\) lines. In the ordinary case the lines are pairwise skew and we take distinct nearest triples or distinct nearest quartets, with one witnessing center \(X\) for each. The labels have fixed roles, distinct at each mark. The \href{LOGSTAR.pdf\#vl-s-8}{record convention for ties} works as well.
+
+At \(X\) write \(r_X>0\) for the empty radius, \(q_x(X)\) for the orthogonal projection onto a winning line \(x\), and \(m_x(X)=(X-q_x(X))/r_X\) for its inward unit normal. Write \(d_X\) for the diameter of all the contacts of the mark. Orient the lines by unit vectors \(u_x\) with \(u_x\cdot U\ge 3/4\) on the marks for a fixed unit vector \(U\). Fix \(T>0\). Assume at each mark and for any two winners \(x,y\) \[
+      10^6d_X\le T,\qquad
+      T\,\mathrm{dist}(q_y(X),x)\le d_X^2,\qquad
+      T\|u_x-u_y\|\le8d_X.                                         \qquad (1)
+\] These are the \href{Voronoi/Travel/Thin.lean}{thin marks} in the travel argument.
+
+Take a sequence of rows of marks. For \(X\) in an earlier row and \(Y\) in a later row require \[
+                         10^{16}r_X\le r_Y .
+\] At each label \(x\) shared by these marks require \[
+     1000 r_X\|m_x(X)-m_x(Y)\|\le T,\qquad
+                  \|q_x(X)-q_x(Y)\|\le T.                          \qquad (2)
+\] Each edge of our graph has both its labels on some mark of \textbf{each} row. The choice of mark can be different for every edge and every row.
+
+\textbf{Theorem.} Write \(s=\log^* n\), using towers of base two and starting at one. Some absolute \(C\) suffices for the ordinary case. For records we allow \(C\) to depend on the fixed record bound. With at least \((s+2)^C\) rows we have \[
+                     |E|\le 2^{(s+2)^C} n.
+\] The same coefficient works if we give the vertices nonnegative integer weights, count each edge with the smaller weight of its endpoints and replace the factor \(n\) on the right by the total vertex weight. \href{Voronoi/TravelTest/Rows.lean}{Rows.lean} · \href{Voronoi/TravelTest/Count.lean}{Count.lean} · \href{Voronoi/TravelTest/Width.lean}{Weighted estimate}
+
+\textbf{Initial choices.} Partition the edges by the roles of the two ends. Fix one mark per edge in each of the first \(b\) rows, for a suitable polynomial \(b\) in \(s+2\). By \href{TRAVEL.pdf\#vl-s-2}{the travel lemma}, at each mark and winning line there is a prescribed direction of all subsequent displacements on this line. Their lengths are at least \(10^6\) times the earlier diameter. Record the two signs at each row for each edge. Group by this word, at a cost of at most \(4^b\), and in each group keep a sublist of at least \(b/4\) rows with constant signs. For equal signs use \href{LOCALPLANES.pdf\#vl-s-1}{common travel}. Assume henceforth that the signs are opposite.
+
+\section[2. One outward move]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. One outward move}\label{one-outward-move}
+
+Fix an edge \(xy\). Write \(u=u_x\), \(v=u_y\). Use the first two retained observations of this edge, say \(W,X\). At \(W\) let \(d=d_W\) and \(F=q_y(W)-q_x(W)\). The displacements on the two lines to \(X\) are \(a u\) and \(b v\) with opposite signs of \(a,b\) and \[
+                     10^6d\le |a|,|b|\le T.
+\] Write \(G=q_y(X)-q_x(X)\) and \(L=\|G\|\). By (1), \[
+     G=F+a(v-u)+(b-a)v,\qquad
+     |a|+|b|=|b-a|\le L+9d.
+\] In particular \(L\ge10^6 d\). The key point is that we recover \textbf{(1) with \(L\) in place of \(d_X\)} for the pair \(xy\) at \(X\).
+
+Indeed, letting \(P\) denote orthogonal projection perpendicular to \(u\), \[
+     T\|P G\|\le T\|P F\|+T |b|\,\|v-u\|
+            \le d^2+8|b|d\le L^2.
+\] Exchange \(x,y\) for the other transverse bound. The direction bound follows from \(d\le L\) and the shortness from \(L\le d_X\). This proves the claim regardless of how small \(L/d_X\) is. \href{Voronoi/ChordSpeed/Residual.lean}{Residual.lean} · \href{Voronoi/ChordSpeed/Width.lean}{Width.lean} · \href{Voronoi/ChordSpeed/Thin.lean}{Thin.lean}
+
+\section[3. Testing a point beyond the old contact]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Testing a point beyond the old contact}\label{testing-a-point-beyond-the-old-contact}
+
+Use \(X\) as the reference observation. Set \[
+                              h_{xy}=L/r_X .
+\] At any later mark \(Y\) winning on \(x\), let \(m=m_x(X)\), \(n=m_x(Y)\), and \(a=\|q_x(Y)-q_x(X)\|\).
+
+\textbf{Speed lemma.} Even if \(y\) no longer wins at \(Y\), \[
+                         r_Y h_{xy}\le 16a.                        \qquad (3)
+\] If \(Y\) is a later observation on \(xy\) itself, then \[
+           a\le8r_Y h_{xy},\qquad
+              \|q_y(Y)-q_x(Y)\|\le4r_Y h_{xy}.                     \qquad (4)
+\]
+
+\textbf{Proof.} Tangency gives \[
+             2r_X m\cdot G=L^2,\qquad
+             r_X m\cdot v=v\cdot G .
+\] The rightmost scalar product has absolute value between \(L/2\) and \(L\), by the transverse bound just proved. Since \(m-n\) is perpendicular to \(u\), (2) gives \[
+      r_X|(m-n)\cdot G|\le L^2/1000,\qquad
+      r_X|(m-n)\cdot v|\le8L/1000 .
+\] In particular \[
+                  n\cdot G\ge0,\qquad
+                  h_{xy}/3\le |n\cdot v|\le2h_{xy}.                \qquad (5)
+\] \href{Voronoi/ChordSpeed/Chord.lean}{Chord.lean} · \href{Voronoi/TravelSpeed/Stability.lean}{Stability.lean} · \href{Voronoi/TravelSpeed/Normal.lean}{Normal.lean}
+
+The old contact on \(y\) alone may test a very small scalar product \(n\cdot G\). Move it by \(a\) along \(y\) in the direction making the product larger. This makes our test sensitive to \(|n\cdot v|\), which is of order \(h_{xy}\). Specifically, choose \(\epsilon\in\{-1,1\}\) with \(\epsilon n\cdot v=|n\cdot v|\) and put \[
+                 H=q_y(X)+\epsilon a v-q_x(Y).
+\] We have \(a\ge10^6d_X\ge L\). Hence \(\|H\|\le3a\). The displacement on \(x\) is perpendicular to \(n\), so \(n\cdot H=n\cdot G+a|n\cdot v|\). The open ball at \(Y\) misses \textbf{every} point of \(y\). Thus \[
+              2r_Y a |n\cdot v|\le 2r_Y n\cdot H
+                     \le\|H\|^2\le9a^2 .
+\] This proves (3). \href{Voronoi/TravelSpeed/Probe.lean}{Probe.lean} · \href{Voronoi/TravelSpeed/Lower.lean}{Lower.lean}
+
+When \(y\) still wins at the later observation, apply Section~\hyperlink{vl-s-2}{2} to \(X,Y\). The new chord has length at most twice the absolute value of its component along \(v\), which by tangency is \(r_Y|n\cdot v|\). This proves the length bound in (4). The traveled distance is at most the new length plus \(9d_X\), and the new length is at least \(10^6d_X\). This proves (4). \href{Voronoi/TravelSpeed/Upper.lean}{Upper.lean}
+
+\section[4. A meeting of two edges]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. A meeting of two edges}\label{a-meeting-of-two-edges}
+
+Number the retained observations starting at zero. Each edge \(e\) takes observation 1 for its reference \(X_e\). Fix one of its two contacts there as \(P_e\). The choice at one edge need not agree with the choice at a neighbor. Let \(A\) be the maximum empty radius in observation 3 among the edges, assuming the graph is nonempty.
+
+\textbf{Claim.} For any two edges \(e,f\) meeting at a label \(x\), \[
+                  h_e\le128h_f,\qquad
+                  \|P_e-P_f\|\le200 A h_f.                           \qquad (6)
+\]
+
+Take \(Y\) to be observation 3 on \(f\). Write \(L'\) for the chord length there. The coordinate along \(U\) of \(q_x(X_e)\) lies between the coordinates of the two contacts at \(Y\). To see this, orient the coordinate so \(x\) moves to the right. At observation 0 on \(f\) the two coordinates differ by at most the diameter at that mark. Travel on \(x\) to \(X_e\) exceeds this diameter. Travel on the other line of \(f\) to \(Y\) is to the left. Finally \(x\) advances from \(X_e\) to \(Y\). This proves the bracketing assertion. The \href{Voronoi/Opposed/Bracket.lean}{formal argument} uses the stronger comparison in \href{Voronoi/Travel/Switch.lean}{Switch.lean}, also using observation 2.
+
+Since \(|u_x\cdot U|\ge 1/2\), the travel along \(x\) from \(X_e\) to \(Y\) is at most \(2L'\). Now (3) and (4) give \[
+             r_Y h_e\le 16\cdot 2L'\le 128 r_Y h_f.
+\] This proves the first assertion. To bound the distance between origins, go by the two reference contacts on \(x\) and the later contact at \(Y\). The two moves along \(x\) have lengths at most \(2L'\) and \(8r_Yh_f\). The two reference chords have lengths at most \(A h_e\) and \(A h_f\). The sum is below \(200 A h_f\). \href{Voronoi/TravelSpeed/Neighbors.lean}{Neighbors.lean} · \href{Voronoi/Opposed/Base.lean}{Base.lean} · \href{Voronoi/Opposed/Prices.lean}{Prices.lean}
+
+\section[5. Choosing the origins]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-5}{}}5. Choosing the origins}\label{choosing-the-origins}
+
+Put \(w_e=A h_e\). We can now group edges by position \textbf{and} scale, with no loss for the spread of the scales. In the product of Euclidean three-space and the real line use the maximum of the two distances. Give each edge the point \[
+                                (P_e,w_e).
+\] Choose a remaining edge \(k\) of smallest width \(w_k\) as representative and take into its group all remaining points at distance at most \(w_k/1000\). Repeat to exhaustion. In a group, \[
+                  h_k\le h_e\le 2h_k,\qquad
+                  \|P_e-P_k\|\le w_e.
+\] At each vertex, (6) makes all incident widths comparable within a constant factor. The corresponding representatives are in a ball of radius a constant times the smallest incident width. Two representatives are separated by at least the smaller of their widths divided by 1000. Thus there are only constantly many groups at this vertex, by packing in four dimensions. \href{Voronoi/Exponent/GroupNet.lean}{GroupNet.lean} · \href{Voronoi/TravelNet/Packing.lean}{Packing.lean} · \href{Voronoi/TravelNet/Collect.lean}{Collect.lean}
+
+For the group of \(k\) take \(P_k\) as origin. Use all observations after observation 3. If \(Y\) is such an observation of \(e\) then \(r_Y\ge 10^{16}A\). A reference contact of \(e\) is within \(2 A h_e\) of the origin, allowing for the possible use of the other endpoint. By (3) and (4) each later contact \(Q\) satisfies \[
+                r_Y h_k/32\le\|Q-P_k\|\le20r_Y h_k .
+\] The minimum and maximum empty radii of the observation therefore give a common closed interval of distances for the group. Successive intervals are separated by a factor greater than 100. \href{Voronoi/Opposed/Origins.lean}{Origins.lean} · \href{Voronoi/TravelBands/Ring.lean}{Ring.lean}
+
+Apply the \href{MOVINGPAIRS.pdf\#vl-s-5}{moving-pairs theorem} to each group. It supplies the weighted estimate, and each vertex pays only constantly many times. This finishes the opposite direction case. \href{Voronoi/TravelBands/Test.lean}{Test.lean} · \href{Voronoi/TravelBands/Bound.lean}{Both directions}
+
+Taking \(b\) just large enough for both tests costs only polynomially many observations. The initial word selection and summation over the roles therefore preserve a single exponential of a polynomial in \(s+2\). \href{Voronoi/TravelTest/Sparse.lean}{Selection by signs} · \href{Voronoi/TravelTest/Rates.lean}{Rates.lean}
+
+\section[6. Application to the normal test]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-6}{}}6. Application to the normal test}\label{application-to-the-normal-test}
+
+In \href{TRAVEL.pdf\#vl-s-4}{the normal order for travel}, the test concerns pairs visible in a sequence of separated annuli about one augmented normal. Here the planes or origins of the preceding arguments are auxiliary. We need the bound for this original sequence of annuli.
+
+\begin{itemize}
+\tightlist
+\item
+  On the near observations, the radius of the empty ball runs in reverse order to the annuli. The \href{Voronoi/Travel/Views.lean}{comparison of two annuli} gives \(10^{16}r_X\le r_Y\) even for two marks with no common label. At a shared label it also bounds the change of contact and normal. Thus reversing the rows gives exactly \href{Voronoi/LocalRoad/Close.lean}{the hypotheses of Section 1}.
+\item
+  The far observations use the \href{ANGULAR.pdf}{angular test} with one common direction and common ranges, so its length \(a\) is fixed. For \(b\) rows required in Section~\hyperlink{vl-s-1}{1} take \(2(a+b)+1\) annuli. Use the first annulus to control the width of the reference normal. For each pair, the remaining annuli give enough observations of one kind in a subset of rows. The \href{Voronoi/LocalRoad/Tally.lean}{sum over the choices} costs at most \(2^{2(a+b)+1}\).
+\end{itemize}
+
+This gives a \href{Voronoi/LocalRoad/Draw.lean}{test on the augmented normals} with polynomial length in \(s+2\) and single exponential price. Equality of the keys implies the same dyadic radius band, after splitting into boundedly many classes.
+
+The first order groups the marks by the position of one contact at scale \(D\). Recenter each group by \href{Voronoi/LocalRoad/Shift.lean}{translation}, which preserves (1). The test on the group representatives uses moving pairs again. \href{OVERLAY.pdf}{Combining the two keys} \textbf{adds} the lengths and takes the larger price, apart from a bounded factor. Thus on the marks of the travel argument we obtain a \href{Voronoi/LocalRoad/Groups.lean}{single spatial test} with polynomial length and single exponential price. Counting the repetitions needed to pass from such a test to all marks is a separate step.
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

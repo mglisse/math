@@ -1,0 +1,291 @@
+\def\DoNotLoadEpstopdf{}
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs,tikz}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Sorting scales separately on each pair},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.06}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 25 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Sorting scales separately on each pair\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+Imagine a table with one column for each edge of a graph. The entries are cells visited in a spatial tree. Each column has a reference point, which may depend on the column. Each cell comes within a constant times its own radius of the reference point. At each vertex, the columns of the incident edges are read in the same order of rows. There is no ordering requirement on disjoint edges.
+\vspace{0.9em}
+
+{\small \textbf{What happens if we sort each column independently by increasing radius?} A cell in one column may have moved arbitrarily far in the order relative to one in another column. But for incident columns, scales that are far apart in rank are far apart in magnitude and in the right order. The proof uses just the two columns at a time.\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+
+\vspace{2ex}
+{\large\sffamily\bfseries\color{ink}Which rows can put the ranks in the wrong order?}\par
+\begin{center}
+\begin{tikzpicture}[x=1.02cm,y=1cm,font=\small,line cap=round]
+\definecolor{clay}{HTML}{AB431D}
+\node[ink,anchor=east] at (0,1.94) {Original row};
+\node[ink,anchor=east] at (0,1.05) {Rank on \(e\)};
+\node[ink,anchor=east] at (0,.05) {Rank on \(f\)};
+\foreach \x/\e/\f in {1/4/1,2/2/5,3/6/8,4/8/4,5/5/2,6/1/6,7/3/3,8/7/7}{
+  \node[ink] at (1.38*\x-.47,1.94) {\x};
+  \ifnum\e>2
+     \fill[teal!14] (1.38*\x-1.10,.64) rectangle (1.38*\x+.16,1.46);
+  \fi
+  \ifnum\f<7
+     \fill[clay!12] (1.38*\x-1.10,-.36) rectangle (1.38*\x+.16,.46);
+  \fi
+  \node[ink] at (1.38*\x-.47,1.05) {\e};
+  \node[ink] at (1.38*\x-.47,.05) {\f};
+}
+\foreach \x in {1,4,5,7}{
+   \draw[ink,rounded corners=2pt,line width=.9pt] (1.38*\x-1.10,-.36) rectangle (1.38*\x+.16,1.46);
+}
+\node[teal,anchor=west] at (11.4,1.05) {\(\ge 3\)};
+\node[clay,anchor=west] at (11.4,.05) {\(\le 6\)};
+\end{tikzpicture}
+\end{center}
+Here the entries are numbered by increasing radius within each edge.
+Among the six smallest entries on \(f\), at most two can be paired with
+an entry of rank below three on \(e\). At the four boxed rows, the radius
+on \(e\) is at least its third smallest and the radius on \(f\) at most
+its sixth smallest. A packing argument bounds the number of such rows
+if these two scales are too close or reversed.
+\clearpage
+
+Sections~\hyperlink{vl-s-1}{1} and \hyperlink{vl-s-2}{2} give the selection lemmas. The remaining sections show how to use them for the \href{DOUBLE.pdf\#vl-s-2}{spatial part of the proof for lines}. The cost is a single exponential in a polynomial in \(\log^\ast n\). One can read the lemmas without knowing that application.
+
+\section[1. Independent sorting]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Independent sorting}\label{independent-sorting}
+
+Use a rooted tree of spatial cells with the \href{STRIPS.pdf\#vl-s-1}{net properties}. Each cell \(A\) has a center \(c(A)\) and radius \(\rho(A)\) in a geometric progression of ratio 16. Centers of different cells at the same level are separated by at least their radius. Each descendant's center lies within twice the radius of the ancestor from its center. Visit parents before children, with each subtree occupying an interval.
+
+Let the entry on edge \(e\) in row \(i\) be \(A_{ie}\). For incident edges \(e,f\), including \(e=f\), assume \(A_{ie}\) comes strictly before \(A_{jf}\) whenever \(i<j\). Suppose \[
+                  |c(A_{ie})-O_e|\le H \rho(A_{ie})                    \qquad (1)
+\] for all \(i,e\), with \(H\ge1\). Write \(R_e(k)\) for the \(k\)th smallest radius on \(e\), starting at one. Use any fixed order to break ties.
+
+\textbf{Rank lemma.} Given \(K\ge1\) there is a constant \(a\), depending only on \(H,K\) and the dimension, with the following properties for incident \(e,f\). \[
+ \begin{aligned}
+       k+a<l&\quad\Longrightarrow\quad K R_e(k)\le R_f(l),\\
+       k>a&\quad\Longrightarrow\quad |O_e-O_f|\le(2H+4)R_e(k).
+ \end{aligned}                                                       \qquad (2)
+\]
+
+Here is the only packing argument. Consider just the two columns. Fix a scale \(u\) from the progression. Suppose many rows have an entry of radius at most \(Ku\) with center within \(H\) times its radius of a fixed point \(O\). Replace such an entry by its ancestor of radius \(u\) if it is smaller, and otherwise leave it alone. These replacements have radii between \(u\) and \(Ku\) and centers within \((HK+2)u\) of \(O\). The points (center, radius) are separated by \(u\) in the maximum metric. Let \(a\) be twice a packing bound on their number.
+
+With more than \(a\) rows some replacement \(A\) occurs at least three times. It must have radius \(u\) since a larger replacement would be an unreplaced entry, precluded from repeating by the strict ordering between rows. \textbf{Both entries of the middle row are strict descendants of \(A\)}, since both lie strictly between the outer two entries in the traversal. Their radii are smaller than \(u\). \href{Voronoi/Strips/Inside.lean}{Packing and the middle row}
+
+To prove the first implication, use \(u=R_e(k)\). If \(R_f(l)<Ku\), consider the first \(l\) entries in the sorted column \(f\). Remove any whose original row is among the first \(k-1\) of the sorted column \(e\). There remain more than \(a\) original rows. In each, column \(f\) supplies a small entry near \(O_f\), and column \(e\) has radius at least \(u\). This contradicts the middle row conclusion. \href{Voronoi/RankRows/Prefix.lean}{Overlap} · \href{Voronoi/RankRows/Order.lean}{Comparison}
+
+For the second implication use just the first \(k\) sorted entries on \(e\) and \(O=O_e\). The middle row gives a cell of radius \(u=R_e(k)\) covering both entries in that row in the sense of ancestry. By (1) its center is within \((H+2)u\) of each reference point. \href{Voronoi/RankRows/First.lean}{Common cell} · \href{Voronoi/RankRows/Center.lean}{Centers}
+
+\textbf{How to sample.} To get \(b\) rows with a gap factor \(G\ge1\), take \(K=(2H+4)G\). Use ranks \[
+                    (a+1),\ 2(a+1),\ \ldots,\ (b+1)(a+1).
+\] Keep the first as a reserve. Write \(r_{ie}\) for the radii of the remaining entries in sorted order. Then \[
+        G|O_e-O_f|\le r_{jf},\qquad G r_{ie}\le r_{jf}\quad (i<j).    \qquad (3)
+\] The first inequality holds at every retained row, by comparison on \(f\) with its own reserve. Only \(O(b+1)\) initial rows were needed. The selected indices depend on the entries alone. Thus (2) and (3) work simultaneously for \textbf{every} admissible choice of reference points. \href{Voronoi/RankRows/Test.lean}{Selection}
+
+We are free to use the new order when the subsequent test refers only to the scales and to facts valid on every selected subfamily. In particular we must check any directed relation between observations anew. Sorting need not preserve times.
+
+\section[2. A common descendant]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. A common descendant}\label{a-common-descendant}
+
+There is a simpler rule when all entries of a column contain a common descendant. They form a chain. In traversal order the radii decrease. Reverse the rows so they increase.
+
+Take incident columns \(e,f\). For three row indices \(i<j<k\) in the reversed order, the entry on \(e\) at \(j\) lies between the entries on \(f\) at \(k\) and \(i\) in the traversal. Both outer entries are in the subtree rooted at the one at \(k\). The middle entry is strictly below this root. In particular for \(k\ge j+2\), the entry on \(f\) at \(k\) strictly contains the one on \(e\) at \(j\), using an intervening row on \(e\) and its chain. A fixed number of extra rows on one chain now gives any desired constant scale gap across the two columns.
+
+This rule also transfers a position bound. If all the positions on one column are below every entry on it, then any later entry on an incident column after a gap of two contains all of them. There is no need to choose a common reference point for the graph.
+
+\href{Voronoi/BranchRows/Reverse.lean}{Reversal} · \href{Voronoi/BranchRows/Middle.lean}{Middle row} · \href{Voronoi/BranchRows/Scale.lean}{Scale and containment}
+
+\section[3. The lists we need for triples]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. The lists we need for triples}\label{the-lists-we-need-for-triples}
+
+Here is the quantitative version of the spatial reduction. Use \href{QUARTETS.pdf\#vl-s-3}{tested triples}, with the number of labels at most \(n\) and the number of pairs used equal to \(P\). Call a factor \textbf{small} if bounded by \(2^{(s+2)^C}\) for \(s=\log^\ast n\) and a fixed \(C\). A list is paid for if its total size over the pairs is at most \(P\) times a small factor. We may pay directly for marks at any step. A bound on the remaining marks in terms of the number of records must be \textbf{linear} in that number, with a small multiplier.
+
+The contacts \(q_i\) are the projections of a ball center on its three nearest lines. Denote the radius by \(r\), the contact diameter by \(d\), the greatest distance from a contact to one of the three lines by \(h\), and put \(Q=d/h\), \(t=dQ\). Let \(xy\) be the shortest contact chord of length \(\ell\) and \(z\) the far label. Write \(\sigma\) for the distance between the directions of \(x,y\) after aligning signs and \(G_{xy}\) for the greater of the distances from one of their contacts to the other line.
+
+\textbf{Spatial reduction.} It suffices to prove a bound linear in the list size times a small factor in the \href{SUFFIX.pdf\#vl-s-1}{three ranges}, with the input lists specified there and in \href{BARRIERS.pdf\#vl-s-2}{the small reading case}. More explicitly we may assume the following.
+
+\begin{itemize}
+\tightlist
+\item
+  The roles, narrow caps of directions and inward normals, and separated dyadic radius bands of \href{DOUBLE.pdf\#vl-s-2}{the geometric reduction} are fixed. The estimate within one band is available with a small multiplier on the number of pairs in each subfamily.
+\item
+  \(Q\) is as large as required, \(\ell/d,\sigma\le Q^{-100}\) and \(G_{xy}<10^{-40}\max(\ell/Q,\sigma d)\). Both long chords have length at least \(d/2\) and transverse width at least \(h/18\).
+\item
+  Use a tree at the position \(q_x\). The two long pairs have paid lists containing the \textbf{same} coarse cell of scale \(W\), with \(dQ^{2^{-34}}\le W\le dQ^{2^{-24}}\). The cell determines the index of the aspect range. Use the separations of \href{DOUBLE.pdf\#vl-s-3}{Section 3 of DOUBLE.md}.
+\item
+  For \(H_0=\ell/\sigma\le dQ^{0.95}\) the short pair with its radius band is paid for. For \(H_0>dQ^{0.95}\) the short pair has a paid list with a record between the fine cell and the bottom cell, inclusive. Their scales are \(10^{-20}d\) and \(\ell\), rounded down to powers of 16. The greedy exclusion of \href{DOUBLE.pdf\#vl-s-4}{Section 4 of DOUBLE.md} is available in all cases. For \(\sigma=0\) take \(H_0=+\infty\).
+\end{itemize}
+
+The \href{POINTLISTS.pdf\#vl-s-5}{normal lists} are a further consequence at the same cost in the range \(H_0\ge\Lambda t\). The formal reduction is \href{Voronoi/TripleLists/Zones.lean}{TripleLists.sufficient}. The constants regulating cap size and scale gaps can be chosen before \(n\) is given.
+
+\textbf{Proof of the first two assertions.} Apply \href{THINBAND.pdf\#vl-s-6}{one band of relative widths} for bounded \(Q\), \href{POWERRANGE.pdf\#vl-s-1}{the length and direction estimates} with fixed exponent 101 and \href{PAIRPATHS.pdf\#vl-s-1}{the short width test} with fixed constant \(10^{40}\). A chord of length at least \(d/2\) already satisfies the long condition, and at most one chord is shorter. Apply the \href{POWERS.pdf\#vl-s-2}{width comparison} on the other two. A bounded partition and restriction to separated bands then work as in the earlier proof. The one-band count follows from the \href{LOCALGRIDS.pdf\#vl-s-1}{local tests for a single radius range} with \href{SHORTCORE.pdf}{short} and \href{LONGCORE.pdf}{long} chords. It holds for every subfamily.
+
+\href{Voronoi/TripleLists/Reduce.lean}{Removing the special cases} · \href{Voronoi/TripleLists/Last.lean}{Choosing the input} · \href{Voronoi/GateLists/Prices.lean}{Local costs in one band}
+
+\section[4. Paying for named requests]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. Paying for named requests}\label{paying-for-named-requests}
+
+We give the replacement for the counting rule in Section~\hyperlink{vl-s-2}{2} of \href{DOUBLE.pdf\#vl-s-2}{DOUBLE.md}. A time is a position in a traversal. A request at a time has an ordered pair of labels and a name on that pair. The number of distinct combinations of pair and name is \(U\). The following test suffices.
+
+\begin{itemize}
+\tightlist
+\item
+  Take a bipartite graph on copies of the labels. Each edge has a fixed pair and name. At any vertex each physical partner occurs at most once.
+\item
+  Each edge makes one request with this name per row. Only on incident edges, including each edge with itself, must earlier rows precede later rows.
+\item
+  For \(b\) rows, the graph has at most \(J\) times as many edges as vertices, where \(b\) is polynomial in \(s+2\) and \(J\) is small.
+\end{itemize}
+
+We require that two names on one pair cannot be interleaved for \(b\) rows. That is, if both names occur at each of \(b\) ordered steps, with all times of a step strictly before the next, then they agree. Disjoint runs suffice. When only three steps give uniqueness, take \(b\ge3\).
+
+\textbf{Conclusion.} One can cover the requests by individual records and directed intervals as in \href{DOUBLE.pdf\#vl-s-2}{the earlier rule}. Their total number is at most \(U\) times a small factor, and at each time the number of outgoing neighbors at each label is small.
+
+Indeed, apply the \href{LOCALWINDOWS.pdf\#vl-s-1}{local repetition theorem} with one name for each pair and name combination. In its test two incident edges with the same physical pair would interleave. By uniqueness they have equal names, so they are the same edge. Thus we have exactly the required control of partners. \href{Voronoi/RunLists/Keys.lean}{Names} · \href{Voronoi/RunLists/Observed.lean}{Graph hypothesis}
+
+Given event lists at the labels of total length \(W_0\), take any subsequence of request times for each pair separated by events at both ends. Retain one witness name per chosen time. Separation persists on each name, so the total number chosen is at most a small factor times \(U+JW_0\). This is the \href{Voronoi/RunLists/Event.lean}{estimate before rounding}. Use the \href{INTERVALS.pdf\#vl-s-2}{price and rounding argument} with individual records allowed at coincident times. Keep the two ends of each interval and split at changes of runs when required. \href{Voronoi/CellLists/Ends.lean}{Ordered ends} · \href{Voronoi/CellLists/Calendar.lean}{Calendar} · \href{Voronoi/RunLists/Budget.lean}{Cost}
+
+There are two variations.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  For a request anywhere on a path of ancestors take the interval from top to bottom in each of two traversals with opposite child orders. On each pair select intervals greedily by earliest right endpoint, discarding all hit by that endpoint. Apply the rule to the chosen ends. We now have disjoint paths on each pair in the test. The \href{BRANCHES.pdf\#vl-s-3}{two traversal argument} converts the answers to records on the path or a direction available along it from a listed start. This is purely a property of the cover. \href{Voronoi/CellLists/Scan.lean}{Selection} · \href{Voronoi/CellLists/File.lean}{Conversion}
+\item
+  For the initial paths we may lack a reference point on an edge. In this case prove the event estimate directly on a spatial traversal of intermediate nodes using \href{PATHGRID.pdf\#vl-s-2}{the local grid argument}. Each selected path supplies a node. Transfer events to the two ends of the paths by \href{PATHGRID.pdf\#vl-s-3}{the same disjoint-path argument}. The needed test compares annuli only on incident edges. \href{Voronoi/PathLists/Files.lean}{Path list} · \href{Voronoi/TrailCost/Budget.lean}{Budget}
+\end{enumerate}
+
+We next check all uses of graph estimates in the spatial reduction. The deductions from the resulting lists, including deletion of one label by reading a direction from a known label, are unchanged. This distinction matters because a direct application of the old graph estimates would require an order across the entire graph.
+
+\section[5. The initial paths and coarse cells]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-5}{}}5. The initial paths and coarse cells}\label{the-initial-paths-and-coarse-cells}
+
+\textbf{Initial paths.} Use \href{LEAPS.pdf\#vl-s-4}{the three lists of LEAPS.md}, with the following changes to the selection and comparison of rows. On a long pair the path runs between \(dQ^{1/m}\) and \(d\) for fixed \(m=2^{36}\). On the short pair we use upper lengths \(d\) and \(10^{-20}d\), with lower length \(\ell\). Extending the upper end of a path is allowed. All are rounded down to the grid. As in that proof we first get a cell on the path or a direction along it. We use both traversals.
+
+In variation 2 of Section~\hyperlink{vl-s-4}{4} use the comparison of \href{PATHGRID.pdf\#vl-s-5}{both ends of a path}. After paying for \href{STRIPSLICE.pdf\#vl-s-6}{radial motion}, the remaining test has one contact close to the reference point of its edge. The earlier upper length is bounded by the later lower length on incident edges, with an arbitrarily large fixed gap. This is the \href{POWERRANGE.pdf\#vl-s-2}{pinned path reduction}, with the upper lengths just specified in place of its long upper length. Its use of the condition on returns is \textbf{after} this step. We have to recover the full pressure gap before using the turn test.
+
+For clarity, let \(a_X\) be our upper length and \(w_X\) the lower length. What we need on a fixed edge is \[
+                  10^{25} t_X\le w_Y                               \qquad (4)
+\] after a fixed skip. The two calculations in \href{LEAPS.pdf\#vl-s-2}{LEAPS.md} use only that edge, so apply with its own reference point.
+
+\begin{itemize}
+\tightlist
+\item
+  On the short pair we have \(a_X\ge h_X\) and \(d_X\ell_X\le a_X^2\). Over three observations the third upper length must exceed \(10^{25}t_X\). Otherwise the \href{MIDPOINTS.pdf\#vl-s-2}{midpoint comparison} makes the change in the sum of the two contacts smaller than the change forced by the later two lengths. One more observation gives (4). \href{Voronoi/TrailRows/Jump.lean}{Short return}
+\item
+  On the long pair put \(B=Q_X^{1/m}\). Direct comparison with the first width gives \(Q_Y\ge Q_X/450\) throughout the block. Each two steps therefore increase the diameter by at least \(10^{25}B\), absorbing the constant 450 in the chosen gap. Use \(m\) such increases and \(B^m=Q_X\). \href{Voronoi/TrailRows/Return.lean}{Long return}
+\end{itemize}
+
+To get (4) on a later \textbf{incident} edge, leave one more row on the first edge, then use \(w\le a\) and the comparison of upper and lower lengths across the two edges. This \href{Voronoi/TrailRows/Relay.lean}{relay} gives exactly the input of the \href{POWERRANGE.pdf\#vl-s-3}{signed turn argument}. Its length is polynomial in \(s+2\) and the density small. The proof of the initial lists now works with variation 2. \href{Voronoi/TrailRows/Test.lean}{Test} · \href{Voronoi/PlotLists/Initial.lean}{Initial lists}
+
+\textbf{Coarse cells on the long pairs.} Request the coarse cell and use as name the nonempty subset of previously listed cells below it. The \href{RUNS.pdf\#vl-s-2}{tree naming rule} bounds the number of names by twice the number of listed cells. With a fixed name all the positions on one edge lie below every requested cell of that edge. Use Section~\hyperlink{vl-s-2}{2}.
+
+On the same edge from a smaller to a larger scale, (4) of \href{DOUBLE.pdf\#vl-s-3}{the coarse cell argument} gives \[
+                d_Y\ge d_X Q_X^{300},\qquad W_X<d_Y .
+\] To compare \(X\) on one edge to a later \(Z\) on an incident edge, use an intermediate \(Y\) on the first edge and then a cell of still larger scale on the second, before \(Z\). Thus \(d_Z\) exceeds \(W_Y\ge d_Y\gg t_X\). The first comparison of Section~\hyperlink{vl-s-2}{2} puts every position on the two edges in an earlier, much smaller cell after a fixed skip. They are therefore arbitrarily close compared with the selected diameters. Use a reserved position on each edge as its reference. The other contact is within the diameter, and the long chord has length at least half the diameter. This is again the \href{Voronoi/RampRows/Bound.lean}{turn test}. \href{Voronoi/RampRows/Transfer.lean}{Transfer} · \href{Voronoi/RampRows/Stock.lean}{Coarse lists}
+
+\section[6. A local test for the short pairs]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-6}{}}6. A local test for the short pairs}\label{a-local-test-for-the-short-pairs}
+
+The short pair tests in \href{DOUBLE.pdf\#vl-s-3}{Section 3 of DOUBLE.md} used a ball of radius \(S\) containing the positions of all tested contacts. We use \textbf{one ball per edge}. It must contain both short contacts of every observation on that edge and its incident edges. Write \(S_e\) for its radius. Require \(S_e\) sufficiently small compared with the pressure at all those observations. We state the other hypotheses in the order of the new rows.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  For \(X\) on \(e\) and a later \(Z\) on an incident edge require \[
+         10^{20}\max(d_X,20S_e)^2/h_X\le t_Z .                     \qquad (5)
+  \]
+\item
+  On each edge incident to \(e\), for observations \(X,Y\) of that edge in order, require (5) of \href{DOUBLE.pdf\#vl-s-3}{the same short pair argument} at both short ends. In detail the signed readings decrease by at least \(0.99\Delta_{XY}\) and \(r_X\Delta_{XY}\ge t_X/50\), where \(\Delta\) is the distance between the normals at that end. Also require \(r_Y\Delta_{XY}\) sufficiently large compared with \(S_e\).
+\end{enumerate}
+
+These conditions give the graph bound with a constant number of rows. To see it, retain alternate rows. In comparing \(X\) on \(e\) to \(Y\) on \(f\), use a spare observation \(Z\) on \(f\) between them. The three observations have both short contacts in the ball of \(e\). The \href{Voronoi/Interior/Join.lean}{addition of turns} with (5), exactly as for one ball, gives at the common end \[
+    \tau_X-\tau_Y \ \ge\
+        \max(0.9\Delta_{XY},\ t_X/(100r_X),\ \Delta_{ZY}/2).
+\] Changing to the first short contact costs at most \(2S_e/r_X+2S_e/r_Y\) in the normals. The last two lower bounds absorb these errors. The signs agree by applying the inequalities on one edge at both ends. \href{Voronoi/DuoRows/Graph.lean}{Comparison}
+
+Use the \href{THINBAND.pdf\#vl-s-1}{monotone turns lemma} with pressure as its upper diameter and an observation of each edge as its initial ball. The signed reading is the common coordinate of the first normal. On \(e\) every first contact is within \(2S_e\) of both initial contacts of any neighbor. We can drop the radius comparison in that lemma here. It was used \href{THINBAND.pdf\#vl-s-2}{just once}, when a reference precedes the retained mark \(Y\), to put the first contact within \(c r_Y\Delta\) of the neighboring initial contacts. The second hypothesis gives this directly, since \(2S_e\le c r_Y\Delta\) for the reference and \(Y\) on \(e\). This is the alternative in \href{Voronoi/TurnStars/Data.lean}{TurnStars.Run}. \href{Voronoi/DuoRows/Table.lean}{Verification}
+
+\section[7. Getting the actual records]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-7}{}}7. Getting the actual records}\label{getting-the-actual-records}
+
+We follow \href{DOUBLE.pdf\#vl-s-4}{Sections 4--8 of DOUBLE.md}. We indicate each substitution. This will account for all graph tests in that part of the proof.
+
+\textbf{Removing similar observations.} The greedy exclusion of a much larger mark on the same short pair in the same band uses the coarse intervals, a count within one band and charges to records. All hold with the new costs. \href{Voronoi/GateLists/Stock.lean}{Greedy reduction}
+
+\textbf{Wide paths.} For a short record below the fine cell request the path up to \(d Q^{200}\) rounded down. Use variation 1 of Section~\hyperlink{vl-s-4}{4} with the subset of records below the fine cell as name. Section~\hyperlink{vl-s-2}{2} applies. On an edge in order of increasing fine scales \(V\) the disjoint paths give \(V_Y>d_X Q_X^{200}\). All short contacts of that column are within 100 times the radius of \textbf{each} requested cell from its center. Indeed the shared records locate every position in that cell and have scales at least the corresponding \(\ell/16\).
+
+Choose for each edge \(e\) a ball centered at a reserved cell of that edge, with radius \(S_e\) equal to 1000 times its scale. Use a reserve at least two rows from the beginning. By Section~\hyperlink{vl-s-2}{2} it contains the positions of every incident column. The same argument with the earlier cells containing the shared records bounds the lengths at the neighboring ends as well. After a constant skip, \(S_e\) is as small as needed compared with every retained scale on the incident columns.
+
+The \href{DOUBLE.pdf\#vl-s-5}{turn calculation on a wide path} uses only the repeated edge. Its inequalities therefore hold for each of the balls just chosen. To check (5), take one more step on the earlier edge and then change edges. The next fine scale already exceeds \(d_X Q_X^{200}\), while \(S_e\ll V_X\). Use Section~\hyperlink{vl-s-6}{6}. The argument reading the two ends of long intervals now gives the coarse records on both long pairs. \href{Voronoi/CompassRows/Uses.lean}{Paths} · \href{Voronoi/FineLists/Coarse.lean}{Obtaining the records}
+
+\textbf{Small turns on a long pair.} In the \href{DOUBLE.pdf\#vl-s-6}{subfamily with witnesses}, request long pairs at their fine nodes with the coarse cell fixed by the name. The estimates there imply that two distinct visits of one name have different bands. The displacement of either contact between them is comparable to the sum of their diameters. Thus a reference point on the edge can be the position of a mark of least fine scale. Condition (1) holds with \(H=10^{23}\). \href{Voronoi/SlideRows/Near.lean}{Proximity}
+
+Apply Section~\hyperlink{vl-s-1}{1}. We can now use as reference the position on the reserved observation, since it is of smaller scale than every retained observation. For the center comparison between two columns one must justify this change. One way is to compare each new reference to its original one. Their distance is bounded by \(10^{23}\) times the reserved scale by the same displacement estimate. The two original references are within \(2H+4\) times \textbf{either} reserved scale by (2). All these errors are arbitrarily small compared with the later retained scales by choosing \(K\) large enough.
+
+The distances of the two contacts of a retained observation from its reserved position are between its fine scale and \(10^{23}\) times that scale. Here the long chord motion estimate and \(\ell\ll d\) allow replacing the first short contact by the position \(q_x\) at the reserve. Thus (3) gives \href{STRIPSLICE.pdf\#vl-s-6}{radial motion} by the triangle inequality. This proves the test, with length linear in the required radial length. \href{Voronoi/SlideRows/Center.lean}{Contact bounds} · \href{Voronoi/SlideRows/Tests.lean}{Test}
+
+A direction serving two such incomparable fine nodes remains available throughout the earlier subtree. Consequently the \href{DOUBLE.pdf\#vl-s-6}{two charging rules for witnesses} apply with the new cost. \href{Voronoi/FineLists/Witness.lean}{Formal count}
+
+\textbf{Starts without a witness.} For marks having a short start between coarse and fine, name the coarse visit by the subset of starts below it. Use Section~\hyperlink{vl-s-2}{2} again. With no witness, \href{DOUBLE.pdf\#vl-s-7}{the turn calculation for starts} on an edge gives the second hypothesis of Section~\hyperlink{vl-s-6}{6}. Two steps on the first edge force the required scale increase for (5), since the index jumps at the first one and the next raises \(W\) by a factor at least \(Q_X^{300}\). Leave a further gap to transfer that scale to an incident column by Section~\hyperlink{vl-s-2}{2}. This pays for the starts and leaves the fine record claimed in Section~\hyperlink{vl-s-3}{3}. \href{Voronoi/CompassRows/Gap.lean}{Gap} · \href{Voronoi/CompassRows/Advance.lean}{Turn} · \href{Voronoi/FineLists/Acquire.lean}{Fine list}
+
+\textbf{Small readings.} It remains to pay for the short pairs with their bands when \(H_0\le dQ^{0.95}\). Use the \href{DOUBLE.pdf\#vl-s-8}{grouping by nearby visits} and the \href{DOUBLE.pdf\#vl-s-8}{larger scale} \[
+                         dQ^{0.97}\le U\le dQ^{0.98}.
+\] A coarse cell determines this ancestor. Within one group assume distinct such nodes on a pair imply distinct bands. Three interleaved rows force equality of groups by their separated \(H_0\) ranges, as proved there. This is the three-step uniqueness allowed in Section~\hyperlink{vl-s-4}{4}.
+
+Each node of a column is within 100 times its radius of \textbf{every} short contact of that column. Apply Section~\hyperlink{vl-s-1}{1} with \(H=100\). If the reserve on \(e\) has radius \(u\), then every short contact on every incident column is within \(304u\) of the reserve center. Indeed fix a row and an end and use that contact as reference in each column. By (2) the two references are within \(204u\), and the first reference is within \(100u\) of the reserve center. The ranks are independent of this choice, so we can repeat the argument for each row and end. Set \(S_e=1000u\). \href{Voronoi/GainRows/Contact.lean}{All contacts}
+
+Read the visits in increasing order of \(U\). On each edge the order of bands and the turn estimates follow from the group inequalities in \href{DOUBLE.pdf\#vl-s-8}{that proof}, which compare visits by \textbf{scale}. To get (5) split by the word telling whether \(d_X\ge S_e\) at each selected visit, then keep a constant subword in the sense of a subsequence of one value. When \(d_X\ge S_e\) the next scale already exceeds \(10^{12}t_X\). A constant number of steps suffices. When \(d_X\le S_e\), compare every later visit \(Y\) with the starting one \(X\). Since \(S_e\le U_X\), \[
+                   Q_X^{0.02}\le t_X/U_X\le U_Y/S_e\le Q_Y.
+\] Each subsequent pressure increase therefore has factor at least \(Q_X^{1/2500}\). After 10,000 steps the gain of \(Q_X^4\) covers (5) since \(S_e/d_X\le Q_X\). One extra scale increase on the same edge and a change of edges suffice to compare with the incident column. All these skips are absolute constants. \href{Voronoi/GainRows/Graph.lean}{Steps} · \href{Voronoi/GainRows/Words.lean}{Words}
+
+Apply Section~\hyperlink{vl-s-6}{6}, then the \href{RUNS.pdf\#vl-s-5}{count at one time}. This pays first for one representative per short pair and band, then for the marks without a return to a smaller index in the same group and band. With a return we have either a witness already handled above or the extra diameter information of \href{DOUBLE.pdf\#vl-s-8}{the return argument}. \href{Voronoi/ReturnLists/Close.lean}{Return} · \href{Voronoi/GateLists/Sorted.lean}{Small readings}
+
+This proves the spatial reduction. The path lengths, numbers of classes and numbers of uses of prices and rounding require only a fixed number of additions and multiplications of small factors. In particular no selection here asks for exponentially many rows. \href{Voronoi/GateLists/Entrance.lean}{Combined costs} · \href{Voronoi/GateLists/Input.lean}{Using the three remaining estimates}
+
+\url{VerifyRankRows.lean} · \url{VerifyBranchRows.lean} · \url{VerifyRunLists.lean}
+
+\url{VerifyGateLists.lean} · \url{VerifyTripleLists.lean}
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

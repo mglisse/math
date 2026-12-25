@@ -21,6 +21,7 @@ import Voronoi.Brace
 #print axioms Voronoi.Brace.draw
 #print axioms Voronoi.Brace.Base.rows
 #print axioms Voronoi.Brace.Base.picks
+#print axioms Voronoi.Brace.Base.spec
 #print axioms Voronoi.Brace.Base.exists_step
 #print axioms Voronoi.Brace.Base.use
 #print axioms Voronoi.Brace.Base.before

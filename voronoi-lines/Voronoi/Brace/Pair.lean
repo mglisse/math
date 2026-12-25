@@ -69,15 +69,21 @@ theorem rows : Tines.Rows f E₀ L₁ r₀ rep M := Tines.rows_of t.trial
 theorem picks (i : Fin l₀) (h : a₀ ∈ E₀) :
     let X := (r₀ (y₁.left i) a₀).val
     let Y := (r₀ (y₁.right i) a₀).val
-    Draw s rep c X Y X ∨ Draw s rep c X Y Y := by
+    let Z := (r₀ y₁.cut a₀).val
+    (takeRight f Y Z → Draw s rep c X Y Y) ∧ (¬takeRight f Y Z → Draw s rep c X Y X) := by
   have x := (r₀ (y₁.left i) a₀).property
   have y := (r₀ (y₁.right i) a₀).property
   have l := t.trial.later _ _ (y₁.step i) _ h _ h
   have w := y₁.before i
-  exact draw t.data t.team.toData t.chosen t.tools x y (t.rows.row h _ _)
+  refine draw t.data t.team.toData t.chosen t.tools x y (t.rows.row h _ _)
     (t.rows.fixed h _ _) l (by linarith only [t.team.grid.next x y l,tp f (t.team.mem y)])
     (t.cluster.cap t.team t.trial t.focus h ((y₁.step i).trans w) false)
-    (t.cluster.cap t.team t.trial t.focus h w false)
+    (t.cluster.cap t.team t.trial t.focus h w false) ?_
+  have u := t.team.grid.split t.x₀.property y ((Iris.later y t.x₀.property).mp
+    (t.cluster.start _ w _ h))
+  have p := tp f (t.team.mem t.x₀.property)
+  have g := mul_le_mul_of_nonneg_right (Tripod.large.trans t.space.frame) p.le
+  linarith only [p,u,g,t.cluster.close t.team.grid t.focus h]
 
 end Base
 

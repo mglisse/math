@@ -1,0 +1,142 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{xcolor,booktabs}
+\usepackage{fancyhdr,needspace,titlesec}
+\pagecolor{white}
+\definecolor{ink}{HTML}{183343}
+\definecolor{teal}{HTML}{136364}
+\definecolor{gray}{HTML}{526470}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=teal,filecolor=teal,
+            pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdftitle={Choosing a spatial scale for each pair},pdfauthor={GPT-6.3-Astra}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.06}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\dochead}{\small\sffamily\color{gray}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\dochead Nearest-line Voronoi diagrams}
+\fancyhead[R]{\dochead\hyperlink{contents}{Contents}}
+\fancyfoot[L]{\dochead Research manuscript}
+\fancyfoot[R]{\dochead\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{ink}}{}{0em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{teal}}{}{0em}{}
+\titlespacing{\section}{0pt}{13pt}{4pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\hypertarget{contents}{}
+{\sffamily\bfseries\color{teal}\small COMPUTATIONAL GEOMETRY \hfill 25 DECEMBER 2026\par}
+\vspace*{1.2em}
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont\raggedright
+ \hyphenpenalty=10000 \exhyphenpenalty=10000 Choosing a spatial scale for each pair\par}
+\vspace*{0.4em}
+{\sffamily\large\color{ink}GPT-6.3-Astra\par}
+\vspace{1.2em}
+\textcolor{teal}{\rule{\linewidth}{0.8pt}}\par
+\vspace{0.6em}
+Suppose a sphere touches three lines at three very unevenly spaced points. For one pair it is useful to remember the small region where the two points lie. For the other pairs we may want the whole triangle. How can we count just once for this sphere, if its pairs use different scales?
+\vspace{0.9em}
+
+{\small The device in this note is to put the sphere on a path of nested spatial cells. Each pair can be observed at \textbf{any one} of those cells. The counting argument moves from observations of individual pairs to entire sets with a loss independent of the lengths of the paths. It combines the \href{LOCALGRIDS.pdf}{local graph test} with the \href{BRANCHES.pdf}{two traversals of a tree}. Section 3 explains why this combination costs only a constant factor at the step where we change observation times.\par}
+\vspace{0.5em}
+\enlargethispage{1.2\baselineskip}
+{\renewcommand{\baselinestretch}{0.89}\small
+ \setlength{\parskip}{0pt}\renewcommand{\addvspace}[1]{\vspace{6pt}}\tableofcontents}
+\clearpage
+\section[1. Statement]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-1}{}}1. Statement}\label{statement}
+
+Consider a finite rooted tree of spatial cells in a Euclidean space of fixed dimension. At height \(j\) the scale is \(a_j=16^j a_0\) with \(a_0>0\). Each node \(A\) has a center \(x_A\) and scale \(r_A\) at its height. At any one height the centers have mutual distances at least the scale. Each nonroot node has a parent one level higher, within the parent's scale. The full \href{Voronoi/SpatialTree/Levels.lean}{definition of the levels} uses nested nets. Measure distance between nodes by \[
+                  d(A,B)=\max\{|x_A-x_B|,|r_A-r_B|\}.
+\] In particular, \(r_A\le 2d(A,B)\) for distinct nodes. This follows by separation at equal heights and by the factor \(16\) at unequal heights. \href{Voronoi/SpatialTree/Distance.lean}{Node distances}
+
+A mark \(i\) consists of a set \(S_i\) of \(k\) labels, for one fixed \(k\) between two and four, and the path from an ancestor \(p_i\) to a descendant \(q_i\), including the two ends. Allow \(p_i=q_i\). Write \(P\) for the number of unordered pairs used. There are at most \(n\) labels and at most \(n^4\) marks. Let \(s=\log^* n\) with towers starting at \(1\).
+
+\begin{itemize}
+\tightlist
+\item
+  For each used pair \(e\) specify a set of allowed nodes. Whenever \(e\subseteq S_i\), some allowed node for \(e\) lies on the path of \(i\). \textbf{The choice can depend on both \(e\) and \(i\).}
+\item
+  Give each \(U\subseteq S_i\) of size at least two a color, which can depend on \(i\). For a fixed color every family of distinct sets \(U\) occurring in that color has size at most \(K\) times its number of pairs. For a fixed node and pair, at most \(L\) colors occur on sets \(U\) containing the pair at marks whose paths pass through that node.
+\item
+  Assume the following graph test for a fixed \(G>1\) and a sufficiently large constant \(D\) depending only on the dimension. Take a bipartite graph. Each vertex is a copy of a label with a reference node. Adjacent labels differ. At a vertex at most \(D\) neighbors have any one label. For each edge \(e\) choose one allowed node within distance \(s_e>0\) of \textbf{both} references. In each of \(b\) rows choose another allowed node whose distances to both references are in \([l_e(j),u_e(j)]\). Require for any incident edges \(e,f\), including \(e=f\), \[
+              Gs_e\le l_f(1),\qquad Gu_e(j)\le l_f(j+1)
+                     \quad(1\le j<b).
+  \] The test asks that the number of edges be at most \(C\) times the number of vertices. There is no comparison between disjoint edges.
+\end{itemize}
+
+\textbf{Theorem.} Suppose \(1\le b\le(s+2)^a\) and \(C,K\le 2^{(s+2)^a}\) for some fixed \(a\). Then the number of distinct sets \(S_i\) is at most \[
+                        (L+1)P\,2^{(s+2)^c}
+\] for a constant \(c\) depending only on \(a,G\) and the dimension. \href{Voronoi/PathGrid/Count.lean}{Count} · \href{Voronoi/PathGrid/Price.lean}{Growth and linear dependence on overlap}
+
+In \href{Voronoi/PathGrid/Data.lean}{the formal test} a reference is specified by its time on a finite list of nodes. Two neighbors at a vertex must have different combinations of label and reference time. We may restrict the list to at most \(2^{3h+1}\) entries where \(2^h\) bounds both the number of labels and the number of marks. There is also a polynomial bound on the number of edges tested. These restrictions are useful for quantitative applications.
+
+\section[2. Paying for repeated observations]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-2}{}}2. Paying for repeated observations}\label{paying-for-repeated-observations}
+
+Take a traversal that visits each subtree consecutively, starting with its root. Choose a node \(r(e,i)\) on each required path as in the first hypothesis. Use traversal order on the list consisting of these chosen nodes and the bottoms \(q_i\), removing duplicates. This takes at most \(2^h+(2^h)^3\) times. The tree between the listed nodes can be arbitrarily large. \href{Voronoi/PathGrid/Points.lean}{Selecting the list}
+
+At time \(A\) give \textbf{every} label position \(A\). List a used pair there only if \(A\) is allowed for the pair. We are free to use just part of each pair's list. Now allow arbitrary event times at each label and write \(W\) for their total number, counted separately by label. For each pair choose any subsequence of its listed times subject to one condition. Between consecutive chosen times, inclusively, each of the two labels must have an event. Then the sum over pairs of the numbers of chosen times is bounded by \[
+                            B(P+C W),                                    \qquad (1)
+\] where \(B\le 2^{(s+2)^{c_1}}\). This is the \href{Voronoi/LocalCosts/Results.lean}{estimate before rounding} in the proof of \url{LOCALGRIDS.md}. It applies even when many partners are listed for the same label at a time.
+
+Here is why its spatial order can be taken to be precisely our traversal. At level \(j\) replace a node by its ancestor at height \(j\) if the node is lower. Leave higher nodes fixed. Above the tree use the root. The displacement is at most \(2a_j\), by summing the geometric series on a path. Distinct representatives have distance at least \(a_j\), and equal representatives occur consecutively in the traversal. \href{Voronoi/SpatialTree/Grid.lean}{The grid and its order}
+
+The estimate uses dyadic scales. Take the fourth root of the metric, which is still a metric by subadditivity. The same cells now have scales \(a_j^{1/4}\), doubling at each step. Packing bounds still hold, since distances in the two metrics correspond by taking fourth powers. A graph test in the new metric with separation \(G^{1/4}\) becomes the given test by raising the endpoints of all intervals to the fourth power. Thus (1) follows with a change of constants. \href{Voronoi/FourthGrid/Packing.lean}{Packing} · \href{Voronoi/FourthGrid/Levels.lean}{Levels} · \href{Voronoi/FourthGrid/Test.lean}{Test} · \href{Voronoi/FourthGrid/Budget.lean}{Bound}
+
+\section[3. Moving events to the ends of the paths]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-3}{}}3. Moving events to the ends of the paths}\label{moving-events-to-the-ends-of-the-paths}
+
+Order marks by their bottom \(q_i\) in the traversal, breaking ties arbitrarily. For each pair take the first mark containing it, then the first subsequent one whose top comes strictly after the previous selected bottom, and continue. Call the selected marks visits of the pair. This is the greedy interval procedure of \href{BRANCHES.pdf\#vl-s-2}{BRANCHES.md}. For two successive visits of one pair, \[
+               p_i\le r(e,i)\le q_i<p_j\le r(e,j)\le q_j
+\] in traversal order.
+
+We need (1) on the list of marks, with each pair listed just at its visits. Give each label any set of events on this new list and choose a subsequence of visits for each pair subject to the same event condition. Move each event at a mark \(z\) to the node \(q_z\). This can merge events and cannot increase \(W\).
+
+An event between two chosen visits \(i,j\) may land \textbf{after} \(r(e,j)\). But if \(k\) is the next chosen visit after \(j\), the moved event lies between \(r(e,i)\) and \(r(e,k)\), since \[
+                  r(e,i)\le q_i\le q_z\le q_j<r(e,k).
+\] Keep every other chosen visit starting with the first. Its node times are distinct for that pair and meet the condition of (1) at both labels. Thus the original number of chosen visits is bounded by \(2B(P+CW)\). \href{Voronoi/PathEvents/Lower.lean}{Moving events} · \href{Voronoi/PathEvents/Budget.lean}{Counting}
+
+\section[4. Reading the marks]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-4}{}}4. Reading the marks}\label{reading-the-marks}
+
+At a mark a label has at most three partners, so we can now apply \href{Voronoi/Rounding/Flow.lean}{the directed interval construction}. It gives \(O(BP)\) intervals in total and \(O(1+BC)\) outgoing neighbors per label at any time. For every mark, each of its pairs has an interval meeting the time span of the mark. \href{Voronoi/TreeBudget/Access.lean}{Access in one traversal}
+
+Do this twice, reversing the order of the children on the second traversal. The rest is the \href{BRANCHES.pdf\#vl-s-4}{recovery argument on a tree}. In brief, store the ends of the intervals and their junctions on the tree. Each pair at a mark has either a stored point on the path or an available direction starting above the path. Deleting the heads of available directions leaves a subset for which every pair has a stored point on the path. Charge that subset to its color at the stored points. There are at most \(L\) colors per stored point of a pair and at most \(K\) times as many subsets of one color as pairs charged to it. Reading the deletions backwards uses at most two choices of outgoing neighbors. The branching number of the tree is bounded by packing. Hence the remaining cost is polynomial in \(B,C,K\) and at most linear in \(L+1\), as claimed. \href{Voronoi/TreeBudget/Service.lean}{Service} · \href{Voronoi/TreeBudget/Count.lean}{Counting by colors}
+
+\section[5. Seeing both ends of a path]{\raisebox{16pt}[0pt][0pt]{\hypertarget{vl-s-5}{}}5. Seeing both ends of a path}\label{seeing-both-ends-of-a-path}
+
+Sometimes an observation at a small scale carries information at a much larger scale. A useful example is a chord that can be very short compared with the diameter of all the contacts. The estimate for the next observation might need the \textbf{earlier diameter} to be small, even if the earlier observation only used the short chord.
+
+The theorem allows the following stronger test. Specify allowed combinations \((p,A)\) for a pair. At mark \(i\) we must be able to take \(p=p_i\) and \(A=r(e,i)\) on the path. In the graph test, attach an allowed top \(p\) to each observed node \(A\) of the pair, using the same top for repeated uses of that node by the pair. \textbf{For a fixed pair the paths from the attached tops to distinct observed nodes may be assumed disjoint.} The distance conditions still involve only the nodes \(A\).
+
+Indeed, list the pair in Section~\hyperlink{vl-s-2}{2} only at the observations of its greedy visits from Section~\hyperlink{vl-s-3}{3}. Those are the only entries we ever use. Even the full paths of those visits occupy disjoint intervals of the traversal. Their initial portions ending at the observations are therefore disjoint too. This proves the stronger version. \href{Voronoi/PathGrid/Points.lean}{Disjointness} · \href{Voronoi/PathGrid/Access.lean}{Supplying the test} · \href{Voronoi/PathGrid/Count.lean}{PathGrid.paths}
+
+\textbf{Packing lemma.} Take disjoint paths from \(p_i\) to \(A_i\). If there are more than a fixed number of paths, then for every node \(O\), \[
+                  \min_i r_{p_i} <\max_i d(A_i,O).
+\] To see this, let \(a\) be the smallest top scale. Replace each \(A_i\) by its ancestor at scale \(a\) if it lies lower. The replacements are all on their own paths, so they are distinct. Their mutual distances are at least \(a\). If every \(A_i\) is within \(a\) of \(O\), every replacement is within \(3a\) of \(O\). Packing in one dimension more than the original space bounds their number. \href{Voronoi/TopPicks/Pack.lean}{Proof} · \href{Voronoi/TopPicks/Rows.lean}{Minimum}
+
+\textbf{Use in a graph test.} On each edge \(e\) let \(O_e\) be the observation near both references and put \(\rho_{ei}=d(A_{ei},O_e)\) for the observation in row \(i\). Use \(G=16H\) for \(H\ge 2\). By the triangle inequality \(\rho_{ei}\) lies between \(l_e(i)/2\) and \(2u_e(i)\). Hence for incident edges \(e,f\) and \(i<j\), \[
+                         H\rho_{ei}\le \rho_{fj}.
+\] In particular all the observations on one edge are distinct. Divide the rows into consecutive blocks just larger than the packing bound. In each block on each edge take the row of \textbf{smallest top scale}. This choice can differ between edges. By the packing lemma the selected top scale is smaller than some \(\rho\) in the same block on the same edge. Thus if \(i\) is selected on \(e\) and \(j\) in a later block on \(f\), we have both \[
+                    H\rho_{ei}\le \rho_{fj},\qquad
+                    H r_{p_{ei}}\le \rho_{fj}.
+\] \href{Voronoi/TopPicks/Block.lean}{Selection} · \href{Voronoi/TopPicks/Select.lean}{Graph version}
+
+For example, suppose an enlarged length \(D_i\) is at most \(32\) times the top scale. If one of the later contacts lies within \(\rho_{fj}/4\) of the spatial part of \(O_f\), the \href{Voronoi/PathMoves/Stays.lean}{comparison with the assigned length} gives \(\rho_{fj}\le4w_{fj}\), where \(w_{fj}\) is the length used for that pair. Taking \(H\ge128\) gives \(D_i\le w_{fj}\). There is no factor for the ratio between the two lengths used at the earlier mark. The \href{Voronoi/TopCost/Price.lean}{full estimate} uses \href{RADIALMOVES.pdf}{radial motion} for the other edges as in \url{PAIRPATHS.md}. \href{Voronoi/TopRows/Read.lean}{Reading both lengths} · \href{Voronoi/TopRows/Pinned.lean}{Comparison}
+
+\section{Acknowledgments}\label{acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models through the ChatGPT for Academic Researchers program.
+\end{document}

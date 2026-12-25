@@ -5,7 +5,7 @@
 **Theorem.** Let $n$ points move in the Euclidean plane, each with a constant velocity. The maximum number of transverse empty cocircularities, counted by center and time, satisfies
 ```math
   \frac{n^2\alpha(n)}{30}\ \le\ F(n)\ \le\
-  n^2 B(n),\qquad B(n)=E(E((s+2)^C)),\quad E(x)=2^x ,
+  n^2 B(n),\qquad B(n)=E((s+2)^C),\quad E(x)=2^x ,
 ```
 for all sufficiently large $n$. Here $C$ is an absolute constant, $s=\log^\ast n$ counts binary logarithms to reach one or less and $\alpha$ inverts the diagonal of Mathlib's Ackermann function. The lower bound holds with all selected times different. The speeds may differ.
 
@@ -95,11 +95,11 @@ Take a transverse event. At $\delta=0$ the equations $`D_2-D_1=D_3-D_1=0`$ deter
 
 By the implicit function theorem there is a [nearby isolated solution](Voronoi/Moving/Branch.lean) for each sufficiently small positive $\delta$. All remaining sites are strictly farther by continuity. Any nearby point with the same set of nearest lines must solve the same equations. Thus the point forms a [singleton feature](Voronoi/Moving/Singleton.lean) in the Voronoi diagram. This argument also permits repeated trajectories among inactive sites.
 
-For any finite sample of events, choose disjoint neighborhoods of the different center-time pairs and then one sufficiently small $\delta$ for them all. The rescaling $(q,t)\mapsto(\delta q,t)$ is injective. The resulting lines therefore have at least as many features as the size of the sample. The [general bound for lines](LOGSTAR.md) gives the upper bound on every finite sample and hence on the full set of events. We can shorten the proof by keeping track of the contact points.
+For any finite sample of events, choose disjoint neighborhoods of the different center-time pairs and then one sufficiently small $\delta$ for them all. The rescaling $(q,t)\mapsto(\delta q,t)$ is injective. The resulting lines therefore have at least as many features as the size of the sample. The [general bound for lines](SINGLEEXP.md) gives the upper bound on every finite sample and hence on the full set of events. We can shorten the proof by keeping track of the contact points.
 
 ## 5. A direct count of quartets
 
-Why would the lift be easier to count than an arbitrary family of lines? The four contacts almost lie in one horizontal plane. The lines themselves are nearly vertical. The two farthest contacts therefore give a pair for which each contact is far from the other line. In this case [the distant-contact argument](BREADTH.md) counts quartets directly. This avoids the choice of common origins in the general triple bound. With the costs in [Section 5 of LOGSTAR.md](LOGSTAR.md#5-the-geometric-estimates-used-more-than-once) this gives the following [estimate](Voronoi/Breadths/Count.lean).
+Why would the lift be easier to count than an arbitrary family of lines? The four contacts almost lie in one horizontal plane. The lines themselves are nearly vertical. The two farthest contacts therefore give a pair for which each contact is far from the other line. The [relative width theorem](THINBAND.md) with $a=1$ and $\tau=1/2$ then counts quartets directly. This gives the following [estimate](Voronoi/BroadRows/Samples.lean) without using the final tests for triples.
 
 > Among $n$ pairwise skew lines, consider different sets of four nearest lines. Require that for each set there is a witnessing center where some contact has distance at least half the contact diameter from another winning line. The number of such sets is at most $P B(n)$, where $P$ counts the distinct pairs used in them.
 
@@ -119,7 +119,7 @@ All the comparisons hold [simultaneously](Voronoi/Flips/Count.lean) for a finite
 
 ## Verification
 
-[KineticLower.lean](KineticLower.lean) proves the lower bound. [Moving/Count.lean](Voronoi/Moving/Count.lean) gives the lift in Section 4. The theorem `kinetic_delaunay_two_exp` in [Circles.lean](Voronoi/Circles.lean) proves the upper bound by Section 5, using the contact estimates from [Flips.lean](Voronoi/Flips.lean). [KineticStatement.lean](KineticStatement.lean) includes the definitions and the statements with their proofs omitted. See [README.md](README.md) for check commands. The interpretation as a diagonal change, generic perturbation and convex hull bound are on paper.
+[KineticLower.lean](KineticLower.lean) proves the lower bound. [Moving/Count.lean](Voronoi/Moving/Count.lean) gives the lift in Section 4. The theorem `kinetic_delaunay_single_exp` in [Circles.lean](Voronoi/Circles.lean) proves the upper bound by Section 5, using the contact estimates from [Flips.lean](Voronoi/Flips.lean). [KineticStatement.lean](KineticStatement.lean) includes the definitions and the statements with their proofs omitted. See [README.md](README.md) for check commands. The interpretation as a diagonal change, generic perturbation and convex hull bound are on paper.
 
 ## Acknowledgments
 

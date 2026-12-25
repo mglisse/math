@@ -35,7 +35,7 @@ theorem exclude (x : Good f i (ang f c i) K) (y : Good f j (ang f c j) L)
     (h : Wide R (S.r i*ang f c i)) (d : f.len i ≤ 16*R)
     (a : accuracy*(S.r i*ang f c i) ≤ 10^40*allowance f j L)
     (s : dist (Dial.point f e i) (Dial.point f e j) ≤ 10^55*allowance f j L)
-    (u : allowance f j L ≤ 10^12*f.len j) : False := by
+    (u : allowance f j L ≤ 10^13*f.len j) : False := by
   have v := Flank.chord x y z w l o (by linarith only [s,u,f.pl y.mem])
   linarith only [h.small (by linarith only [d,f.pl x.mem]) a,d,u,v,f.pl x.mem]
 

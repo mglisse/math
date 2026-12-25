@@ -63,6 +63,14 @@ theorem kinetic_delaunay_lower :
         ∀ t ∈ T, Flip (fun i s => a i + s • b i) t := by
   sorry
 
+/-- A single exponential of a polynomial in the tower height. -/
+theorem kinetic_delaunay_single_exp :
+    ∃ C : ℕ, ∀ n : ℕ, 1 ≤ n → ∀ a b : Fin n → EuclideanSpace ℝ (Fin 2),
+    let E := {x : ℝ × EuclideanSpace ℝ (Fin 2) |
+      FlipAt (fun i s => a i + s • b i) x.1 x.2}
+    E.Finite ∧ E.ncard ≤ n^2 * 2^((Towers.logStar n+2)^C) := by
+  sorry
+
 /-- Two exponentials of a polynomial in the tower height. -/
 theorem kinetic_delaunay_two_exp :
     ∃ C : ℕ, ∀ n : ℕ, 1 ≤ n → ∀ a b : Fin n → EuclideanSpace ℝ (Fin 2),

@@ -6,7 +6,7 @@
 ```math
                         n^2 E(E((s+2)^C)) .
 ```
-The lines may be in arbitrary positions.
+The lines may be in arbitrary positions. The [stronger theorem](SINGLEEXP.md) uses local orders to replace the two exponentials by one.
 
 **Idea.** A pair of lines that recurs often must pass a graph test. The difficulty is to get enough well separated observations for that test. For moving pairs we need only polynomially many in $s$. For the longer tests, sort rows of a spatial traversal by the largest cell in each row. Packing then supplies the required scales at a linear cost in the test length.
 

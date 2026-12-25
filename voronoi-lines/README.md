@@ -4,7 +4,7 @@
 
 How many features can the nearest-line Voronoi diagram of $n$ lines in Euclidean three-space have? The maximum $V(n)$ has **exponent two**, yet **no quadratic bound holds**. For one absolute constant $C$ and all sufficiently large $n$,
 
-$$\frac{n^2\alpha(n)}{30} \le V(n) \le n^2 B(n),\qquad B(n)=E(E((s+2)^C)).$$
+$$\frac{n^2\alpha(n)}{30} \le V(n) \le n^2 B(n),\qquad B(n)=E((s+2)^C).$$
 
 Here $E(x)=2^x$ and $s=\log^\ast n$ counts how many times we take a binary logarithm to reach at most one. For example $s=3$ at $n=16$ and $s=4$ at $n=17$. The function $\alpha$ is the inverse Ackermann function.
 
@@ -14,7 +14,7 @@ A **feature** is a connected component of the set of points with a prescribed se
 
 * **Lower bound.** [CUBICS.pdf](CUBICS.pdf) gives the construction in four pages. The first three count edges. Page 4 counts vertices and distinct sets of nearest lines. [Check the lower bound in Lean](#checking-the-lower-bound).
 * **Shorter upper-bound proof.** Start with [the illustrated guide](GUIDE.pdf) and then read [EXPONENT.pdf](EXPONENT.pdf). This proves $O_\epsilon(n^{2+\epsilon})$ for every $\epsilon>0$.
-* **Strongest upper bound.** [LOGSTAR.pdf](LOGSTAR.pdf) gives the uniform estimate. For a first reading of the geometry see [ALLITERATES.pdf](ALLITERATES.pdf). The [text with links](LOGSTAR.md) leads to the proofs of the individual lemmas. See [the exact statement in Lean](TwoExpStatement.lean).
+* **Strongest upper bound.** [SINGLEEXP.pdf](SINGLEEXP.pdf) gives the argument in eleven pages. [SINGLEEXP.md](SINGLEEXP.md) links to the detailed proofs. For more on the geometry see [ALLITERATES.pdf](ALLITERATES.pdf). See [SingleExpStatement.lean](SingleExpStatement.lean) for the exact theorem.
 * **Moving points.** For Euclidean Delaunay flips of planar points moving at constant velocities, [KINETIC.pdf](KINETIC.pdf) gives the same upper and lower bounds.
 
 ## Why a quadratic upper bound fails
@@ -39,13 +39,13 @@ Each set counts once, however many connected components it has. See the [stateme
 
 ## The strongest upper bound for arbitrary lines
 
-The [combined theorem](Voronoi/TwoExp.lean) gives the same upper bound for the sum of three counts. Lines may be parallel, intersect or participate in ties of any size.
+The [combined theorem](Voronoi/SingleExp.lean) gives the same upper bound for the sum of three counts. Lines may be parallel, intersect or participate in ties of any size.
 
 * Count every feature once.
 * Count one **membership** for every nearest line of each feature.
 * Count an **incidence** for every ordered pair of features for which the closure of the first meets the second. This includes the diagonal and meetings along only part of the second feature.
 
-**Why count triples by their pairs?** First consider pairwise skew lines. Take any family of distinct sets of exactly three nearest lines. For each triple mark one witnessing point, the center of an empty ball touching those three lines. Suppose the triples use $P$ distinct pairs. The [estimate per pair](Voronoi/TwoExp.lean) bounds the number of triples by $P B$ with $B=B(n)$ as above. This is useful even for a sparse family, when $P$ is much smaller than $n^2$.
+**Why count triples by their pairs?** First consider pairwise skew lines. Take any family of distinct sets of exactly three nearest lines. For each triple mark one witnessing point, the center of an empty ball touching those three lines. Suppose the triples use $P$ distinct pairs. The [estimate per pair](Voronoi/SingleExp.lean) bounds the number of triples by $P B$ with $B=B(n)$ as above. This is useful even for a sparse family, when $P$ is much smaller than $n^2$.
 
 **How to pass from triples to quartets.** Consider any family of distinct sets of exactly four nearest lines, again using $P$ pairs. Call their different three-element subsets faces. Retain each input line independently with probability $1/2$. For a face to become an exact nearest triple in the sample, it suffices to keep the three lines and omit the fourth line of one quartet containing them. This event has probability $1/16$, and all the successful faces together use at most $P$ pairs. Taking expectations gives at most $16PB$ faces.
 
@@ -57,17 +57,18 @@ Some pair therefore lies in at most $48B$ faces. A quartet through that pair is 
 * [SUFFIX.md](SUFFIX.md) and [ACCURACY.md](ACCURACY.md) choose the order using the direction from a contact to the center of its ball, or the accuracy to which that direction is known. A run of small jumps stays in one spatial cell. At a jump large enough to leave the cell, the comparison with the original partner rules out a large increase. [Section 5 of ALLITERATES.md](ALLITERATES.md#5-using-a-path-of-arbitrary-length) explains why errors do not accumulate.
 * [SHORTROWS.md](SHORTROWS.md) uses the resulting control of contact positions to choose a common origin on just a few edges of the graph. This avoids paying for a list of possible origins on every pair. The last step compares two lines at four different angles.
 
-**Why two exponentials?** Suppose every edge in a graph of pairs of lines has an empty ball at each of several well separated scales. How many scales do we need to force the graph to be sparse? The answer affects how many times a pair can occur in the count of triples.
+**How one exponential suffices.** The proof compares successive observations of a graph of pairs. Imagine a path with edges $ab,bc,cd$ observed twice each, at times $(1,5),(2,9),(6,10)$ respectively. At each line all first observations precede all second observations. No single cut in time works for the whole graph. We show that agreement **at each line** is enough.
 
-* For [moving contacts](LOGSTAR.md#2-how-many-observations-of-a-moving-pair) a polynomial number of scales in $s$ suffices. The idea is to bound the possible outcomes of all increasing walks starting with a given edge by [two extreme walks](EXTREMES.md).
-* Some tests need exponentially many scales in a polynomial in $s$. Selecting those scales could cost another exponential. [STRIPS.md](STRIPS.md) shows how to select them with a **linear** cost when the cells visited by a pair stay close to one point. The point can depend on the pair. Where we lack such a point, the shorter test for moving contacts takes care of pairs that keep escaping.
-* [STAIRCASE.md](STAIRCASE.md) counts repetitions of a pair by passing from a list of observations to a list of depths in a binary tree. Each passage takes a logarithm of the list length. After about $s$ passages the count gives the factor $B(n)$. [SCHEDULES.md](SCHEDULES.md) gives examples that limit this method. Whether lines can realize them is open.
+* [LOCALWINDOWS.md](LOCALWINDOWS.md) gives a counting lemma for this kind of repetition. Each line can choose cuts independently. A path in each of two binary trees makes the cuts separate the same observations on both lines.
+* [LOCALGRIDS.md](LOCALGRIDS.md) turns repetitions into well separated spatial scales. [PAIRRANKS.md](PAIRRANKS.md) explains why we can sort the scales on each pair independently. [LOCALPLANES.md](LOCALPLANES.md) compares short walks even when different groups of edges have to be viewed on different planes.
+* In [LOCALFORKS.md](LOCALFORKS.md) each path of four edges gets its own coordinate system. We need three comparisons in that system. Two can be made from observed normals before the path is chosen. We can wait for the path to make the third.
+* [SCHEDULES.md](SCHEDULES.md) gives abstract examples that limit the earlier method of cutting the whole graph at once. Whether lines can realize them is open.
 
-**Why ties need care.** A small perturbation can destroy most of a large tie. For memberships and incidences, keep the original spheres and perturb only for comparisons on small sets of labels. [EXCEPTIONS.md](EXCEPTIONS.md) and [QUARTETS.md](QUARTETS.md) give the reduction. [Section 8 of LOGSTAR.md](LOGSTAR.md#8-the-whole-diagram) explains how the graph tests and deletion argument still work.
+**Why ties need care.** A small perturbation can destroy most of a large tie. For memberships and incidences, keep the original spheres and perturb only for comparisons on small sets of labels. [EXCEPTIONS.md](EXCEPTIONS.md) and [QUARTETS.md](QUARTETS.md) give the reduction. [Section 8 of SINGLEEXP.md](SINGLEEXP.md#8-the-whole-diagram) explains how the graph tests and deletion argument still work.
 
 ### Earlier upper bounds and useful lemmas
 
-For the earlier bounds write $L_0(n)=\max(2,n)$, $L_{i+1}(n)=1+\log_2 L_i(n)$ and $J=L_2(n)$. [ALLITERATES.md](ALLITERATES.md) proves $C_r n^2 L_r(n)$ for every fixed $r$. Its constant depends on $r$. The [uniform estimate](LOGSTAR.md) controls the cost of letting the number of logarithms grow with $n$.
+For the earlier bounds write $L_0(n)=\max(2,n)$, $L_{i+1}(n)=1+\log_2 L_i(n)$ and $J=L_2(n)$. [ALLITERATES.md](ALLITERATES.md) proves $C_r n^2 L_r(n)$ for every fixed $r$. Its constant depends on $r$. [LOGSTAR.md](LOGSTAR.md) controls the cost of letting the number of logarithms grow with $n$, giving the earlier factor $E(E((s+2)^C))$.
 
 [DOUBLE.pdf](DOUBLE.pdf) and [RANGES.pdf](RANGES.pdf) give the earlier argument for triples. [RADIX.pdf](RADIX.pdf) reduces the cost of choosing origins using a tree with many branches. [PARITY.md](PARITY.md) shows that the abstract grouping lemma is sharp. [RULINGS.pdf](RULINGS.pdf) counts quartets using straight lines on a bisector, which avoids squaring the price per pair in the deletion argument.
 
@@ -89,6 +90,7 @@ The standalone comparison files import only Mathlib. Each contains the exact def
 
 | Upper bound | Standalone statement | Proof |
 | --- | --- | --- |
+| One exponential in a power of log star | [SingleExpStatement.lean](SingleExpStatement.lean) | [SingleExp.lean](Voronoi/SingleExp.lean) |
 | Two exponentials in a power of log star | [TwoExpStatement.lean](TwoExpStatement.lean) | [TwoExp.lean](Voronoi/TwoExp.lean) |
 | Earlier uniform bound | [LogStarStatement.lean](LogStarStatement.lean) | [LogStar.lean](Voronoi/LogStar.lean) |
 | Any fixed iterate of the logarithm | [AllIteratesStatement.lean](AllIteratesStatement.lean) | [AllIterates.lean](Voronoi/AllIterates.lean) |
@@ -99,7 +101,7 @@ The standalone comparison files import only Mathlib. Each contains the exact def
 | Double logarithm for features | [DoubleLogStatement.lean](DoubleLogStatement.lean) | [DoubleLog.lean](Voronoi/DoubleLog.lean) |
 | Double logarithm for the three counts together | [DoubleLogSumStatement.lean](DoubleLogSumStatement.lean) | [DoubleLogSum.lean](Voronoi/DoubleLogSum.lean) |
 
-[Verify.lean](Verify.lean) restates the upper bounds and the transfer theorem using Mathlib definitions. The last example applies `Voronoi.line_voronoi_log_star` directly. Read it to check the quantifiers, finiteness statements and the three counts. The first example checks the exponent theorem alone.
+[Verify.lean](Verify.lean) restates the upper bounds and the transfer theorem using Mathlib definitions. The last example applies `Voronoi.line_voronoi_single_exp` directly. Read it to check the quantifiers, finiteness statements and the three counts. The first example checks the exponent theorem alone.
 
 The project pins Lean and Mathlib to v4.28.0. From the project root, with Lean available through Elan, run
 
@@ -107,8 +109,9 @@ The project pins Lean and Mathlib to v4.28.0. From the project root, with Lean a
 lake exe cache get
 lake --wfail build Voronoi.Bounds Voronoi.DoubleLogSum \
     Voronoi.Ranges Voronoi.Rulings Voronoi.Radix \
-    Voronoi.AllIterates Voronoi.LogStar Voronoi.TwoExp Voronoi.Cubics
-lake env lean -DwarningAsError=true VerifyTwoExp.lean
+    Voronoi.AllIterates Voronoi.LogStar Voronoi.TwoExp \
+    Voronoi.SingleExp Voronoi.Cubics
+lake env lean -DwarningAsError=true VerifySingleExp.lean
 lake env lean -DwarningAsError=true Verify.lean
 ```
 
@@ -117,10 +120,10 @@ With Mathlib already built, the cache command is optional throughout. The expect
 For a separate kernel replay of the strongest upper bound and its imports, run
 
 ```sh
-lake env leanchecker --fresh Voronoi.TwoExp
+lake env leanchecker --fresh Voronoi.SingleExp
 ```
 
-This last check uses Lean's own kernel. For just the exponent, use `Voronoi.Lines` as the build and replay target. For the upper bounds, the cubic reduction and the kinetic applications together, run `lake --wfail build Voronoi` followed by `lake env leanchecker --fresh Voronoi` in the review archive.
+This last check uses Lean's own kernel. For just the strongest upper bound, build only `Voronoi.SingleExp` and check `VerifySingleExp.lean`. For just the exponent, use `Voronoi.Lines` as the build and replay target. For the upper bounds, the cubic reduction and the kinetic applications together, run `lake --wfail build Voronoi` followed by `lake env leanchecker --fresh Voronoi` in the review archive.
 
 ### Checking the lower bound
 
@@ -138,7 +141,7 @@ For a fresh kernel replay including all imports, run `bash check-lower.sh --fres
 
 ### Optional application to kinetic Delaunay triangulations
 
-[KINETIC.md](KINETIC.md) counts transverse empty circles by center and time. It gives the same upper bound $n^2 B(n)$. At each lifted event at least one contact is far from another winning line, so the proof can [count the quartets directly](Voronoi/Breadths/Count.lean). The lower bound even counts different times. The velocities are constant and their lengths may differ. [KineticStatement.lean](KineticStatement.lean) gives the statements with the proofs replaced by `sorry`. The upper bound in [Circles.lean](Voronoi/Circles.lean) combines [the lift to lines](Voronoi/Moving.lean) with [the distant-contact estimate](BREADTH.md). The lower bound in [KineticLower.lean](KineticLower.lean) uses [the moving-point construction](Voronoi/Kinetic.lean) and the pinned cubic theorem.
+[KINETIC.md](KINETIC.md) counts transverse empty circles by center and time. It gives the same upper bound $n^2 B(n)$. At each lifted event at least one contact is far from another winning line, so the proof can [count the quartets directly](Voronoi/BroadRows/Samples.lean). The lower bound even counts different times. The velocities are constant and their lengths may differ. [KineticStatement.lean](KineticStatement.lean) gives the statements with the proofs replaced by `sorry`. The upper bound in [Circles.lean](Voronoi/Circles.lean) combines [the lift to lines](Voronoi/Moving.lean) with [the distant-contact estimate](THINBAND.md). The lower bound in [KineticLower.lean](KineticLower.lean) uses [the moving-point construction](Voronoi/Kinetic.lean) and the pinned cubic theorem.
 
 ```sh
 lake --wfail build Voronoi.Moving Voronoi.Circles Voronoi.Kinetic
@@ -174,7 +177,7 @@ For features alone the logarithm in this transfer can be removed. The [separate 
 
 ## Further results for pairs
 
-For pairwise skew lines, take any collection of distinct exact nearest triples and quartets. The [general estimate](Voronoi/TwoExp.lean) bounds the number of sets by $P B(n)$ with one absolute constant. Here $P$ counts the different unordered pairs used, once each, even if a pair occurs in both triples and quartets. Apply the estimate to each set size separately and add. Each condition below gives a shorter route to the earlier bound $C P J^k$.
+For pairwise skew lines, take any collection of distinct exact nearest triples and quartets. The [general estimate](Voronoi/SingleExp.lean) bounds the number of sets by $P B(n)$ with one absolute constant. Here $P$ counts the different unordered pairs used, once each, even if a pair occurs in both triples and quartets. Apply the estimate to each set size separately and add. Each condition below gives a shorter route to the earlier bound $C P J^k$.
 
 * **One transverse pair in each set.** Two lines in each set make an angle bounded away from zero. The choice of pair can vary. There are no restrictions on radii or distances between contacts. The [proof](GUARDS.pdf) groups marks across many scales at contacts protected from larger empty balls. The [text](GUARDS.md) links to the [Lean theorem](Voronoi/Guards.lean). The constants $C,k$ may depend on the angle threshold.
 * **Separated contacts.** At each witness every pair of projections is at least a fixed fraction $\tau$ of the diameter of all the projections onto the winning lines. The angles and radii can vary arbitrarily. The [proof](CHORDS.pdf) uses copies of a label to keep track of the other winners of a sphere. It compares a direction gap and a volume attached to two lines. The [statement and proof with links](CHORDS.md) and [Lean theorem](Voronoi/Chords.lean) allow $C,k$ to depend on $\tau$ alone.
@@ -205,7 +208,9 @@ For increasing aspect ratios, [a different proof](SCALES.pdf) gives a metric tha
 
 | Result | Main Lean entry points |
 | --- | --- |
-| Strongest upper bound | [Combined count and count per pair](Voronoi/TwoExp.lean), [Triple estimate](Voronoi/Threes/Cost.lean), [Axiom checks](VerifyTwoExp.lean) |
+| Strongest upper bound | [Combined count and count per pair](Voronoi/SingleExp.lean), [Triple estimate](Voronoi/StableRows/Triples.lean), [Axiom checks](VerifySingleExp.lean) |
+| Local orders | [Repeated pairs](Voronoi/LocalWindows/Sizes.lean), [Geometric test](Voronoi/LocalRings/Strong.lean), [Sorting the scales](Voronoi/RankRows/Order.lean), [Four edges](Voronoi/LocalForks/Reserve.lean) |
+| Two exponentials | [Combined count and count per pair](Voronoi/TwoExp.lean), [Triple estimate](Voronoi/Threes/Cost.lean), [Axiom checks](VerifyTwoExp.lean) |
 | Costs in terms of log star | [Walks](Voronoi/Extremes/Theorem.lean), [Choice of scales](Voronoi/Strips/Common.lean), [Repetitions](Voronoi/Staircase/Estimate.lean), [Spatial tests](Voronoi/Overlay/Pieces.lean), [Counting lemma](Voronoi/Tier/Endpoint.lean) |
 | Any fixed iterate | [Combined count](Voronoi/AllIterates.lean), [Count per pair](Voronoi/AllIterates/Pairs.lean), [Four graph estimates](Voronoi/Merger/Tests.lean), [Triple estimate](Voronoi/Latch/Finish.lean), [Axiom checks](VerifyAllIterates.lean) |
 | Choosing several origins | [Combined count](Voronoi/Radix.lean), [Grouping](Voronoi/Radix/Assign.lean), [Cost](Voronoi/Radix/Fees.lean), [Count per pair](Voronoi/Radix/Real.lean), [Axiom checks](VerifyRadix.lean) |

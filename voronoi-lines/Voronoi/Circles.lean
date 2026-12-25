@@ -1,4 +1,5 @@
-import Voronoi.Breadths.Count
+import Voronoi.BroadRows.Samples
+import Voronoi.Tier.Final
 import Voronoi.Flips
 
 /-!
@@ -12,15 +13,13 @@ namespace Voronoi
 open Kinetic Exponent Exponent.Budget Tier
 open scoped Classical
 
-theorem kinetic_delaunay_rate :
-    ∃ f : ℕ → ℕ, Rate .height 2 f ∧
+theorem kinetic_delaunay_single_rate :
+    ∃ f : ℕ → ℕ, Rate .height 1 f ∧
     ∀ n : ℕ, 1 ≤ n → ∀ a b : Fin n → EuclideanSpace ℝ (Fin 2),
     let E := {x : ℝ × EuclideanSpace ℝ (Fin 2) |
       FlipAt (fun i s => a i + s • b i) x.1 x.2}
     E.Finite ∧ E.ncard ≤ n^2 * f n := by
-  obtain ⟨V,pv⟩ := Current.motion_for .height none
-  obtain ⟨P,pz⟩ := Current.angles_for .height none
-  obtain ⟨f,s,t⟩ := Breadths.count pv pz (show 0 < (1:ℝ)/2 by norm_num)
+  obtain ⟨f,s,t⟩ := BroadRows.samples none (show 0 < (1:ℝ)/2 by norm_num)
   have size : Room levels :=
     ((Room.var.power (.const 4)).add (.const 1)).mono
       (fun _ => Nat.succ_le_succ (Nat.log_le_self ..))
@@ -35,6 +34,28 @@ theorem kinetic_delaunay_rate :
   refine ⟨w,?_⟩
   have v : E.ncard ≤ 4*1*n^2*(256*f (levels n)) := by exact_mod_cast h
   exact v.trans ((by ring : 4*1*n^2*(256*f (levels n)) = n^2*(4*(256*f (levels n)))).le)
+
+/-- A single exponential of a polynomial in the tower height. -/
+theorem kinetic_delaunay_single_exp :
+    ∃ C : ℕ, ∀ n : ℕ, 1 ≤ n → ∀ a b : Fin n → EuclideanSpace ℝ (Fin 2),
+    let E := {x : ℝ × EuclideanSpace ℝ (Fin 2) |
+      FlipAt (fun i s => a i + s • b i) x.1 x.2}
+    E.Finite ∧ E.ncard ≤ n^2 * 2^((Towers.logStar n+2)^C) := by
+  obtain ⟨f,s,t⟩ := kinetic_delaunay_single_rate
+  obtain ⟨C,p⟩ := LocalCosts.single s
+  refine ⟨C,?_⟩
+  intro n hn a b E
+  obtain ⟨e,z⟩ := t n hn a b
+  exact ⟨e,z.trans (Nat.mul_le_mul_left _ (p n))⟩
+
+theorem kinetic_delaunay_rate :
+    ∃ f : ℕ → ℕ, Rate .height 2 f ∧
+    ∀ n : ℕ, 1 ≤ n → ∀ a b : Fin n → EuclideanSpace ℝ (Fin 2),
+    let E := {x : ℝ × EuclideanSpace ℝ (Fin 2) |
+      FlipAt (fun i s => a i + s • b i) x.1 x.2}
+    E.Finite ∧ E.ncard ≤ n^2 * f n := by
+  obtain ⟨f,s,t⟩ := kinetic_delaunay_single_rate
+  exact ⟨f,s.rise,t⟩
 
 /-- Two exponentials of a polynomial in the tower height. -/
 theorem kinetic_delaunay_two_exp :

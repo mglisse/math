@@ -31,8 +31,10 @@ variable {r : Fin h → ι × ι → I} {u v w : Fin h} {l a : Fin h → ℝ}
 variable {z : Setup f} {A B C D : ι × ι} {G : Fin h → S.label → ℝ}
 variable {strong : Bool}
 
+/-- The factor ten between the two thresholds allows a change of pole
+inside a smaller angular window. -/
 def Mode (z : Setup f) (i : Finset S.label) (e strong : Bool) :=
-  (strong = false → z.price i ≤ 10^12*f.len i) ∧
+  (strong = false → z.price i ≤ 10^13*f.len i) ∧
   (strong = true → Pitch.Large f i (z.k i) ∧ z.hard (!e) i)
 
 theorem exists_mode (z : Setup f) (i : Finset S.label) :
@@ -42,7 +44,10 @@ theorem exists_mode (z : Setup f) (i : Finset S.label) :
     · obtain ⟨e,x⟩ := h.ends g
       refine ⟨(!e,true),fun _ => ⟨by simp,fun _ => ⟨g,?_⟩⟩⟩
       simpa only [Bool.not_not] using x
-    exact ⟨(false,false),fun _ => ⟨fun _ => (not_le.mp g).le,by simp⟩⟩
+    exact ⟨(false,false),fun _ => ⟨fun _ => by
+      change allowance f i (z.k i) ≤ _
+      unfold Pitch.Large at g
+      linarith only [g,f.pl h.good.mem],by simp⟩⟩
   exact ⟨(false,false),fun v => (h v).elim⟩
 
 def code (z : Setup f) (i : Finset S.label) :=
